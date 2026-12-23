@@ -1,6 +1,6 @@
 /** Valores neutros y válidos para cada rama del estado. */
 import type {
-  CarSetup, CarSlot, Driver, DriverId, Finance, GameSettings, InboxKind, PuElementState, RawDriver, RawStaff, SetupKey, SetupKnowledge, Staff,
+  CarSetup, CarSlot, DelegateRule, Driver, DriverId, Finance, GameSettings, InboxKind, PuElementState, RawDriver, RawStaff, SetupKey, SetupKnowledge, Staff,
 } from '../types';
 import { hashSeed, Rng } from '../util/rng';
 import { clamp } from '../util/math';
@@ -50,8 +50,14 @@ export function staffFromRaw(r: RawStaff): Staff {
 
 const STOP_KINDS: InboxKind[] = ['decision', 'offer', 'board', 'fia'];
 const ALL_KINDS: InboxKind[] = ['info', 'decision', 'report', 'offer', 'board', 'fia', 'press', 'staff', 'driver', 'sponsor', 'academy', 'result'];
+/** Con ayuda de debutante arranca delegado todo menos el auto, los pilotos y la carrera; cada área se devuelve cuando el jugador la pide. */
+export function defaultDelegation(rookieHelp: boolean): GameSettings['delegate'] {
+  const r = (mode: DelegateRule['mode'], maxM?: number, notIf?: DelegateRule['notIf']): DelegateRule => ({ mode, ...(maxM !== undefined ? { maxM } : {}), ...(notIf ? { notIf } : {}) });
+  return rookieHelp
+    ? { setup: r('consultame'), strategy: r('yo'), parts: r('yo'), pu: r('resolve', undefined, ['armonia']), sponsors: r('consultame'), press: r('yo'), scouting: r('resolve', 1), pitTraining: r('resolve'), manufacture: r('resolve', 2, ['tope']), staff: r('consultame') }
+    : { setup: r('yo'), strategy: r('yo'), parts: r('yo'), pu: r('consultame'), sponsors: r('yo'), press: r('yo'), scouting: r('yo'), pitTraining: r('yo'), manufacture: r('yo'), staff: r('yo') };
+}
 export const defaultSettings = (): GameSettings => ({
-  difficulty: 'exigente', autosave: true, rookieHelp: true,
-  delegate: { setup: false, strategy: false, parts: false, pu: true, sponsors: false, press: false, scouting: false, pitTraining: false },
+  difficulty: 'exigente', autosave: true, rookieHelp: true, delegate: defaultDelegation(true),
   stopOn: Object.fromEntries(ALL_KINDS.map(k => [k, STOP_KINDS.includes(k)])) as GameSettings['stopOn'],
 });

@@ -1,6 +1,6 @@
 /** Ayudantes compartidos por todos los subsistemas de gestión. Sin dependencias hacia ninguna subcarpeta. */
 import type {
-  ActionResult, AdvanceStop, CarSlot, Driver, DriverId, Explanation, GameState, Id, InboxItem, ISODate, LedgerCat, LedgerEntry, NewsItem, RoundState, ScheduledEvent,
+  ActionResult, DecisionRecord, DelegateArea, DelegateRule, Moment, AdvanceStop, CarSlot, Driver, DriverId, Explanation, GameState, Id, InboxItem, ISODate, LedgerCat, LedgerEntry, NewsItem, RoundState, ScheduledEvent,
   StandingRow, Staff, StaffRole, Team, TeamId,
 } from '../types';
 import { clamp } from '../util/math';
@@ -47,6 +47,39 @@ export function ok(): ActionResult; export function ok<T>(value: T, messageKey?:
 export function ok<T>(value?: T, messageKey?: string): ActionResult<T> { return { ok: true, value: value as T, ...(messageKey ? { messageKey } : {}) }; }
 /** `reason` es texto para el jugador, en español. */
 export const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
+
+// ───────────── Delegación (I4) ─────────────
+/** Regla de un área. `notIf` corta la delegación si la decisión toca armonía, legalidad o tope; `maxM` es el monto hasta el que resuelven solos. */
+export const rule = (s: GameState, a: DelegateArea): DelegateRule => s.settings.delegate[a] ?? { mode: 'yo' };
+/** ¿El área lo resuelve sin preguntar? Con costo y roces, aplica las condiciones. Si el jugador está sin equipo, resuelven todo. */
+export function delegated(s: GameState, a: DelegateArea, o: { costM?: number; touches?: NonNullable<DelegateRule['notIf']> } = {}): boolean {
+  if (s.manager.unemployed) return true; const r = rule(s, a);
+  return r.mode === 'resolve' && !(r.maxM !== undefined && (o.costM ?? 0) > r.maxM) && !(r.notIf ?? []).some(x => o.touches?.includes(x));
+}
+/** ¿Hay que consultarle al jugador (correo con opciones)? En modo 'yo' tampoco se hace nada solo: se le avisa. */
+export const consults = (s: GameState, a: DelegateArea): boolean => rule(s, a).mode === 'consultame';
+/** Anota algo resuelto por delegación: sale en el parte único de los lunes, no como correo suelto. `text` en español, una línea. */
+export function reportDelegated(s: GameState, a: DelegateArea, text: string): void { const k = 'core:parte', prev = s.flags[k]; s.flags[k] = `${typeof prev === 'string' && prev ? `${prev}\n` : ''}${a}|${text}`; }
+
+// ───────────── Cuaderno del jefe (I1) y momentos del año (M12) ─────────────
+export type DecisionDraft = Omit<DecisionRecord, 'id' | 'date' | 'alternatives'> & { alternatives?: string[] };
+/**
+ * Registra una decisión de peso del jugador. El día `reviewOn` el núcleo mide `expected.metric` (ver decisions.ts), compara y manda la revisión.
+ * Si tu métrica es propia, cargá `actual` y `causeKey` antes de esa fecha y se usa eso.
+ */
+export function logDecision(s: GameState, d: DecisionDraft): DecisionRecord {
+  const r: DecisionRecord = { alternatives: [], ...d, id: newId(s, 'd'), date: s.date }; s.decisions.push(r);
+  if (s.decisions.length > 160) s.decisions.splice(0, s.decisions.length - 160); return r;
+}
+/** Escena para el documental del año. weight 1-10. */
+export function addMoment(s: GameState, weight: number, key: string, vars: Moment['vars'] = {}, round?: number): void {
+  s.moments.push({ date: s.date, weight, key, vars, ...(round !== undefined ? { round } : {}) });
+  if (s.moments.length > 120) { const lim = [...s.moments].sort((a, b) => b.weight - a.weight)[89]!.weight; s.moments = s.moments.filter(m => m.weight >= lim).slice(-110); }
+}
+/** Probabilidad mostrada al jugador y si se cumplió (M4). Redondea a la decena. */
+export function logOdds(s: GameState, p: number, hit: boolean): void {
+  const b = Math.round(clamp(p, 0, 1) * 10) / 10; let x = s.odds.buckets.find(o => o.p === b); if (!x) { x = { p: b, shown: 0, hit: 0 }; s.odds.buckets.push(x); } x.shown++; if (hit) x.hit++;
+}
 
 // ───────────── Correo y noticias ─────────────
 const INBOX_MAX = 260, NEWS_MAX = 220;

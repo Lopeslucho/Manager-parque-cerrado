@@ -5,3 +5,9 @@ Cada agente mantiene acá su nota. Encargos originales en `docs/encargos/`. Tand
 main · datos-temporada a0c91d98afa7d536e · datos-juveniles a7b101e603df149b2 · datos-circuitos af05ca9adc1bfecfc · datos-historia a97b5edc8fe9c3840 · geodatos a7e34f986d8b74649 · blender-auto a4fe603700a5199e5 · audio aaaf58048946cb36d · motor-fisica a94f373ea4c90215b · motor-estrategia ac5b0060b2b318ca6 · nucleo a084bb49263ba6877 · tecnica a7daebeb77a4f81ed · personas ad706c25ca9edde5d · negocio a0ef289a69048c99d · mundo af01363827ce81e26 · guion-historias a5376f99c467646bc · guion-prensa a148e4477a52186e3 · render-circuito a383da078317a3a72 · render-autos a64ad17364d6cb380 · ui-base a8dd1d9551576687f · disenador-juego ad01cece58ff252ee · arte-fabrica a13e78a790f11f1d4 · arte-pista a95585826de70b0a3
 
 Escribirle a un agente en pausa lo despierta y gasta cupo: hacelo sólo si es imprescindible. En pausa ahora (tandas B y C): tecnica, personas, negocio, mundo, guion-*, render-*, audio, arte-*. Los despierta main.
+
+## Pausa pedida por el usuario (23-12-2026, 19:05 hora argentina)
+Frenados con trabajo a medias (se reanudan por id): datos-temporada, datos-juveniles, datos-circuitos, geodatos, motor-fisica, motor-estrategia, nucleo, blender-auto, ui-base, mundo, personas, negocio, tecnica, guion-historias.
+Terminados: datos-historia, disenador-juego.
+Sin retomar desde la primera pausa: guion-prensa, render-circuito, render-autos, audio, arte-fabrica, arte-pista.
+Al reanudar: avisarles que lean docs/DISENO-JUEGO.md y los tipos ampliados (game.ts, session.ts, api.ts), y arrancar por tandas.

@@ -91,3 +91,6 @@ Tope de gastos ~215; presupuestos operativos 220-450; premios por posición ~70-
 
 ## 7. Librerías aprobadas
 three 0.187 (la última que admite postprocessing), `postprocessing` (Zlib; bloom, SMAA, corrección de color, viñeta), `n8ao` (CC0; oclusión ambiental, sólo PC), `three/examples/jsm` (GLTFLoader, MeshoptDecoder, Sky, etc.), react, zustand, `uplot` (MIT; telemetría y evolución), `idb` (ISC; guardado), `fflate` (MIT; comprimir partidas y binarios), `lucide-react` (ISC; íconos de base, trazo 1.75; los propios de F1 se dibujan aparte), `@fontsource-variable/archivo` (OFL). TUMFTM/race-simulation y laptime-simulation (LGPL-3.0) sólo como referencia de física y parámetros publicados: no copiar código. No sumar otras sin pedirlo.
+
+## 8. Diseño de juego
+`docs/DISENO-JUEGO.md` es parte del diseño y **se implementa completo**: I1-I10 y M1-M12 obligatorios, S1-S6 si alcanza. Los tipos ya incluyen todo. Pantallas nuevas: `cuaderno` (decisiones y compromisos), `documental`.

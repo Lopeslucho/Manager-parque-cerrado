@@ -121,7 +121,7 @@ export interface Team {
   facilities: Record<FacilityKey, FacilityState>;
   cars: [CarSlot, CarSlot]; designs: PartDesign[]; units: PartUnit[]; projects: DevProject[];
   /** saber acumulado para el auto del año próximo, 0-100 por área */
-  nextCar: { focusPct: number; knowledge: PartStats; launched?: boolean };
+  nextCar: { focusPct: number; knowledge: PartStats; launched?: boolean; /** I7 filosofía del auto siguiente: se revela en los tests */ concept?: { id: 'bold' | 'balanced' | 'safe'; chosenOn: ISODate; switched: number; revealed?: boolean } };
   atr: { pct: number; runsLeft: number; cfdLeft: number; periodEnds: ISODate };
   finance: Finance;
   pit: { skill: number; consistency: number; fatigue: number; training: 'speed' | 'consistency' | 'rest'; best: number; history: number[] };
@@ -130,7 +130,11 @@ export interface Team {
   history: { year: number; pos: number; points: number; wins: number; podiums: number; poles: number; drivers: DriverId[] }[];
   titles: { constructors: number; drivers: number };
   aiProfile: { risk: number; spend: number; patience: number; devFocusNext: number; youth: number };
-  teamOrders: 'none' | 'situational' | 'firstDriver';
+  teamOrders: 'none' | 'situational' | 'firstDriver'; houseRules?: HouseRules;
+  /** I3 confianza del muro en el jefe (0-100) y últimas desautorizaciones */
+  wall: { authority: number; overrides: { date: ISODate; round: number; right: boolean | null }[] };
+  /** M7 excepciones al toque de queda usadas en el período */
+  curfew: { used: number; allowed: number };
   /** datos fuera de temporada */
   bankruptRisk: number;
 }
@@ -160,6 +164,9 @@ export interface WeekendState {
   rubber: number; objective: { key: string; target: number }; parcFerme: boolean; scrutineering: { key: string; car: 0 | 1 }[];
   strategies: [StrategyPlan[] | null, StrategyPlan[] | null]; chosen: [StrategyPlan | null, StrategyPlan | null];
   practiceGain: { setup: [number, number]; tyres: [number, number]; aero: number };
+  /** M8 huecos del fin de semana del jefe */ slots?: { id: Id; activity: string; target?: string; done: boolean; outcomeKey?: string }[];
+  heatHazard?: boolean; rainHazard?: boolean; provisional?: { docs: { no: number; time: string; key: string; vars: Record<string, string | number> }[]; final: boolean };
+  /** I5 documentos de novedades del viernes */ updates?: { team: TeamId; part: PartType; reasonKey: string }[];
   rookieFP1?: DriverId; paddockEvents: Id[]; liveSave?: unknown; lastResult?: SessionKey;
 }
 
@@ -215,14 +222,42 @@ export interface Storyline { id: Id; key: string; stage: string; startedOn: ISOD
 
 export interface TeamClimate { factoryMorale: number; pressure: number; unity: number; leaks: number }
 
+/** I1 cuaderno del jefe: toda decisión de peso vuelve semanas después con previsto, real y causa */
+export interface DecisionRecord {
+  id: Id; date: ISODate; kind: 'signing' | 'release' | 'part' | 'focus' | 'concept' | 'vote' | 'promise' | 'override' | 'strategy' | 'sponsor' | 'facility' | 'pu' | 'press' | 'story' | 'other';
+  summaryKey: string; vars: Record<string, string | number>; alternatives: string[];
+  expected: { metric: string; value: number; lo?: number; hi?: number }; reviewOn: ISODate;
+  actual?: number; verdict?: 'better' | 'asExpected' | 'worse' | 'unknown'; causeKey?: string; reviewed?: boolean;
+}
+/** I9 libro de compromisos: condición medible, plazo y avance visibles para las dos partes */
+export interface Commitment {
+  id: Id; to: { kind: 'driver' | 'staff' | 'board' | 'sponsor' | 'press' | 'team'; id: string }; madeOn: ISODate; textKey: string; vars: Record<string, string | number>;
+  metric: string; target: number; progress: number; due: ISODate; status: 'open' | 'kept' | 'broken' | 'renegotiated' | 'void'; warned?: boolean;
+}
+/** M12 documental del año */
+export interface Moment { date: ISODate; weight: number; key: string; vars: Record<string, string | number>; round?: number }
+/** I6 horizonte: lo que madura pronto */
+export interface HorizonItem { when: 'week' | 'races' | 'year'; date?: ISODate; round?: number; key: string; vars: Record<string, string | number>; link?: { screen: string; id?: string }; weight: number }
+/** M4 cuenta de aciertos de las probabilidades que mostramos */
+export interface OddsLedger { buckets: { p: number; shown: number; hit: number }[] }
+/** M1 las ocho voces fijas de la fábrica (ficticias) */
+export interface FactoryVoice { id: Id; role: 'cabinet' | 'pressChief' | 'chiefMechanic' | 'truckDriver' | 'composites' | 'telemetry' | 'cook' | 'tunnel'; name: string; gender: 'm' | 'f'; quirkKey: string; bond: number; memory: { date: ISODate; key: string }[]; gone?: ISODate }
+/** M3 reglas internas entre compañeros, firmadas en pretemporada */
+export interface HouseRules { signedOn: ISODate; pitPriority: 'ahead' | 'first' | 'alternate'; swapBackAfterBadStop: boolean; racing: 'free' | 'noContact' | 'holdAfterStops'; newParts: 'ahead' | 'first' | 'alternate'; broken: { date: ISODate; rule: string; by: string }[] }
+
 /** Explicación de un resultado o de un cambio: se muestra al jugador */
-export interface Explanation { key: string; weight: number; vars?: Record<string, string | number> }
+export interface Explanation { key: string; weight: number; vars?: Record<string, string | number>;
+  /** efecto en segundos de carrera o en puestos */ seconds?: number; places?: number; /** pantalla donde se arregla */ link?: { screen: string; id?: string } }
 
 export interface ScheduledEvent { date: ISODate; type: string; data?: Record<string, unknown>; id: Id }
 
+export type DelegateArea = 'setup' | 'strategy' | 'parts' | 'pu' | 'sponsors' | 'press' | 'scouting' | 'pitTraining' | 'manufacture' | 'staff';
+export interface DelegateRule { mode: 'yo' | 'consultame' | 'resolve'; maxM?: number; notIf?: ('armonia' | 'legalidad' | 'tope')[] }
+
 export interface GameSettings {
   difficulty: 'accesible' | 'realista' | 'exigente' | 'leyenda'; autosave: boolean; rookieHelp: boolean;
-  delegate: { setup: boolean; strategy: boolean; parts: boolean; pu: boolean; sponsors: boolean; press: boolean; scouting: boolean; pitTraining: boolean };
+  /** I4: delegar con condiciones */
+  delegate: Record<DelegateArea, DelegateRule>;
   stopOn: Record<InboxKind, boolean>;
 }
 
@@ -235,6 +270,7 @@ export interface GameState {
   archive: { year: number; drivers: StandingRow[]; teams: StandingRow[]; rounds: { circuit: CircuitId; gpName: string; winner: DriverId; pole: DriverId; fastest: DriverId; podium: DriverId[]; sprintWinner?: DriverId }[]; awards: Record<string, string> }[];
   market: { negotiations: Negotiation[]; rumors: Rumor[]; scouting: ScoutAssignment[]; reports: ScoutReport[]; transferLog: { date: ISODate; who: string; from?: TeamId; to?: TeamId; kind: string; salaryM?: number }[] };
   agenda: Agenda; storylines: Storyline[]; climate: TeamClimate; debriefs: Record<string, Explanation[]>;
+  decisions: DecisionRecord[]; commitments: Commitment[]; moments: Moment[]; odds: OddsLedger; voices: FactoryVoice[];
   juniors: JuniorSeason; inbox: InboxItem[]; news: NewsItem[]; press: PressConference | null; politics: Politics;
   scenario?: Scenario; achievements: Achievement[]; events: ScheduledEvent[]; flags: Record<string, number | string | boolean>;
   records: Record<string, { value: number; holder: string; date: ISODate }>;

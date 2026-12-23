@@ -31,7 +31,15 @@ export interface CoreApi {
   setRookieFP1(s: GameState, driver: DriverId | null, car: 0 | 1): ActionResult;
   changePuElement(s: GameState, car: 0 | 1, element: string, poolIndex: number | 'new'): ActionResult;
   finishWeekend(s: GameState): void;
+  /** hasta 3 causas en segundos o puestos, con enlace a donde se arregla */
   explainRound(s: GameState, round: number): Explanation[];
+  /** I6 */ horizon(s: GameState): import('./game').HorizonItem[];
+  /** I10 simulacro de muro: 12 vueltas con SC garantizado */
+  buildDrill(s: GameState, geom: import('./session').TrackGeom): SessionConfig;
+  /** M5 autopsia: rehace la carrera desde una vuelta con otras semillas (para un Worker) */
+  autopsy(s: GameState, round: number, car: 0 | 1, change: { pitLap: number; set: string }, geom: import('./session').TrackGeom): { pos: [number, number]; likely: number; samples: number[] };
+  weekendSlots(s: GameState): { activity: string; hint: string; targets?: { id: string; label: string }[] }[];
+  useWeekendSlot(s: GameState, activity: string, target?: string): ActionResult;
   acceptJob(s: GameState, team: TeamId): ActionResult;
   resign(s: GameState): ActionResult;
   updateSettings(s: GameState, p: Partial<GameSettings>): void;
@@ -54,6 +62,10 @@ export interface TechApi {
   setNextCarFocus(s: GameState, pct: number): ActionResult;
   upgradeFacility(s: GameState, key: FacilityKey): ActionResult;
   facilityInfo(s: GameState, key: FacilityKey): { level: number; next?: { costM: number; days: number; inCap: boolean; effectKeys: string[] }; upkeepM: number; effect: string };
+  /** I5 auditoría de la parrilla */
+  gridAudit(s: GameState): { team: TeamId; partsIntroduced: number; atrPct: number; spendEstM: [number, number]; capLimitM: number; penalties: number; lastUpdates: { round: number; part: PartType; reasonKey: string }[] }[];
+  /** I7 */ conceptOptions(s: GameState): { id: 'bold' | 'balanced' | 'safe'; titleKey: string; upside: number; risk: number; costM: number; weeks: number; noteKeys: string[] }[];
+  chooseConcept(s: GameState, id: 'bold' | 'balanced' | 'safe'): ActionResult;
   puOptions(s: GameState): { pu: PuId; costM: number; available: boolean; reason?: string; forYear: number }[];
   signPu(s: GameState, pu: PuId, years: number): ActionResult;
   startOwnPuProgram(s: GameState): ActionResult;
@@ -76,6 +88,8 @@ export interface PeopleApi {
   releaseAcademy(s: GameState, id: DriverId): ActionResult;
   placeJunior(s: GameState, id: DriverId, series: 'F2' | 'F3', team: string): ActionResult;
   assignScout(s: GameState, scout: StaffId, target: { type: 'series' | 'region' | 'driver'; id: string }): ActionResult;
+  /** M2 */ seatBoard(s: GameState, year: number): { team: TeamId; seat: 0 | 1; status: 'confirmed' | 'option' | 'rumor' | 'vacant'; driver?: DriverId; until?: number; rumors: { driver: DriverId; credibility: number; sourceKey: string }[] }[];
+  /** M3 */ setHouseRules(s: GameState, r: Pick<import('./game').HouseRules, 'pitPriority' | 'swapBackAfterBadStop' | 'racing' | 'newParts'>): ActionResult;
   setPitTraining(s: GameState, t: Team['pit']['training']): ActionResult;
 }
 
@@ -107,6 +121,8 @@ export interface WorldApi {
   propose(s: GameState, key: string): ActionResult;
   protest(s: GameState, team: TeamId, part: PartType): ActionResult;
   startIntel(s: GameState, op: { type: IntelOp['type']; target: TeamId }): ActionResult;
+  commitments(s: GameState): import('./game').Commitment[];
+  renegotiate(s: GameState, commitmentId: Id): ActionResult;
   achievementsList(s: GameState): { id: string; title: string; desc: string; done: boolean; date?: string }[];
 }
 

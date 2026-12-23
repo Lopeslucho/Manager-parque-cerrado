@@ -73,7 +73,9 @@ export interface SessionEntry {
 }
 
 export interface StrategyStint { set: string; kind: TyreSet; compound?: Compound; endLap: number; pace: PaceMode }
-export interface StrategyPlan { id: string; label: string; stints: StrategyStint[]; expectedTime?: number; risk?: number }
+/** I2 plan del domingo: «si pasa… hacemos…». En vivo sólo preselecciona la respuesta; nunca se ejecuta sola */
+export interface PlanTrigger { when: 'sc' | 'vsc' | 'rain' | 'rivalPits' | 'mateFaster' | 'tyreCliff'; fromLap: number; toLap: number; optionId: string }
+export interface StrategyPlan { id: string; label: string; stints: StrategyStint[]; expectedTime?: number; risk?: number; triggers?: PlanTrigger[] }
 
 export interface WeatherPoint { t: number; rain: number; cloud: number; air: number; track: number; wind: number; windDir: number; humidity: number } // rain mm/h, cloud 0-1
 export interface WeatherForecast { issuedAt: number; points: (WeatherPoint & { rainProb: number; rainLo: number; rainHi: number })[] }
@@ -91,6 +93,11 @@ export interface SessionConfig {
   rules: SessionRules;
   difficulty: number;         // 0-1: calidad de decisiones de la IA rival (1 = exigente)
   playerTeamId?: TeamId;
+  /** I10 simulacro de muro: carrera corta con guion mínimo */
+  drill?: { forceScLap?: number; startLap?: number };
+  /** I3: ancho de los rangos y demora de los consejos del muro, 0 normal – 1 muy degradado */
+  wallDistrust?: number;
+  heatHazard?: boolean;
   assistPlayer?: boolean;     // el ingeniero toma decisiones por el jugador si no responde
 }
 
@@ -125,6 +132,9 @@ export type SessionCommand =
   | { type: 'plan'; car: number; plan: StrategyPlan }
   | { type: 'autoStrategy'; car: number; on: boolean }
   | { type: 'retire'; car: number }
+  | { type: 'oppose'; car: number; rival: number }          // M11: hacé lo contrario que ese rival
+  | { type: 'dummyCall'; car: number }                      // M11: amague por radio, uno por carrera
+  | { type: 'podiumGuest'; staffId: string }                // M10
   // prácticas y clasificación
   | { type: 'run'; car: number; program: RunProgram; set: string; laps: number; fuelKg?: number; setup?: Partial<CarSetup>; push?: boolean }
   | { type: 'boxNow'; car: number }
@@ -198,7 +208,7 @@ export interface SimEvent {
   weight: number;
   data?: Record<string, number | string | boolean | SetupFeedback[]>;
   /** decisión que se le pide al jugador; si vence, decide el ingeniero */
-  decision?: { id: string; textKey: string; options: { id: string; labelKey: string; command?: SessionCommand; vars?: Record<string, string | number> }[]; expiresAt: number; recommended?: string };
+  decision?: { id: string; textKey: string; options: { id: string; labelKey: string; command?: SessionCommand; vars?: Record<string, string | number>; expectedPos?: [number, number]; risk?: number }[]; expiresAt: number; recommended?: string; confidence?: number; planned?: string };
 }
 
 // ───────────── Resultado ─────────────
@@ -211,6 +221,8 @@ export interface SessionCarResult {
   wear: { ice: number; tc: number; es: number; ce: number; mguk: number; exh: number; gearbox: number }; // sumado en la sesión
   damageCost: number; partsBroken: string[]; tyreSets: TyreSetState[];
   setupKnowledge: SetupKnowledge; setupFit: number; // 0-1
+  /** M6 desgaste de la plancha 0-1 (>1 = ilegal) y combustible remanente en kg */ plank?: number; fuelLeft?: number;
+  /** segundos ganados/perdidos por causa, para el informe */ causes?: Record<string, number>;
   /** nota 1-10 */
   rating: number;
   practice?: { setup: number; tyres: number; aero: number; racePaceEst?: number; qualiEst?: number };
@@ -238,6 +250,8 @@ export interface SessionSim {
   strategies(car: number): StrategyPlan[];
   /** predicción para la interfaz: ventana de parada, undercut, vueltas hasta caída de goma */
   insight(car: number): { pitWindow: [number, number] | null; undercut: { target: number; gain: number } | null; rejoinPos: number; rejoinGapAhead: number; rejoinGapBehind: number; tyreCliffLap: number; expectedFinish: number };
+  /** ¿Y si…? Calcula con otras semillas y el pronóstico: nunca con el clima ni los incidentes reales */
+  whatIf(car: number, q: { type: 'pitNow'; set: string } | { type: 'letPass' } | { type: 'pace'; mode: PaceMode } | { type: 'pitOnLap'; lap: number; set: string }): { pos: [number, number]; likely: number; risk: number; noteKey?: string };
   /** corre hasta el final sin dibujar (los autos del jugador quedan en manos del ingeniero) */
   runToEnd(): void;
   result(): SessionResult;

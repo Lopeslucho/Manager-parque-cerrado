@@ -255,7 +255,7 @@
    "year": 2030,
    "costCapM": 242,
    "minMassKg": 748,
-   "mgukKW": 150,
+   "mgukKW": 100,
    "iceKW": 600,
    "harvestMJ": 4,
    "atrTable": [
@@ -311,14 +311,15 @@
    },
    "extra": {
     "raceKm": 290,
-    "mgukOvertakeKW": 150,
-    "mgukHarvestKW": 150,
+    "mgukOvertakeKW": 200,
+    "mgukHarvestKW": 200,
     "esMJ": 2,
-    "engine": "V8",
+    "engine": "V8 2.1 turbo",
+    "puMinKg": 150,
     "costCapEstimated": true,
     "projected": true,
     "sprintAllowanceM": 1.2,
-    "note": "Marco V8 aprobado para 2030; los números de potencia, masa y energía son proyección del juego."
+    "note": "Marco aprobado en diciembre de 2026: V8 2.1 turbo, motor de 150 kg como mínimo, unos 100 kW eléctricos más 100 kW del modo adelantamiento. Potencia térmica, masa del auto y energía son proyección del juego."
    }
   }
  },
@@ -770,8 +771,8 @@
    "mandatoryCompounds": 2,
    "minStops": 0,
    "minMassKg": 748,
-   "fuelMaxKg": 105,
-   "mgukMaxKW": 150,
+   "fuelMaxKg": 95,
+   "mgukMaxKW": 100,
    "iceKW": 600,
    "esUsableMJ": 2,
    "harvestPerLapMJ": 4,
@@ -796,8 +797,8 @@
     "mgukTorqueNm": 500,
     "startMgukFromKmh": 50,
     "raceKm": 290,
-    "overtakeKW": 150,
-    "harvestKW": 150,
+    "overtakeKW": 200,
+    "harvestKW": 200,
     "projected": true
    }
   }
@@ -1090,8 +1091,7 @@
    "banRaces": 1
   },
   "licencePointsStart2026": {
-   "source": "https://www.formula1.com/en/latest/article/f1-driver-penalty-points",
-   "estimated": true,
+   "source": "https://www.formula1.com/en/latest/article/every-drivers-penalty-points-and-bottas-grid-penalty-status-ahead-of-the.45RBCfWvh1TfPhGmWXp7fw",
    "points": {
     "oliver-bearman": 10,
     "liam-lawson": 6,
@@ -1119,7 +1119,7 @@
    "licence": "Superlicencia de práctica libre"
   },
   "superLicence": {
-   "source": "https://www.fia.com/regulation/category/123",
+   "source": "https://www.the-race.com/formula-1/f1-indycar-superlicence-points-change-2026-fia/",
    "pointsNeeded": 40,
    "windowYears": 3,
    "minAge": 18,
@@ -1377,6 +1377,15 @@
     "Diez sprints"
    ]
   },
+  "changes2030": {
+   "source": "https://www.formula1.com/en/latest/article/v8-power-unit-framework-approved-by-fia-for-2030.5sLuRsAlpez9ili2KgTaQo",
+   "changes": [
+    "V8 de 2,1 litros turbo con combustible sostenible",
+    "Masa mínima del motor: 150 kg",
+    "Unos 100 kW eléctricos, más 100 kW con el modo adelantamiento",
+    "Entra General Motors como motorista"
+   ]
+  },
   "changes2028": {
    "source": "https://www.fia.com/system/files/documents/fia_2027_f1_regulations_-_section_c_technical_-_iss_05_-_2026-12-10.pdf",
    "changes": [
@@ -1454,7 +1463,6 @@
   "puCostCap": {
    "source": "https://www.fia.com/system/files/documents/fia_2027_f1_regulations_-_section_e_financial_-_pu_manufacturers_-_iss_01_-_2026-12-10.pdf",
    "capM": {
-    "2023": 95,
     "2025": 148.5,
     "2026": 190
    },
@@ -1526,7 +1534,7 @@
    }
   },
   "antiDilution": {
-   "source": "https://www.the-race.com/formula-1/cadillac-f1-2026-entry-anti-dilution-fee/",
+   "source": "https://www.autosport.com/f1/news/the-cadillac-calculus-f1-has-made-that-weighs-up-450m-today-vs-billions-tomorrow/10795676/",
    "feeM": 450,
    "estimated": true
   },

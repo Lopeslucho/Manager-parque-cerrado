@@ -5,7 +5,7 @@
 import type { CarRatings, PuRatings, RawCircuit } from '../types/data';
 import type { SessionRules } from '../types/session';
 import { NEUTRAL_SETUP, type SetupEffect } from './internal';
-import { G, REF_CAR, REF_PU, carPhys, claAt, kLimit, muAt, type CarPhys } from './physics';
+import { BASE, G, REF_CAR, REF_PU, carPhys, claAt, kLimit, muAt, type CarPhys } from './physics';
 import { smoothPeriodic, type TrackTables } from './track';
 
 /** niveles de agarre de las tablas */
@@ -76,7 +76,7 @@ export const energyRules = (r: SessionRules): EnergyRules => ({
   superclipW: Number(r.extra?.superclipKW ?? 250) * 1000, partW: 110e3,
 });
 
-export interface LapOut { time: number; vmax: number; vmin: number; deployed: number; harvested: number; v?: Float64Array; ers?: Float64Array; fullShare: number }
+export interface LapOut { time: number; vmax: number; vmin: number; deployed: number; harvested: number; v?: Float64Array; ers?: Float64Array; fullShare: number; iceJ: number }
 
 /** histéresis entre zona de despliegue y de recuperación a fondo */
 export const CLIP_BAND = 0.62;
@@ -87,10 +87,10 @@ export const CLIP_BAND = 0.62;
  */
 export function forwardLap(t: TrackTables, p: CarPhys, tab: SpeedTable, g: number, fuel: number, theta: number, er: EnergyRules, keep = false, vOut?: Float64Array): LapOut {
   const n = t.n; const m = p.m0 + fuel; const W0 = 800 * G;
-  let v = 45; let time = 0; let dep = 0; let har = 0; let vmax = 0; let vmin = 999; let full = 0;
+  let v = 45; let time = 0; let dep = 0; let har = 0; let vmax = 0; let vmin = 999; let full = 0; let ice = 0;
   const V = keep ? (vOut ?? new Float64Array(n)) : undefined; const E = keep ? new Float64Array(n) : undefined;
   for (let lap = 0; lap < 2; lap++) {
-    time = 0; dep = 0; har = 0; vmax = 0; vmin = 999; full = 0;
+    time = 0; dep = 0; har = 0; vmax = 0; vmin = 999; full = 0; ice = 0;
     for (let i = 0; i < n; i++) {
       const j = i + 1 === n ? 0 : i + 1; const h = t.ds * t.stretch[i]!; const v2 = v * v;
       const lim = tableAt(tab, n, j, g, fuel);
@@ -106,19 +106,19 @@ export function forwardLap(t: TrackTables, p: CarPhys, tab: SpeedTable, g: numbe
       const aPow = (p.pIce + (k > 0 ? k : k)) / (m * v);
       let a = (aPow < tr ? aPow : tr) - drag; const isTr = aPow > tr;
       let nv2 = v2 + 2 * a * h; let nv = nv2 > 1 ? Math.sqrt(nv2) : 1;
-      let kUse = isTr && k > 0 ? Math.max(0, tr * m * v - p.pIce) : k;
+      let iUse = p.pIce; let kUse = isTr && k > 0 ? Math.max(0, tr * m * v - p.pIce) : k;
       if (nv > lim) {
         a = (lim * lim - v2) / (2 * h); nv = lim; const need = (a + drag) * m * v; // W a la rueda
-        if (need < 0) kUse = Math.max(-350e3, need * 0.85); else kUse = -Math.min(er.partW, Math.max(0, p.pIce - need) * 0.5);
+        iUse = Math.max(p.pIce * 0.06, Math.min(p.pIce, need * 1.04)); if (need < 0) kUse = Math.max(-350e3, need * 0.85); else { kUse = -Math.min(er.partW, Math.max(0, p.pIce - need) * 0.5); iUse = Math.min(p.pIce, iUse - kUse); }
       } else full += h / v;
       const dt = (2 * h) / (v + nv);
       if (kUse > 0) dep += (kUse * dt) / p.kEff; else har += -kUse * dt * p.hEff;
-      time += dt; if (nv > vmax) vmax = nv; if (nv < vmin) vmin = nv;
+      time += dt; ice += iUse * dt; if (nv > vmax) vmax = nv; if (nv < vmin) vmin = nv;
       if (V) { V[i] = v; E![i] = kUse; }
       v = nv;
     }
   }
-  return { time, vmax, vmin, deployed: dep, harvested: har, v: V, ers: E, fullShare: full / time };
+  return { time, vmax, vmin, deployed: dep, harvested: har, v: V, ers: E, fullShare: full / time, iceJ: ice };
 }
 
 /** umbral de despliegue para que lo gastado menos lo recuperado sea netJ */
@@ -155,12 +155,15 @@ export interface CircuitCal {
   /** s/vuelta por kg de combustible */
   perKg: number;
   thetas: { net: number; theta: number }[];
-  refLap: number; polePhys: CarPhys; residual: number;
+  refLap: number; /** kg por vuelta a ritmo de carrera */ fuelLap: number; polePhys: CarPhys; residual: number;
 }
 export const QUALI_FUEL = 6;
 /** parte de la batería que se gasta neta en una vuelta de clasificación (ajustado a trazas de pole 2026) */
 export const QUALI_NET = 0.48;
+/** fracción del agarre que se usa a ritmo de carrera normal (modo 3) respecto de clasificación */
 export const RACE_G = 0.93;
+/** J útiles en el cigüeñal por kg de combustible (≈ 48 % de 43 MJ) */
+export const FUEL_J = 20.6e6;
 
 /** Completa las tablas de referencia de la pista (vref, tref, prio, toBrake, laterales) y devuelve la calibración. */
 export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRules): CircuitCal {
@@ -168,7 +171,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   const tab = buildSpeedTable(t, p); const n = t.n;
   // prioridad inicial con despliegue parejo, dos rondas
   const v = new Float64Array(n);
-  let g = 1; let lapQ: LapOut = { time: 0, vmax: 0, vmin: 0, deployed: 0, harvested: 0, fullShare: 0 };
+  let g = 1; let lapQ: LapOut = { time: 0, vmax: 0, vmin: 0, deployed: 0, harvested: 0, fullShare: 0, iceJ: 0 };
   t.prio.fill(1);
   let theta = 0.5;
   for (let round = 0; round < 3; round++) {
@@ -209,7 +212,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
     c.vApex = vm; let j = im; let q = 0; while (q < n && t.vref[(j - 1 + n) % n]! > t.vref[j]! + 0.02) { j = (j - 1 + n) % n; q++; }
     c.brakeS = j * t.ds; c.brakeLen = q * t.ds; c.vEntry = t.vref[j]!;
   }
-  return { grip: g, sens, perKg: (heavy - light) / 100, thetas, refLap: race.time, polePhys: p, residual };
+  return { grip: g, sens, perKg: (heavy - light) / 100, thetas, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
 }
 
 /** Vuelta de clasificación limpia, sin tráfico ni errores. Sirve para comparar autos y puestas a punto. */

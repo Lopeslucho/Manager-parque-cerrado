@@ -121,12 +121,12 @@ export function ranking(s: GameState): { team: TeamId; overall: number; paceGapS
     const real = teamPace(s, team, { race: true }), pace = real + (team === s.playerTeam ? 0 : r.normal(0, e * 0.028));
     return { team, est, pace };
   });
-  const best = Math.max(...rows.map(x => x.pace)), n = rows.length;
+  const best = Math.max(...rows.map(x => x.pace));
   const pos = {} as Record<string, Record<TeamId, number>>;
   for (const a of PACE_AREAS) { const o = [...rows].sort((x, y) => y.est[a] - x.est[a]); pos[a] = Object.fromEntries(o.map((x, i) => [x.team, i + 1])); }
   return rows.sort((a, b) => b.pace - a.pace).map(x => ({
     team: x.team, paceGapS: Math.round((best - x.pace) * 100) / 100,
-    overall: Math.round(clamp(100 - (best - x.pace) * 9 - (n ? 0 : 0), 0, 100)),
+    overall: Math.round(clamp(100 - (best - x.pace) * 9, 0, 100)),
     areas: Object.fromEntries(PACE_AREAS.map(a => [a, pos[a]![x.team]!])),
   }));
 }

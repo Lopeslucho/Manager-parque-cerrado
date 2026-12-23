@@ -88,7 +88,7 @@ export class Control implements RaceControl {
       for (const h of st.hazards) {
         const c = h.car >= 0 ? this.ctx.cars[h.car] : undefined;
         if (h.stopped && c && !c.retired && c.v > 9 && t > h.t0 + 3) { h.stopped = false; h.clearAt = Math.min(h.clearAt, t + 2.5); if (h.need !== 'none' && t < h.needAt) h.need = 'none'; }
-        if (h.need !== 'none' && t >= h.needAt && this.ctx.isRace) { const n = h.need; h.need = 'none'; this.neutralise(n, h); }
+        if (h.need !== 'none' && t >= h.needAt) { const n = h.need; h.need = 'none'; this.neutralise(n, h); }
         if (!h.told && t > h.t0 + 1.2) { h.told = true; this.ctx.emit('yellow', { car: h.car, weight: this.ctx.isRace ? 2 : 3, data: { sector: this.ctx.track.sectorOf(h.s) + 1, double: h.level === 2, cause: h.cause } }); }
       }
       const gone = st.hazards.filter((h) => t >= h.clearAt);
@@ -140,7 +140,7 @@ export class Control implements RaceControl {
       const cir = this.ctx.cfg.circuit;
       if (!race) {
         // clasificación y prácticas: un auto parado casi siempre es roja, salvo que quede en una abertura
-        if (stuck && r.chance(i.kind === 'mechanical' ? 0.5 : 0.72 + 0.25 * i.severity)) { h.needAt = t + r.range(6, 22); this.startRed(i.kind, h.needAt, r.range(4, 7) * 60 * (1 + 0.9 * i.severity)); h.clearAt = Math.max(h.clearAt, st.red!.resumeAt); }
+        if (stuck && r.chance(i.kind === 'mechanical' ? 0.5 : 0.72 + 0.25 * i.severity)) { h.need = 'red'; h.needAt = t + r.range(6, 22); h.clearAt = h.needAt + 600; }
       } else if (r.chance(neutralProb(cir.scProb, w, EXPECTED_WEIGHT.sc))) {
         const redP = clamp((cir.redFlagProb / Math.max(0.08, cir.scProb)) * (i.kind === 'crash' ? 0.35 + 1.5 * i.severity : 0.15) * (first ? 1.5 : 1), 0, 0.85);
         h.need = r.chance(redP) ? 'red' : 'sc'; h.needAt = t + (h.need === 'red' ? r.range(14, 45) : r.range(7, 24)); h.clearAt = t + clamp(210 * Math.exp(r.normal(0, 0.4)) * (0.8 + 0.7 * i.severity), 110, 660);
@@ -154,6 +154,7 @@ export class Control implements RaceControl {
   private neutralise(n: Need, h: Hazard): void {
     const st = this.st;
     if (st.red) { st.red.resumeAt = Math.max(st.red.resumeAt, h.clearAt); return; }
+    if (!this.ctx.isRace) { this.startRed(h.cause, this.t, this.r().range(4, 7) * 60 * (1 + 0.9 * h.sev), h.car); h.clearAt = st.red!.resumeAt; return; }
     if (n === 'red') { h.clearAt = this.t + 60; this.startRed(h.cause, this.t, clamp(20 * Math.exp(this.r().normal(0, 0.35)), 11, 48) * 60 * (0.8 + 0.4 * h.sev), h.car); return; }
     if (st.sc) { // ya hay SC: se alarga
       if (st.sc.phase === 'in' || st.sc.phase === 'out') { h.need = n; h.needAt = this.t + 8; } else st.sc.clearAt = Math.max(st.sc.clearAt, h.clearAt);

@@ -1,0 +1,1966 @@
+[
+ {
+  "id": "quorvane-systems",
+  "name": "Quorvane Systems",
+  "sector": "software",
+  "nat": "US",
+  "tier": "title",
+  "valueM": [
+   55,
+   95
+  ],
+  "minReputation": 80,
+  "prestige": 88,
+  "prefers": [
+   "podiums",
+   "constructorsPos",
+   "media"
+  ],
+  "style": [
+   "premium",
+   "tecnologico"
+  ],
+  "region": "norteamerica",
+  "risk": 0.05,
+  "colors": [
+   "#0B1F4B",
+   "#35C2FF"
+  ]
+ },
+ {
+  "id": "halcyra",
+  "name": "Halcyra",
+  "sector": "inteligencia-artificial",
+  "nat": "US",
+  "tier": "title",
+  "valueM": [
+   50,
+   90
+  ],
+  "minReputation": 74,
+  "prestige": 80,
+  "prefers": [
+   "wins",
+   "media"
+  ],
+  "style": [
+   "tecnologico",
+   "audaz"
+  ],
+  "region": "norteamerica",
+  "risk": 0.2,
+  "colors": [
+   "#14002B",
+   "#B388FF"
+  ]
+ },
+ {
+  "id": "almunar-energy",
+  "name": "Almunar Energy",
+  "sector": "energia",
+  "nat": "AE",
+  "tier": "title",
+  "valueM": [
+   60,
+   100
+  ],
+  "minReputation": 78,
+  "prestige": 85,
+  "prefers": [
+   "podiums",
+   "wins",
+   "media"
+  ],
+  "style": [
+   "premium",
+   "tradicional"
+  ],
+  "region": "medio-oriente",
+  "risk": 0.04,
+  "colors": [
+   "#003B2F",
+   "#E0B15A"
+  ]
+ },
+ {
+  "id": "vantrell-bank",
+  "name": "Vantrell Bank",
+  "sector": "banca",
+  "nat": "GB",
+  "tier": "title",
+  "valueM": [
+   40,
+   72
+  ],
+  "minReputation": 72,
+  "prestige": 86,
+  "prefers": [
+   "constructorsPos",
+   "noDnf"
+  ],
+  "style": [
+   "premium",
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.05,
+  "colors": [
+   "#10243E",
+   "#C9A66B"
+  ]
+ },
+ {
+  "id": "kordovia-airways",
+  "name": "Kordovia Airways",
+  "sector": "aerolinea",
+  "nat": "QA",
+  "tier": "title",
+  "valueM": [
+   45,
+   80
+  ],
+  "minReputation": 70,
+  "prestige": 84,
+  "prefers": [
+   "podiums",
+   "media"
+  ],
+  "style": [
+   "premium"
+  ],
+  "region": "medio-oriente",
+  "risk": 0.08,
+  "colors": [
+   "#5A0F2E",
+   "#E8D9C5"
+  ]
+ },
+ {
+  "id": "telvanta",
+  "name": "Telvanta",
+  "sector": "telecomunicaciones",
+  "nat": "MX",
+  "tier": "title",
+  "valueM": [
+   35,
+   65
+  ],
+  "minReputation": 58,
+  "prestige": 68,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "masivo",
+   "juvenil"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.1,
+  "colors": [
+   "#0047CC",
+   "#FF5A1F"
+  ]
+ },
+ {
+  "id": "zolvenda",
+  "name": "Zolvenda",
+  "sector": "pagos-digitales",
+  "nat": "BR",
+  "tier": "title",
+  "valueM": [
+   32,
+   60
+  ],
+  "minReputation": 52,
+  "prestige": 64,
+  "prefers": [
+   "media",
+   "qTop10"
+  ],
+  "style": [
+   "juvenil",
+   "tecnologico"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.2,
+  "colors": [
+   "#00A86B",
+   "#111111"
+  ]
+ },
+ {
+  "id": "nodaxis",
+  "name": "Nodaxis",
+  "sector": "criptoactivos",
+  "nat": "SG",
+  "tier": "title",
+  "valueM": [
+   40,
+   85
+  ],
+  "minReputation": 48,
+  "prestige": 50,
+  "prefers": [
+   "media",
+   "wins"
+  ],
+  "style": [
+   "audaz",
+   "tecnologico"
+  ],
+  "region": "asia",
+  "risk": 0.42,
+  "colors": [
+   "#0A0A0A",
+   "#F2E400"
+  ]
+ },
+ {
+  "id": "sundrift",
+  "name": "Sundrift",
+  "sector": "bebida-energizante",
+  "nat": "TH",
+  "tier": "title",
+  "valueM": [
+   38,
+   70
+  ],
+  "minReputation": 55,
+  "prestige": 66,
+  "prefers": [
+   "wins",
+   "beatTeam",
+   "media"
+  ],
+  "style": [
+   "juvenil",
+   "audaz"
+  ],
+  "region": "asia",
+  "risk": 0.12,
+  "colors": [
+   "#FF3D00",
+   "#FFD600"
+  ]
+ },
+ {
+  "id": "hexalane",
+  "name": "Hexalane",
+  "sector": "semiconductores",
+  "nat": "TW",
+  "tier": "title",
+  "valueM": [
+   50,
+   86
+  ],
+  "minReputation": 76,
+  "prestige": 84,
+  "prefers": [
+   "constructorsPos",
+   "podiums"
+  ],
+  "style": [
+   "tecnologico",
+   "premium"
+  ],
+  "region": "asia",
+  "risk": 0.05,
+  "colors": [
+   "#005C99",
+   "#C7F0FF"
+  ]
+ },
+ {
+  "id": "maruvell",
+  "name": "Maruvell",
+  "sector": "electronica",
+  "nat": "KR",
+  "tier": "title",
+  "valueM": [
+   45,
+   80
+  ],
+  "minReputation": 68,
+  "prestige": 80,
+  "prefers": [
+   "media",
+   "podiums"
+  ],
+  "style": [
+   "masivo",
+   "tecnologico"
+  ],
+  "region": "asia",
+  "risk": 0.06,
+  "colors": [
+   "#1B1B1F",
+   "#FF4F87"
+  ]
+ },
+ {
+  "id": "ostravik",
+  "name": "Ostravik",
+  "sector": "seguros",
+  "nat": "DE",
+  "tier": "title",
+  "valueM": [
+   34,
+   58
+  ],
+  "minReputation": 60,
+  "prestige": 74,
+  "prefers": [
+   "noDnf",
+   "constructorsPos"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.04,
+  "colors": [
+   "#003A70",
+   "#F4F4F4"
+  ]
+ },
+ {
+  "id": "caldrexa",
+  "name": "Caldrexa",
+  "sector": "quimica",
+  "nat": "DE",
+  "tier": "title",
+  "valueM": [
+   32,
+   55
+  ],
+  "minReputation": 56,
+  "prestige": 66,
+  "prefers": [
+   "constructorsPos",
+   "pointsInRace"
+  ],
+  "style": [
+   "tradicional",
+   "sustentable"
+  ],
+  "region": "europa",
+  "risk": 0.06,
+  "colors": [
+   "#00695C",
+   "#FFB300"
+  ]
+ },
+ {
+  "id": "brasuno",
+  "name": "Brasuno",
+  "sector": "energia",
+  "nat": "BR",
+  "tier": "title",
+  "valueM": [
+   34,
+   62
+  ],
+  "minReputation": 54,
+  "prestige": 66,
+  "prefers": [
+   "media",
+   "constructorsPos"
+  ],
+  "style": [
+   "masivo",
+   "tradicional"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.1,
+  "colors": [
+   "#006437",
+   "#FFCB05"
+  ]
+ },
+ {
+  "id": "dromeda-cloud",
+  "name": "Dromeda Cloud",
+  "sector": "nube",
+  "nat": "IE",
+  "tier": "major",
+  "valueM": [
+   12,
+   26
+  ],
+  "minReputation": 62,
+  "prestige": 74,
+  "prefers": [
+   "qTop10",
+   "constructorsPos"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "global",
+  "risk": 0.08,
+  "colors": [
+   "#3A0CA3",
+   "#4CC9F0"
+  ]
+ },
+ {
+  "id": "tarkessa",
+  "name": "Tarkessa",
+  "sector": "relojeria",
+  "nat": "CH",
+  "tier": "major",
+  "valueM": [
+   14,
+   30
+  ],
+  "minReputation": 74,
+  "prestige": 92,
+  "prefers": [
+   "podiums",
+   "wins"
+  ],
+  "style": [
+   "premium",
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.03,
+  "colors": [
+   "#0D0D0D",
+   "#C0A062"
+  ]
+ },
+ {
+  "id": "vellorum",
+  "name": "Vellorum",
+  "sector": "moda",
+  "nat": "IT",
+  "tier": "major",
+  "valueM": [
+   10,
+   24
+  ],
+  "minReputation": 70,
+  "prestige": 88,
+  "prefers": [
+   "media",
+   "podiums"
+  ],
+  "style": [
+   "premium"
+  ],
+  "region": "europa",
+  "risk": 0.09,
+  "colors": [
+   "#2B2118",
+   "#E9E1D2"
+  ]
+ },
+ {
+  "id": "pravendo",
+  "name": "Pravendo",
+  "sector": "comercio-electronico",
+  "nat": "PL",
+  "tier": "major",
+  "valueM": [
+   9,
+   20
+  ],
+  "minReputation": 45,
+  "prestige": 56,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "masivo",
+   "juvenil"
+  ],
+  "region": "europa",
+  "risk": 0.16,
+  "colors": [
+   "#FF6B00",
+   "#1D1D1D"
+  ]
+ },
+ {
+  "id": "ryndale-capital",
+  "name": "Ryndale Capital",
+  "sector": "inversiones",
+  "nat": "US",
+  "tier": "major",
+  "valueM": [
+   12,
+   28
+  ],
+  "minReputation": 66,
+  "prestige": 80,
+  "prefers": [
+   "constructorsPos",
+   "finishAbove"
+  ],
+  "style": [
+   "premium",
+   "tradicional"
+  ],
+  "region": "norteamerica",
+  "risk": 0.1,
+  "colors": [
+   "#0F2D1F",
+   "#D9C89E"
+  ]
+ },
+ {
+  "id": "nimbora",
+  "name": "Nimbora",
+  "sector": "ciberseguridad",
+  "nat": "IL",
+  "tier": "major",
+  "valueM": [
+   10,
+   22
+  ],
+  "minReputation": 58,
+  "prestige": 70,
+  "prefers": [
+   "noDnf",
+   "constructorsPos"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "medio-oriente",
+  "risk": 0.09,
+  "colors": [
+   "#101A2B",
+   "#00FFB2"
+  ]
+ },
+ {
+  "id": "jadeport",
+  "name": "Jadeport",
+  "sector": "logistica",
+  "nat": "SG",
+  "tier": "major",
+  "valueM": [
+   11,
+   24
+  ],
+  "minReputation": 55,
+  "prestige": 68,
+  "prefers": [
+   "noDnf",
+   "pointsInRace"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "asia",
+  "risk": 0.06,
+  "colors": [
+   "#006D77",
+   "#EDF6F9"
+  ]
+ },
+ {
+  "id": "ferrovante",
+  "name": "Ferrovante",
+  "sector": "acero",
+  "nat": "IN",
+  "tier": "major",
+  "valueM": [
+   9,
+   20
+  ],
+  "minReputation": 46,
+  "prestige": 58,
+  "prefers": [
+   "constructorsPos",
+   "media"
+  ],
+  "style": [
+   "tradicional",
+   "masivo"
+  ],
+  "region": "asia",
+  "risk": 0.08,
+  "colors": [
+   "#7A1F1F",
+   "#D6D6D6"
+  ]
+ },
+ {
+  "id": "curavelle",
+  "name": "Curavelle",
+  "sector": "salud",
+  "nat": "FR",
+  "tier": "major",
+  "valueM": [
+   10,
+   22
+  ],
+  "minReputation": 60,
+  "prestige": 72,
+  "prefers": [
+   "noDnf",
+   "constructorsPos"
+  ],
+  "style": [
+   "premium",
+   "sustentable"
+  ],
+  "region": "europa",
+  "risk": 0.05,
+  "colors": [
+   "#00548B",
+   "#A8E6CF"
+  ]
+ },
+ {
+  "id": "umbrasol",
+  "name": "Umbrasol",
+  "sector": "energia-renovable",
+  "nat": "ES",
+  "tier": "major",
+  "valueM": [
+   9,
+   21
+  ],
+  "minReputation": 52,
+  "prestige": 66,
+  "prefers": [
+   "constructorsPos",
+   "pointsInRace"
+  ],
+  "style": [
+   "sustentable"
+  ],
+  "region": "europa",
+  "risk": 0.12,
+  "colors": [
+   "#F9A826",
+   "#1F3C5B"
+  ]
+ },
+ {
+  "id": "voltanza",
+  "name": "Voltanza",
+  "sector": "movilidad-electrica",
+  "nat": "IT",
+  "tier": "major",
+  "valueM": [
+   10,
+   24
+  ],
+  "minReputation": 54,
+  "prestige": 64,
+  "prefers": [
+   "qTop10",
+   "beatTeam"
+  ],
+  "style": [
+   "sustentable",
+   "juvenil"
+  ],
+  "region": "europa",
+  "risk": 0.25,
+  "colors": [
+   "#00E676",
+   "#121212"
+  ]
+ },
+ {
+  "id": "xantivo",
+  "name": "Xantivo",
+  "sector": "videojuegos",
+  "nat": "CA",
+  "tier": "major",
+  "valueM": [
+   9,
+   20
+  ],
+  "minReputation": 50,
+  "prestige": 66,
+  "prefers": [
+   "media",
+   "qTop10"
+  ],
+  "style": [
+   "juvenil",
+   "audaz"
+  ],
+  "region": "norteamerica",
+  "risk": 0.15,
+  "colors": [
+   "#6A00F4",
+   "#F20089"
+  ]
+ },
+ {
+  "id": "wexholm-hotels",
+  "name": "Wexholm Hotels",
+  "sector": "hoteleria",
+  "nat": "DK",
+  "tier": "major",
+  "valueM": [
+   8,
+   18
+  ],
+  "minReputation": 58,
+  "prestige": 74,
+  "prefers": [
+   "podiums",
+   "media"
+  ],
+  "style": [
+   "premium"
+  ],
+  "region": "europa",
+  "risk": 0.08,
+  "colors": [
+   "#233D4D",
+   "#FCCA46"
+  ]
+ },
+ {
+  "id": "trellwood",
+  "name": "Trellwood",
+  "sector": "consultoria",
+  "nat": "GB",
+  "tier": "major",
+  "valueM": [
+   9,
+   20
+  ],
+  "minReputation": 62,
+  "prestige": 76,
+  "prefers": [
+   "constructorsPos",
+   "finishAbove"
+  ],
+  "style": [
+   "premium",
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.05,
+  "colors": [
+   "#4B2E83",
+   "#EDEAF6"
+  ]
+ },
+ {
+  "id": "yerbanor",
+  "name": "Yerbanor",
+  "sector": "bebidas",
+  "nat": "AR",
+  "tier": "major",
+  "valueM": [
+   7,
+   16
+  ],
+  "minReputation": 40,
+  "prestige": 56,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "masivo",
+   "tradicional"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.12,
+  "colors": [
+   "#1E5631",
+   "#F5E6C8"
+  ]
+ },
+ {
+  "id": "kintorva",
+  "name": "Kintorva",
+  "sector": "herramientas",
+  "nat": "JP",
+  "tier": "major",
+  "valueM": [
+   8,
+   18
+  ],
+  "minReputation": 48,
+  "prestige": 66,
+  "prefers": [
+   "noDnf",
+   "pointsInRace"
+  ],
+  "style": [
+   "tradicional",
+   "tecnologico"
+  ],
+  "region": "asia",
+  "risk": 0.05,
+  "colors": [
+   "#00423A",
+   "#F4D03F"
+  ]
+ },
+ {
+  "id": "lumenquist",
+  "name": "Lumenquist",
+  "sector": "iluminacion",
+  "nat": "SE",
+  "tier": "major",
+  "valueM": [
+   8,
+   17
+  ],
+  "minReputation": 50,
+  "prestige": 68,
+  "prefers": [
+   "qTop10",
+   "constructorsPos"
+  ],
+  "style": [
+   "sustentable",
+   "premium"
+  ],
+  "region": "europa",
+  "risk": 0.06,
+  "colors": [
+   "#FFFDE7",
+   "#263238"
+  ]
+ },
+ {
+  "id": "kazentro",
+  "name": "Kazentro",
+  "sector": "robotica",
+  "nat": "JP",
+  "tier": "major",
+  "valueM": [
+   10,
+   23
+  ],
+  "minReputation": 60,
+  "prestige": 74,
+  "prefers": [
+   "constructorsPos",
+   "qTop10"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "asia",
+  "risk": 0.08,
+  "colors": [
+   "#E53935",
+   "#ECEFF1"
+  ]
+ },
+ {
+  "id": "sabkha-living",
+  "name": "Sabkha Living",
+  "sector": "inmobiliaria",
+  "nat": "AE",
+  "tier": "major",
+  "valueM": [
+   11,
+   26
+  ],
+  "minReputation": 56,
+  "prestige": 64,
+  "prefers": [
+   "media",
+   "podiums"
+  ],
+  "style": [
+   "premium",
+   "audaz"
+  ],
+  "region": "medio-oriente",
+  "risk": 0.22,
+  "colors": [
+   "#8D6E63",
+   "#FFF3E0"
+  ]
+ },
+ {
+  "id": "astrolane",
+  "name": "Astrolane",
+  "sector": "satelites",
+  "nat": "US",
+  "tier": "major",
+  "valueM": [
+   12,
+   27
+  ],
+  "minReputation": 64,
+  "prestige": 78,
+  "prefers": [
+   "media",
+   "wins"
+  ],
+  "style": [
+   "tecnologico",
+   "audaz"
+  ],
+  "region": "norteamerica",
+  "risk": 0.2,
+  "colors": [
+   "#0B0C10",
+   "#66FCF1"
+  ]
+ },
+ {
+  "id": "medialuna-foods",
+  "name": "Medialuna Foods",
+  "sector": "alimentos",
+  "nat": "AR",
+  "tier": "major",
+  "valueM": [
+   6,
+   15
+  ],
+  "minReputation": 36,
+  "prestige": 54,
+  "prefers": [
+   "media",
+   "noDnf"
+  ],
+  "style": [
+   "masivo"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.1,
+  "colors": [
+   "#B5651D",
+   "#FFF8E7"
+  ]
+ },
+ {
+  "id": "rivenport-lager-0-0",
+  "name": "Rivenport Lager 0.0",
+  "sector": "cerveza-sin-alcohol",
+  "nat": "NL",
+  "tier": "major",
+  "valueM": [
+   10,
+   24
+  ],
+  "minReputation": 56,
+  "prestige": 68,
+  "prefers": [
+   "podiums",
+   "media"
+  ],
+  "style": [
+   "masivo",
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.05,
+  "colors": [
+   "#0B6E4F",
+   "#F2F2F2"
+  ]
+ },
+ {
+  "id": "andesur",
+  "name": "Andesur",
+  "sector": "mineria",
+  "nat": "CL",
+  "tier": "minor",
+  "valueM": [
+   3,
+   8
+  ],
+  "minReputation": 34,
+  "prestige": 50,
+  "prefers": [
+   "pointsInRace",
+   "constructorsPos"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.12,
+  "colors": [
+   "#B87333",
+   "#1C1C1C"
+  ]
+ },
+ {
+  "id": "bruvaro-cafe",
+  "name": "Bruvaro Café",
+  "sector": "cafe",
+  "nat": "CO",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 30,
+  "prestige": 54,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "tradicional",
+   "sustentable"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.1,
+  "colors": [
+   "#4E342E",
+   "#FFCC80"
+  ]
+ },
+ {
+  "id": "cielonix",
+  "name": "Cielonix",
+  "sector": "software-de-viajes",
+  "nat": "ES",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 30,
+  "prestige": 44,
+  "prefers": [
+   "media"
+  ],
+  "style": [
+   "juvenil",
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.24,
+  "colors": [
+   "#29B6F6",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "dakhira-dates",
+  "name": "Dakhira Dates",
+  "sector": "alimentos",
+  "nat": "SA",
+  "tier": "minor",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 26,
+  "prestige": 46,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "medio-oriente",
+  "risk": 0.09,
+  "colors": [
+   "#5D4037",
+   "#D7CCC8"
+  ]
+ },
+ {
+  "id": "eldmark-audio",
+  "name": "Eldmark Audio",
+  "sector": "audio",
+  "nat": "DK",
+  "tier": "minor",
+  "valueM": [
+   3,
+   8
+  ],
+  "minReputation": 46,
+  "prestige": 70,
+  "prefers": [
+   "qTop10",
+   "media"
+  ],
+  "style": [
+   "premium",
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.08,
+  "colors": [
+   "#212121",
+   "#FF7043"
+  ]
+ },
+ {
+  "id": "fintorra",
+  "name": "Fintorra",
+  "sector": "finanzas-personales",
+  "nat": "PT",
+  "tier": "minor",
+  "valueM": [
+   2,
+   7
+  ],
+  "minReputation": 28,
+  "prestige": 42,
+  "prefers": [
+   "media",
+   "qTop10"
+  ],
+  "style": [
+   "juvenil",
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.3,
+  "colors": [
+   "#00C853",
+   "#1A237E"
+  ]
+ },
+ {
+  "id": "grenvik-eyewear",
+  "name": "Grenvik Eyewear",
+  "sector": "optica",
+  "nat": "SE",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 38,
+  "prestige": 64,
+  "prefers": [
+   "podiums",
+   "media"
+  ],
+  "style": [
+   "premium",
+   "juvenil"
+  ],
+  "region": "europa",
+  "risk": 0.09,
+  "colors": [
+   "#37474F",
+   "#FFD54F"
+  ]
+ },
+ {
+  "id": "hanzori",
+  "name": "Hanzori",
+  "sector": "instrumentos-musicales",
+  "nat": "JP",
+  "tier": "minor",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 30,
+  "prestige": 60,
+  "prefers": [
+   "media"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "asia",
+  "risk": 0.06,
+  "colors": [
+   "#880E4F",
+   "#F8BBD0"
+  ]
+ },
+ {
+  "id": "ikaruma-snacks",
+  "name": "Ikaruma Snacks",
+  "sector": "golosinas",
+  "nat": "JP",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 26,
+  "prestige": 48,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "masivo",
+   "juvenil"
+  ],
+  "region": "asia",
+  "risk": 0.08,
+  "colors": [
+   "#FF1744",
+   "#FFEA00"
+  ]
+ },
+ {
+  "id": "jacaranda-pay",
+  "name": "Jacarandá Pay",
+  "sector": "pagos-digitales",
+  "nat": "ZA",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 24,
+  "prestige": 44,
+  "prefers": [
+   "media"
+  ],
+  "style": [
+   "juvenil"
+  ],
+  "region": "africa",
+  "risk": 0.28,
+  "colors": [
+   "#7E57C2",
+   "#FFF176"
+  ]
+ },
+ {
+  "id": "karoo-rand",
+  "name": "Karoo Rand",
+  "sector": "inversiones",
+  "nat": "ZA",
+  "tier": "minor",
+  "valueM": [
+   3,
+   8
+  ],
+  "minReputation": 38,
+  "prestige": 52,
+  "prefers": [
+   "constructorsPos"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "africa",
+  "risk": 0.14,
+  "colors": [
+   "#BF360C",
+   "#FBE9E7"
+  ]
+ },
+ {
+  "id": "lagomar-yachts",
+  "name": "Lagomar Yachts",
+  "sector": "nautica",
+  "nat": "MC",
+  "tier": "minor",
+  "valueM": [
+   3,
+   9
+  ],
+  "minReputation": 60,
+  "prestige": 82,
+  "prefers": [
+   "podiums",
+   "wins"
+  ],
+  "style": [
+   "premium"
+  ],
+  "region": "europa",
+  "risk": 0.12,
+  "colors": [
+   "#01579B",
+   "#E1F5FE"
+  ]
+ },
+ {
+  "id": "mistralia",
+  "name": "Mistralia",
+  "sector": "cosmetica",
+  "nat": "FR",
+  "tier": "minor",
+  "valueM": [
+   3,
+   8
+  ],
+  "minReputation": 44,
+  "prestige": 66,
+  "prefers": [
+   "media",
+   "podiums"
+  ],
+  "style": [
+   "premium",
+   "juvenil"
+  ],
+  "region": "europa",
+  "risk": 0.1,
+  "colors": [
+   "#F48FB1",
+   "#311B92"
+  ]
+ },
+ {
+  "id": "neviska",
+  "name": "Neviska",
+  "sector": "ropa-deportiva",
+  "nat": "FI",
+  "tier": "minor",
+  "valueM": [
+   2,
+   7
+  ],
+  "minReputation": 34,
+  "prestige": 56,
+  "prefers": [
+   "media",
+   "qTop10"
+  ],
+  "style": [
+   "juvenil",
+   "sustentable"
+  ],
+  "region": "europa",
+  "risk": 0.14,
+  "colors": [
+   "#80DEEA",
+   "#004D40"
+  ]
+ },
+ {
+  "id": "oryntek",
+  "name": "Oryntek",
+  "sector": "drones",
+  "nat": "CN",
+  "tier": "minor",
+  "valueM": [
+   3,
+   9
+  ],
+  "minReputation": 36,
+  "prestige": 52,
+  "prefers": [
+   "media",
+   "beatTeam"
+  ],
+  "style": [
+   "tecnologico",
+   "audaz"
+  ],
+  "region": "asia",
+  "risk": 0.2,
+  "colors": [
+   "#263238",
+   "#00E5FF"
+  ]
+ },
+ {
+  "id": "pukara-trail",
+  "name": "Pukará Trail",
+  "sector": "calzado",
+  "nat": "AR",
+  "tier": "minor",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 22,
+  "prestige": 46,
+  "prefers": [
+   "pointsInRace",
+   "finishAbove"
+  ],
+  "style": [
+   "juvenil",
+   "sustentable"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.16,
+  "colors": [
+   "#C1440E",
+   "#F0EAD6"
+  ]
+ },
+ {
+  "id": "quillenor",
+  "name": "Quillenor",
+  "sector": "vinos",
+  "nat": "AR",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 36,
+  "prestige": 68,
+  "prefers": [
+   "podiums"
+  ],
+  "style": [
+   "premium",
+   "tradicional"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.1,
+  "colors": [
+   "#4A0E2A",
+   "#D8B26E"
+  ]
+ },
+ {
+  "id": "riogrande-motos",
+  "name": "Riogrande Motos",
+  "sector": "motocicletas",
+  "nat": "BR",
+  "tier": "minor",
+  "valueM": [
+   2,
+   7
+  ],
+  "minReputation": 28,
+  "prestige": 48,
+  "prefers": [
+   "beatTeam",
+   "media"
+  ],
+  "style": [
+   "masivo",
+   "juvenil"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.15,
+  "colors": [
+   "#D50000",
+   "#212121"
+  ]
+ },
+ {
+  "id": "salvanta",
+  "name": "Salvanta",
+  "sector": "hidratacion",
+  "nat": "AU",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 30,
+  "prestige": 54,
+  "prefers": [
+   "noDnf",
+   "media"
+  ],
+  "style": [
+   "juvenil",
+   "sustentable"
+  ],
+  "region": "oceania",
+  "risk": 0.12,
+  "colors": [
+   "#00B8D4",
+   "#F1F8E9"
+  ]
+ },
+ {
+  "id": "tundrabet-fantasy",
+  "name": "Tundrabet Fantasy",
+  "sector": "juegos-de-pronosticos",
+  "nat": "MT",
+  "tier": "minor",
+  "valueM": [
+   4,
+   10
+  ],
+  "minReputation": 24,
+  "prestige": 30,
+  "prefers": [
+   "media",
+   "wins"
+  ],
+  "style": [
+   "audaz",
+   "masivo"
+  ],
+  "region": "europa",
+  "risk": 0.34,
+  "colors": [
+   "#1B5E20",
+   "#C6FF00"
+  ]
+ },
+ {
+  "id": "uyarix",
+  "name": "Uyarix",
+  "sector": "educacion-en-linea",
+  "nat": "PE",
+  "tier": "minor",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 22,
+  "prestige": 44,
+  "prefers": [
+   "media"
+  ],
+  "style": [
+   "juvenil",
+   "tecnologico"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.26,
+  "colors": [
+   "#304FFE",
+   "#FFAB00"
+  ]
+ },
+ {
+  "id": "verdemonte",
+  "name": "Verdemonte",
+  "sector": "agua-mineral",
+  "nat": "IT",
+  "tier": "minor",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 32,
+  "prestige": 58,
+  "prefers": [
+   "media",
+   "noDnf"
+  ],
+  "style": [
+   "sustentable",
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.07,
+  "colors": [
+   "#388E3C",
+   "#E8F5E9"
+  ]
+ },
+ {
+  "id": "wairua-outdoors",
+  "name": "Wairua Outdoors",
+  "sector": "turismo",
+  "nat": "NZ",
+  "tier": "minor",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 24,
+  "prestige": 50,
+  "prefers": [
+   "media",
+   "pointsInRace"
+  ],
+  "style": [
+   "sustentable",
+   "juvenil"
+  ],
+  "region": "oceania",
+  "risk": 0.13,
+  "colors": [
+   "#33691E",
+   "#FFFDE7"
+  ]
+ },
+ {
+  "id": "zarqa-telecom",
+  "name": "Zarqa Telecom",
+  "sector": "telecomunicaciones",
+  "nat": "JO",
+  "tier": "minor",
+  "valueM": [
+   3,
+   8
+  ],
+  "minReputation": 30,
+  "prestige": 46,
+  "prefers": [
+   "media",
+   "qTop10"
+  ],
+  "style": [
+   "masivo"
+  ],
+  "region": "medio-oriente",
+  "risk": 0.14,
+  "colors": [
+   "#0277BD",
+   "#FFEB3B"
+  ]
+ },
+ {
+  "id": "aerotrace-fluidics",
+  "name": "Aerotrace Fluidics",
+  "sector": "simulacion-de-fluidos",
+  "nat": "GB",
+  "tier": "supplier",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 40,
+  "prestige": 66,
+  "prefers": [
+   "constructorsPos",
+   "qTop10"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.1,
+  "colors": [
+   "#0D47A1",
+   "#B3E5FC"
+  ]
+ },
+ {
+  "id": "bergstahl-tooling",
+  "name": "Bergstahl Tooling",
+  "sector": "maquinado",
+  "nat": "DE",
+  "tier": "supplier",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 36,
+  "prestige": 64,
+  "prefers": [
+   "constructorsPos",
+   "noDnf"
+  ],
+  "style": [
+   "tradicional",
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.04,
+  "colors": [
+   "#455A64",
+   "#FF8F00"
+  ]
+ },
+ {
+  "id": "carbolith",
+  "name": "Carbolith",
+  "sector": "fibra-de-carbono",
+  "nat": "JP",
+  "tier": "supplier",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 42,
+  "prestige": 70,
+  "prefers": [
+   "constructorsPos",
+   "noDnf"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "asia",
+  "risk": 0.05,
+  "colors": [
+   "#101010",
+   "#9E9E9E"
+  ]
+ },
+ {
+  "id": "dynavex-fasteners",
+  "name": "Dynavex Fasteners",
+  "sector": "tornilleria",
+  "nat": "US",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   3
+  ],
+  "minReputation": 24,
+  "prestige": 52,
+  "prefers": [
+   "noDnf"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "norteamerica",
+  "risk": 0.06,
+  "colors": [
+   "#B71C1C",
+   "#CFD8DC"
+  ]
+ },
+ {
+  "id": "escora-racewear",
+  "name": "Escora Racewear",
+  "sector": "indumentaria-ignifuga",
+  "nat": "IT",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   4
+  ],
+  "minReputation": 30,
+  "prestige": 62,
+  "prefers": [
+   "media",
+   "podiums"
+  ],
+  "style": [
+   "premium",
+   "juvenil"
+  ],
+  "region": "europa",
+  "risk": 0.09,
+  "colors": [
+   "#1A237E",
+   "#FF5252"
+  ]
+ },
+ {
+  "id": "frenova",
+  "name": "Frenova",
+  "sector": "frenos",
+  "nat": "IT",
+  "tier": "supplier",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 38,
+  "prestige": 68,
+  "prefers": [
+   "noDnf",
+   "qTop10"
+  ],
+  "style": [
+   "tecnologico",
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.05,
+  "colors": [
+   "#C62828",
+   "#ECEFF1"
+  ]
+ },
+ {
+  "id": "gyrolab-sim",
+  "name": "Gyrolab Sim",
+  "sector": "simuladores",
+  "nat": "NL",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   4
+  ],
+  "minReputation": 32,
+  "prestige": 60,
+  "prefers": [
+   "qTop10"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.14,
+  "colors": [
+   "#6200EA",
+   "#18FFFF"
+  ]
+ },
+ {
+  "id": "hidralia-pumps",
+  "name": "Hidralia Pumps",
+  "sector": "hidraulica",
+  "nat": "ES",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   3
+  ],
+  "minReputation": 22,
+  "prestige": 50,
+  "prefers": [
+   "noDnf"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.08,
+  "colors": [
+   "#006064",
+   "#B2EBF2"
+  ]
+ },
+ {
+  "id": "iberlub",
+  "name": "Iberlub",
+  "sector": "lubricantes",
+  "nat": "PT",
+  "tier": "supplier",
+  "valueM": [
+   2,
+   6
+  ],
+  "minReputation": 36,
+  "prestige": 58,
+  "prefers": [
+   "constructorsPos",
+   "noDnf"
+  ],
+  "style": [
+   "tradicional"
+  ],
+  "region": "europa",
+  "risk": 0.07,
+  "colors": [
+   "#FF6F00",
+   "#263238"
+  ]
+ },
+ {
+  "id": "kelvarn-coolers",
+  "name": "Kelvarn Coolers",
+  "sector": "refrigeracion",
+  "nat": "GB",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   3
+  ],
+  "minReputation": 26,
+  "prestige": 54,
+  "prefers": [
+   "noDnf"
+  ],
+  "style": [
+   "tecnologico"
+  ],
+  "region": "europa",
+  "risk": 0.08,
+  "colors": [
+   "#00838F",
+   "#F5F5F5"
+  ]
+ },
+ {
+  "id": "lynqara-radio",
+  "name": "Lynqara Radio",
+  "sector": "radiocomunicaciones",
+  "nat": "DE",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   4
+  ],
+  "minReputation": 34,
+  "prestige": 62,
+  "prefers": [
+   "noDnf",
+   "media"
+  ],
+  "style": [
+   "tecnologico",
+   "premium"
+  ],
+  "region": "europa",
+  "risk": 0.06,
+  "colors": [
+   "#212121",
+   "#69F0AE"
+  ]
+ },
+ {
+  "id": "pintarsa-coatings",
+  "name": "Pintarsa Coatings",
+  "sector": "pinturas",
+  "nat": "MX",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   3
+  ],
+  "minReputation": 22,
+  "prestige": 48,
+  "prefers": [
+   "media"
+  ],
+  "style": [
+   "masivo"
+  ],
+  "region": "latinoamerica",
+  "risk": 0.1,
+  "colors": [
+   "#D81B60",
+   "#FFF9C4"
+  ]
+ },
+ {
+  "id": "sensorium-labs",
+  "name": "Sensorium Labs",
+  "sector": "sensores",
+  "nat": "CH",
+  "tier": "supplier",
+  "valueM": [
+   2,
+   5
+  ],
+  "minReputation": 42,
+  "prestige": 70,
+  "prefers": [
+   "constructorsPos",
+   "noDnf"
+  ],
+  "style": [
+   "tecnologico",
+   "premium"
+  ],
+  "region": "europa",
+  "risk": 0.09,
+  "colors": [
+   "#283593",
+   "#FFCDD2"
+  ]
+ },
+ {
+  "id": "trimaka-freight",
+  "name": "Trimaka Freight",
+  "sector": "logistica",
+  "nat": "KE",
+  "tier": "supplier",
+  "valueM": [
+   1,
+   4
+  ],
+  "minReputation": 24,
+  "prestige": 48,
+  "prefers": [
+   "noDnf",
+   "media"
+  ],
+  "style": [
+   "masivo"
+  ],
+  "region": "africa",
+  "risk": 0.13,
+  "colors": [
+   "#2E7D32",
+   "#FFCA28"
+  ]
+ }
+]

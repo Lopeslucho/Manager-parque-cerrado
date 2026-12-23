@@ -18,3 +18,5 @@ Leé `docs/DESIGN.md` (si ya existe) y los tipos de `src/core/types/` antes de e
 13. Cumplí `docs/REGLAS-DEL-JUEGO.md`: son los criterios del usuario. **El realismo manda.** Si algo real choca con la diversión, elegí lo real y buscá cómo hacerlo claro.
 14. **Investigá en internet** (WebSearch, curl, agente web-fetch) antes de decidir: datos de F1, y también técnicas de gráficos, sonido, simulación e interfaz, y cómo lo resolvieron los mejores juegos. La red de la sesión ahora está **sin restricciones**. No te quedes con la memoria.
 15. **PC primero.** El celular es secundario y usa calidad más baja; nunca recortes una función o detalle por él.
+16. **Dejá rastro.** Mantené `docs/progreso/<tu-nombre>.md` (máx. 25 líneas: hecho, en curso, próximo paso, decisiones, rutas de tu scratchpad) y actualizalo en cada hito. La sesión puede cortarse sin aviso: guardá archivos completos y que compilen seguido, no todo al final.
+17. **Cuidá el cupo.** No lances subagentes propios salvo que tu encargo lo diga (sí podés usar `web-fetch`). Leé sólo lo que necesitás, no vuelques archivos o páginas enteras a la conversación, y agrupá comandos.

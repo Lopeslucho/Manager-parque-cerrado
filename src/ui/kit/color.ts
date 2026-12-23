@@ -67,7 +67,11 @@ export const mix = (a: string, b: string, t: number): string => {
   const x = hexToRgb(a), y = hexToRgb(b);
   return rgbToHex({ r: x.r + (y.r - x.r) * t, g: x.g + (y.g - x.g) * t, b: x.b + (y.b - x.b) * t });
 };
-export const onColor = (fill: string): string => (contrast('#ffffff', fill) >= 3.6 && contrast('#ffffff', fill) >= contrast('#0f1011', fill) * 0.55 ? '#ffffff' : '#0f1011');
+/** tinta o blanco, el que se lea: nunca menos de 4,5:1 */
+export const onColor = (fill: string): string => {
+  const w = contrast('#ffffff', fill);
+  return w >= 4.5 || w >= contrast('#0f1011', fill) ? '#ffffff' : '#0f1011';
+};
 export const alpha = (hex: string, a: number): string => `${rgbToHex(hexToRgb(hex))}${byte(a)}`;
 /** diferencia perceptual aproximada (OKLab ×100) */
 export const deltaE = (a: string, b: string): number => {

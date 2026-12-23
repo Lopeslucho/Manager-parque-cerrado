@@ -1,6 +1,6 @@
 # Índice de prensa, noticias, relato, explicaciones, ayudas y etiquetas
 
-Dueño: `prensa-textos`. Todo se importa desde `src/content/`. Plantillas: `fill.ts` → `fill(tpl, vars)`; admite `{var}`, `{n|punto|puntos}` (→ «3 puntos») y `{n#fue|fueron}` (sólo la palabra).
+Dueño: `prensa-textos`. Todo se importa desde `src/content/`. Plantillas: `fill(tpl, vars)` de `text.ts` (sintaxis ahí). Si pasás `piloto_g` ('m' | 'f') los textos concuerdan; `actorVars` ya lo pone.
 
 ## Variables (mismo significado en todos los bancos)
 | Var | Qué es |

@@ -1,0 +1,58 @@
+@layer reset, tokens, base, kit, shell, screens, utiles;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+    /* asfalto */
+    --asf-0: #0f1011; --asf-1: #17191b; --asf-2: #1f2224; --asf-3: #2a2e31; --asf-4: #363b3f;
+    --linea: #363b3f; --linea-2: #272b2e; --linea-fuerte: #565d61;
+    --txt: #f1f2ef; --txt-2: #abb1b3; --txt-3: #899195;
+    --fondo: var(--asf-1); --fondo-alto: var(--asf-2); --fondo-hondo: var(--asf-0);
+    /* equipo: lo pisa applyTheme() */
+    --equipo: #e9e7df; --equipo-texto: #e9e7df; --sobre-equipo: #0f1011; --equipo-2: #899195; --sobre-equipo-2: #0f1011;
+    --equipo-papel: #17191b; --equipo-suave: #24272a; --equipo-hover: #fff; --equipo-crudo: #e9e7df;
+    --acento: var(--equipo-texto);
+    /* funcionales: nunca decorativos */
+    --violeta: #b86bff; --verde: #38d27a; --amarillo: #ffd12e; --rojo: #ff6156; --rojo-relleno: #d8362b; --azul: #4aa8ff;
+    --violeta-suave: #2c2138; --verde-suave: #1a2f24; --amarillo-suave: #332d18; --rojo-suave: #37201f; --azul-suave: #1a2a38;
+    /* compuestos */
+    --goma-s: #ff3b30; --goma-m: #ffd12e; --goma-h: #f1f2ef; --goma-i: #38c96b; --goma-w: #3f8cff;
+    /* papel */
+    --papel: #efece4; --papel-2: #e3dfd4; --papel-linea: #c5c0b2; --tinta: #17191b; --tinta-2: #4d5051; --tinta-3: #676963;
+    /* letra */
+    --letra: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+    --exp: 125%; --semi: 110%; --normal: 100%; --cond: 80%; --cond-2: 70%;
+    --t-1: .75rem; --t-2: .8125rem; --t-3: .875rem; --t-4: .9375rem; --t-5: 1.0625rem; --t-6: 1.25rem; --t-7: 1.625rem; --t-8: 2.125rem; --t-9: 3rem; --t-10: 4.5rem;
+    /* medidas */
+    --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --e-8: 72px;
+    --r-1: 2px; --r-2: 4px;
+    --alto: 40px; --alto-chico: 32px; --alto-fila: 40px;
+    --margen: 32px;
+    --rapido: 150ms; --medio: 240ms; --curva: cubic-bezier(.2, .7, .2, 1);
+    --riel: 216px; --barra: 56px; --nav: 0px;
+    --sombra-flotante: 0 12px 40px rgb(0 0 0 / .55), 0 0 0 1px var(--linea);
+    --z-barra: 20; --z-flotante: 40;
+  }
+  @media (max-width: 1179px) { :root { --riel: 72px; --margen: 24px; } }
+  @media (max-width: 759px) {
+    :root {
+      --riel: 0px; --barra: 52px; --nav: calc(60px + env(safe-area-inset-bottom)); --margen: 16px; --alto: 46px; --alto-chico: 44px; --alto-fila: 52px;
+      --t-8: 1.75rem; --t-9: 2.25rem; --t-10: 3rem;
+    }
+  }
+  /* Todo lo que vive sobre papel usa las mismas variables con otros valores: los componentes no se enteran. */
+  [data-papel] {
+    color-scheme: light;
+    --fondo: var(--papel); --fondo-alto: var(--papel-2); --fondo-hondo: #e8e4da;
+    --asf-0: #e3dfd4; --asf-1: #efece4; --asf-2: #e8e4da; --asf-3: #dad5c8; --asf-4: #c5c0b2;
+    --linea: var(--papel-linea); --linea-2: #d8d3c6; --linea-fuerte: #8a877c;
+    --txt: var(--tinta); --txt-2: var(--tinta-2); --txt-3: var(--tinta-3);
+    --acento: var(--equipo-papel); --equipo-texto: var(--equipo-papel); --equipo-suave: #ddd8cb;
+    --verde: #0e7a3f; --rojo: #b3231a; --amarillo: #7d5f00; --azul: #1b63a8; --violeta: #7a34c0;
+    --verde-suave: #d3e3d2; --rojo-suave: #eed4cc; --amarillo-suave: #eee2b6; --azul-suave: #d2dee6; --violeta-suave: #e2d6e8;
+    background: var(--papel); color: var(--tinta);
+  }
+  :root[data-contraste='alto'] {
+    --asf-1: #0c0d0e; --asf-2: #16181a; --txt-2: #d5dadb; --txt-3: #b6bdc0; --linea: #6a7276; --linea-2: #474d51;
+  }
+}

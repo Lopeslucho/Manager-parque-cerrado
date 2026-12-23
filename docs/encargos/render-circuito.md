@@ -1,0 +1,21 @@
+# Encargo: render-circuito
+
+Sos programador gráfico (three.js 0.187, WebGL2). Construís el mundo 3D de los circuitos para un simulador de mánager de F1 en /home/user/manager-parque-cerrado. Leé primero docs/REGLAS-AGENTES.md, docs/REGLAS-DEL-JUEGO.md, docs/DESIGN.md y src/core/types/session.ts (TrackGeom, SessionFrame).
+
+Datos: el agente `geodatos` está generando public/tracks/<id>/{track.json, scene.bin, scene.json, ground.webp} (circuitos reales con elevación, edificios, agua, árboles, hitos; formato en tools/geo/FORMATO.md y lector en src/render/geo/sceneFormat.ts). Empieza por monza, monaco y spa; hasta que estén, usá una pista sintética.
+
+Tu carpeta: src/render/world/ y src/render/core/ . Entregás:
+- `core/`: `RenderEngine` (creación de WebGLRenderer, tamaño, resolución dinámica por tiempo de cuadro, tres niveles de calidad 'baja'|'media'|'alta'|'ultra' con detección automática y cambio en caliente, tone mapping, bucle, dispose sin fugas, pérdida de contexto) y cadena de posproceso con `postprocessing` y `n8ao` (AO y desenfoque sólo en alta/ultra, bloom contenido para luces y reflectores, SMAA, corrección de color por circuito/clima, viñeta suave).
+- `world/TrackWorld.ts`: `new TrackWorld(geom, sceneData, {quality, night, seedVisual})` con `group`, `update(frame, camera, dt)`, `dispose()`. Contenido con calidad de juego actual, no de maqueta: 
+  · pista con malla suave siguiendo elevación y peralte, asfalto con material propio (grano a dos escalas, goma en la línea de carrera que crece con `rubber`, parches, juntas, marcas de frenada), líneas blancas, pianitos con relieve y colores por país, césped/astro/grava/asfalto de escapatorias, grilla pintada, línea de meta, números de cajón, calle de boxes con cajones y garajes de cada equipo;
+  · barreras (muro, guardrail, TecPro, neumáticos), alambrados, carteles publicitarios ficticios (sin marcas reales), pórticos con luces, puentes, puestos de comisarios con paneles LED de bandera reactivos a `flag`/`sectorFlags`, semáforo de largada funcional, carteles de frenada 150/100/50, tribunas con público instanciado que se mueve, edificio de boxes y torre, paddock con camiones y motorhomes, cámaras de TV, vehículos de servicio;
+  · terreno con textura satelital + detalle procedural cercano, pasto con variación, árboles instanciados con LOD y viento, edificios con ventanas (iluminadas de noche), agua animada con reflejo barato, yates en Mónaco, hitos por circuito (vuelta al mundo de Suzuka, Marina Bay Sands, Sphere, Torres de las Llamas, hotel Yas, torre COTA, estadio de México, etc.) reconocibles;
+  · cielo físico por hora local y fecha (posición real del sol por latitud/longitud), nubes, neblina atmosférica, noche con torres de iluminación (Singapur, Bahréin, Las Vegas, Lusail, Jeddah, Abu Dabi al atardecer), sombras en cascada estables que siguen a la cámara;
+  · clima: pista mojada progresiva con charcos y reflejos, línea que se seca, lluvia, cielo encapotado, relámpagos;
+  · todo con instancing, mezclado de geometrías, texturas procedurales generadas en canvas/shader o propias, sin recursos externos.
+- `world/api.ts`: funciones que necesitan los demás: `trackPoint(s, d) → {pos, tangent, normal, up, bank}`, `pitPoint(ps, d)`, posiciones de cámaras de TV candidatas (elevadas, fuera de barreras, con buena línea de visión) y de cajones de boxes. El agente `render-autos` hace autos, cámaras, efectos y animaciones de boxes sobre esto: PRIMER PASO, publicá `world/api.ts` con las firmas y avisale por SendMessage.
+- Página de prueba `tools/render/world.html` (vite) con selector de circuito, hora y clima.
+
+Rendimiento: 60 fps en PC media en 'alta', ≥30 en celular medio en 'baja/media' (≤ 250 llamadas de dibujo y ≤ 500 mil triángulos visibles en 'baja'). En este contenedor WebGL corre por software: medí llamadas y triángulos, no fps. Sacá capturas con Playwright (chromium ya instalado) a 1600×900, miralas con Read, criticá como director de arte frente a una transmisión real de F1 y mejorá: mínimo 10 rondas, con los tres primeros circuitos de día, noche y lluvia, y después recorré todos los que haya. Cerrá el navegador entre rondas.
+
+Informe final breve: API, cifras por calidad, circuitos revisados y defectos que quedan.

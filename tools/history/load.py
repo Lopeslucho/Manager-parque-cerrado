@@ -33,6 +33,10 @@ TEAMS = {
     'williams': 'williams', 'aston-martin': 'astonmartin', 'cadillac': 'cadillac',
 }
 
+# id de piloto en el juego (slug nombre-apellido) cuando difiere del de f1db
+DRIVER_SLUG = {'carlos-sainz-jr': 'carlos-sainz'}
+def slug(d): return DRIVER_SLUG.get(d, d)
+
 GP_TI = {
     'australia': 'Australian', 'bahrain': 'Bahrain', 'china': 'Chinese', 'azerbaijan': 'Azerbaijan',
     'spain': 'Spanish', 'monaco': 'Monaco', 'canada': 'Canadian', 'france': 'French', 'austria': 'Austrian',
@@ -90,20 +94,24 @@ def load(work):
 
 def nn(v): return None if v in (None, 'None', '', 'nan') else v
 
-def load_ti(work, race, session='Race'):
+def load_ti(work, race, session='Race', drivers=None):
     """{driverId: dict de columnas por vuelta} para una carrera 2019-2026, o None."""
     yr = race['year']
     name = GP_TI.get(race['grandPrixId'])
     if yr == 2019 and race['grandPrixId'] == 'mexico': name = 'Mexican'
     d = os.path.join(work, 'ti', str(yr), f'{name} Grand Prix', session)
     if not os.path.isdir(d): return None
-    numof = {x['driver']: str(x['dn']) for x in json.load(open(f'{d}/drivers.json', encoding='utf-8'))['drivers']}
     src = race['race-results'] + race['qualifying-results']
     idof = {str(r['driverNumber']): r['driverId'] for r in src}
+    numof = {}
+    if os.path.exists(f'{d}/drivers.json'):
+        for x in json.load(open(f'{d}/drivers.json', encoding='utf-8'))['drivers']:
+            if x.get('dn') not in (None, 'None', ''): numof[x['driver']] = str(x['dn'])
+    abbr = {drivers[r['driverId']]['abbreviation']: r['driverId'] for r in src} if drivers else {}
     out = {}
     for p in glob.glob(f'{d}/*/laptimes.json'):
         code = os.path.basename(os.path.dirname(p))
-        did = idof.get(numof.get(code, ''))
+        did = idof.get(numof.get(code, '')) or abbr.get(code)
         if did is None:
             did = f'?{code}'
         out[did] = {k: [nn(x) for x in v] for k, v in json.load(open(p, encoding='utf-8')).items() if isinstance(v, list)}

@@ -29,6 +29,10 @@ export interface MessageDef {
   kind: InboxKind; from: string; fromRole: string;   // admiten plantillas
   subject: string[]; body: string[]; urgent?: boolean;
   choices?: ChoiceDef[]; expiresDays?: number; defaultChoice?: string;
+  /** se aplican al llegar el mensaje */
+  effects?: EffectSpec[];
+  /** gancho de mgmt/world/hooks.ts al llegar el mensaje */
+  action?: string;
   news?: { outlet?: string; headline: string[]; body: string[]; tone: number; big?: boolean };
 }
 export interface EventDef extends MessageDef {
@@ -38,7 +42,7 @@ export interface EventDef extends MessageDef {
   actors?: (s: GameState, rnd: () => number) => Actors | null;
   vars?: (s: GameState, a: Actors) => Vars;
 }
-export interface StageDef extends MessageDef { delayDays: [number, number]; when?: (s: GameState, a: Actors) => boolean; elseStage?: string; end?: boolean; outcome?: string }
+export interface StageDef extends MessageDef { delayDays: [number, number]; when?: (s: GameState, a: Actors) => boolean; elseStage?: string; /** sigue sola si no hay choices */ next?: string | { stage: string; weight: number }[]; end?: boolean; outcome?: string }
 export interface StorylineDef {
   id: string; title: string; cooldownDays: number; weight: (s: GameState) => number;
   actors: (s: GameState, rnd: () => number) => Actors | null; vars?: (s: GameState, a: Actors) => Vars;

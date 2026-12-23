@@ -1,0 +1,15 @@
+# Encargo: personas
+
+Construís el subsistema de personas de un simulador de mánager de F1 en /home/user/manager-parque-cerrado. Leé primero docs/REGLAS-AGENTES.md, docs/REGLAS-DEL-JUEGO.md, docs/DESIGN.md y todos los tipos de src/core/types/. Tu carpeta: src/core/mgmt/people/ . El agente `nucleo` crea primero src/core/mgmt/hooks.ts y common.ts y te avisa; en paralelo trabajan `tecnica`, `negocio`, `mundo`. Implementás `PeopleApi` (types/api.ts) y los ganchos de subsistema.
+
+Alcance, pensado como el trabajo real de un jefe de equipo:
+- Pilotos: crecimiento por edad, curva propia, kilometraje, categoría, instalaciones y mentor; declive; forma y confianza por resultados; moral con causas legibles (resultados frente a lo esperado, promesas rotas, trato al compañero, piezas nuevas para el otro, órdenes de equipo, sueldo respecto de pares, declaraciones del jefe, errores de boxes); egos y duelo interno (relMate) que escala; fatiga de calendario; lesiones; traits con efecto real; retiro; vuelta de retirados.
+- Contratos reales: salario, años, bonos, cláusulas de salida por rendimiento, cláusula de compra, opción, estatus de primer piloto, préstamo, reserva. Negociación por rondas con paciencia, representante, prioridades del piloto (`wants`), ofertas rivales, plazos, mentiras y filtraciones; compra de contratos vigentes; pilotos pagos con patrocinio; precontratos para el año siguiente; consecuencias de despedir a mitad de año.
+- Mercado IA («silly season») con las mismas reglas: los equipos evalúan, tantean, firman, despiden; efecto dominó; ningún asiento queda vacío; superlicencia exigida. Contratos reales vigentes respetados al inicio.
+- Staff: efecto concreto de cada rol en su área (exponé `staffEffect(state, team, role)` para los otros subsistemas), contratos, moral, fuga a rivales con receso obligatorio de 6-12 meses, formación interna, química ingeniero-piloto que se construye con el tiempo, robo de talento y sus represalias.
+- Boxes: entrenamiento, fatiga, cambios de integrantes, distribución de tiempos realista (2,0-2,6 s buenas, errores de 4-20 s).
+- Academia y ojeadores: fichar, ubicar en F2/F3 con costo, seguimiento, promesas de ascenso, novatos en FP1 obligatorios, tests con autos viejos, informes con precisión creciente (`visibleAttrs` da rangos; los del propio equipo se ven casi exactos).
+- Temporadas de F2 y F3 completas simuladas por fecha (clasificación, grilla invertida, sprint y feature), títulos, puntos de superlicencia, ascensos, y camadas nuevas de pilotos ficticios (names.json) que mantengan el nivel del mundo estable por décadas, con prodigios raros. Cuidá la presencia argentina entre las promesas.
+- Salarios y valores de mercado creíbles e inflación controlada.
+
+Los JSON reales (drivers, staff, juniors, juniorSeries, names) los están generando otros agentes en src/core/data/json/; usá un conjunto mínimo hasta que aparezcan. Pruebas en tests/mgmt/people*.test.ts y reporte tools/balance/people-report.ts (20 años: distribución de medias, edades, salarios, retiros, ascensos, campeones de F2, asientos). Informe final breve con cifras y pendientes.

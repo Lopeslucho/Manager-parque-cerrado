@@ -1,0 +1,16 @@
+# Encargo: tecnica
+
+Construís el subsistema técnico de un simulador de mánager de F1 en /home/user/manager-parque-cerrado. Leé primero docs/REGLAS-AGENTES.md, docs/REGLAS-DEL-JUEGO.md, docs/DESIGN.md y todos los tipos de src/core/types/. Tu carpeta: src/core/mgmt/tech/ . El agente `nucleo` crea primero src/core/mgmt/hooks.ts y common.ts y te avisa; en paralelo trabajan `personas`, `negocio`, `mundo`. Implementás `TechApi` (types/api.ts) y los ganchos de subsistema.
+
+Alcance, con realismo de fábrica de F1:
+- Auto = chasis + piezas (PartDesign/PartUnit) + unidad de potencia. `carRatings(state, team, car)` calcula el nivel real de cada auto según piezas montadas, condición, motor (modo, desgaste) y personal. Al iniciar, el auto base y las piezas de cada equipo se descomponen a partir de `RawTeam.car` de forma que la suma dé ese valor.
+- Desarrollo: concepto → CFD → túnel → diseño → fabricación. Cupo ATR real por posición (corridas de túnel y CFD por período, se reasigna con la clasificación de mitad y fin de año), ingenieros asignados, urgencia, ambición (menor/mayor/concepto), foco y áreas; estimación previa con margen de error; correlación que falla a veces y se descubre en pista con vueltas de prácticas (piezas que no andan, vuelta atrás, aprender del fracaso); rendimientos decrecientes hacia el techo del concepto del auto; piezas por tipo de circuito (Monza, Mónaco); legalidad al límite con ventaja y riesgo.
+- Fabricación: plazos, costo, cantidad de repuestos, fabricar apurado, piezas que se rompen o desgastan (km), reparar, qué auto estrena primero la mejora (genera celos: emití el dato para `personas`), homologación, peso, falta de repuestos que obliga a volver a la especificación vieja.
+- Auto del año próximo: porcentaje de foco, conocimiento por área, transferencia de lo aprendido, cambio de reglamento (regs.reset), presentación con especificación y sorpresas.
+- Instalaciones (8): efectos concretos y distintos, costo, plazo, mantenimiento, ampliaciones con límites de inversión de capital reales, degradación si no se mantienen.
+- Unidades de potencia: contratos de cliente vs. fábrica, negociación simple con motoristas y fecha límite, cupos y sanciones, desgaste por elemento, modos, rotura con probabilidad según desgaste/temperatura, evolución por temporada y ADUO, programa propio de motor (inversión enorme de varios años), fidelidad de datos y embalaje para clientes. La gestión del pool por fin de semana está en `CarSlot.puPool` y la usa `nucleo`.
+- IA técnica de los otros equipos con las MISMAS reglas y costos: cuándo traer paquetes (ciclos reales: Miami, Barcelona/Canadá, Silverstone, Hungría, Zandvoort, COTA), cuándo pasar al auto siguiente, estilos por equipo, aciertos y fracasos. La jerarquía inicial y la evolución durante 2026 deben parecerse a `pace2026` (inicio y fin) sin copiarla siempre.
+- `ranking` y `estimatedRatings` con incertidumbre pública.
+- Efecto en vuelta: usá la referencia de DESIGN §3 y coordiná con `motor-fisica` (SendMessage) la sensibilidad s/vuelta por punto de cada área para que `lapGainS` sea honesto.
+
+Pruebas en tests/mgmt/tech*.test.ts y un reporte en tools/balance/tech-report.ts (evolución de nivel por equipo a lo largo de 5 temporadas, gasto contra tope, tasa de éxito). Informe final breve con cifras y pendientes.

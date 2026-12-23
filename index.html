@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0f1011" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Parque Cerrado: simulador de jefe de equipo de Fórmula 1." />
+  <title>Parque Cerrado</title>
+  <link rel="icon" href="./img/ui/icono.svg" type="image/svg+xml" />
+  <style>
+    html, body { margin: 0; background: #0f1011; color: #f1f2ef; }
+    #arranque { position: fixed; inset: 0; display: grid; place-items: center; font: 700 15px/1.4 system-ui, sans-serif; color: #abb1b3; }
+    #arranque i { display: block; width: 168px; height: 3px; margin-top: 14px; background: #2a2e31; overflow: hidden; }
+    #arranque i::after { content: ''; display: block; width: 40%; height: 100%; background: #f1f2ef; animation: arr 1.1s ease-in-out infinite alternate; }
+    @keyframes arr { from { transform: translateX(-30%); } to { transform: translateX(180%); } }
+    @media (prefers-reduced-motion: reduce) { #arranque i::after { animation: none; width: 100%; opacity: .5; } }
+  </style>
+</head>
+<body>
+  <div id="raiz"><div id="arranque"><div>Abriendo el garaje<i></i></div></div></div>
+  <noscript>Parque Cerrado necesita JavaScript para funcionar.</noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

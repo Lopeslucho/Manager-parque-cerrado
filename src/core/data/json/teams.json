@@ -1,0 +1,805 @@
+[
+ {
+  "id": "mclaren",
+  "name": "McLaren",
+  "fullName": "McLaren Mastercard F1 Team",
+  "shortCode": "MCL",
+  "nat": "GB",
+  "base": {
+   "city": "Woking",
+   "country": "Reino Unido",
+   "lat": 51.3458,
+   "lon": -0.5481
+  },
+  "chassis": "MCL40",
+  "pu": "mercedes",
+  "colors": {
+   "primary": "#FF8000",
+   "secondary": "#1E1E1E",
+   "accent": "#00B4F0",
+   "text": "#FFFFFF",
+   "timing": "#F47600"
+  },
+  "principal": "Andrea Stella",
+  "owner": "McLaren Racing (Mumtalakat y CYVN)",
+  "founded": 1963,
+  "pace2026": {
+   "startGapPct": 0.5,
+   "endGapPct": 0.4,
+   "notes": "Arrancó falto de carga y de entendimiento del motor Mercedes; desarrolló fuerte desde mitad de año. Cuida muy bien los neumáticos. Tardó en encontrar los frenos en chicanas lentas."
+  },
+  "car": {
+   "aeroLow": 69,
+   "aeroMid": 72,
+   "aeroHigh": 73,
+   "dragEff": 67,
+   "mech": 74,
+   "brakes": 66,
+   "tyreDeg": 79,
+   "tyreWarm": 60,
+   "cooling": 73,
+   "following": 71,
+   "reliability": 78,
+   "weightOver": 2
+  },
+  "reputation": 95,
+  "budgetM": 410,
+  "cashM": 85,
+  "boardExpectation": 1,
+  "facilities": {
+   "windTunnel": 9,
+   "cfd": 9,
+   "simulator": 8,
+   "factory": 8,
+   "designOffice": 9,
+   "pitTraining": 8,
+   "academy": 7,
+   "hq": 9
+  },
+  "pitStopAvg": 2.91,
+  "results2025": {
+   "position": 1,
+   "points": 833
+  },
+  "results2026": {
+   "position": 4,
+   "points": 484
+  },
+  "titles": {
+   "constructors": 10,
+   "drivers": 13
+  },
+  "sponsorsAppeal": 94,
+  "fanbase": 88
+ },
+ {
+  "id": "mercedes",
+  "name": "Mercedes",
+  "fullName": "Mercedes-AMG PETRONAS Formula One Team",
+  "shortCode": "MER",
+  "nat": "DE",
+  "base": {
+   "city": "Brackley",
+   "country": "Reino Unido",
+   "lat": 52.0265,
+   "lon": -1.1445
+  },
+  "chassis": "W17",
+  "pu": "mercedes",
+  "colors": {
+   "primary": "#C3C9CC",
+   "secondary": "#0B0D0E",
+   "accent": "#00D7B6",
+   "text": "#FFFFFF",
+   "timing": "#00D7B6"
+  },
+  "principal": "Toto Wolff",
+  "owner": "Mercedes-Benz, INEOS, Toto Wolff y George Kurtz",
+  "founded": 1954,
+  "pace2026": {
+   "startGapPct": 0.0,
+   "endGapPct": 0.03,
+   "notes": "Mejor conjunto del año: carga en todo tipo de curva y la gestión de energía más eficiente de la grilla. Punto flojo: las largadas."
+  },
+  "car": {
+   "aeroLow": 76,
+   "aeroMid": 77,
+   "aeroHigh": 76,
+   "dragEff": 68,
+   "mech": 73,
+   "brakes": 72,
+   "tyreDeg": 74,
+   "tyreWarm": 72,
+   "cooling": 72,
+   "following": 70,
+   "reliability": 82,
+   "weightOver": 1
+  },
+  "reputation": 94,
+  "budgetM": 430,
+  "cashM": 120,
+  "boardExpectation": 2,
+  "facilities": {
+   "windTunnel": 9,
+   "cfd": 9,
+   "simulator": 9,
+   "factory": 10,
+   "designOffice": 9,
+   "pitTraining": 8,
+   "academy": 9,
+   "hq": 9
+  },
+  "pitStopAvg": 2.8,
+  "results2025": {
+   "position": 2,
+   "points": 469
+  },
+  "results2026": {
+   "position": 1,
+   "points": 736
+  },
+  "titles": {
+   "constructors": 8,
+   "drivers": 9
+  },
+  "sponsorsAppeal": 95,
+  "fanbase": 84
+ },
+ {
+  "id": "redbull",
+  "name": "Red Bull",
+  "fullName": "Oracle Red Bull Racing",
+  "shortCode": "RBR",
+  "nat": "AT",
+  "base": {
+   "city": "Milton Keynes",
+   "country": "Reino Unido",
+   "lat": 52.0089,
+   "lon": -0.693
+  },
+  "chassis": "RB22",
+  "pu": "rbpt-ford",
+  "colors": {
+   "primary": "#121F45",
+   "secondary": "#CC1E4A",
+   "accent": "#FFC906",
+   "text": "#FFFFFF",
+   "timing": "#4781D7"
+  },
+  "principal": "Laurent Mekies",
+  "owner": "Red Bull GmbH",
+  "founded": 2005,
+  "pace2026": {
+   "startGapPct": 0.76,
+   "endGapPct": 0.27,
+   "notes": "Mejor motor térmico y mucha velocidad en recta, pero entró pasado de peso, inestable en el ingreso y con subviraje a mitad de curva. Cerró el año casi a la par de Mercedes."
+  },
+  "car": {
+   "aeroLow": 66,
+   "aeroMid": 70,
+   "aeroHigh": 66,
+   "dragEff": 81,
+   "mech": 70,
+   "brakes": 71,
+   "tyreDeg": 64,
+   "tyreWarm": 70,
+   "cooling": 68,
+   "following": 64,
+   "reliability": 76,
+   "weightOver": 7
+  },
+  "reputation": 93,
+  "budgetM": 420,
+  "cashM": 90,
+  "boardExpectation": 3,
+  "facilities": {
+   "windTunnel": 6,
+   "cfd": 9,
+   "simulator": 9,
+   "factory": 9,
+   "designOffice": 9,
+   "pitTraining": 9,
+   "academy": 8,
+   "hq": 9
+  },
+  "pitStopAvg": 2.78,
+  "results2025": {
+   "position": 3,
+   "points": 451
+  },
+  "results2026": {
+   "position": 3,
+   "points": 485
+  },
+  "titles": {
+   "constructors": 6,
+   "drivers": 8
+  },
+  "sponsorsAppeal": 92,
+  "fanbase": 87
+ },
+ {
+  "id": "ferrari",
+  "name": "Ferrari",
+  "fullName": "Scuderia Ferrari HP",
+  "shortCode": "FER",
+  "nat": "IT",
+  "base": {
+   "city": "Maranello",
+   "country": "Italia",
+   "lat": 44.5325,
+   "lon": 10.864
+  },
+  "chassis": "SF-26",
+  "pu": "ferrari",
+  "colors": {
+   "primary": "#E8002D",
+   "secondary": "#FFFFFF",
+   "accent": "#0B0B0B",
+   "text": "#FFFFFF",
+   "timing": "#ED1131"
+  },
+  "principal": "Frédéric Vasseur",
+  "owner": "Ferrari N.V.",
+  "founded": 1929,
+  "pace2026": {
+   "startGapPct": 0.5,
+   "endGapPct": 0.6,
+   "notes": "Muy buen chasis mecánico, tracción y frenada; le faltó potencia térmica y despliegue en las pistas que exigen energía. Largadas buenas por el turbo chico."
+  },
+  "car": {
+   "aeroLow": 78,
+   "aeroMid": 73,
+   "aeroHigh": 70,
+   "dragEff": 65,
+   "mech": 78,
+   "brakes": 79,
+   "tyreDeg": 73,
+   "tyreWarm": 71,
+   "cooling": 74,
+   "following": 68,
+   "reliability": 83,
+   "weightOver": 0
+  },
+  "reputation": 95,
+  "budgetM": 440,
+  "cashM": 120,
+  "boardExpectation": 2,
+  "facilities": {
+   "windTunnel": 9,
+   "cfd": 9,
+   "simulator": 9,
+   "factory": 10,
+   "designOffice": 9,
+   "pitTraining": 9,
+   "academy": 9,
+   "hq": 10
+  },
+  "pitStopAvg": 2.73,
+  "results2025": {
+   "position": 4,
+   "points": 398
+  },
+  "results2026": {
+   "position": 2,
+   "points": 545
+  },
+  "titles": {
+   "constructors": 16,
+   "drivers": 15
+  },
+  "sponsorsAppeal": 97,
+  "fanbase": 100
+ },
+ {
+  "id": "williams",
+  "name": "Williams",
+  "fullName": "Atlassian Williams F1 Team",
+  "shortCode": "WIL",
+  "nat": "GB",
+  "base": {
+   "city": "Grove",
+   "country": "Reino Unido",
+   "lat": 51.615,
+   "lon": -1.4205
+  },
+  "chassis": "FW48",
+  "pu": "mercedes",
+  "colors": {
+   "primary": "#1868DB",
+   "secondary": "#0A1430",
+   "accent": "#FFFFFF",
+   "text": "#FFFFFF",
+   "timing": "#1868DB"
+  },
+  "principal": "James Vowles",
+  "owner": "Dorilton Capital",
+  "founded": 1977,
+  "pace2026": {
+   "startGapPct": 1.75,
+   "endGapPct": 1.85,
+   "notes": "Buen motor y poca resistencia, pero llegó con más de 20 kg de sobrepeso y no los sacó en todo el año. Muchos choques y abandonos."
+  },
+  "car": {
+   "aeroLow": 60,
+   "aeroMid": 65,
+   "aeroHigh": 68,
+   "dragEff": 78,
+   "mech": 65,
+   "brakes": 67,
+   "tyreDeg": 66,
+   "tyreWarm": 61,
+   "cooling": 67,
+   "following": 60,
+   "reliability": 66,
+   "weightOver": 22
+  },
+  "reputation": 76,
+  "budgetM": 290,
+  "cashM": 55,
+  "boardExpectation": 5,
+  "facilities": {
+   "windTunnel": 7,
+   "cfd": 7,
+   "simulator": 6,
+   "factory": 6,
+   "designOffice": 7,
+   "pitTraining": 6,
+   "academy": 7,
+   "hq": 6
+  },
+  "pitStopAvg": 3.02,
+  "results2025": {
+   "position": 5,
+   "points": 137
+  },
+  "results2026": {
+   "position": 9,
+   "points": 16
+  },
+  "titles": {
+   "constructors": 9,
+   "drivers": 7
+  },
+  "sponsorsAppeal": 76,
+  "fanbase": 72
+ },
+ {
+  "id": "racingbulls",
+  "name": "Racing Bulls",
+  "fullName": "Visa Cash App Racing Bulls Formula One Team",
+  "shortCode": "RBU",
+  "nat": "IT",
+  "base": {
+   "city": "Faenza",
+   "country": "Italia",
+   "lat": 44.296,
+   "lon": 11.876
+  },
+  "chassis": "VCARB 03",
+  "pu": "rbpt-ford",
+  "colors": {
+   "primary": "#F4F6F8",
+   "secondary": "#1B3FD6",
+   "accent": "#E3122D",
+   "text": "#0D1B4C",
+   "timing": "#6C98FF"
+  },
+  "principal": "Alan Permane",
+  "owner": "Red Bull GmbH",
+  "founded": 2006,
+  "pace2026": {
+   "startGapPct": 1.55,
+   "endGapPct": 1.02,
+   "notes": "Motor Red Bull Ford y gran velocidad punta; flojo de tracción y de carga rápida al principio. Fue el mejor del resto al final."
+  },
+  "car": {
+   "aeroLow": 61,
+   "aeroMid": 63,
+   "aeroHigh": 60,
+   "dragEff": 76,
+   "mech": 58,
+   "brakes": 65,
+   "tyreDeg": 69,
+   "tyreWarm": 68,
+   "cooling": 68,
+   "following": 63,
+   "reliability": 76,
+   "weightOver": 4
+  },
+  "reputation": 66,
+  "budgetM": 270,
+  "cashM": 42,
+  "boardExpectation": 7,
+  "facilities": {
+   "windTunnel": 6,
+   "cfd": 7,
+   "simulator": 7,
+   "factory": 7,
+   "designOffice": 6,
+   "pitTraining": 8,
+   "academy": 8,
+   "hq": 6
+  },
+  "pitStopAvg": 2.83,
+  "results2025": {
+   "position": 6,
+   "points": 92
+  },
+  "results2026": {
+   "position": 5,
+   "points": 116
+  },
+  "titles": {
+   "constructors": 0,
+   "drivers": 0
+  },
+  "sponsorsAppeal": 70,
+  "fanbase": 62
+ },
+ {
+  "id": "astonmartin",
+  "name": "Aston Martin",
+  "fullName": "Aston Martin Aramco Formula One Team",
+  "shortCode": "AMR",
+  "nat": "GB",
+  "base": {
+   "city": "Silverstone",
+   "country": "Reino Unido",
+   "lat": 52.0769,
+   "lon": -1.0247
+  },
+  "chassis": "AMR26",
+  "pu": "honda",
+  "colors": {
+   "primary": "#006F62",
+   "secondary": "#0A2B27",
+   "accent": "#CEDC00",
+   "text": "#FFFFFF",
+   "timing": "#229971"
+  },
+  "principal": "Adrian Newey",
+  "owner": "Lawrence Stroll (AMR GP) y socios",
+  "founded": 2018,
+  "pace2026": {
+   "startGapPct": 2.75,
+   "endGapPct": 2.45,
+   "notes": "Chasis con ideas y buena carga rápida, hundido por el Honda: vibraciones, baterías rotas y sin régimen máximo. Peor confiabilidad del año. Mejoró desde Hungría y con el motor nuevo en Zandvoort."
+  },
+  "car": {
+   "aeroLow": 63,
+   "aeroMid": 70,
+   "aeroHigh": 75,
+   "dragEff": 59,
+   "mech": 63,
+   "brakes": 63,
+   "tyreDeg": 61,
+   "tyreWarm": 58,
+   "cooling": 52,
+   "following": 61,
+   "reliability": 48,
+   "weightOver": 9
+  },
+  "reputation": 78,
+  "budgetM": 360,
+  "cashM": 90,
+  "boardExpectation": 5,
+  "facilities": {
+   "windTunnel": 10,
+   "cfd": 9,
+   "simulator": 8,
+   "factory": 10,
+   "designOffice": 8,
+   "pitTraining": 7,
+   "academy": 6,
+   "hq": 10
+  },
+  "pitStopAvg": 2.93,
+  "results2025": {
+   "position": 7,
+   "points": 89
+  },
+  "results2026": {
+   "position": 10,
+   "points": 7
+  },
+  "titles": {
+   "constructors": 0,
+   "drivers": 0
+  },
+  "sponsorsAppeal": 84,
+  "fanbase": 68
+ },
+ {
+  "id": "haas",
+  "name": "Haas",
+  "fullName": "TGR Haas F1 Team",
+  "shortCode": "HAA",
+  "nat": "US",
+  "base": {
+   "city": "Kannapolis",
+   "country": "Estados Unidos",
+   "lat": 35.4874,
+   "lon": -80.6217
+  },
+  "chassis": "VF-26",
+  "pu": "ferrari",
+  "colors": {
+   "primary": "#F2F3F4",
+   "secondary": "#17181A",
+   "accent": "#E6002B",
+   "text": "#0B0B0B",
+   "timing": "#9C9FA2"
+  },
+  "principal": "Ayao Komatsu",
+  "owner": "Gene Haas",
+  "founded": 2014,
+  "pace2026": {
+   "startGapPct": 1.65,
+   "endGapPct": 1.7,
+   "notes": "Tecnología Ferrari y ritmo de carrera correcto; muy limitado para sostener el desarrollo. Boxes lentos."
+  },
+  "car": {
+   "aeroLow": 66,
+   "aeroMid": 64,
+   "aeroHigh": 68,
+   "dragEff": 61,
+   "mech": 68,
+   "brakes": 67,
+   "tyreDeg": 68,
+   "tyreWarm": 64,
+   "cooling": 66,
+   "following": 62,
+   "reliability": 70,
+   "weightOver": 3
+  },
+  "reputation": 58,
+  "budgetM": 225,
+  "cashM": 25,
+  "boardExpectation": 8,
+  "facilities": {
+   "windTunnel": 6,
+   "cfd": 6,
+   "simulator": 5,
+   "factory": 4,
+   "designOffice": 5,
+   "pitTraining": 4,
+   "academy": 3,
+   "hq": 4
+  },
+  "pitStopAvg": 3.36,
+  "results2025": {
+   "position": 8,
+   "points": 79
+  },
+  "results2026": {
+   "position": 7,
+   "points": 32
+  },
+  "titles": {
+   "constructors": 0,
+   "drivers": 0
+  },
+  "sponsorsAppeal": 58,
+  "fanbase": 48
+ },
+ {
+  "id": "audi",
+  "name": "Audi",
+  "fullName": "Audi Revolut F1 Team",
+  "shortCode": "AUD",
+  "nat": "DE",
+  "base": {
+   "city": "Hinwil",
+   "country": "Suiza",
+   "lat": 47.2985,
+   "lon": 8.844
+  },
+  "chassis": "R26",
+  "pu": "audi",
+  "colors": {
+   "primary": "#D5D8DA",
+   "secondary": "#16181A",
+   "accent": "#F50537",
+   "text": "#0B0B0B",
+   "timing": "#F50537"
+  },
+  "principal": "Jonathan Wheatley",
+  "owner": "Audi AG y Qatar Investment Authority",
+  "founded": 1993,
+  "pace2026": {
+   "startGapPct": 1.42,
+   "endGapPct": 1.15,
+   "notes": "Chasis decente, motor térmico nuevo a más de 4 % del mejor. Pésimas largadas y varios abandonos por hidráulica y caja."
+  },
+  "car": {
+   "aeroLow": 70,
+   "aeroMid": 72,
+   "aeroHigh": 71,
+   "dragEff": 63,
+   "mech": 70,
+   "brakes": 65,
+   "tyreDeg": 70,
+   "tyreWarm": 63,
+   "cooling": 63,
+   "following": 63,
+   "reliability": 62,
+   "weightOver": 3
+  },
+  "reputation": 68,
+  "budgetM": 350,
+  "cashM": 110,
+  "boardExpectation": 8,
+  "facilities": {
+   "windTunnel": 8,
+   "cfd": 7,
+   "simulator": 6,
+   "factory": 7,
+   "designOffice": 7,
+   "pitTraining": 7,
+   "academy": 4,
+   "hq": 7
+  },
+  "pitStopAvg": 2.81,
+  "results2025": {
+   "position": 9,
+   "points": 70
+  },
+  "results2026": {
+   "position": 8,
+   "points": 29
+  },
+  "titles": {
+   "constructors": 0,
+   "drivers": 0
+  },
+  "sponsorsAppeal": 80,
+  "fanbase": 60
+ },
+ {
+  "id": "alpine",
+  "name": "Alpine",
+  "fullName": "BWT Alpine Formula One Team",
+  "shortCode": "ALP",
+  "nat": "FR",
+  "base": {
+   "city": "Enstone",
+   "country": "Reino Unido",
+   "lat": 51.919,
+   "lon": -1.379
+  },
+  "chassis": "A526",
+  "pu": "mercedes",
+  "colors": {
+   "primary": "#0077D6",
+   "secondary": "#FF87BC",
+   "accent": "#0B1B33",
+   "text": "#FFFFFF",
+   "timing": "#00A1E8"
+  },
+  "principal": "Flavio Briatore",
+  "owner": "Renault Group y Otro Capital",
+  "founded": 1981,
+  "pace2026": {
+   "startGapPct": 1.32,
+   "endGapPct": 1.3,
+   "notes": "El cambio a motor Mercedes lo rescató del fondo. Buena tracción y curva lenta; tren delantero débil y subviraje en curva rápida."
+  },
+  "car": {
+   "aeroLow": 70,
+   "aeroMid": 66,
+   "aeroHigh": 56,
+   "dragEff": 66,
+   "mech": 70,
+   "brakes": 66,
+   "tyreDeg": 65,
+   "tyreWarm": 67,
+   "cooling": 69,
+   "following": 62,
+   "reliability": 74,
+   "weightOver": 5
+  },
+  "reputation": 64,
+  "budgetM": 285,
+  "cashM": 45,
+  "boardExpectation": 7,
+  "facilities": {
+   "windTunnel": 7,
+   "cfd": 7,
+   "simulator": 7,
+   "factory": 7,
+   "designOffice": 6,
+   "pitTraining": 6,
+   "academy": 7,
+   "hq": 6
+  },
+  "pitStopAvg": 2.98,
+  "results2025": {
+   "position": 10,
+   "points": 22
+  },
+  "results2026": {
+   "position": 6,
+   "points": 89
+  },
+  "titles": {
+   "constructors": 2,
+   "drivers": 2
+  },
+  "sponsorsAppeal": 66,
+  "fanbase": 58
+ },
+ {
+  "id": "cadillac",
+  "name": "Cadillac",
+  "fullName": "Cadillac Formula 1 Team",
+  "shortCode": "CAD",
+  "nat": "US",
+  "base": {
+   "city": "Fishers",
+   "country": "Estados Unidos",
+   "lat": 39.9568,
+   "lon": -85.968
+  },
+  "chassis": "MAC-26",
+  "pu": "ferrari",
+  "colors": {
+   "primary": "#111214",
+   "secondary": "#E9EAEB",
+   "accent": "#8C9196",
+   "text": "#FFFFFF",
+   "timing": "#909090"
+  },
+  "principal": "Graeme Lowdon",
+  "owner": "TWG Motorsports y General Motors",
+  "founded": 2025,
+  "pace2026": {
+   "startGapPct": 2.85,
+   "endGapPct": 2.8,
+   "notes": "Equipo nuevo: el más lento en clasificación, con problemas de frenos, suspensión y refrigeración, y los boxes más lentos. Fue bajando la diferencia."
+  },
+  "car": {
+   "aeroLow": 58,
+   "aeroMid": 57,
+   "aeroHigh": 54,
+   "dragEff": 62,
+   "mech": 60,
+   "brakes": 49,
+   "tyreDeg": 57,
+   "tyreWarm": 55,
+   "cooling": 54,
+   "following": 53,
+   "reliability": 42,
+   "weightOver": 6
+  },
+  "reputation": 55,
+  "budgetM": 340,
+  "cashM": 120,
+  "boardExpectation": 10,
+  "facilities": {
+   "windTunnel": 5,
+   "cfd": 6,
+   "simulator": 6,
+   "factory": 5,
+   "designOffice": 5,
+   "pitTraining": 3,
+   "academy": 2,
+   "hq": 6
+  },
+  "pitStopAvg": 3.45,
+  "results2025": {
+   "position": 11,
+   "points": 0
+  },
+  "results2026": {
+   "position": 11,
+   "points": 0
+  },
+  "titles": {
+   "constructors": 0,
+   "drivers": 0
+  },
+  "sponsorsAppeal": 78,
+  "fanbase": 55
+ }
+]

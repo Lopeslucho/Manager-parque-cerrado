@@ -52,6 +52,20 @@ export interface HistoryData {
   curiosities: { key: string; title: string; unit?: string; note?: string; top: { name: string; value: number | string; detail?: string; id?: string }[] }[];
 }
 
+export interface JuniorSeriesInfo {
+  name: string; cars: number; carsPerTeam: number; teams: { id: string; name: string; nat: string; colors: [string, string]; level: number }[];
+  entries: { driver: DriverId; team: string; number: number }[];
+  calendar2026: { round: number; circuit: CircuitId; dates: [string, string]; sprintDate: string; featureDate: string }[];
+  calendar2026Planned?: JuniorSeriesInfo['calendar2026'];
+  points: { sprint: number[]; feature: number[]; pole: number; fastestLap: number; fastestLapMaxPos: number }; reverseGrid: { race: 'sprint'; positions: number; from: 'qualifying' };
+}
+export interface JuniorSeriesData {
+  f2: JuniorSeriesInfo; f3: JuniorSeriesInfo;
+  superLicence: { minPoints: number; seasons: number; minAge: number; exceptionAge: number; fp1PointsMax: number; table: Record<string, number[]> };
+  costs: { f2SeatM: number; f3SeatM: number; f2RangeM: [number, number]; f3RangeM: [number, number] };
+}
+export interface NameBank { nat: string; weight: number; firstM: string[]; firstF: string[]; last: string[] }
+
 const as = <T>(x: unknown): T => x as T;
 const index = <T extends { id: string }>(a: readonly T[]): Record<string, T> => Object.fromEntries(a.map(x => [x.id, x]));
 
@@ -64,10 +78,10 @@ export const STAFF = as<RawStaff[]>(staffJson);
 export const PUS = as<RawPu[]>(puJson);
 export const REGS = as<RegsData>(regsJson);
 export const SPONSORS = as<RawSponsor[]>(sponsorsJson);
-/** Equipos y calendarios de F2/F3; la forma exacta la define datos-juveniles. */
-export const JUNIOR_SERIES: unknown = juniorSeriesJson;
+/** Equipos, inscriptos, puntos y calendarios de F2/F3, tabla de superlicencia y costos. */
+export const JUNIOR_SERIES = as<JuniorSeriesData>(juniorSeriesJson);
 /** Bancos de nombres por país para personas ficticias. */
-export const NAMES: unknown = namesJson;
+export const NAMES = as<NameBank[]>(namesJson);
 export const CALENDARS: Record<number, RawRound[]> = { 2026: as<RawRound[]>(cal2026Json), 2027: as<RawRound[]>(cal2027Json) };
 export const CIRCUITS = as<RawCircuit[]>(circuitsJson);
 export const SESSION_TIMES = as<SessionTimes>(sessionTimesJson);

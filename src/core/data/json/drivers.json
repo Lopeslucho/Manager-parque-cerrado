@@ -1,0 +1,3675 @@
+[
+ {
+  "id": "lando-norris",
+  "first": "Lando",
+  "last": "Norris",
+  "code": "NOR",
+  "number": 1,
+  "nat": "GB",
+  "birth": "1999-11-13",
+  "attrs": {
+   "pace": 93,
+   "racePace": 93,
+   "tyreMgmt": 91,
+   "wet": 88,
+   "overtaking": 86,
+   "defending": 84,
+   "consistency": 88,
+   "starts": 80,
+   "energyMgmt": 89,
+   "feedback": 90,
+   "adaptability": 87,
+   "composure": 83,
+   "fitness": 91
+  },
+  "potential": 94,
+  "aggression": 60,
+  "marketability": 90,
+  "traits": [
+   "qualyBeast",
+   "tyreWhisperer",
+   "fanFavourite"
+  ],
+  "team": "mclaren",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 30,
+   "role": "equal",
+   "notes": "Plurianual con cláusulas de rendimiento; el equipo no informó la duración. Usa el 1 como campeón vigente; su número es el 4."
+  },
+  "career": {
+   "starts": 152,
+   "wins": 11,
+   "podiums": 44,
+   "poles": 16,
+   "fastestLaps": 18,
+   "points": 1430,
+   "titles": 1,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#D7FF1E",
+   "#1B1B1B",
+   "#FF8000"
+  ]
+ },
+ {
+  "id": "oscar-piastri",
+  "first": "Oscar",
+  "last": "Piastri",
+  "code": "PIA",
+  "number": 81,
+  "nat": "AU",
+  "birth": "2001-04-06",
+  "attrs": {
+   "pace": 91,
+   "racePace": 90,
+   "tyreMgmt": 85,
+   "wet": 80,
+   "overtaking": 87,
+   "defending": 88,
+   "consistency": 87,
+   "starts": 87,
+   "energyMgmt": 86,
+   "feedback": 84,
+   "adaptability": 86,
+   "composure": 90,
+   "fitness": 90
+  },
+  "potential": 94,
+  "aggression": 66,
+  "marketability": 80,
+  "traits": [
+   "iceCold",
+   "consistentPoints"
+  ],
+  "team": "mclaren",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2028,
+   "salaryM": 13,
+   "role": "equal",
+   "notes": "Extensión plurianual firmada en marzo de 2025."
+  },
+  "career": {
+   "starts": 70,
+   "wins": 9,
+   "podiums": 26,
+   "poles": 6,
+   "fastestLaps": 9,
+   "points": 799,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#FF8000",
+   "#14264D",
+   "#7FD1F2"
+  ]
+ },
+ {
+  "id": "george-russell",
+  "first": "George",
+  "last": "Russell",
+  "code": "RUS",
+  "number": 63,
+  "nat": "GB",
+  "birth": "1998-02-15",
+  "attrs": {
+   "pace": 93,
+   "racePace": 92,
+   "tyreMgmt": 88,
+   "wet": 90,
+   "overtaking": 87,
+   "defending": 87,
+   "consistency": 90,
+   "starts": 84,
+   "energyMgmt": 91,
+   "feedback": 90,
+   "adaptability": 89,
+   "composure": 88,
+   "fitness": 92
+  },
+  "potential": 93,
+  "aggression": 68,
+  "marketability": 82,
+  "traits": [
+   "qualyBeast",
+   "politician",
+   "workaholic"
+  ],
+  "team": "mercedes",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 34,
+   "role": "equal",
+   "notes": "Un año, con opción para 2027 atada a rendimiento."
+  },
+  "career": {
+   "starts": 152,
+   "wins": 5,
+   "podiums": 24,
+   "poles": 7,
+   "fastestLaps": 11,
+   "points": 1033,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#0A2C6B",
+   "#E11B22",
+   "#C9D2D8"
+  ]
+ },
+ {
+  "id": "kimi-antonelli",
+  "first": "Kimi",
+  "last": "Antonelli",
+  "code": "ANT",
+  "number": 12,
+  "nat": "IT",
+  "birth": "2006-08-25",
+  "attrs": {
+   "pace": 91,
+   "racePace": 92,
+   "tyreMgmt": 87,
+   "wet": 91,
+   "overtaking": 90,
+   "defending": 84,
+   "consistency": 82,
+   "starts": 78,
+   "energyMgmt": 92,
+   "feedback": 82,
+   "adaptability": 90,
+   "composure": 87,
+   "fitness": 89
+  },
+  "potential": 97,
+  "aggression": 72,
+  "marketability": 84,
+  "traits": [
+   "rainMaster",
+   "lateBraker",
+   "fanFavourite"
+  ],
+  "team": "mercedes",
+  "series": "F1",
+  "academy": "mercedes",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 2,
+   "role": "equal",
+   "notes": "Un año, con opción del equipo. Contrato de formación: primas altas por resultado."
+  },
+  "career": {
+   "starts": 24,
+   "wins": 0,
+   "podiums": 3,
+   "poles": 0,
+   "fastestLaps": 3,
+   "points": 150,
+   "titles": 0,
+   "bestFinish": 2
+  },
+  "helmet": [
+   "#19B5D8",
+   "#F2F2F2",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "max-verstappen",
+  "first": "Max",
+  "last": "Verstappen",
+  "code": "VER",
+  "number": 3,
+  "nat": "NL",
+  "birth": "1997-09-30",
+  "attrs": {
+   "pace": 97,
+   "racePace": 98,
+   "tyreMgmt": 93,
+   "wet": 98,
+   "overtaking": 97,
+   "defending": 95,
+   "consistency": 95,
+   "starts": 90,
+   "energyMgmt": 94,
+   "feedback": 95,
+   "adaptability": 96,
+   "composure": 95,
+   "fitness": 95
+  },
+  "potential": 97,
+  "aggression": 88,
+  "marketability": 97,
+  "traits": [
+   "rainMaster",
+   "lateBraker",
+   "iceCold",
+   "workaholic"
+  ],
+  "team": "redbull",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2028,
+   "salaryM": 70,
+   "role": "first",
+   "notes": "Cláusula de salida atada a su posición en el campeonato a mitad de año."
+  },
+  "career": {
+   "starts": 233,
+   "wins": 71,
+   "podiums": 127,
+   "poles": 48,
+   "fastestLaps": 36,
+   "points": 3444.5,
+   "titles": 4,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#F2F2F2",
+   "#E4002B",
+   "#F7C600"
+  ]
+ },
+ {
+  "id": "isack-hadjar",
+  "first": "Isack",
+  "last": "Hadjar",
+  "code": "HAD",
+  "number": 6,
+  "nat": "FR",
+  "birth": "2004-09-28",
+  "attrs": {
+   "pace": 87,
+   "racePace": 86,
+   "tyreMgmt": 81,
+   "wet": 84,
+   "overtaking": 83,
+   "defending": 80,
+   "consistency": 82,
+   "starts": 84,
+   "energyMgmt": 83,
+   "feedback": 80,
+   "adaptability": 85,
+   "composure": 82,
+   "fitness": 86
+  },
+  "potential": 91,
+  "aggression": 70,
+  "marketability": 66,
+  "traits": [
+   "qualyBeast",
+   "hothead"
+  ],
+  "team": "redbull",
+  "series": "F1",
+  "academy": "redbull",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 5,
+   "role": "second",
+   "notes": "Un año, ascendido desde Racing Bulls."
+  },
+  "career": {
+   "starts": 24,
+   "wins": 0,
+   "podiums": 1,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 51,
+   "titles": 0,
+   "bestFinish": 3
+  },
+  "helmet": [
+   "#7A2BF0",
+   "#F4F4F4",
+   "#1A1A1A"
+  ]
+ },
+ {
+  "id": "charles-leclerc",
+  "first": "Charles",
+  "last": "Leclerc",
+  "code": "LEC",
+  "number": 16,
+  "nat": "MC",
+  "birth": "1997-10-16",
+  "attrs": {
+   "pace": 95,
+   "racePace": 91,
+   "tyreMgmt": 88,
+   "wet": 84,
+   "overtaking": 88,
+   "defending": 87,
+   "consistency": 87,
+   "starts": 88,
+   "energyMgmt": 87,
+   "feedback": 88,
+   "adaptability": 88,
+   "composure": 86,
+   "fitness": 91
+  },
+  "potential": 95,
+  "aggression": 70,
+  "marketability": 93,
+  "traits": [
+   "qualyBeast",
+   "lateBraker",
+   "loyal",
+   "fanFavourite"
+  ],
+  "team": "ferrari",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2029,
+   "salaryM": 34,
+   "role": "equal",
+   "notes": "Extensión de 2024 «por varias temporadas más»; duración exacta no publicada."
+  },
+  "career": {
+   "starts": 171,
+   "wins": 8,
+   "podiums": 50,
+   "poles": 27,
+   "fastestLaps": 11,
+   "points": 1672,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#E8002D",
+   "#FFFFFF",
+   "#0B0B0B"
+  ]
+ },
+ {
+  "id": "lewis-hamilton",
+  "first": "Lewis",
+  "last": "Hamilton",
+  "code": "HAM",
+  "number": 44,
+  "nat": "GB",
+  "birth": "1985-01-07",
+  "attrs": {
+   "pace": 90,
+   "racePace": 92,
+   "tyreMgmt": 92,
+   "wet": 93,
+   "overtaking": 90,
+   "defending": 91,
+   "consistency": 89,
+   "starts": 88,
+   "energyMgmt": 88,
+   "feedback": 90,
+   "adaptability": 84,
+   "composure": 92,
+   "fitness": 87
+  },
+  "potential": 93,
+  "aggression": 64,
+  "marketability": 99,
+  "traits": [
+   "rainMaster",
+   "tyreWhisperer",
+   "iceCold",
+   "fanFavourite"
+  ],
+  "team": "ferrari",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 60,
+   "role": "equal",
+   "notes": "Plurianual; el final nunca se informó oficialmente."
+  },
+  "career": {
+   "starts": 380,
+   "wins": 105,
+   "podiums": 202,
+   "poles": 104,
+   "fastestLaps": 68,
+   "points": 5018.5,
+   "titles": 7,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#F5E000",
+   "#E8002D",
+   "#111111"
+  ]
+ },
+ {
+  "id": "alexander-albon",
+  "first": "Alexander",
+  "last": "Albon",
+  "code": "ALB",
+  "number": 23,
+  "nat": "TH",
+  "birth": "1996-03-23",
+  "attrs": {
+   "pace": 84,
+   "racePace": 85,
+   "tyreMgmt": 87,
+   "wet": 82,
+   "overtaking": 84,
+   "defending": 88,
+   "consistency": 81,
+   "starts": 83,
+   "energyMgmt": 82,
+   "feedback": 84,
+   "adaptability": 83,
+   "composure": 84,
+   "fitness": 87
+  },
+  "potential": 86,
+  "aggression": 58,
+  "marketability": 72,
+  "traits": [
+   "tyreWhisperer",
+   "teamPlayer"
+  ],
+  "team": "williams",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 12,
+   "role": "equal",
+   "notes": "Plurianual con cláusula de salida a fin de 2026."
+  },
+  "career": {
+   "starts": 128,
+   "wins": 0,
+   "podiums": 2,
+   "poles": 0,
+   "fastestLaps": 1,
+   "points": 313,
+   "titles": 0,
+   "bestFinish": 3
+  },
+  "helmet": [
+   "#E4002B",
+   "#0A2C6B",
+   "#F4D35E"
+  ]
+ },
+ {
+  "id": "carlos-sainz",
+  "first": "Carlos",
+  "last": "Sainz",
+  "code": "SAI",
+  "number": 55,
+  "nat": "ES",
+  "birth": "1994-09-01",
+  "attrs": {
+   "pace": 88,
+   "racePace": 88,
+   "tyreMgmt": 90,
+   "wet": 83,
+   "overtaking": 84,
+   "defending": 89,
+   "consistency": 86,
+   "starts": 82,
+   "energyMgmt": 86,
+   "feedback": 91,
+   "adaptability": 84,
+   "composure": 88,
+   "fitness": 89
+  },
+  "potential": 89,
+  "aggression": 66,
+  "marketability": 82,
+  "traits": [
+   "techSavvy",
+   "tyreWhisperer",
+   "politician"
+  ],
+  "team": "williams",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 13,
+   "role": "equal",
+   "notes": "Dos años (2025-26) con opciones de extensión."
+  },
+  "career": {
+   "starts": 229,
+   "wins": 4,
+   "podiums": 29,
+   "poles": 6,
+   "fastestLaps": 4,
+   "points": 1336.5,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#1868DB",
+   "#F2C200",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "fernando-alonso",
+  "first": "Fernando",
+  "last": "Alonso",
+  "code": "ALO",
+  "number": 14,
+  "nat": "ES",
+  "birth": "1981-07-29",
+  "attrs": {
+   "pace": 88,
+   "racePace": 91,
+   "tyreMgmt": 90,
+   "wet": 91,
+   "overtaking": 90,
+   "defending": 95,
+   "consistency": 92,
+   "starts": 94,
+   "energyMgmt": 90,
+   "feedback": 92,
+   "adaptability": 90,
+   "composure": 94,
+   "fitness": 85
+  },
+  "potential": 93,
+  "aggression": 78,
+  "marketability": 92,
+  "traits": [
+   "rocketStart",
+   "politician",
+   "techSavvy",
+   "sundaySpecialist"
+  ],
+  "team": "astonmartin",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 20,
+   "role": "first",
+   "notes": "Al terminar pasa a un rol de embajador si él quiere."
+  },
+  "career": {
+   "starts": 426,
+   "wins": 32,
+   "podiums": 106,
+   "poles": 22,
+   "fastestLaps": 26,
+   "points": 2393,
+   "titles": 2,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#1FA2E0",
+   "#F6D300",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "lance-stroll",
+  "first": "Lance",
+  "last": "Stroll",
+  "code": "STR",
+  "number": 18,
+  "nat": "CA",
+  "birth": "1998-10-29",
+  "attrs": {
+   "pace": 76,
+   "racePace": 79,
+   "tyreMgmt": 82,
+   "wet": 87,
+   "overtaking": 79,
+   "defending": 80,
+   "consistency": 73,
+   "starts": 87,
+   "energyMgmt": 76,
+   "feedback": 70,
+   "adaptability": 76,
+   "composure": 76,
+   "fitness": 83
+  },
+  "potential": 80,
+  "aggression": 68,
+  "marketability": 56,
+  "traits": [
+   "rocketStart",
+   "rainMaster",
+   "mediaShy"
+  ],
+  "team": "astonmartin",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 12,
+   "role": "second",
+   "notes": "Hijo del dueño: su contrato se renueva solo mientras Lawrence Stroll controle el equipo. Duración no publicada."
+  },
+  "career": {
+   "starts": 189,
+   "wins": 0,
+   "podiums": 3,
+   "poles": 1,
+   "fastestLaps": 0,
+   "points": 325,
+   "titles": 0,
+   "bestFinish": 3
+  },
+  "helmet": [
+   "#CEDC00",
+   "#006F62",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "liam-lawson",
+  "first": "Liam",
+  "last": "Lawson",
+  "code": "LAW",
+  "number": 30,
+  "nat": "NZ",
+  "birth": "2002-02-11",
+  "attrs": {
+   "pace": 83,
+   "racePace": 85,
+   "tyreMgmt": 82,
+   "wet": 82,
+   "overtaking": 83,
+   "defending": 87,
+   "consistency": 81,
+   "starts": 83,
+   "energyMgmt": 83,
+   "feedback": 78,
+   "adaptability": 83,
+   "composure": 84,
+   "fitness": 86
+  },
+  "potential": 86,
+  "aggression": 80,
+  "marketability": 58,
+  "traits": [
+   "comebackKid",
+   "consistentPoints"
+  ],
+  "team": "racingbulls",
+  "series": "F1",
+  "academy": "redbull",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 1,
+   "role": "equal",
+   "notes": "Un año."
+  },
+  "career": {
+   "starts": 35,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 44,
+   "titles": 0,
+   "bestFinish": 5
+  },
+  "helmet": [
+   "#F2F2F2",
+   "#E4002B",
+   "#111111"
+  ]
+ },
+ {
+  "id": "arvid-lindblad",
+  "first": "Arvid",
+  "last": "Lindblad",
+  "code": "LIN",
+  "number": 41,
+  "nat": "GB",
+  "birth": "2007-08-08",
+  "attrs": {
+   "pace": 82,
+   "racePace": 81,
+   "tyreMgmt": 78,
+   "wet": 79,
+   "overtaking": 82,
+   "defending": 76,
+   "consistency": 76,
+   "starts": 80,
+   "energyMgmt": 81,
+   "feedback": 73,
+   "adaptability": 83,
+   "composure": 78,
+   "fitness": 83
+  },
+  "potential": 91,
+  "aggression": 74,
+  "marketability": 56,
+  "traits": [
+   "lateBraker"
+  ],
+  "team": "racingbulls",
+  "series": "F1",
+  "academy": "redbull",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.8,
+   "role": "equal",
+   "notes": "Un año, debutante."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E4002B",
+   "#0A2C6B",
+   "#F7C600"
+  ]
+ },
+ {
+  "id": "pierre-gasly",
+  "first": "Pierre",
+  "last": "Gasly",
+  "code": "GAS",
+  "number": 10,
+  "nat": "FR",
+  "birth": "1996-02-07",
+  "attrs": {
+   "pace": 87,
+   "racePace": 87,
+   "tyreMgmt": 85,
+   "wet": 88,
+   "overtaking": 82,
+   "defending": 84,
+   "consistency": 85,
+   "starts": 81,
+   "energyMgmt": 85,
+   "feedback": 86,
+   "adaptability": 85,
+   "composure": 83,
+   "fitness": 87
+  },
+  "potential": 88,
+  "aggression": 62,
+  "marketability": 68,
+  "traits": [
+   "rainMaster",
+   "comebackKid"
+  ],
+  "team": "alpine",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2028,
+   "salaryM": 12,
+   "role": "first",
+   "notes": "Extensión firmada en 2025."
+  },
+  "career": {
+   "starts": 177,
+   "wins": 1,
+   "podiums": 5,
+   "poles": 0,
+   "fastestLaps": 3,
+   "points": 458,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#F4F4F4",
+   "#0077D6",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "franco-colapinto",
+  "first": "Franco",
+  "last": "Colapinto",
+  "code": "COL",
+  "number": 43,
+  "nat": "AR",
+  "birth": "2003-05-27",
+  "attrs": {
+   "pace": 81,
+   "racePace": 81,
+   "tyreMgmt": 79,
+   "wet": 80,
+   "overtaking": 83,
+   "defending": 82,
+   "consistency": 76,
+   "starts": 86,
+   "energyMgmt": 80,
+   "feedback": 77,
+   "adaptability": 83,
+   "composure": 78,
+   "fitness": 85
+  },
+  "potential": 86,
+  "aggression": 76,
+  "marketability": 86,
+  "traits": [
+   "fanFavourite",
+   "rocketStart",
+   "streetFighter"
+  ],
+  "team": "alpine",
+  "series": "F1",
+  "academy": "alpine",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 1,
+   "role": "second",
+   "notes": "Un año, con opción del equipo."
+  },
+  "career": {
+   "starts": 26,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 5,
+   "titles": 0,
+   "bestFinish": 8
+  },
+  "helmet": [
+   "#74ACDF",
+   "#FFFFFF",
+   "#F6B40E"
+  ]
+ },
+ {
+  "id": "esteban-ocon",
+  "first": "Esteban",
+  "last": "Ocon",
+  "code": "OCO",
+  "number": 31,
+  "nat": "FR",
+  "birth": "1996-09-17",
+  "attrs": {
+   "pace": 82,
+   "racePace": 83,
+   "tyreMgmt": 84,
+   "wet": 86,
+   "overtaking": 80,
+   "defending": 89,
+   "consistency": 82,
+   "starts": 80,
+   "energyMgmt": 80,
+   "feedback": 81,
+   "adaptability": 78,
+   "composure": 80,
+   "fitness": 87
+  },
+  "potential": 84,
+  "aggression": 82,
+  "marketability": 60,
+  "traits": [
+   "tyreWhisperer",
+   "egoist"
+  ],
+  "team": "haas",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 7,
+   "role": "equal",
+   "notes": "Dos años (2025-26)."
+  },
+  "career": {
+   "starts": 180,
+   "wins": 1,
+   "podiums": 4,
+   "poles": 0,
+   "fastestLaps": 1,
+   "points": 483,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#0055A4",
+   "#FFFFFF",
+   "#EF4135"
+  ]
+ },
+ {
+  "id": "oliver-bearman",
+  "first": "Oliver",
+  "last": "Bearman",
+  "code": "BEA",
+  "number": 87,
+  "nat": "GB",
+  "birth": "2005-05-08",
+  "attrs": {
+   "pace": 86,
+   "racePace": 85,
+   "tyreMgmt": 80,
+   "wet": 84,
+   "overtaking": 87,
+   "defending": 82,
+   "consistency": 78,
+   "starts": 83,
+   "energyMgmt": 83,
+   "feedback": 78,
+   "adaptability": 86,
+   "composure": 82,
+   "fitness": 85
+  },
+  "potential": 92,
+  "aggression": 80,
+  "marketability": 66,
+  "traits": [
+   "lateBraker",
+   "comebackKid"
+  ],
+  "team": "haas",
+  "series": "F1",
+  "academy": "ferrari",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 1,
+   "role": "equal",
+   "notes": "Dos años (2025-26). Sigue en la academia de Ferrari, que tiene prioridad sobre él."
+  },
+  "career": {
+   "starts": 27,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 48,
+   "titles": 0,
+   "bestFinish": 4
+  },
+  "helmet": [
+   "#E4002B",
+   "#F7C600",
+   "#0A2C6B"
+  ]
+ },
+ {
+  "id": "nico-hulkenberg",
+  "first": "Nico",
+  "last": "Hülkenberg",
+  "code": "HUL",
+  "number": 27,
+  "nat": "DE",
+  "birth": "1987-08-19",
+  "attrs": {
+   "pace": 86,
+   "racePace": 86,
+   "tyreMgmt": 87,
+   "wet": 88,
+   "overtaking": 82,
+   "defending": 84,
+   "consistency": 87,
+   "starts": 83,
+   "energyMgmt": 84,
+   "feedback": 89,
+   "adaptability": 86,
+   "composure": 86,
+   "fitness": 84
+  },
+  "potential": 87,
+  "aggression": 52,
+  "marketability": 62,
+  "traits": [
+   "qualyBeast",
+   "rainMaster",
+   "techSavvy",
+   "mentor"
+  ],
+  "team": "audi",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 7,
+   "role": "equal",
+   "notes": "Plurianual firmado en 2024; duración no publicada."
+  },
+  "career": {
+   "starts": 250,
+   "wins": 0,
+   "podiums": 1,
+   "poles": 1,
+   "fastestLaps": 2,
+   "points": 622,
+   "titles": 0,
+   "bestFinish": 3
+  },
+  "helmet": [
+   "#F5E000",
+   "#111111",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "gabriel-bortoleto",
+  "first": "Gabriel",
+  "last": "Bortoleto",
+  "code": "BOR",
+  "number": 5,
+  "nat": "BR",
+  "birth": "2004-10-14",
+  "attrs": {
+   "pace": 84,
+   "racePace": 84,
+   "tyreMgmt": 82,
+   "wet": 83,
+   "overtaking": 82,
+   "defending": 81,
+   "consistency": 81,
+   "starts": 82,
+   "energyMgmt": 83,
+   "feedback": 80,
+   "adaptability": 85,
+   "composure": 83,
+   "fitness": 86
+  },
+  "potential": 90,
+  "aggression": 62,
+  "marketability": 68,
+  "traits": [
+   "consistentPoints",
+   "workaholic"
+  ],
+  "team": "audi",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 2,
+   "role": "equal",
+   "notes": "Plurianual firmado en 2024; duración no publicada."
+  },
+  "career": {
+   "starts": 24,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 19,
+   "titles": 0,
+   "bestFinish": 6
+  },
+  "helmet": [
+   "#009C3B",
+   "#FFDF00",
+   "#002776"
+  ]
+ },
+ {
+  "id": "sergio-perez",
+  "first": "Sergio",
+  "last": "Pérez",
+  "code": "PER",
+  "number": 11,
+  "nat": "MX",
+  "birth": "1990-01-26",
+  "attrs": {
+   "pace": 80,
+   "racePace": 84,
+   "tyreMgmt": 90,
+   "wet": 80,
+   "overtaking": 84,
+   "defending": 88,
+   "consistency": 81,
+   "starts": 80,
+   "energyMgmt": 81,
+   "feedback": 81,
+   "adaptability": 76,
+   "composure": 80,
+   "fitness": 84
+  },
+  "potential": 85,
+  "aggression": 58,
+  "marketability": 84,
+  "traits": [
+   "tyreWhisperer",
+   "streetFighter",
+   "fanFavourite"
+  ],
+  "team": "cadillac",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 8,
+   "role": "equal",
+   "notes": "Plurianual firmado en agosto de 2025."
+  },
+  "career": {
+   "starts": 281,
+   "wins": 6,
+   "podiums": 39,
+   "poles": 3,
+   "fastestLaps": 12,
+   "points": 1638,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#006847",
+   "#FFFFFF",
+   "#CE1126"
+  ]
+ },
+ {
+  "id": "valtteri-bottas",
+  "first": "Valtteri",
+  "last": "Bottas",
+  "code": "BOT",
+  "number": 77,
+  "nat": "FI",
+  "birth": "1989-08-28",
+  "attrs": {
+   "pace": 82,
+   "racePace": 83,
+   "tyreMgmt": 82,
+   "wet": 81,
+   "overtaking": 73,
+   "defending": 78,
+   "consistency": 88,
+   "starts": 74,
+   "energyMgmt": 81,
+   "feedback": 87,
+   "adaptability": 81,
+   "composure": 84,
+   "fitness": 86
+  },
+  "potential": 84,
+  "aggression": 36,
+  "marketability": 70,
+  "traits": [
+   "teamPlayer",
+   "techSavvy",
+   "mentor"
+  ],
+  "team": "cadillac",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2027,
+   "salaryM": 5,
+   "role": "equal",
+   "notes": "Plurianual, con opción del equipo para 2027. Arrastra 5 lugares de sanción en la primera carrera que corra."
+  },
+  "career": {
+   "starts": 246,
+   "wins": 10,
+   "podiums": 67,
+   "poles": 20,
+   "fastestLaps": 19,
+   "points": 1797,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#0B3B8C",
+   "#FFFFFF",
+   "#E88FB4"
+  ]
+ },
+ {
+  "id": "yuki-tsunoda",
+  "first": "Yuki",
+  "last": "Tsunoda",
+  "code": "TSU",
+  "number": 22,
+  "nat": "JP",
+  "birth": "2000-05-11",
+  "attrs": {
+   "pace": 82,
+   "racePace": 80,
+   "tyreMgmt": 76,
+   "wet": 80,
+   "overtaking": 81,
+   "defending": 79,
+   "consistency": 75,
+   "starts": 85,
+   "energyMgmt": 80,
+   "feedback": 74,
+   "adaptability": 78,
+   "composure": 74,
+   "fitness": 84
+  },
+  "potential": 84,
+  "aggression": 82,
+  "marketability": 72,
+  "traits": [
+   "hothead",
+   "rocketStart",
+   "fanFavourite"
+  ],
+  "team": "redbull",
+  "series": "F1",
+  "academy": "redbull",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 1.5,
+   "role": "reserve",
+   "notes": "Piloto de reserva y pruebas de Red Bull y Racing Bulls."
+  },
+  "career": {
+   "starts": 111,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 1,
+   "points": 124,
+   "titles": 0,
+   "bestFinish": 4
+  },
+  "helmet": [
+   "#E4002B",
+   "#F4F4F4",
+   "#0A2C6B"
+  ]
+ },
+ {
+  "id": "ayumu-iwasa",
+  "first": "Ayumu",
+  "last": "Iwasa",
+  "code": "IWA",
+  "nat": "JP",
+  "birth": "2001-09-22",
+  "attrs": {
+   "pace": 79,
+   "racePace": 79,
+   "tyreMgmt": 78,
+   "wet": 78,
+   "overtaking": 77,
+   "defending": 77,
+   "consistency": 78,
+   "starts": 77,
+   "energyMgmt": 78,
+   "feedback": 77,
+   "adaptability": 80,
+   "composure": 79,
+   "fitness": 84
+  },
+  "potential": 84,
+  "aggression": 60,
+  "marketability": 44,
+  "traits": [
+   "workaholic"
+  ],
+  "team": "racingbulls",
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – Team Mugen",
+  "academy": "redbull",
+  "superLicencePoints": 60,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.4,
+   "role": "reserve",
+   "notes": "Reserva de Racing Bulls; campeón 2025 de la Super Formula."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E4002B",
+   "#F4F4F4",
+   "#1B1B1B"
+  ]
+ },
+ {
+  "id": "frederik-vesti",
+  "first": "Frederik",
+  "last": "Vesti",
+  "code": "VES",
+  "nat": "DK",
+  "birth": "2002-01-13",
+  "attrs": {
+   "pace": 75,
+   "racePace": 76,
+   "tyreMgmt": 76,
+   "wet": 74,
+   "overtaking": 72,
+   "defending": 73,
+   "consistency": 78,
+   "starts": 73,
+   "energyMgmt": 74,
+   "feedback": 78,
+   "adaptability": 76,
+   "composure": 78,
+   "fitness": 82
+  },
+  "potential": 79,
+  "aggression": 48,
+  "marketability": 36,
+  "traits": [
+   "teamPlayer",
+   "techSavvy"
+  ],
+  "team": "mercedes",
+  "series": "OTHER",
+  "seriesTeam": "IMSA – Cadillac Whelen",
+  "academy": "mercedes",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.5,
+   "role": "reserve",
+   "notes": "Único reserva de Mercedes."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#C60C30",
+   "#FFFFFF",
+   "#00D7B6"
+  ]
+ },
+ {
+  "id": "antonio-giovinazzi",
+  "first": "Antonio",
+  "last": "Giovinazzi",
+  "code": "GIO",
+  "number": 99,
+  "nat": "IT",
+  "birth": "1993-12-14",
+  "attrs": {
+   "pace": 74,
+   "racePace": 74,
+   "tyreMgmt": 76,
+   "wet": 72,
+   "overtaking": 72,
+   "defending": 74,
+   "consistency": 74,
+   "starts": 73,
+   "energyMgmt": 73,
+   "feedback": 78,
+   "adaptability": 76,
+   "composure": 75,
+   "fitness": 82
+  },
+  "potential": 76,
+  "aggression": 56,
+  "marketability": 44,
+  "traits": [
+   "teamPlayer"
+  ],
+  "team": "ferrari",
+  "series": "OTHER",
+  "seriesTeam": "WEC – Ferrari AF Corse",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.8,
+   "role": "reserve",
+   "notes": "Combina la reserva con el Hypercar en el Mundial de Resistencia."
+  },
+  "career": {
+   "starts": 62,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 21,
+   "titles": 0,
+   "bestFinish": 5
+  },
+  "helmet": [
+   "#009246",
+   "#F1F2F1",
+   "#CE2B37"
+  ]
+ },
+ {
+  "id": "antonio-fuoco",
+  "first": "Antonio",
+  "last": "Fuoco",
+  "code": "FUO",
+  "nat": "IT",
+  "birth": "1996-05-20",
+  "attrs": {
+   "pace": 76,
+   "racePace": 79,
+   "tyreMgmt": 81,
+   "wet": 78,
+   "overtaking": 77,
+   "defending": 78,
+   "consistency": 80,
+   "starts": 74,
+   "energyMgmt": 78,
+   "feedback": 80,
+   "adaptability": 76,
+   "composure": 79,
+   "fitness": 83
+  },
+  "potential": 79,
+  "aggression": 62,
+  "marketability": 38,
+  "traits": [
+   "techSavvy",
+   "loyal"
+  ],
+  "team": "ferrari",
+  "series": "OTHER",
+  "seriesTeam": "WEC – Ferrari AF Corse",
+  "superLicencePoints": 20,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.6,
+   "role": "reserve",
+   "notes": "Piloto de desarrollo en el simulador."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E8002D",
+   "#F5E000",
+   "#1B1B1B"
+  ]
+ },
+ {
+  "id": "arthur-leclerc",
+  "first": "Arthur",
+  "last": "Leclerc",
+  "code": "LEL",
+  "nat": "MC",
+  "birth": "2000-10-14",
+  "attrs": {
+   "pace": 70,
+   "racePace": 72,
+   "tyreMgmt": 72,
+   "wet": 70,
+   "overtaking": 70,
+   "defending": 70,
+   "consistency": 72,
+   "starts": 71,
+   "energyMgmt": 70,
+   "feedback": 74,
+   "adaptability": 72,
+   "composure": 72,
+   "fitness": 80
+  },
+  "potential": 75,
+  "aggression": 50,
+  "marketability": 52,
+  "traits": [
+   "teamPlayer"
+  ],
+  "team": "ferrari",
+  "series": "OTHER",
+  "seriesTeam": "GT – Ferrari",
+  "superLicencePoints": 5,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.3,
+   "role": "reserve",
+   "notes": "Piloto de desarrollo en el simulador."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E8002D",
+   "#FFFFFF",
+   "#0055A4"
+  ]
+ },
+ {
+  "id": "leonardo-fornaroli",
+  "first": "Leonardo",
+  "last": "Fornaroli",
+  "code": "FOR",
+  "nat": "IT",
+  "birth": "2004-12-03",
+  "attrs": {
+   "pace": 78,
+   "racePace": 80,
+   "tyreMgmt": 82,
+   "wet": 77,
+   "overtaking": 73,
+   "defending": 78,
+   "consistency": 87,
+   "starts": 76,
+   "energyMgmt": 78,
+   "feedback": 77,
+   "adaptability": 80,
+   "composure": 84,
+   "fitness": 81
+  },
+  "potential": 87,
+  "aggression": 48,
+  "marketability": 48,
+  "traits": [
+   "iceCold",
+   "consistentPoints"
+  ],
+  "team": "mclaren",
+  "series": "F1",
+  "academy": "mclaren",
+  "superLicencePoints": 70,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.4,
+   "role": "reserve",
+   "notes": "Campeón de F3 2024 y F2 2025. Reserva y pruebas."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#FF8000",
+   "#19B5D8",
+   "#111111"
+  ]
+ },
+ {
+  "id": "pato-oward",
+  "first": "Pato",
+  "last": "O'Ward",
+  "code": "OWA",
+  "nat": "MX",
+  "birth": "1999-05-06",
+  "attrs": {
+   "pace": 80,
+   "racePace": 81,
+   "tyreMgmt": 77,
+   "wet": 76,
+   "overtaking": 84,
+   "defending": 80,
+   "consistency": 78,
+   "starts": 80,
+   "energyMgmt": 79,
+   "feedback": 76,
+   "adaptability": 79,
+   "composure": 79,
+   "fitness": 86
+  },
+  "potential": 85,
+  "aggression": 80,
+  "marketability": 82,
+  "traits": [
+   "fanFavourite",
+   "lateBraker"
+  ],
+  "team": "mclaren",
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Arrow McLaren",
+  "superLicencePoints": 48,
+  "contract": {
+   "until": 2027,
+   "salaryM": 3,
+   "role": "reserve",
+   "notes": "Prioriza la IndyCar; reserva cuando el calendario lo deja."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#FF8000",
+   "#006847",
+   "#111111"
+  ]
+ },
+ {
+  "id": "paul-aron",
+  "first": "Paul",
+  "last": "Aron",
+  "code": "ARO",
+  "nat": "EE",
+  "birth": "2004-02-04",
+  "attrs": {
+   "pace": 78,
+   "racePace": 77,
+   "tyreMgmt": 76,
+   "wet": 76,
+   "overtaking": 76,
+   "defending": 76,
+   "consistency": 77,
+   "starts": 77,
+   "energyMgmt": 76,
+   "feedback": 77,
+   "adaptability": 81,
+   "composure": 77,
+   "fitness": 81
+  },
+  "potential": 84,
+  "aggression": 60,
+  "marketability": 38,
+  "traits": [
+   "workaholic"
+  ],
+  "team": "alpine",
+  "series": "F1",
+  "academy": "alpine",
+  "superLicencePoints": 55,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.3,
+   "role": "reserve",
+   "notes": "Reserva y pruebas."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0072CE",
+   "#111111",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "luke-browning",
+  "first": "Luke",
+  "last": "Browning",
+  "code": "BRO",
+  "nat": "GB",
+  "birth": "2002-01-31",
+  "attrs": {
+   "pace": 78,
+   "racePace": 79,
+   "tyreMgmt": 78,
+   "wet": 77,
+   "overtaking": 78,
+   "defending": 78,
+   "consistency": 80,
+   "starts": 77,
+   "energyMgmt": 77,
+   "feedback": 78,
+   "adaptability": 79,
+   "composure": 80,
+   "fitness": 82
+  },
+  "potential": 85,
+  "aggression": 60,
+  "marketability": 42,
+  "traits": [
+   "consistentPoints"
+  ],
+  "team": "williams",
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – Kondo Racing",
+  "academy": "williams",
+  "superLicencePoints": 50,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.3,
+   "role": "reserve",
+   "notes": "Cuarto en la F2 2025; reserva de Williams."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#1868DB",
+   "#F2F2F2",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "jak-crawford",
+  "first": "Jak",
+  "last": "Crawford",
+  "code": "CRA",
+  "number": 34,
+  "nat": "US",
+  "birth": "2005-05-02",
+  "attrs": {
+   "pace": 77,
+   "racePace": 77,
+   "tyreMgmt": 76,
+   "wet": 76,
+   "overtaking": 77,
+   "defending": 75,
+   "consistency": 76,
+   "starts": 77,
+   "energyMgmt": 76,
+   "feedback": 77,
+   "adaptability": 79,
+   "composure": 77,
+   "fitness": 81
+  },
+  "potential": 84,
+  "aggression": 58,
+  "marketability": 50,
+  "traits": [
+   "workaholic"
+  ],
+  "team": "astonmartin",
+  "series": "F1",
+  "academy": "astonmartin",
+  "superLicencePoints": 60,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.4,
+   "role": "reserve",
+   "notes": "Tercer piloto. Subcampeón de la F2 2025."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0A3161",
+   "#B31942",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "stoffel-vandoorne",
+  "first": "Stoffel",
+  "last": "Vandoorne",
+  "code": "VAN",
+  "nat": "BE",
+  "birth": "1992-03-26",
+  "attrs": {
+   "pace": 76,
+   "racePace": 77,
+   "tyreMgmt": 80,
+   "wet": 77,
+   "overtaking": 73,
+   "defending": 78,
+   "consistency": 81,
+   "starts": 74,
+   "energyMgmt": 82,
+   "feedback": 84,
+   "adaptability": 78,
+   "composure": 79,
+   "fitness": 80
+  },
+  "potential": 78,
+  "aggression": 40,
+  "marketability": 44,
+  "traits": [
+   "techSavvy",
+   "teamPlayer"
+  ],
+  "team": "astonmartin",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.8,
+   "role": "reserve",
+   "notes": "Segundo reserva, con mucho peso en el simulador."
+  },
+  "career": {
+   "starts": 41,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 26,
+   "titles": 0,
+   "bestFinish": 7
+  },
+  "helmet": [
+   "#111111",
+   "#F5E000",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "zhou-guanyu",
+  "first": "Zhou",
+  "last": "Guanyu",
+  "code": "ZHO",
+  "number": 24,
+  "nat": "CN",
+  "birth": "1999-05-30",
+  "attrs": {
+   "pace": 76,
+   "racePace": 76,
+   "tyreMgmt": 78,
+   "wet": 73,
+   "overtaking": 73,
+   "defending": 73,
+   "consistency": 80,
+   "starts": 80,
+   "energyMgmt": 74,
+   "feedback": 76,
+   "adaptability": 76,
+   "composure": 78,
+   "fitness": 84
+  },
+  "potential": 78,
+  "aggression": 42,
+  "marketability": 78,
+  "traits": [
+   "teamPlayer",
+   "rocketStart"
+  ],
+  "team": "cadillac",
+  "series": "F1",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 1,
+   "role": "reserve",
+   "notes": "Llega desde el banco de Ferrari."
+  },
+  "career": {
+   "starts": 68,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 2,
+   "points": 16,
+   "titles": 0,
+   "bestFinish": 8
+  },
+  "helmet": [
+   "#DE2910",
+   "#FFDE00",
+   "#111111"
+  ]
+ },
+ {
+  "id": "ryo-hirakawa",
+  "first": "Ryo",
+  "last": "Hirakawa",
+  "code": "HIR",
+  "nat": "JP",
+  "birth": "1994-03-07",
+  "attrs": {
+   "pace": 75,
+   "racePace": 78,
+   "tyreMgmt": 80,
+   "wet": 76,
+   "overtaking": 74,
+   "defending": 77,
+   "consistency": 81,
+   "starts": 73,
+   "energyMgmt": 79,
+   "feedback": 80,
+   "adaptability": 74,
+   "composure": 80,
+   "fitness": 82
+  },
+  "potential": 78,
+  "aggression": 50,
+  "marketability": 34,
+  "traits": [
+   "consistentPoints",
+   "teamPlayer"
+  ],
+  "team": "haas",
+  "series": "OTHER",
+  "seriesTeam": "WEC – Toyota Racing",
+  "superLicencePoints": 40,
+  "contract": {
+   "until": 2026,
+   "salaryM": 0.5,
+   "role": "reserve",
+   "notes": "Vínculo a través de Toyota."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E4002B",
+   "#FFFFFF",
+   "#111111"
+  ]
+ },
+ {
+  "id": "jack-doohan",
+  "first": "Jack",
+  "last": "Doohan",
+  "code": "DOO",
+  "number": 7,
+  "nat": "AU",
+  "birth": "2003-01-20",
+  "attrs": {
+   "pace": 77,
+   "racePace": 76,
+   "tyreMgmt": 75,
+   "wet": 75,
+   "overtaking": 75,
+   "defending": 74,
+   "consistency": 72,
+   "starts": 75,
+   "energyMgmt": 75,
+   "feedback": 75,
+   "adaptability": 77,
+   "composure": 73,
+   "fitness": 83
+  },
+  "potential": 82,
+  "aggression": 72,
+  "marketability": 58,
+  "traits": [
+   "crasher"
+  ],
+  "series": "FREE",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 7,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0,
+   "bestFinish": 13
+  },
+  "helmet": [
+   "#FFCD00",
+   "#00843D",
+   "#0A2C6B"
+  ]
+ },
+ {
+  "id": "victor-martins",
+  "first": "Victor",
+  "last": "Martins",
+  "code": "VMA",
+  "nat": "FR",
+  "birth": "2001-06-16",
+  "attrs": {
+   "pace": 80,
+   "racePace": 77,
+   "tyreMgmt": 73,
+   "wet": 77,
+   "overtaking": 78,
+   "defending": 74,
+   "consistency": 71,
+   "starts": 74,
+   "energyMgmt": 75,
+   "feedback": 76,
+   "adaptability": 78,
+   "composure": 72,
+   "fitness": 81
+  },
+  "potential": 83,
+  "aggression": 72,
+  "marketability": 38,
+  "traits": [
+   "qualyBeast",
+   "crasher"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "WEC – Alpine Endurance Team",
+  "superLicencePoints": 30,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0055A4",
+   "#FFFFFF",
+   "#F7C600"
+  ]
+ },
+ {
+  "id": "richard-verschoor",
+  "first": "Richard",
+  "last": "Verschoor",
+  "code": "VSC",
+  "nat": "NL",
+  "birth": "2000-12-16",
+  "attrs": {
+   "pace": 77,
+   "racePace": 78,
+   "tyreMgmt": 78,
+   "wet": 78,
+   "overtaking": 78,
+   "defending": 77,
+   "consistency": 77,
+   "starts": 76,
+   "energyMgmt": 76,
+   "feedback": 77,
+   "adaptability": 76,
+   "composure": 78,
+   "fitness": 82
+  },
+  "potential": 80,
+  "aggression": 60,
+  "marketability": 34,
+  "traits": [
+   "comebackKid"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "ELMS – Duqueine (LMP2)",
+  "superLicencePoints": 42,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#FF6A00",
+   "#FFFFFF",
+   "#111111"
+  ]
+ },
+ {
+  "id": "felipe-drugovich",
+  "first": "Felipe",
+  "last": "Drugovich",
+  "code": "DRU",
+  "nat": "BR",
+  "birth": "2000-05-23",
+  "attrs": {
+   "pace": 78,
+   "racePace": 79,
+   "tyreMgmt": 79,
+   "wet": 81,
+   "overtaking": 75,
+   "defending": 76,
+   "consistency": 81,
+   "starts": 76,
+   "energyMgmt": 78,
+   "feedback": 81,
+   "adaptability": 77,
+   "composure": 79,
+   "fitness": 83
+  },
+  "potential": 83,
+  "aggression": 50,
+  "marketability": 46,
+  "traits": [
+   "rainMaster",
+   "techSavvy"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Andretti",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#009C3B",
+   "#FFDF00",
+   "#111111"
+  ]
+ },
+ {
+  "id": "theo-pourchaire",
+  "first": "Théo",
+  "last": "Pourchaire",
+  "code": "POU",
+  "nat": "FR",
+  "birth": "2003-08-20",
+  "attrs": {
+   "pace": 78,
+   "racePace": 77,
+   "tyreMgmt": 75,
+   "wet": 77,
+   "overtaking": 76,
+   "defending": 76,
+   "consistency": 75,
+   "starts": 76,
+   "energyMgmt": 78,
+   "feedback": 78,
+   "adaptability": 78,
+   "composure": 76,
+   "fitness": 82
+  },
+  "potential": 84,
+  "aggression": 62,
+  "marketability": 40,
+  "traits": [],
+  "series": "OTHER",
+  "seriesTeam": "WEC – Peugeot",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0055A4",
+   "#FFFFFF",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "mick-schumacher",
+  "first": "Mick",
+  "last": "Schumacher",
+  "code": "MSC",
+  "number": 47,
+  "nat": "DE",
+  "birth": "1999-03-22",
+  "attrs": {
+   "pace": 75,
+   "racePace": 76,
+   "tyreMgmt": 77,
+   "wet": 79,
+   "overtaking": 75,
+   "defending": 74,
+   "consistency": 74,
+   "starts": 74,
+   "energyMgmt": 75,
+   "feedback": 78,
+   "adaptability": 73,
+   "composure": 73,
+   "fitness": 83
+  },
+  "potential": 79,
+  "aggression": 58,
+  "marketability": 86,
+  "traits": [
+   "fanFavourite",
+   "rainMaster"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Rahal Letterman Lanigan",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 43,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 12,
+   "titles": 0,
+   "bestFinish": 6
+  },
+  "helmet": [
+   "#E4002B",
+   "#FFFFFF",
+   "#111111"
+  ]
+ },
+ {
+  "id": "kevin-magnussen",
+  "first": "Kevin",
+  "last": "Magnussen",
+  "code": "MAG",
+  "number": 20,
+  "nat": "DK",
+  "birth": "1992-10-05",
+  "attrs": {
+   "pace": 77,
+   "racePace": 78,
+   "tyreMgmt": 73,
+   "wet": 78,
+   "overtaking": 80,
+   "defending": 90,
+   "consistency": 74,
+   "starts": 87,
+   "energyMgmt": 76,
+   "feedback": 76,
+   "adaptability": 77,
+   "composure": 78,
+   "fitness": 83
+  },
+  "potential": 79,
+  "aggression": 94,
+  "marketability": 58,
+  "traits": [
+   "rocketStart",
+   "teamPlayer"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "WEC – BMW M Team WRT",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 185,
+   "wins": 0,
+   "podiums": 1,
+   "poles": 1,
+   "fastestLaps": 3,
+   "points": 202,
+   "titles": 0,
+   "bestFinish": 2
+  },
+  "helmet": [
+   "#C60C30",
+   "#FFFFFF",
+   "#111111"
+  ]
+ },
+ {
+  "id": "logan-sargeant",
+  "first": "Logan",
+  "last": "Sargeant",
+  "code": "SAR",
+  "number": 2,
+  "nat": "US",
+  "birth": "2000-12-31",
+  "attrs": {
+   "pace": 73,
+   "racePace": 73,
+   "tyreMgmt": 72,
+   "wet": 70,
+   "overtaking": 73,
+   "defending": 71,
+   "consistency": 68,
+   "starts": 72,
+   "energyMgmt": 71,
+   "feedback": 70,
+   "adaptability": 71,
+   "composure": 69,
+   "fitness": 83
+  },
+  "potential": 77,
+  "aggression": 60,
+  "marketability": 48,
+  "traits": [
+   "crasher"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "WEC – Proton (LMGT3)",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 36,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 1,
+   "titles": 0,
+   "bestFinish": 10
+  },
+  "helmet": [
+   "#0A3161",
+   "#B31942",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "nyck-de-vries",
+  "first": "Nyck",
+  "last": "de Vries",
+  "code": "DEV",
+  "number": 21,
+  "nat": "NL",
+  "birth": "1995-02-06",
+  "attrs": {
+   "pace": 78,
+   "racePace": 77,
+   "tyreMgmt": 77,
+   "wet": 80,
+   "overtaking": 75,
+   "defending": 76,
+   "consistency": 77,
+   "starts": 74,
+   "energyMgmt": 84,
+   "feedback": 85,
+   "adaptability": 76,
+   "composure": 75,
+   "fitness": 80
+  },
+  "potential": 80,
+  "aggression": 56,
+  "marketability": 44,
+  "traits": [
+   "techSavvy"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Mahindra",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 11,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 2,
+   "titles": 0,
+   "bestFinish": 9
+  },
+  "helmet": [
+   "#FF6A00",
+   "#0A2C6B",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "robert-kubica",
+  "first": "Robert",
+  "last": "Kubica",
+  "code": "KUB",
+  "number": 88,
+  "nat": "PL",
+  "birth": "1984-12-07",
+  "attrs": {
+   "pace": 74,
+   "racePace": 78,
+   "tyreMgmt": 79,
+   "wet": 80,
+   "overtaking": 76,
+   "defending": 82,
+   "consistency": 80,
+   "starts": 78,
+   "energyMgmt": 76,
+   "feedback": 86,
+   "adaptability": 74,
+   "composure": 84,
+   "fitness": 78
+  },
+  "potential": 78,
+  "aggression": 60,
+  "marketability": 80,
+  "traits": [
+   "techSavvy",
+   "comebackKid",
+   "fanFavourite"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "WEC – Ferrari AF Corse #83",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 99,
+   "wins": 1,
+   "podiums": 12,
+   "poles": 1,
+   "fastestLaps": 1,
+   "points": 274,
+   "titles": 0,
+   "bestFinish": 1
+  },
+  "helmet": [
+   "#FFFFFF",
+   "#DC143C",
+   "#111111"
+  ]
+ },
+ {
+  "id": "romain-grosjean",
+  "first": "Romain",
+  "last": "Grosjean",
+  "code": "GRO",
+  "number": 8,
+  "nat": "FR",
+  "birth": "1986-04-17",
+  "attrs": {
+   "pace": 78,
+   "racePace": 77,
+   "tyreMgmt": 74,
+   "wet": 78,
+   "overtaking": 79,
+   "defending": 79,
+   "consistency": 70,
+   "starts": 77,
+   "energyMgmt": 74,
+   "feedback": 79,
+   "adaptability": 76,
+   "composure": 72,
+   "fitness": 80
+  },
+  "potential": 80,
+  "aggression": 76,
+  "marketability": 74,
+  "traits": [
+   "comebackKid",
+   "hothead"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Dale Coyne Racing",
+  "superLicencePoints": 35,
+  "career": {
+   "starts": 179,
+   "wins": 0,
+   "podiums": 10,
+   "poles": 0,
+   "fastestLaps": 1,
+   "points": 391,
+   "titles": 0,
+   "bestFinish": 2
+  },
+  "helmet": [
+   "#0055A4",
+   "#FFFFFF",
+   "#EF4135"
+  ]
+ },
+ {
+  "id": "marcus-ericsson",
+  "first": "Marcus",
+  "last": "Ericsson",
+  "code": "ERI",
+  "number": 9,
+  "nat": "SE",
+  "birth": "1990-09-02",
+  "attrs": {
+   "pace": 75,
+   "racePace": 78,
+   "tyreMgmt": 79,
+   "wet": 72,
+   "overtaking": 76,
+   "defending": 78,
+   "consistency": 79,
+   "starts": 76,
+   "energyMgmt": 75,
+   "feedback": 78,
+   "adaptability": 74,
+   "composure": 79,
+   "fitness": 82
+  },
+  "potential": 78,
+  "aggression": 50,
+  "marketability": 46,
+  "traits": [
+   "tyreWhisperer"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Andretti Global",
+  "superLicencePoints": 20,
+  "career": {
+   "starts": 97,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 18,
+   "titles": 0,
+   "bestFinish": 8
+  },
+  "helmet": [
+   "#006AA7",
+   "#FECC02",
+   "#111111"
+  ]
+ },
+ {
+  "id": "alex-palou",
+  "first": "Álex",
+  "last": "Palou",
+  "code": "PAL",
+  "nat": "ES",
+  "birth": "1997-04-01",
+  "attrs": {
+   "pace": 85,
+   "racePace": 89,
+   "tyreMgmt": 90,
+   "wet": 80,
+   "overtaking": 83,
+   "defending": 84,
+   "consistency": 92,
+   "starts": 80,
+   "energyMgmt": 85,
+   "feedback": 87,
+   "adaptability": 84,
+   "composure": 93,
+   "fitness": 87
+  },
+  "potential": 90,
+  "aggression": 52,
+  "marketability": 64,
+  "traits": [
+   "iceCold",
+   "tyreWhisperer",
+   "consistentPoints"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Chip Ganassi Racing",
+  "superLicencePoints": 120,
+  "contract": {
+   "until": 2027,
+   "salaryM": 4,
+   "role": "first",
+   "notes": "Contrato con Chip Ganassi: sacarlo cuesta una rescisión."
+  },
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#F6D300",
+   "#0A2C6B",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "kyle-kirkwood",
+  "first": "Kyle",
+  "last": "Kirkwood",
+  "code": "KIR",
+  "nat": "US",
+  "birth": "1998-10-19",
+  "attrs": {
+   "pace": 82,
+   "racePace": 82,
+   "tyreMgmt": 78,
+   "wet": 73,
+   "overtaking": 82,
+   "defending": 79,
+   "consistency": 79,
+   "starts": 79,
+   "energyMgmt": 77,
+   "feedback": 78,
+   "adaptability": 78,
+   "composure": 80,
+   "fitness": 85
+  },
+  "potential": 85,
+  "aggression": 66,
+  "marketability": 44,
+  "traits": [
+   "streetFighter"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Andretti Global",
+  "superLicencePoints": 14,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0A3161",
+   "#F7C600",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "christian-lundgaard",
+  "first": "Christian",
+  "last": "Lundgaard",
+  "code": "LUN",
+  "nat": "DK",
+  "birth": "2001-07-23",
+  "attrs": {
+   "pace": 81,
+   "racePace": 83,
+   "tyreMgmt": 81,
+   "wet": 78,
+   "overtaking": 81,
+   "defending": 79,
+   "consistency": 82,
+   "starts": 78,
+   "energyMgmt": 79,
+   "feedback": 80,
+   "adaptability": 79,
+   "composure": 81,
+   "fitness": 85
+  },
+  "potential": 86,
+  "aggression": 58,
+  "marketability": 42,
+  "traits": [
+   "consistentPoints"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Arrow McLaren",
+  "superLicencePoints": 11,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#C60C30",
+   "#FFFFFF",
+   "#FF8000"
+  ]
+ },
+ {
+  "id": "josef-newgarden",
+  "first": "Josef",
+  "last": "Newgarden",
+  "code": "NEW",
+  "nat": "US",
+  "birth": "1990-12-22",
+  "attrs": {
+   "pace": 82,
+   "racePace": 83,
+   "tyreMgmt": 80,
+   "wet": 72,
+   "overtaking": 87,
+   "defending": 82,
+   "consistency": 77,
+   "starts": 80,
+   "energyMgmt": 76,
+   "feedback": 81,
+   "adaptability": 73,
+   "composure": 80,
+   "fitness": 89
+  },
+  "potential": 84,
+  "aggression": 78,
+  "marketability": 70,
+  "traits": [
+   "lateBraker",
+   "fanFavourite"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Team Penske",
+  "superLicencePoints": 11,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#F7C600",
+   "#0A3161",
+   "#B31942"
+  ]
+ },
+ {
+  "id": "scott-mclaughlin",
+  "first": "Scott",
+  "last": "McLaughlin",
+  "code": "MCL",
+  "nat": "NZ",
+  "birth": "1993-06-10",
+  "attrs": {
+   "pace": 83,
+   "racePace": 81,
+   "tyreMgmt": 78,
+   "wet": 76,
+   "overtaking": 80,
+   "defending": 80,
+   "consistency": 79,
+   "starts": 79,
+   "energyMgmt": 77,
+   "feedback": 80,
+   "adaptability": 83,
+   "composure": 79,
+   "fitness": 87
+  },
+  "potential": 85,
+  "aggression": 64,
+  "marketability": 60,
+  "traits": [
+   "qualyBeast",
+   "fanFavourite"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Team Penske",
+  "superLicencePoints": 41,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#F7C600",
+   "#111111",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "david-malukas",
+  "first": "David",
+  "last": "Malukas",
+  "code": "MAL",
+  "nat": "US",
+  "birth": "2001-09-27",
+  "attrs": {
+   "pace": 78,
+   "racePace": 78,
+   "tyreMgmt": 76,
+   "wet": 72,
+   "overtaking": 79,
+   "defending": 77,
+   "consistency": 76,
+   "starts": 77,
+   "energyMgmt": 75,
+   "feedback": 74,
+   "adaptability": 76,
+   "composure": 77,
+   "fitness": 83
+  },
+  "potential": 82,
+  "aggression": 66,
+  "marketability": 42,
+  "traits": [],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Team Penske",
+  "superLicencePoints": 3,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#FDB913",
+   "#006A44",
+   "#C1272D"
+  ]
+ },
+ {
+  "id": "dennis-hauger",
+  "first": "Dennis",
+  "last": "Hauger",
+  "code": "HAU",
+  "nat": "NO",
+  "birth": "2003-03-17",
+  "attrs": {
+   "pace": 78,
+   "racePace": 77,
+   "tyreMgmt": 76,
+   "wet": 75,
+   "overtaking": 76,
+   "defending": 75,
+   "consistency": 78,
+   "starts": 76,
+   "energyMgmt": 75,
+   "feedback": 76,
+   "adaptability": 78,
+   "composure": 77,
+   "fitness": 83
+  },
+  "potential": 83,
+  "aggression": 58,
+  "marketability": 36,
+  "traits": [],
+  "series": "OTHER",
+  "seriesTeam": "IndyCar – Dale Coyne Racing",
+  "superLicencePoints": 25,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#BA0C2F",
+   "#FFFFFF",
+   "#00205B"
+  ]
+ },
+ {
+  "id": "pascal-wehrlein",
+  "first": "Pascal",
+  "last": "Wehrlein",
+  "code": "WEH",
+  "number": 94,
+  "nat": "DE",
+  "birth": "1994-10-18",
+  "attrs": {
+   "pace": 82,
+   "racePace": 82,
+   "tyreMgmt": 84,
+   "wet": 78,
+   "overtaking": 80,
+   "defending": 84,
+   "consistency": 84,
+   "starts": 79,
+   "energyMgmt": 91,
+   "feedback": 84,
+   "adaptability": 79,
+   "composure": 83,
+   "fitness": 82
+  },
+  "potential": 84,
+  "aggression": 60,
+  "marketability": 48,
+  "traits": [
+   "techSavvy",
+   "iceCold"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Porsche",
+  "superLicencePoints": 50,
+  "career": {
+   "starts": 39,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 6,
+   "titles": 0,
+   "bestFinish": 8
+  },
+  "helmet": [
+   "#111111",
+   "#E4002B",
+   "#F7C600"
+  ]
+ },
+ {
+  "id": "jake-dennis",
+  "first": "Jake",
+  "last": "Dennis",
+  "code": "DEN",
+  "nat": "GB",
+  "birth": "1995-06-16",
+  "attrs": {
+   "pace": 79,
+   "racePace": 81,
+   "tyreMgmt": 82,
+   "wet": 76,
+   "overtaking": 80,
+   "defending": 82,
+   "consistency": 83,
+   "starts": 77,
+   "energyMgmt": 89,
+   "feedback": 85,
+   "adaptability": 76,
+   "composure": 82,
+   "fitness": 82
+  },
+  "potential": 82,
+  "aggression": 58,
+  "marketability": 38,
+  "traits": [
+   "techSavvy",
+   "consistentPoints"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Andretti",
+  "superLicencePoints": 45,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E4002B",
+   "#0A2C6B",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "nick-cassidy",
+  "first": "Nick",
+  "last": "Cassidy",
+  "code": "CAS",
+  "nat": "NZ",
+  "birth": "1994-08-19",
+  "attrs": {
+   "pace": 80,
+   "racePace": 84,
+   "tyreMgmt": 85,
+   "wet": 78,
+   "overtaking": 88,
+   "defending": 82,
+   "consistency": 82,
+   "starts": 78,
+   "energyMgmt": 92,
+   "feedback": 82,
+   "adaptability": 80,
+   "composure": 82,
+   "fitness": 81
+  },
+  "potential": 84,
+  "aggression": 62,
+  "marketability": 40,
+  "traits": [
+   "sundaySpecialist"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Citroën Racing",
+  "superLicencePoints": 70,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#111111",
+   "#FFFFFF",
+   "#E4002B"
+  ]
+ },
+ {
+  "id": "oliver-rowland",
+  "first": "Oliver",
+  "last": "Rowland",
+  "code": "ROW",
+  "nat": "GB",
+  "birth": "1992-08-10",
+  "attrs": {
+   "pace": 80,
+   "racePace": 82,
+   "tyreMgmt": 82,
+   "wet": 78,
+   "overtaking": 87,
+   "defending": 85,
+   "consistency": 79,
+   "starts": 79,
+   "energyMgmt": 90,
+   "feedback": 81,
+   "adaptability": 78,
+   "composure": 80,
+   "fitness": 79
+  },
+  "potential": 82,
+  "aggression": 72,
+  "marketability": 42,
+  "traits": [
+   "sundaySpecialist"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Nissan",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#C3002F",
+   "#FFFFFF",
+   "#111111"
+  ]
+ },
+ {
+  "id": "mitch-evans",
+  "first": "Mitch",
+  "last": "Evans",
+  "code": "EVA",
+  "nat": "NZ",
+  "birth": "1994-06-24",
+  "attrs": {
+   "pace": 82,
+   "racePace": 83,
+   "tyreMgmt": 82,
+   "wet": 82,
+   "overtaking": 84,
+   "defending": 82,
+   "consistency": 79,
+   "starts": 78,
+   "energyMgmt": 90,
+   "feedback": 82,
+   "adaptability": 78,
+   "composure": 78,
+   "fitness": 81
+  },
+  "potential": 84,
+  "aggression": 64,
+  "marketability": 42,
+  "traits": [
+   "comebackKid"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Jaguar TCS Racing",
+  "superLicencePoints": 53,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#111111",
+   "#FFFFFF",
+   "#C9A227"
+  ]
+ },
+ {
+  "id": "antonio-felix-da-costa",
+  "first": "António",
+  "last": "Félix da Costa",
+  "code": "DAC",
+  "nat": "PT",
+  "birth": "1991-08-31",
+  "attrs": {
+   "pace": 80,
+   "racePace": 83,
+   "tyreMgmt": 83,
+   "wet": 80,
+   "overtaking": 81,
+   "defending": 83,
+   "consistency": 82,
+   "starts": 78,
+   "energyMgmt": 90,
+   "feedback": 84,
+   "adaptability": 78,
+   "composure": 82,
+   "fitness": 81
+  },
+  "potential": 82,
+  "aggression": 62,
+  "marketability": 46,
+  "traits": [
+   "fanFavourite"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Jaguar TCS Racing",
+  "superLicencePoints": 30,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#046A38",
+   "#DA291C",
+   "#FFE900"
+  ]
+ },
+ {
+  "id": "taylor-barnard",
+  "first": "Taylor",
+  "last": "Barnard",
+  "code": "BAR",
+  "nat": "GB",
+  "birth": "2004-06-01",
+  "attrs": {
+   "pace": 78,
+   "racePace": 77,
+   "tyreMgmt": 75,
+   "wet": 76,
+   "overtaking": 77,
+   "defending": 75,
+   "consistency": 77,
+   "starts": 77,
+   "energyMgmt": 82,
+   "feedback": 73,
+   "adaptability": 80,
+   "composure": 79,
+   "fitness": 81
+  },
+  "potential": 85,
+  "aggression": 60,
+  "marketability": 34,
+  "traits": [],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – DS Penske",
+  "superLicencePoints": 12,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#C9A227",
+   "#111111",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "dan-ticktum",
+  "first": "Dan",
+  "last": "Ticktum",
+  "code": "TIC",
+  "nat": "GB",
+  "birth": "1999-06-08",
+  "attrs": {
+   "pace": 81,
+   "racePace": 78,
+   "tyreMgmt": 73,
+   "wet": 77,
+   "overtaking": 81,
+   "defending": 76,
+   "consistency": 70,
+   "starts": 74,
+   "energyMgmt": 82,
+   "feedback": 77,
+   "adaptability": 76,
+   "composure": 64,
+   "fitness": 80
+  },
+  "potential": 82,
+  "aggression": 90,
+  "marketability": 40,
+  "traits": [
+   "hothead",
+   "qualyBeast"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Cupra Kiro",
+  "superLicencePoints": 6,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E4002B",
+   "#111111",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "zane-maloney",
+  "first": "Zane",
+  "last": "Maloney",
+  "code": "MLN",
+  "nat": "BB",
+  "birth": "2003-10-02",
+  "attrs": {
+   "pace": 78,
+   "racePace": 76,
+   "tyreMgmt": 74,
+   "wet": 76,
+   "overtaking": 78,
+   "defending": 74,
+   "consistency": 74,
+   "starts": 79,
+   "energyMgmt": 77,
+   "feedback": 74,
+   "adaptability": 76,
+   "composure": 74,
+   "fitness": 81
+  },
+  "potential": 81,
+  "aggression": 72,
+  "marketability": 40,
+  "traits": [
+   "rocketStart"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Fórmula E – Lola Yamaha ABT",
+  "superLicencePoints": 20,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#00267F",
+   "#FFC726",
+   "#111111"
+  ]
+ },
+ {
+  "id": "kakunoshin-ohta",
+  "first": "Kakunoshin",
+  "last": "Ohta",
+  "code": "OTA",
+  "nat": "JP",
+  "birth": "1999-06-22",
+  "attrs": {
+   "pace": 80,
+   "racePace": 80,
+   "tyreMgmt": 78,
+   "wet": 77,
+   "overtaking": 79,
+   "defending": 77,
+   "consistency": 77,
+   "starts": 77,
+   "energyMgmt": 78,
+   "feedback": 77,
+   "adaptability": 75,
+   "composure": 79,
+   "fitness": 82
+  },
+  "potential": 83,
+  "aggression": 70,
+  "marketability": 34,
+  "traits": [
+   "lateBraker"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – Dandelion Racing",
+  "superLicencePoints": 30,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#E4002B",
+   "#FFFFFF",
+   "#0A2C6B"
+  ]
+ },
+ {
+  "id": "sho-tsuboi",
+  "first": "Sho",
+  "last": "Tsuboi",
+  "code": "TSB",
+  "nat": "JP",
+  "birth": "1995-05-21",
+  "attrs": {
+   "pace": 80,
+   "racePace": 82,
+   "tyreMgmt": 84,
+   "wet": 80,
+   "overtaking": 79,
+   "defending": 80,
+   "consistency": 84,
+   "starts": 77,
+   "energyMgmt": 79,
+   "feedback": 81,
+   "adaptability": 73,
+   "composure": 83,
+   "fitness": 82
+  },
+  "potential": 82,
+  "aggression": 48,
+  "marketability": 32,
+  "traits": [
+   "tyreWhisperer",
+   "consistentPoints"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – TOM'S",
+  "superLicencePoints": 55,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#111111",
+   "#E4002B",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "tadasuke-makino",
+  "first": "Tadasuke",
+  "last": "Makino",
+  "code": "MAK",
+  "nat": "JP",
+  "birth": "1997-06-28",
+  "attrs": {
+   "pace": 78,
+   "racePace": 79,
+   "tyreMgmt": 78,
+   "wet": 77,
+   "overtaking": 77,
+   "defending": 77,
+   "consistency": 78,
+   "starts": 76,
+   "energyMgmt": 77,
+   "feedback": 78,
+   "adaptability": 73,
+   "composure": 78,
+   "fitness": 82
+  },
+  "potential": 80,
+  "aggression": 58,
+  "marketability": 30,
+  "traits": [],
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – Dandelion Racing",
+  "superLicencePoints": 30,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0A2C6B",
+   "#F7C600",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "igor-fraga",
+  "first": "Igor",
+  "last": "Fraga",
+  "code": "FRA",
+  "nat": "BR",
+  "birth": "1998-09-26",
+  "attrs": {
+   "pace": 78,
+   "racePace": 79,
+   "tyreMgmt": 78,
+   "wet": 76,
+   "overtaking": 79,
+   "defending": 77,
+   "consistency": 77,
+   "starts": 76,
+   "energyMgmt": 78,
+   "feedback": 77,
+   "adaptability": 77,
+   "composure": 77,
+   "fitness": 81
+  },
+  "potential": 83,
+  "aggression": 60,
+  "marketability": 36,
+  "traits": [
+   "comebackKid"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – Nakajima Racing",
+  "superLicencePoints": 18,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#009C3B",
+   "#E4002B",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "sacha-fenestraz",
+  "first": "Sacha",
+  "last": "Fenestraz",
+  "code": "FEN",
+  "nat": "AR",
+  "birth": "1999-07-28",
+  "attrs": {
+   "pace": 77,
+   "racePace": 76,
+   "tyreMgmt": 75,
+   "wet": 76,
+   "overtaking": 76,
+   "defending": 75,
+   "consistency": 74,
+   "starts": 76,
+   "energyMgmt": 79,
+   "feedback": 75,
+   "adaptability": 75,
+   "composure": 74,
+   "fitness": 82
+  },
+  "potential": 80,
+  "aggression": 58,
+  "marketability": 40,
+  "traits": [],
+  "series": "OTHER",
+  "seriesTeam": "Super Formula – TOM'S",
+  "superLicencePoints": 12,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#74ACDF",
+   "#FFFFFF",
+   "#0055A4"
+  ]
+ },
+ {
+  "id": "robert-shwartzman",
+  "first": "Robert",
+  "last": "Shwartzman",
+  "code": "SHW",
+  "nat": "IL",
+  "birth": "1999-09-16",
+  "attrs": {
+   "pace": 79,
+   "racePace": 78,
+   "tyreMgmt": 76,
+   "wet": 77,
+   "overtaking": 76,
+   "defending": 75,
+   "consistency": 77,
+   "starts": 77,
+   "energyMgmt": 77,
+   "feedback": 81,
+   "adaptability": 82,
+   "composure": 77,
+   "fitness": 82
+  },
+  "potential": 82,
+  "aggression": 58,
+  "marketability": 40,
+  "traits": [
+   "techSavvy"
+  ],
+  "series": "FREE",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0038B8",
+   "#FFFFFF",
+   "#111111"
+  ]
+ },
+ {
+  "id": "callum-ilott",
+  "first": "Callum",
+  "last": "Ilott",
+  "code": "ILO",
+  "nat": "GB",
+  "birth": "1998-11-11",
+  "attrs": {
+   "pace": 79,
+   "racePace": 79,
+   "tyreMgmt": 79,
+   "wet": 77,
+   "overtaking": 77,
+   "defending": 77,
+   "consistency": 79,
+   "starts": 77,
+   "energyMgmt": 77,
+   "feedback": 80,
+   "adaptability": 78,
+   "composure": 78,
+   "fitness": 83
+  },
+  "potential": 82,
+  "aggression": 58,
+  "marketability": 38,
+  "traits": [],
+  "series": "FREE",
+  "superLicencePoints": 20,
+  "career": {
+   "starts": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 0,
+   "titles": 0
+  },
+  "helmet": [
+   "#0A2C6B",
+   "#E4002B",
+   "#FFFFFF"
+  ]
+ },
+ {
+  "id": "brendon-hartley",
+  "first": "Brendon",
+  "last": "Hartley",
+  "code": "HAR",
+  "number": 28,
+  "nat": "NZ",
+  "birth": "1989-11-10",
+  "attrs": {
+   "pace": 76,
+   "racePace": 80,
+   "tyreMgmt": 83,
+   "wet": 78,
+   "overtaking": 75,
+   "defending": 79,
+   "consistency": 85,
+   "starts": 74,
+   "energyMgmt": 83,
+   "feedback": 84,
+   "adaptability": 73,
+   "composure": 83,
+   "fitness": 81
+  },
+  "potential": 80,
+  "aggression": 44,
+  "marketability": 36,
+  "traits": [
+   "tyreWhisperer",
+   "techSavvy"
+  ],
+  "series": "OTHER",
+  "seriesTeam": "WEC – Toyota Racing",
+  "superLicencePoints": 40,
+  "career": {
+   "starts": 25,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "fastestLaps": 0,
+   "points": 4,
+   "titles": 0,
+   "bestFinish": 9
+  },
+  "helmet": [
+   "#111111",
+   "#FFFFFF",
+   "#E4002B"
+  ]
+ }
+]

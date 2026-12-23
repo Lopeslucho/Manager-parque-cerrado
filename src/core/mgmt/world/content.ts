@@ -1,0 +1,31 @@
+/**
+ * Puerta de entrada de los textos (src/content). El motor no importa los bancos directo: los recibe acá, así las pruebas usan bancos chicos
+ * y el juego los completos (ver wire.ts).
+ */
+import type { Actors, EventDef, PressQuestionDef, StorylineDef, Vars } from '../../../content/types';
+import type { AgendaActivity, EffectSpec, GameState } from '../../types';
+
+export type PressContext = PressQuestionDef['context'][number];
+export interface PressPick {
+  def: { id: string }; actors: Actors; vars: Vars; outlet: string; text: string;
+  options: { id: string; tone: 'calm' | 'bold' | 'honest' | 'evasive' | 'attack'; text: string; effects: EffectSpec[] }[];
+}
+export interface WrittenNews { outlet: string; headline: string; body: string; tone: number; big: boolean; variant: number; reactions: { user: string; text: string; likes: number }[] }
+export interface AgendaText { name: string; hint: string; good: string[]; ok: string[]; bad: string[] }
+
+export interface ContentBank {
+  events: EventDef[]; storylines: StorylineDef[];
+  pickPress: ((s: GameState, ctx: PressContext, n: number, rnd: () => number, avoid?: string[]) => PressPick[]) | null;
+  pressHeadline: ((def: PressPick['def'], optionId: string, vars: Vars, rnd: () => number) => string | null) | null;
+  pressArticle: ((headline: string, tone: number, vars: Vars, rnd: () => number) => { outlet: string; headline: string; body: string; tone: number }) | null;
+  writeNews: ((key: string, vars: Vars, rnd: () => number, last?: number) => WrittenNews | null) | null;
+  /** variables ricas del guion; pisan a las básicas de vars.ts */
+  actorVars: ((s: GameState, a: Actors) => Vars) | null;
+  agenda: Partial<Record<AgendaActivity, AgendaText>>;
+  achievements: Record<string, { title: string; desc: string }>;
+}
+const bank: ContentBank = {
+  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {},
+};
+export const content = (): ContentBank => bank;
+export function setContent(p: Partial<ContentBank>): void { Object.assign(bank, p); }

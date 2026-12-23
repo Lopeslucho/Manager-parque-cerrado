@@ -7,7 +7,6 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spl
 from scipy.interpolate import CubicSpline
-from scipy.optimize import lsq_linear
 from scipy.spatial import cKDTree
 
 
@@ -110,75 +109,74 @@ def smooth(a, sig):
     return np.fft.irfft(np.fft.rfft(a) * np.exp(-2 * (np.pi * f * sig) ** 2), n)
 
 
-def raceline(P, wl, wr, margin=1.0, short=0.0, iters=3, reg=2e-6):
-    """Desplazamiento lateral (+izq.) de mínima curvatura dentro del ancho. `short` mezcla camino corto."""
-    n = len(P)
-    h = arclen(P)[-1] / n
-    _, N, _ = frame(P)
-    lo0, hi0 = -(wr - margin), wl - margin
-    e = np.zeros(n)
-    D2, D1 = _D(n, 2) / h ** 2, _D(n, 1) / h
-    # centrar la 2a diferencia
-    D2 = D2[(np.arange(n) - 1) % n]
+def kappa3(a, p, b):
+    """curvatura firmada (+ izquierda) por tres puntos"""
+    u, v = p - a, b - p
+    w = b - a
+    return 2 * (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]) / (np.hypot(*u.T) * np.hypot(*v.T) * np.hypot(*w.T))
+
+
+def _box_qp(H, g, lo, hi, x, iters=40):
+    """min ½xᵀHx + gᵀx con lo<=x<=hi (puntos interiores primal-dual)."""
+    n = len(g)
+    m = .02 * (hi - lo)
+    x = np.clip(x, lo + m, hi - m)
+    zl = np.ones(n) * .1; zu = np.ones(n) * .1
     for _ in range(iters):
-        Q = P + N * e[:, None]
-        # la normal local y el paso cambian poco: linealización alrededor de la curva original
-        A = sp.vstack([D2 @ sp.diags(N[:, 0]), D2 @ sp.diags(N[:, 1]),
-                       short * D1 @ sp.diags(N[:, 0]), short * D1 @ sp.diags(N[:, 1]),
-                       np.sqrt(reg) * D1])
-        # peso por el paso real de la línea (curvatura geométrica, no paramétrica)
-        st = np.hypot(*(np.roll(Q, -1, 0) - np.roll(Q, 1, 0)).T) / (2 * h)
-        wt = np.r_[1 / st ** 1.5, 1 / st ** 1.5, np.ones(3 * n)]
-        b = -np.r_[D2 @ P[:, 0], D2 @ P[:, 1], short * (D1 @ P[:, 0]), short * (D1 @ P[:, 1]), np.zeros(n)]
-        r = lsq_linear(sp.diags(wt) @ A, wt * b, bounds=(lo0, hi0), method='trf', lsq_solver='lsmr',
-                       lsmr_tol='auto', max_iter=60, tol=1e-9)
-        e = r.x
-    return e
+        sl, su = x - lo, hi - x
+        mu = (sl @ zl + su @ zu) / (2 * n)
+        if mu < 1e-7:
+            break
+        sg = .12 * mu
+        dx = spl.splu((H + sp.diags(zl / sl + zu / su)).tocsc()).solve(-(H @ x + g) + sg / sl - sg / su)
+        dzl = sg / sl - zl - zl / sl * dx
+        dzu = sg / su - zu + zu / su * dx
+        a = 1.0
+        for s_, d_ in ((sl, dx), (su, -dx), (zl, dzl), (zu, dzu)):
+            k = d_ < 0
+            if k.any():
+                a = min(a, .97 * np.min(-s_[k] / d_[k]))
+        x = x + a * dx; zl = zl + a * dzl; zu = zu + a * dzu
+    return x
 
 
-def raceline_qp(P, wl, wr, margin=1.0, iters=3, short=0.0):
-    """Igual que raceline pero con un método de puntos interiores propio (rápido y preciso)."""
+def raceline(P, wl, wr, margin=1.0, short=2e-7, iters=10, ref=None, mu=0.0, e0=None):
+    """Desplazamiento lateral (+izq.) de mínima curvatura (∫κ²ds, κ exacta, Gauss-Newton con cotas).
+
+    `short`: peso chico al largo del recorrido. `ref`,`mu`: atracción a una línea conocida (offsets).
+    """
     n = len(P)
-    h = arclen(P)[-1] / n
     _, N, _ = frame(P)
     lo, hi = -(wr - margin), wl - margin
-    D2, D1 = (_D(n, 2) / h ** 2)[(np.arange(n) - 1) % n], _D(n, 1) / h
-    e = np.zeros(n)
-    for _ in range(iters):
+    i = np.arange(n); im = (i - 1) % n; ip = (i + 1) % n
+    e = np.zeros(n) if e0 is None else np.clip(e0, lo, hi)
+    D1, D2 = _D(n, 1), _D(n, 2)
+    base = 1e-7 * D2.T @ D2
+    for c in (0, 1):
+        A1 = D1 @ sp.diags(N[:, c])
+        base = base + short * A1.T @ A1
+    gb = short * sum(sp.diags(N[:, c]) @ (D1.T @ (D1 @ P[:, c])) for c in (0, 1))
+    if ref is not None:
+        base = base + mu * sp.identity(n)
+        gb = gb - mu * ref
+    for it in range(iters):
         Q = P + N * e[:, None]
-        st = np.hypot(*(np.roll(Q, -1, 0) - np.roll(Q, 1, 0)).T) / (2 * h)
-        W = sp.diags(1 / st ** 3)
-        H = 1e-9 * sp.identity(n)
-        g = np.zeros(n)
-        for c in (0, 1):
-            A2 = D2 @ sp.diags(N[:, c])
-            A1 = D1 @ sp.diags(N[:, c])
-            H = H + A2.T @ W @ A2 + short * A1.T @ A1
-            g += A2.T @ (W @ (D2 @ P[:, c])) + short * (A1.T @ (D1 @ P[:, c]))
-        H = (H + 2e-7 * D1.T @ D1).tocsc()
-        sc = 1e4
-        H, g = H * sc, g * sc
-        # primal-dual
-        x = np.clip(e, lo + .05, hi - .05)
-        zl = np.ones(n) * .1; zu = np.ones(n) * .1
-        for it in range(60):
-            sl, su = x - lo, hi - x
-            mu = (sl @ zl + su @ zu) / (2 * n)
-            if mu < 1e-9:
-                break
-            sg = .15 * mu
-            K = (H + sp.diags(zl / sl + zu / su)).tocsc()
-            rhs = -(H @ x + g) + sg / sl - sg / su
-            dx = spl.splu(K).solve(rhs)
-            dzl = sg / sl - zl - zl / sl * dx
-            dzu = sg / su - zu + zu / su * dx
-            a = 1.0
-            for s_, d_ in ((sl, dx), (su, -dx), (zl, dzl), (zu, dzu)):
-                m = d_ < 0
-                if m.any():
-                    a = min(a, .98 * np.min(-s_[m] / d_[m]))
-            x = x + a * dx; zl = zl + a * dzl; zu = zu + a * dzu
-        e = x
+        a, p, b = Q[im], Q, Q[ip]
+        k0 = kappa3(a, p, b)
+        h = 1e-4
+        Ja = (kappa3(a + h * N[im], p, b) - k0) / h
+        Jp = (kappa3(a, p + h * N, b) - k0) / h
+        Jb = (kappa3(a, p, b + h * N[ip]) - k0) / h
+        ds = np.hypot(*(b - a).T) / 2
+        J = sp.csr_matrix((np.r_[Ja, Jp, Jb], (np.r_[i, i, i], np.r_[im, i, ip])), shape=(n, n))
+        lm = 2e-7 if it == 0 else 2e-8            # amortiguación tipo Levenberg
+        H = J.T @ sp.diags(ds) @ J + base + lm * sp.identity(n)
+        g = J.T @ (ds * (k0 - J @ e)) + gb - lm * e
+        x = _box_qp((H * 1e4).tocsc(), g * 1e4, lo, hi, e)
+        dm = np.abs(x - e).max()
+        e = e + (1.0 if it > 1 else .7) * (x - e)
+        if dm < .03:
+            break
     return e
 
 

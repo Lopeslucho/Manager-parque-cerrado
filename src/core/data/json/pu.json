@@ -1,0 +1,125 @@
+[
+ {
+  "id": "mercedes",
+  "name": "Mercedes-AMG M17 E Performance",
+  "maker": "Mercedes-AMG High Performance Powertrains",
+  "nat": "GB",
+  "ratings": {
+   "icePower": 80,
+   "ersDeploy": 90,
+   "ersHarvest": 88,
+   "reliability": 83,
+   "driveability": 84,
+   "fuelEff": 86,
+   "weight": 82
+  },
+  "customers": [
+   "mclaren",
+   "williams",
+   "alpine"
+  ],
+  "worksTeam": "mercedes",
+  "costM": 25,
+  "entryYear": 2014
+ },
+ {
+  "id": "ferrari",
+  "name": "Ferrari 067/6",
+  "maker": "Ferrari Gestione Sportiva",
+  "nat": "IT",
+  "ratings": {
+   "icePower": 74,
+   "ersDeploy": 78,
+   "ersHarvest": 81,
+   "reliability": 84,
+   "driveability": 86,
+   "fuelEff": 78,
+   "weight": 86
+  },
+  "customers": [
+   "haas",
+   "cadillac"
+  ],
+  "worksTeam": "ferrari",
+  "costM": 24,
+  "entryYear": 1950
+ },
+ {
+  "id": "rbpt-ford",
+  "name": "Red Bull Ford DM01",
+  "maker": "Red Bull Ford Powertrains",
+  "nat": "GB",
+  "ratings": {
+   "icePower": 90,
+   "ersDeploy": 82,
+   "ersHarvest": 79,
+   "reliability": 80,
+   "driveability": 77,
+   "fuelEff": 80,
+   "weight": 79
+  },
+  "customers": [
+   "racingbulls"
+  ],
+  "worksTeam": "redbull",
+  "costM": 24,
+  "entryYear": 2026
+ },
+ {
+  "id": "honda",
+  "name": "Honda RA626H",
+  "maker": "Honda Racing Corporation",
+  "nat": "JP",
+  "ratings": {
+   "icePower": 62,
+   "ersDeploy": 63,
+   "ersHarvest": 66,
+   "reliability": 38,
+   "driveability": 54,
+   "fuelEff": 62,
+   "weight": 62
+  },
+  "customers": [],
+  "worksTeam": "astonmartin",
+  "costM": 21,
+  "entryYear": 2026
+ },
+ {
+  "id": "audi",
+  "name": "Audi AFR 26 Hybrid",
+  "maker": "Audi Formula Racing",
+  "nat": "DE",
+  "ratings": {
+   "icePower": 72,
+   "ersDeploy": 76,
+   "ersHarvest": 77,
+   "reliability": 69,
+   "driveability": 69,
+   "fuelEff": 75,
+   "weight": 74
+  },
+  "customers": [],
+  "worksTeam": "audi",
+  "costM": 22,
+  "entryYear": 2026
+ },
+ {
+  "id": "gm",
+  "name": "GM Performance Power Units",
+  "maker": "General Motors / TWG Motorsports",
+  "nat": "US",
+  "ratings": {
+   "icePower": 63,
+   "ersDeploy": 60,
+   "ersHarvest": 60,
+   "reliability": 55,
+   "driveability": 60,
+   "fuelEff": 62,
+   "weight": 62
+  },
+  "customers": [],
+  "worksTeam": "cadillac",
+  "costM": 21,
+  "entryYear": 2029
+ }
+]

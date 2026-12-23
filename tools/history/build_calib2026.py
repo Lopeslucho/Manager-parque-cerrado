@@ -35,7 +35,7 @@ for r in RS:
         'pGap': [rnd(x['gap'], 2) for x in sorted((x for x in q['rows'] if x['p'] and x['gap'] is not None), key=lambda x: x['p'])],
         'winner': did(w['driverId']), 'winnerTeam': TEAMS[w['constructorId']], 'winnerTime': wt,
         'winnerAvgLap': rnd(wt / laps, 3) if wt and not red else None,
-        'winnerCleanLap': rnd(med(clean), 3) if clean else None, 'cleanVsPolePct': rnd((med(clean) / q['pole'] - 1) * 100, 2) if clean else None,
+        'winnerCleanLap': rnd(med(clean), 3) if clean else None, 'cleanVsPolePct': rnd((med(clean) / q['pole'] - 1) * 100, 2) if clean and a['cond'] == q['cond'] == 'dry' else None,
         'fastestLap': {'t': secs(fl['time']), 'driver': did(fl['driverId']), 'lap': num(fl['lap'])} if fl else None,
         'sc': a.get('sc'), 'vsc': a.get('vsc'), 'red': int(red), 'overtakes': a.get('overtakes'), 'greenLaps': a.get('greenLaps'), 'leadChanges': a.get('leadChanges'),
         'pitLane': rnd(med(a['pitT']), 1), 'pitLoss': rnd(med(a['pitLoss']), 1) if len(a.get('pitLoss', [])) >= 5 else None,

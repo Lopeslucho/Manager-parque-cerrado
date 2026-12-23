@@ -10,22 +10,23 @@ RACES = [r for r in db['races'] if r['year'] <= LAST]
 D, C = db['drivers'], db['constructors']
 NOSTART = ('DNS', 'DNQ', 'DNPQ', 'DNP', 'EX')
 GP_ES = {
-    '70th-anniversary': '70.º Aniversario', 'abu-dhabi': 'Abu Dabi', 'argentina': 'Argentina', 'australia': 'Australia', 'austria': 'Austria',
-    'azerbaijan': 'Azerbaiyán', 'bahrain': 'Baréin', 'barcelona-catalunya': 'Barcelona', 'belgium': 'Bélgica', 'brazil': 'Brasil', 'caesars-palace': 'Caesars Palace',
-    'canada': 'Canadá', 'china': 'China', 'dallas': 'Dallas', 'detroit': 'Detroit', 'eifel': 'Eifel', 'emilia-romagna': 'Emilia-Romaña', 'europe': 'Europa',
+    '70th-anniversary': '70.º Aniversario', 'abu-dhabi': 'Abu Dhabi', 'argentina': 'Argentina', 'australia': 'Australia', 'austria': 'Austria',
+    'azerbaijan': 'Azerbaiyán', 'bahrain': 'Bahréin', 'barcelona-catalunya': 'Barcelona', 'belgium': 'Bélgica', 'brazil': 'Brasil', 'caesars-palace': 'Caesars Palace',
+    'canada': 'Canadá', 'china': 'China', 'dallas': 'Dallas', 'detroit': 'Detroit', 'eifel': 'Eifel', 'emilia-romagna': 'Emilia-Romagna', 'europe': 'Europa',
     'france': 'Francia', 'germany': 'Alemania', 'great-britain': 'Gran Bretaña', 'hungary': 'Hungría', 'india': 'India', 'indianapolis': '500 Millas de Indianápolis',
     'italy': 'Italia', 'japan': 'Japón', 'korea': 'Corea', 'las-vegas': 'Las Vegas', 'luxembourg': 'Luxemburgo', 'malaysia': 'Malasia', 'mexico': 'México',
     'miami': 'Miami', 'monaco': 'Mónaco', 'morocco': 'Marruecos', 'netherlands': 'Países Bajos', 'pacific': 'Pacífico', 'pescara': 'Pescara', 'portugal': 'Portugal',
-    'qatar': 'Catar', 'russia': 'Rusia', 'sakhir': 'Sakhir', 'san-marino': 'San Marino', 'sao-paulo': 'San Pablo', 'saudi-arabia': 'Arabia Saudita',
+    'qatar': 'Qatar', 'russia': 'Rusia', 'sakhir': 'Sakhir', 'san-marino': 'San Marino', 'sao-paulo': 'San Pablo', 'saudi-arabia': 'Arabia Saudita',
     'singapore': 'Singapur', 'south-africa': 'Sudáfrica', 'spain': 'España', 'styria': 'Estiria', 'sweden': 'Suecia', 'switzerland': 'Suiza', 'turkey': 'Turquía',
     'tuscany': 'Toscana', 'united-states': 'Estados Unidos', 'united-states-west': 'Estados Unidos Oeste'}
 CIRC_ES = {'hockenheimring': 'Hockenheim', 'marina-bay': 'Singapur', 'spa-francorchamps': 'Spa-Francorchamps', 'catalunya': 'Barcelona', 'melbourne': 'Melbourne',
-           'monaco': 'Mónaco', 'montreal': 'Montreal', 'mexico-city': 'Ciudad de México'}
+           'monaco': 'Mónaco', 'montreal': 'Montreal', 'mexico-city': 'Ciudad de México', 'imola': 'Imola', 'spielberg': 'Red Bull Ring'}
 def circ(cid): return CIRC_ES.get(cid, db['circuits'][cid]['name'])
 def gpn(r): return f"{GP_ES[r['grandPrixId']]} {r['year']}"
 def nat(cid): return db['countries'][cid]['alpha2Code']
 def dname(d): return {'carlos-sainz-jr': 'Carlos Sainz'}.get(d, D[d]['name'])
-def cname(c): return C[c]['name']
+CON_ES = {'lotus-f1': 'Lotus F1 Team', 'lotus-racing': 'Lotus Racing'}  # no es el Lotus histórico
+def cname(c): return CON_ES.get(c, C[c]['name'])
 
 # titulares que largan 2026 en la fecha 1: son los "activos"
 def rounds_has(rs, n):
@@ -64,14 +65,13 @@ for r in RACES:
     if pd: add('poles', yr, pd, pc); AGE['pole'].append((pd, r))
     for x in r['race-results']:
         d, c, p, pts = x['driverId'], x['constructorId'], pint(x['position']), float(x['points'] or 0)
-        DS['points'][d] += pts; DY['points'][yr][d] += pts; CS['points'][c] += pts; CY['points'][yr][c] += pts
+        DS['points'][d] += pts; DY['points'][yr][d] += pts
         sc = season_con[yr][d][c]; sc[0] += pts
         if x['position'] in NOSTART: continue
         sc[1] += 1; seen_d[d].append((p, pts)); seen_c[c].append(p); cset.add((c, x['engineManufacturerId']))
     for x in r['sprint-race-results']:
         pts = float(x['points'] or 0)
         DS['points'][x['driverId']] += pts; DY['points'][yr][x['driverId']] += pts
-        CS['points'][x['constructorId']] += pts; CY['points'][yr][x['constructorId']] += pts
         season_con[yr][x['driverId']][x['constructorId']][0] += pts
     for d, v in seen_d.items():
         best = min((p for p, _ in v if p), default=None); pts = sum(a for _, a in v)
@@ -83,17 +83,22 @@ for r in RACES:
     for c, v in seen_c.items():
         add('starts', yr, None, c); w = [p for p in v if p]
         if 1 in w: add('wins', yr, None, c)
-        n = sum(1 for p in w if p <= 3)
+        n = len({p for p in w if p <= 3})  # un auto compartido por dos pilotos es un solo podio
         if n: add('podiums', yr, None, c, n)
         if 1 in w and 2 in w: add('oneTwo', yr, None, c)
         chist[c].append((r, min(w, default=None)))
     fl = {(x['driverId'], x['constructorId']) for x in r['fastest-laps'] if x['position'] == '1'}
     for d in {d for d, _ in fl}: add('fastestLaps', yr, d); AGE['fastestLap'].append((d, r))
-    for c in {c for _, c in fl}: add('fastestLaps', yr, None, c)
+    for _, c in fl: add('fastestLaps', yr, None, c)
     win = [x for x in r['race-results'] if x['position'] == '1']
     for x in win:
         if x['driverId'] == pd and x['driverId'] in {d for d, _ in fl}: add('hatTricks', yr, x['driverId'])
         if x.get('grandSlam') == 'true': add('grandSlams', yr, x['driverId'])
+
+ENG = {}
+def engine_name(e):
+    if e not in ENG: ENG[e] = y(os.path.join(work, 'f1db/src/data/engine-manufacturers', e + '.yml'))['name']
+    return ENG[e]
 
 def main_con(yr, d):  # escudería principal del año: más puntos, después más largadas
     v = season_con[yr].get(d)
@@ -105,18 +110,17 @@ for yr in range(1950, LAST + 1):
     champ = ds[0]['driverId']; cc = main_con(yr, champ)
     dup = collections.Counter(x['constructorId'] for x in cs)
     def cn(x):
-        e = db.setdefault('_eng', {}).setdefault(x['engineManufacturerId'], None) or engine_name(x['engineManufacturerId'])
-        return cname(x['constructorId']) + (f'-{e}' if dup[x['constructorId']] > 1 and x['engineManufacturerId'] != x['constructorId'] else '')
-    def engine_name(e):
-        p = os.path.join(work, 'f1db/src/data/engine-manufacturers', e + '.yml'); return y(p)['name']
+        c, e = x['constructorId'], x['engineManufacturerId']
+        return cname(c) + (f'-{engine_name(e)}' if dup[c] > 1 and e != c else '')
     cw = collections.Counter()
     rs = [r for r in RACES if r['year'] == yr]
     for r in rs:
         for x in r['race-results']:
-            if x['position'] == '1': cw[(x['constructorId'], x['engineManufacturerId'])] = cw[(x['constructorId'], x['engineManufacturerId'])] + 1
-    DS['titles'][champ] += 1; CS['driverTitles'][cc] += 1
+            if x['position'] == '1': cw[(x['constructorId'], x['engineManufacturerId'])] += 1
+    DS['titles'][champ] += 1; CY['driverTitles'][yr][cc] += 1
     dec = next((r for r in rs if r.get('driversChampionshipDecider') == 'true'), rs[-1]); AGE['title'].append((champ, dec))
-    if cs: CS['titles'][cs[0]['constructorId']] += 1
+    for x in cs: add('points', yr, None, x['constructorId'], float(x['points']))
+    if cs: add('titles', yr, None, cs[0]['constructorId'])
     margins.append((round(float(ds[0]['points']) - float(ds[1]['points']), 2), yr, champ, ds[1]['driverId']))
     winners_n[yr] = len(DY['wins'][yr])
     seasons.append({
@@ -129,16 +133,18 @@ def top(cnt, n): return sorted(((k, rnd(v, 2)) for k, v in cnt.items() if v > 0)
 driverRecords = {m: [{**ref(d), 'value': v, 'active': d in ACTIVE} for d, v in top(DS[m], 60)] for m in METS}
 constructorRecords = {m: [{'name': cname(c), 'nat': nat(C[c]['countryId']), 'value': v, **({'teamId': TEAMS[c]} if c in TEAMS else {})} for c, v in top(CS[m], 30)] for m in METS}
 
-def totals(ids):
-    yrs = [r['year'] for c in ids for r, _ in chist.get(c, [])]
-    return {**{m: rnd(sum(CS[m][c] for c in ids), 2) for m in METS}, 'driverTitles': sum(CS['driverTitles'][c] for c in ids), 'firstYear': min(yrs, default=None)}
+def totals(parts):
+    """parts = [(constructorId, desde, hasta)]"""
+    inn = lambda c, yr: any(c == k and a <= yr <= b for k, a, b in parts)
+    yrs = [r['year'] for c in {p[0] for p in parts} for r, _ in chist.get(c, []) if inn(c, r['year'])]
+    return {**{m: rnd(sum(v for yr, cnt in CY[m].items() for c, v in cnt.items() if inn(c, yr)), 2) for m in METS},
+            'driverTitles': sum(v for yr, cnt in CY['driverTitles'].items() for c, v in cnt.items() if inn(c, yr)), 'firstYear': min(yrs, default=None)}
 teamTotals = {}
 for c, tid in TEAMS.items():
     own = [c] + (['rb'] if c == 'racing-bulls' else [])
-    chain = []
-    for h in C[c].get('chronology') or []:
-        if h['constructorId'] not in own and h['constructorId'] not in chain: chain.append(h['constructorId'])
-    teamTotals[tid] = {'name': cname(c), **totals(own), 'predecessors': [cname(k) for k in chain], **({'lineage': totals(own + chain)} if chain else {})}
+    line = [(h['constructorId'], int(h['yearFrom']), int(h['yearTo'] or 9999)) for h in C[c].get('chronology') or []]
+    chain = list(dict.fromkeys(k for k, _, _ in line if k not in own))
+    teamTotals[tid] = {'name': cname(c), **totals([(k, 0, 9999) for k in own]), 'predecessors': [cname(k) for k in chain], **({'lineage': totals(line)} if chain else {})}
 
 gpWinners = {}
 for cid, f in CIRCUITS.items():
@@ -174,11 +180,15 @@ def cur(key, title, rows, unit=None, note=None):
 def row(d, v, detail=None, con=False):
     return {'name': cname(d) if con else dname(d), 'value': v, **({'detail': detail} if detail else {}), **({'id': slug(d)} if not con and d in ACTIVE else {})}
 def season_top(M, m, n=5): return sorted(((v, yr, k) for yr, c in M[m].items() for k, v in c.items()), key=lambda t: (-t[0], t[1]))[:n]
+IDX = {id(r): i for i, r in enumerate(r for r in RACES if r['grandPrixId'] != 'indianapolis')}
 def streaks(H, ok, n=5):
     best = []
     for d, v in H.items():
-        run = []; b = []
+        run = []; b = []; prev = None
         for e in v:
+            if id(e[0]) not in IDX: continue
+            if prev is not None and IDX[id(e[0])] != prev + 1: run = []
+            prev = IDX[id(e[0])]
             if ok(e): run.append(e[0])
             else: run = []
             if len(run) > len(b): b = list(run)
@@ -191,7 +201,7 @@ for m, t, u in (('wins', 'Más victorias en una temporada', 'victorias'), ('pole
 cur('streak_wins', 'Más victorias seguidas', [row(d, n, span(b)) for n, d, b in streaks(hist, lambda e: e[1] == 1)], 'carreras')
 cur('streak_poles', 'Más poles seguidas', [row(d, n, span(b)) for n, d, b in streaks(hist, lambda e: e[3])], 'carreras')
 cur('streak_podiums', 'Más podios seguidos', [row(d, n, span(b)) for n, d, b in streaks(hist, lambda e: e[1] and e[1] <= 3)], 'carreras')
-cur('streak_points', 'Más carreras seguidas en los puntos', [row(d, n, span(b)) for n, d, b in streaks(hist, lambda e: e[2] > 0)], 'carreras', 'Cuenta las carreras que el piloto largó')
+cur('streak_points', 'Más carreras seguidas en los puntos', [row(d, n, span(b)) for n, d, b in streaks(hist, lambda e: e[2] > 0)], 'carreras', 'La racha se corta si el piloto falta a un GP')
 
 wins = [(r, x) for r in RACES for x in r['race-results'] if x['position'] == '1']
 grid = lambda x: int(x['gridPosition']) if (x['gridPosition'] or '').isdigit() else None
@@ -218,13 +228,13 @@ run = lambda r: sum(1 for x in r['race-results'] if x['position'].isdigit() and 
 out = lambda r: sum(1 for x in r['race-results'] if x['position'] == 'DNF' or (x['position'].isdigit() and x['reasonRetired']))
 mod = [r for r in RACES if r['grandPrixId'] != 'indianapolis']
 few = sorted(mod, key=lambda r: (run(r), r['date']))[:5]
-cur('fewest_finishers', 'Menos autos en pista al bajar la bandera', [{'name': gpn(r), 'value': run(r), 'detail': 'ganó ' + dname(next(x['driverId'] for x in r['race-results'] if x['position'] == '1'))} for r in few], 'autos')
+cur('fewest_finishers', 'Menos autos clasificados en carrera al bajar la bandera', [{'name': gpn(r), 'value': run(r), 'detail': 'ganó ' + dname(next(x['driverId'] for x in r['race-results'] if x['position'] == '1'))} for r in few], 'autos')
 mo = sorted(mod, key=lambda r: (-out(r), r['date']))[:5]
 cur('most_retirements', 'Más abandonos en una carrera', [{'name': gpn(r), 'value': out(r)} for r in mo], 'abandonos')
 tm = [(secs(x['time']), r, x) for r, x in road if x['time'] and x['time'][0].isdigit()]
 hms = lambda s: f'{int(s // 3600)}:{int(s % 3600 // 60):02d}:{s % 60:06.3f}'
 cur('longest_race', 'Carreras más largas en tiempo', [{'name': gpn(r), 'value': hms(s), 'detail': 'ganó ' + dname(x['driverId'])} for s, r, x in sorted(tm, key=lambda t: -t[0])[:4]], None, 'Las interrumpidas cuentan el tiempo detenido desde 2005')
-full = [(s, r, x) for s, r, x in tm if int(r['laps']) >= 0.75 * int(r.get('scheduledLaps') or r['laps'])]
+full = [(s, r, x) for s, r, x in tm if int(r['laps']) >= 0.97 * int(r.get('scheduledLaps') or r['laps'])]
 cur('shortest_race', 'Carreras completas más cortas en tiempo', [{'name': gpn(r), 'value': hms(s), 'detail': 'ganó ' + dname(x['driverId'])} for s, r, x in sorted(full, key=lambda t: t[0])[:3]])
 cur('fastest_race', 'Carreras más rápidas', [{'name': gpn(r), 'value': rnd(float(r['distance']) / s * 3600, 1), 'detail': 'ganó ' + dname(x['driverId'])} for s, r, x in sorted(tm, key=lambda t: -float(t[1]['distance']) / t[0])[:5]], 'km/h')
 
@@ -238,25 +248,26 @@ for d, v in hist.items():
     w = [i for i, e in enumerate(v) if e[1] == 1]
     for a, b in zip(w, w[1:]): gaps.append((b - a, d, v[a][0], v[b][0]))
 cur('longest_wait', 'Más largadas entre una victoria y la siguiente', [row(d, n, f'{gpn(a)} a {gpn(b)}') for n, d, a, b in sorted(gaps, key=lambda t: -t[0])[:5]], 'largadas')
-cur('title_margin_min', 'Campeonatos más ajustados', [row(c, num(m), f'{yr}, sobre {dname(s)}') for m, yr, c, s in sorted(margins)[:6]], 'puntos')
+cur('title_margin_min', 'Campeonatos más ajustados', [row(c, num(m), f'{yr}, sobre {dname(s)}') for m, yr, c, s in sorted(margins)[:9]], 'puntos')
 cur('title_margin_max', 'Campeonatos más holgados', [row(c, num(m), f'{yr}, sobre {dname(s)}') for m, yr, c, s in sorted(margins, reverse=True)[:5]], 'puntos', 'Los puntos por carrera cambiaron con los años')
-cur('season_winners', 'Más ganadores distintos en una temporada', [{'name': str(yr), 'value': n} for yr, n in sorted(winners_n.items(), key=lambda t: (-t[1], t[0]))[:5]], 'pilotos')
+cur('season_winners', 'Más ganadores distintos en una temporada', [{'name': str(yr), 'value': n} for yr, n in sorted(winners_n.items(), key=lambda t: (-t[1], t[0]))[:7]], 'pilotos')
 cur('team_season_wins', 'Más victorias de una escudería en una temporada', [row(c, int(n), str(yr), True) for n, yr, c in season_top(CY, 'wins')], 'victorias')
 cur('team_streak_wins', 'Más victorias seguidas de una escudería', [row(c, n, span(b), True) for n, c, b in streaks(chist, lambda e: e[1] == 1)], 'carreras')
 cur('team_one_twos', 'Más dobletes (1-2)', [row(c, int(n), None, True) for c, n in top(CS['oneTwo'], 5)])
 lead = []
 for r in RACES:
-    if r['year'] < 2019 or r['grandPrixId'] == 'sakhir' and False: continue
+    if r['year'] < 2019: continue
     a = analyse(r, load_ti(work, r, 'Race', D))
     if a.get('leadChanges') is not None: lead.append((a['leadChanges'], r))
 cur('lead_changes', 'Más cambios de líder en una carrera', [{'name': gpn(r), 'value': n, 'detail': 'ganó ' + dname(next(x['driverId'] for x in r['race-results'] if x['position'] == '1'))} for n, r in sorted(lead, key=lambda t: (-t[0], t[1]['date']))[:5]], 'cambios', 'Desde 2019, contados en la línea de meta')
 
 meta = {'source': f'f1db {F1DB_TAG} (CC BY 4.0); cambios de líder: TracingInsights (MIT / Apache-2.0)', 'through': LAST, 'notes': {
-    'points': 'puntos sumados en carreras y sprints, sin descartes; en seasons figuran los oficiales del campeonato, con descartes hasta 1990',
+    'points': 'puntos sumados en carreras y sprints, sin descartes; en seasons figuran los oficiales del campeonato, con descartes hasta 1990. Los de escuderías son los del campeonato de constructores, desde 1958',
     'poles': 'pole oficial: 1.º en la grilla (en 2022 con sprint, el más rápido de la clasificación)',
     'starts': 'grandes premios largados; los de constructores cuentan GP con al menos un auto en la grilla',
     'indy500': 'las 500 Millas de Indianápolis 1950-1960 cuentan para los totales, como en la estadística oficial',
+    'ages': 'edad el día de la carrera, también para la pole',
     'active': 'titulares de la primera fecha de 2026', 'constructor': 'escudería con la que más puntos sumó en el año',
-    'teamTotals': 'sólo con el nombre actual (Racing Bulls incluye RB 2024); lineage suma los nombres anteriores del mismo equipo'}}
+    'teamTotals': 'sólo con el nombre actual (Racing Bulls incluye RB 2024); lineage suma los nombres anteriores del mismo equipo, cada uno en sus años'}}
 dump('history.json', {'meta': meta, 'seasons': seasons, 'driverRecords': driverRecords, 'constructorRecords': constructorRecords, 'teamTotals': teamTotals,
                       'gpWinners': gpWinners, 'ageRecords': ageRecords, 'curiosities': CUR})

@@ -77,6 +77,9 @@ for cid in CIRCUITS:
         if old:
             circuits[cid] = {'n': 0, 'legacy': {'years': [old[0]['year'], old[-1]['year']], 'n': len(old), 'p1': pole_block(old),
                              'posChange': {'raw': rnd(mean([a['absChange'] for a in old]), 2), 'net': rnd(mean([a['absChangeNet'] for a in old]), 2)}}}
+        new = [r for r in db['races'] if r['year'] == LAST + 1 and CIRCUIT_OF.get(r['circuitId']) == cid]
+        if new:  # estrenos y regresos de 2026: única referencia de carrera que hay
+            circuits.setdefault(cid, {'n': 0})['y2026'] = block([analyse(r, load_ti(work, r, 'Race', db['drivers'])) for r in new])
 
 # ---- clasificación 2022-2025
 qual = {}
@@ -138,5 +141,6 @@ meta = {
         'p1': 'victorias del que largó primero (no del que hizo la pole si tuvo sanción)',
         'stint': '[mediana, p90, n] de vueltas por stint seco cerrado con parada en verde, por compuesto relativo (S/M/H)',
         'legacy': 'circuitos sin carreras 2019-2025: sólo resultados desde 2000',
+        'y2026': 'Madring y Sepang: su única carrera de 2026 (n=1, tomarla como orientación)',
         'quali': 'sólo clasificaciones secas; vsPole = tiempo que clasifica / pole; sameSegment = contra el mejor de su misma tanda (sin evolución de pista); curve = mediana por posición 1-20; tiempos a más de 8 % se descartan; teammate = diferencia absoluta entre compañeros en la última tanda común'}}
 dump('strategyStats.json', {'meta': meta, 'global': glob, 'quali': qual, 'circuits': circuits, 'missing': missing})

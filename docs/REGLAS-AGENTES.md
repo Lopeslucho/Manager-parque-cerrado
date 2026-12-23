@@ -16,3 +16,5 @@ Leé `docs/DESIGN.md` (si ya existe) y los tipos de `src/core/types/` antes de e
 11. Verificá lo tuyo de verdad (typecheck, pruebas, capturas miradas con Read) antes de informar. En el informe: qué hiciste, qué verificaste y cómo, qué quedó flojo. Corto y sin adornos.
 12. No uses la herramienta WrapUp ni publiques nada; eso lo hace `main`.
 13. Cumplí `docs/REGLAS-DEL-JUEGO.md`: son los criterios del usuario. **El realismo manda.** Si algo real choca con la diversión, elegí lo real y buscá cómo hacerlo claro.
+14. **Investigá en internet** (WebSearch, curl, agente web-fetch) antes de decidir: datos de F1, y también técnicas de gráficos, sonido, simulación e interfaz, y cómo lo resolvieron los mejores juegos. La red de la sesión ahora está **sin restricciones**. No te quedes con la memoria.
+15. **PC primero.** El celular es secundario y usa calidad más baja; nunca recortes una función o detalle por él.

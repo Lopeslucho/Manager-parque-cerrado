@@ -9,7 +9,7 @@ Se pueden ajustar si mejora el juego, pero todo cambio se avisa.
 - Arranca en la **temporada 2026** con equipos y pilotos reales. Sin logos oficiales. Uso personal.
 - Carreras a **distancia completa**, con velocidad acelerable.
 - Dificultad **exigente**.
-- Se juega en **PC y celular**.
+- **PC es la plataforma principal.** También anda en celular, con calidad automática más liviana, pero nada se recorta por el celular: si algo choca, gana la PC.
 - Carreras en **3D con cámaras y mapa táctico** con tiempos.
 - Extras: **crear equipo propio**, **radio y prensa**, **academia con F2/F3**, **política y desafíos**.
 - La radio se **escucha en español**, además del texto, con sonido creíble.
@@ -17,6 +17,8 @@ Se pueden ajustar si mejora el juego, pero todo cambio se avisa.
 ## Las que sumamos
 - **Sin trampas**: los equipos de la IA usan las mismas reglas, presupuesto y física que el jugador. La dificultad cambia qué tan bien deciden, nunca les regala ritmo ni dinero.
 - **Partidas que duran**: todo guardado lleva versión y migración; una actualización no rompe partidas viejas.
-- **Fluidez en celular**: 30 cuadros por segundo o más en un teléfono de gama media, con calidad automática.
+- **Fluidez**: 60 cuadros por segundo en una PC media; en celular, calidad automática apuntando a 30.
 - **Todo se explica**: cada resultado muestra por qué pasó (ritmo, neumáticos, paradas, tráfico, errores, desarrollo).
-- **Calidad y detalle antes que peso**: no se recorta contenido por tamaño de descarga. Se carga por partes y lo que no puede bajar es la fluidez en celular.
+- **Calidad y detalle antes que peso**: no se recorta contenido por tamaño de descarga. Se carga por partes.
+- **Un juegazo, no sólo un simulador**: cada pantalla y cada carrera tienen que dar ganas de seguir. Se investiga qué hicieron bien los mejores (ver `docs/DISENO-JUEGO.md`).
+- **Investigar, no recordar**: datos, técnicas y referencias se buscan en internet, no salen de memoria.

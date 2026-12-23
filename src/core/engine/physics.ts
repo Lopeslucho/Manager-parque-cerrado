@@ -18,7 +18,7 @@ export const MAP = {
   drag: 0.0030,       // CxA relativo por punto
   mech: 0.00050,      // coeficiente de goma por punto en curva lenta (se desvanece con la velocidad)
   tracMech: 0.0010, brake: 0.0023,
-  ice: 0.0024, deploy: 0.0050, harvest: 0.0070, driveTrac: 0.0006, puWeight: 0.12,
+  ice: 0.0024, deploy: 0.0042, harvest: 0.0046, driveTrac: 0.0006, puWeight: 0.12,
 };
 
 /** constantes base ajustadas contra trazas de velocidad de vueltas de pole 2026 (ver engine-report) */

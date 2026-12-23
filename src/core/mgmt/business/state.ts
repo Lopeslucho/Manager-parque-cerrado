@@ -45,13 +45,15 @@ export interface BizState {
   /** sumas del mes en curso y del año en curso por categoría */
   ytd: Record<TeamId, Partial<Record<LedgerCat, number>>>; seen: Record<TeamId, number>; month: Record<TeamId, { inM: number; outM: number }>;
   mailWeek: { week: ISODate; n: number };
+  /** ciclo del mercado publicitario, ~0,85-1,15 */
+  market: number;
 }
 
 declare module '../../types/game' { interface GameState { biz?: BizState } }
 
 export const emptyBiz = (): BizState => ({
   v: 1, owners: {}, prizes: {}, heritage: [], deals: {}, offers: {}, parts: [], cases: [], carryM: {}, capCutM: {}, assets: [], crisis: {}, demands: [], sales: [], ultimatums: {},
-  jobTerms: {}, bossSince: {}, books: {}, openCash: {}, ytd: {}, seen: {}, month: {}, mailWeek: { week: '', n: 0 },
+  jobTerms: {}, bossSince: {}, books: {}, openCash: {}, ytd: {}, seen: {}, month: {}, mailWeek: { week: '', n: 0 }, market: 1,
 });
 /** Rama del negocio; se crea vacía si la partida es vieja. */
 export const biz = (s: GameState): BizState => (s.biz ??= emptyBiz());

@@ -158,6 +158,8 @@ export interface CircuitCal {
   refLap: number; polePhys: CarPhys; residual: number;
 }
 export const QUALI_FUEL = 6;
+/** parte de la batería que se gasta neta en una vuelta de clasificación (ajustado a trazas de pole 2026) */
+export const QUALI_NET = 0.48;
 export const RACE_G = 0.93;
 
 /** Completa las tablas de referencia de la pista (vref, tref, prio, toBrake, laterales) y devuelve la calibración. */
@@ -172,7 +174,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   for (let round = 0; round < 3; round++) {
     lapQ = forwardLap(t, p, tab, g, QUALI_FUEL, round === 0 ? 2 : theta, round === 0 ? { ...er, superclipW: 0 } : er, true, v);
     computePriority(t, v, p, (i) => tableAt(tab, n, i, g, QUALI_FUEL));
-    theta = solveTheta(t, p, tab, g, QUALI_FUEL, er, er.capJ * 0.92);
+    theta = solveTheta(t, p, tab, g, QUALI_FUEL, er, er.capJ * QUALI_NET);
     // agarre por bisección contra la pole
     let lo = 0.55; let hi = 1.30;
     for (let it = 0; it < 16; it++) { const mid = (lo + hi) / 2; const o = forwardLap(t, p, tab, mid, QUALI_FUEL, theta, er); if (o.time > circuit.refPole) lo = mid; else hi = mid; }
@@ -214,6 +216,6 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
 export function quickLap(t: TrackTables, cal: CircuitCal, car: CarRatings, pu: PuRatings, circuit: RawCircuit, rules: SessionRules, fx: SetupEffect = NEUTRAL_SETUP, opt: { grip?: number; fuel?: number; netMJ?: number; airC?: number } = {}): LapOut {
   const er = energyRules(rules); const p = carPhys(car, pu, circuit, rules, opt.airC ?? 25, fx); const tab = buildSpeedTable(t, p);
   const g = cal.grip * (opt.grip ?? 1); const fuel = opt.fuel ?? QUALI_FUEL;
-  const th = solveTheta(t, p, tab, g, fuel, er, (opt.netMJ ?? er.capJ * 0.92e-6) * 1e6);
+  const th = solveTheta(t, p, tab, g, fuel, er, (opt.netMJ ?? er.capJ * QUALI_NET * 1e-6) * 1e6);
   return forwardLap(t, p, tab, g, fuel, th, er, true);
 }

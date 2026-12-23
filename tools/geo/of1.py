@@ -63,6 +63,34 @@ def loc(sk, drv, cache, a=None, b=None):
     return A[np.argsort(A[:, 0])]
 
 
+def race(r, cache):
+    out = {}
+    laps = get(f"laps?session_key={r['session_key']}", cache)
+    l1 = [ts(l['date_start']) for l in laps if l['lap_number'] == 2 and l.get('date_start')]
+    g = get(f"starting_grid?session_key={r['session_key']}", cache) or get(f"starting_grid?meeting_key={r['meeting_key']}", cache)
+    t2 = [ts(l['date_start']) for l in laps if l['lap_number'] == 1 and l.get('date_start')]
+    t0 = min(t2) if t2 else (min(l1) - 95 if l1 else ts(r['date_start']) + 200)
+    G = get(f"location?session_key={r['session_key']}&date>={iso(t0 - 45)}&date<={iso(t0 + 20)}", cache)
+    out['grid'] = {'t0': t0, 'rows': [(ts(p['date']), p['driver_number'], p['x'] / 10, p['y'] / 10, p['z'] / 10) for p in G if p['x'] or p['y']],
+                   'pos': {x['driver_number']: x['position'] for x in g}, 'year': r['year']}
+    dur = lambda p: p.get('pit_duration') or p.get('lane_duration') or 99
+    ps = [p for p in get(f"pit?session_key={r['session_key']}", cache) if dur(p) < 45 and p['lap_number'] > 1]
+    drv = {d['driver_number']: d['team_name'] for d in get(f"drivers?session_key={r['session_key']}", cache)}
+    seen, out['pits'] = {}, []
+    for p in sorted(ps, key=dur):
+        tm = drv.get(p['driver_number'])
+        if seen.get(tm):
+            continue
+        t = ts(p['date'])
+        A = loc(r['session_key'], p['driver_number'], cache, t - 60, t + 60)
+        if len(A) >= 60:
+            seen[tm] = 1
+        out['pits'].append({'team': tm, 't': t, 'dur': dur(p), 'loc': A, 'raw': p})
+        if len(out['pits']) > 16:
+            break
+    return out
+
+
 def fetch(cid, cache, nq=6):
     out = {'q': [], 'grid': [], 'pits': []}
     qs = sessions(cid, cache, 'Qualifying')
@@ -79,28 +107,17 @@ def fetch(cid, cache, nq=6):
             ls = sorted([l for l in laps if l['driver_number'] == d], key=lambda l: l['lap_duration'])
             ls = [l for l in ls if l['lap_duration'] < 1.02 * best[d]['lap_duration']][:4]
             out['q'].append({'drv': d, 'loc': A, 'laps': [(ts(l['date_start']), l['lap_duration'], l['duration_sector_1'], l['duration_sector_2'], l['duration_sector_3'], l.get('st_speed')) for l in ls], 'year': q['year']})
-    rs = sessions(cid, cache, 'Race')
-    if rs:
-        r = rs[0]
-        laps = get(f"laps?session_key={r['session_key']}", cache)
-        l1 = [ts(l['date_start']) for l in laps if l['lap_number'] == 2 and l.get('date_start')]
-        g = get(f"starting_grid?session_key={r['session_key']}", cache) or get(f"starting_grid?meeting_key={r['meeting_key']}", cache)
-        t2 = [ts(l['date_start']) for l in laps if l['lap_number'] == 1 and l.get('date_start')]
-        t0 = min(t2) if t2 else (min(l1) - 95 if l1 else ts(r['date_start']) + 200)
-        G = get(f"location?session_key={r['session_key']}&date>={iso(t0 - 45)}&date<={iso(t0 + 20)}", cache)
-        out['grid'] = {'t0': t0, 'rows': [(ts(p['date']), p['driver_number'], p['x'] / 10, p['y'] / 10, p['z'] / 10) for p in G if p['x'] or p['y']],
-                       'pos': {x['driver_number']: x['position'] for x in g}, 'year': r['year']}
-        ps = [p for p in get(f"pit?session_key={r['session_key']}", cache) if (p.get('pit_duration') or p.get('lane_duration') or 99) < 40 and p['lap_number'] > 1]
-        drv = {d['driver_number']: d['team_name'] for d in get(f"drivers?session_key={r['session_key']}", cache)}
-        seen = {}
-        for p in sorted(ps, key=lambda p: (p.get('pit_duration') or p.get('lane_duration') or 99)):
-            tm = drv.get(p['driver_number'])
-            if seen.get(tm, 0) >= 1:
-                continue
-            seen[tm] = seen.get(tm, 0) + 1
-            t = ts(p['date'])
-            A = loc(r['session_key'], p['driver_number'], cache, t - 60, t + 60)
-            out['pits'].append({'team': tm, 't': t, 'dur': p.get('pit_duration') or p.get('lane_duration'), 'loc': A, 'raw': p})
+    best = None
+    for r in sessions(cid, cache, 'Race')[:3]:
+        g = race(r, cache)
+        ok = sum(len(p['loc']) >= 60 for p in g['pits'])
+        g['ok'] = ok
+        if best is None or ok > best['ok']:
+            best = g
+        if ok >= 7:
+            break
+    if best:
+        out['grid'], out['pits'] = best['grid'], best['pits']
     return out
 
 

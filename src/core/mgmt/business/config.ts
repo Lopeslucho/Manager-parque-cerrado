@@ -56,8 +56,8 @@ export const CAP = {
   minorPct: 0.02,
   /** parte del equipamiento en una obra (lo demás es edificio, excluido) y años de amortización lineal: EST */
   equipmentShare: 0.45, depreciationYears: 6,
-  /** D6.1.1.o: ajuste por costo laboral del país; Suiza */
-  wageAdjust: { CH: 0.22 } as Record<string, number>,
+  /** D6.1.1.o: el sobrecosto laboral del país no cuenta para el tope. Suiza paga ~30 % más: EST sobre salarios medios de la OCDE */
+  wageFactor: { suiza: 1.3, switzerland: 1.3, ch: 1.3 } as Record<string, number>,
 } as const;
 
 // ───────────── Costos recurrentes (EST, sobre balances publicados en Companies House) ─────────────

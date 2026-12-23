@@ -14,15 +14,15 @@ export const REF_PU: PuRatings = { icePower: 80, ersDeploy: 80, ersHarvest: 80, 
 
 /** pendientes ratings → física (por punto respecto de 75). Ajustadas con tools/balance/engine-report.ts */
 export const MAP = {
-  aeroLow: 0.0040, aeroMid: 0.0046, aeroHigh: 0.0040, // ClA relativo por punto en su franja de velocidad
-  drag: 0.0033,       // CxA relativo por punto
-  mech: 0.00105,      // coeficiente de goma por punto en curva lenta (se desvanece con la velocidad)
-  tracMech: 0.0016, brake: 0.0016,
-  ice: 0.0021, deploy: 0.0030, harvest: 0.0030, driveTrac: 0.0004, puWeight: 0.12,
+  aeroLow: 0.0042, aeroMid: 0.0050, aeroHigh: 0.0085, // ClA relativo por punto en su franja de velocidad
+  drag: 0.0030,       // CxA relativo por punto
+  mech: 0.00050,      // coeficiente de goma por punto en curva lenta (se desvanece con la velocidad)
+  tracMech: 0.0010, brake: 0.0023,
+  ice: 0.0024, deploy: 0.0050, harvest: 0.0070, driveTrac: 0.0006, puWeight: 0.12,
 };
 
 /** constantes base ajustadas contra trazas de velocidad de vueltas de pole 2026 (ver engine-report) */
-export const BASE = { mu: 2.06, muSens: 0.055, cla0: 3.4, claPack: 0.85, cdaZ: 1.16, cdaZPack: 0.26, cdaX: 0.85, cdaXPack: 0.10, pEff: 0.90, kDep: 0.97, trac: 0.48, brk: 0.74, hEff: 0.93, kEff: 0.955 };
+export const BASE = { mu: 2.06, muSens: 0.055, cla0: 3.4, claPack: 0.85, cdaZ: 1.16, cdaZPack: 0.26, cdaX: 0.826, cdaXPack: 0.10, pEff: 0.90, kDep: 1.0, trac: 0.43, brk: 0.69, hEff: 0.93, kEff: 0.955 };
 
 export interface CarPhys {
   m0: number;                               // kg sin combustible
@@ -81,7 +81,7 @@ export function carPhys(car: CarRatings, pu: PuRatings, circuit: Pick<RawCircuit
     mu: BASE.mu, muLow: mech * fx.low,
     claL: cla0 * r(car.aeroLow, MAP.aeroLow) * fx.low, claM: cla0 * r(car.aeroMid, MAP.aeroMid) * fx.mid, claH: cla0 * r(car.aeroHigh, MAP.aeroHigh) * fx.high,
     cdaZ: cda0 * dragMul, cdaX: cdaX0 * dragMul,
-    pIce: power, kMax: rules.mgukMaxKW * 1000 * BASE.kDep, kEff: BASE.kEff * r(pu.ersDeploy, MAP.deploy * 0.5), hEff: BASE.hEff * r(pu.ersHarvest, MAP.harvest * 0.5),
+    pIce: power, kMax: rules.mgukMaxKW * 1000 * BASE.kDep * r(pu.ersDeploy, MAP.deploy * 0.4), kEff: BASE.kEff * r(pu.ersDeploy, MAP.deploy), hEff: BASE.hEff * r(pu.ersHarvest, MAP.harvest),
     taperA: rules.deployTaperStartKmh,
     trac: BASE.trac * r(car.mech, MAP.tracMech) * r(pu.driveability, MAP.driveTrac) * fx.traction,
     brk: BASE.brk * r(car.brakes, MAP.brake) * fx.braking,

@@ -93,6 +93,50 @@ def build(cfg, pr, tol=6.0):
     return P, tw, dict(resid=float(np.sqrt(np.mean(d ** 2))), rmax=float(d.max()), tumfrac=float(use.mean()))
 
 
+def contain(A, Ln, w, sharp=1 / 160., iters=12):
+    """Corre el eje lo mínimo para que la línea real quede dentro de la pista y toque los ápices."""
+    n = len(A)
+    fine = geom.resample_poly(Ln, .5)
+    for it in range(iters):
+        T, N, k = geom.frame(A)
+        X = A
+        d, j = cKDTree(fine).query(X)
+        off = ((fine[j] - X) * N).sum(1)                # offset de la línea respecto del eje
+        lim = w / 2 - 1.0
+        sh = np.sign(off) * np.maximum(np.abs(off) - lim, 0)
+        kl = geom.smooth(k, 2)
+        pk = [i for i in range(n) if abs(kl[i]) > sharp and abs(kl[i]) == np.abs(np.take(kl, range(i - 6, i + 7), mode='wrap')).max()]
+        for i in pk:
+            sg = np.sign(kl[i])
+            g = (lim[i] - 1.1) - sg * off[i]             # falta para rozar el interior
+            if g > 0:
+                r = (np.arange(n) - i + n / 2) % n - n / 2
+                sh = sh - sg * min(g, 2.5) * np.exp(-.5 * (r / 4.5) ** 2)
+        sh = geom.smooth(sh, 3.0)
+        A = A + N * (.7 * sh)[:, None]
+        A = geom.fair(A, np.full(n, .8), A, 2500., h=3.0, iters=1)
+        A, _ = geom.resample_spline(A, n)
+        if np.abs(sh).max() < .15:
+            break
+    return A, float(np.abs(sh).max())
+
+
+def from_line(Ln, w, n, iters=14):
+    """Eje tal que su línea de mínima curvatura (dentro de w) pase por la línea real."""
+    A, _ = geom.resample_spline(Ln, n)
+    fine = geom.resample_poly(Ln, .5)
+    tr = cKDTree(fine)
+    for _ in range(iters):
+        _, N, _ = geom.frame(A)
+        h = np.full(n, w / 2)
+        e = geom.raceline(A, h, h, margin=.9, iters=6)
+        Q = A + N * e[:, None]
+        dn = geom.smooth(((fine[tr.query(Q)[1]] - Q) * N).sum(1), 2.0)
+        A = geom.fair(A + N * (dn * .6)[:, None], np.full(n, .6), A, 6000., h=3.0, iters=2)
+        A, _ = geom.resample_spline(A, n)
+    return A
+
+
 def solve(cfg):
     """Itera centro y escala hasta que el bbox quede centrado y la longitud sea la oficial."""
     c = bacinger(cfg['b'])

@@ -88,3 +88,6 @@ Tope de gastos ~215; presupuestos operativos 220-450; premios por posición ~70-
 - Celular gama media: ≥ 30 fps en carrera con calidad automática (LOD, sombras, resolución dinámica). Descarga inicial < 4 MB; circuitos, música y modelos se cargan al necesitarlos.
 - Toda pantalla usable a 360×640 y a 1440×900.
 - Pruebas: temporada completa sin errores, 10 temporadas seguidas sin deriva económica ni deportiva, resultados 2026 estadísticamente creíbles.
+
+## 7. Librerías aprobadas
+three 0.187 (la última que admite postprocessing), `postprocessing` (Zlib; bloom, SMAA, corrección de color, viñeta), `n8ao` (CC0; oclusión ambiental, sólo PC), `three/examples/jsm` (GLTFLoader, MeshoptDecoder, Sky, etc.), react, zustand, `uplot` (MIT; telemetría y evolución), `idb` (ISC; guardado), `fflate` (MIT; comprimir partidas y binarios), `lucide-react` (ISC; íconos de base, trazo 1.75; los propios de F1 se dibujan aparte), `@fontsource-variable/archivo` (OFL). TUMFTM/race-simulation y laptime-simulation (LGPL-3.0) sólo como referencia de física y parámetros publicados: no copiar código. No sumar otras sin pedirlo.

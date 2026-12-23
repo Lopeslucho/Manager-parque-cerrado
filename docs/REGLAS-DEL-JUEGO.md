@@ -19,3 +19,4 @@ Se pueden ajustar si mejora el juego, pero todo cambio se avisa.
 - **Partidas que duran**: todo guardado lleva versión y migración; una actualización no rompe partidas viejas.
 - **Fluidez en celular**: 30 cuadros por segundo o más en un teléfono de gama media, con calidad automática.
 - **Todo se explica**: cada resultado muestra por qué pasó (ritmo, neumáticos, paradas, tráfico, errores, desarrollo).
+- **Calidad y detalle antes que peso**: no se recorta contenido por tamaño de descarga. Se carga por partes y lo que no puede bajar es la fluidez en celular.

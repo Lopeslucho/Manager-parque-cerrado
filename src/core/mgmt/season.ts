@@ -106,7 +106,7 @@ export function announceCalendar(s: GameState): void {
   const now = new Set(s.season.rounds.map(r => r.circuit)), next = new Set(cal.map(r => r.circuit)), inn = cal.filter(r => !now.has(r.circuit)), out = s.season.rounds.filter(r => !next.has(r.circuit));
   const names = (l: { gpName: string }[]): string => l.map(r => r.gpName).join(', ');
   const body = `La FIA y la F1 confirmaron el calendario ${y}: ${cal.length} fechas y ${cal.filter(r => r.sprint).length} sprints. Arranca con ${cal[0]!.gpName} y cierra con ${cal[cal.length - 1]!.gpName}.${inn.length ? ` Se suma: ${names(inn)}.` : ''}${out.length ? ` Sale: ${names(out)}.` : ''}`;
-  addInbox(s, { kind: 'info', from: 'Secretaría del Campeonato', fromRole: 'FIA', subject: `Calendario ${y}`, body, link: { screen: 'calendar' } });
+  addInbox(s, { kind: 'info', from: 'Secretaría del Campeonato', fromRole: 'FIA', subject: `Calendario ${y}`, body, link: { screen: 'calendario' } });
   if (inn.length || out.length) addNews(s, { outlet: 'Paddock Express', headline: inn.length ? `${inn[0]!.gpName} entra al calendario ${y}` : `${out[0]!.gpName} se queda afuera en ${y}`, body, tone: inn.length ? 1 : -1, about: [...inn, ...out].map(r => r.circuit), big: true });
   log(s, 'cal', body);
 }

@@ -27,6 +27,6 @@ export function reviewDecisions(s: GameState): void {
   const one = due[0]!, what = (d: DecisionRecord): string => String(d.vars.texto ?? d.vars.nombre ?? d.vars.pieza ?? d.vars.piloto ?? '');
   addInbox(s, {
     kind: 'report', from: 'Tu cuaderno', fromRole: 'Revisión', subject: due.length === 1 ? `Lo que decidiste el ${fechaCorta(one.date)}` : `${due.length} decisiones tuyas para revisar`,
-    body: due.map(d => `${what(d) ? `${what(d)} (${fechaCorta(d.date)}). ` : ''}${d.actual === undefined ? '' : `Esperabas ${n(d.expected.value)} y salió ${n(d.actual)}. `}${LINE[d.verdict!]}`).join('\n'), link: { screen: 'notebook', id: one.id }, vars: { decision: one.id, n: due.length },
+    body: due.map(d => `${what(d) ? `${what(d)} (${fechaCorta(d.date)}). ` : ''}${d.actual === undefined ? '' : `Esperabas ${n(d.expected.value)} y salió ${n(d.actual)}. `}${LINE[d.verdict!]}`).join('\n'), link: { screen: 'cuaderno', id: one.id }, vars: { decision: one.id, n: due.length },
   });
 }

@@ -15,7 +15,7 @@ function blankCar(idx: number): CarFrame {
 export function makeFrame(S: Sim): SessionFrame {
   return {
     t: 0, kind: S.cfg.kind, phase: 'pre', lights: 0, segment: 0, timeLeft: 0, lap: 0, totalLaps: 0, flag: 'green', sectorFlags: ['green', 'green', 'green'], sc: { active: false, s: 0, v: 0, d: 0, ending: false },
-    weather: { ...S.weather.now }, wetness: 0, dryLine: 0, rubber: 0, daylight: 1, cars: S.cars.map((c) => blankCar(c.idx)), order: [], fastest: null,
+    weather: { ...S.weather.now }, wetness: 0, dryLine: 0, rubber: 0, sectorWet: [0, 0, 0], daylight: 1, cars: S.cars.map((c) => blankCar(c.idx)), order: [], fastest: null,
   };
 }
 const color = (x: number, mine: number, best: number): SectorColor => (!x ? 'none' : best && x <= best + 1e-6 ? 'purple' : mine && x <= mine + 1e-6 ? 'green' : 'yellow');
@@ -23,7 +23,7 @@ const color = (x: number, mine: number, best: number): SectorColor => (!x ? 'non
 export function fillFrame(S: Sim, f: SessionFrame): SessionFrame {
   const C = S.control; const W = S.weather; f.t = S.t; f.phase = S.phase; f.lights = S.lights; f.segment = S.segment; f.timeLeft = S.timeLeft; f.lap = S.isRace ? Math.max(1, S.lap) : 0; f.totalLaps = S.isRace ? S.totalLaps : 0;
   f.flag = S.phase === 'formation' ? 'formation' : S.chequeredAt >= 0 && C.flag !== 'red' ? 'chequered' : C.flag; for (let q = 0; q < 3; q++) f.sectorFlags[q] = C.sectorFlags[q]!;
-  f.sc.active = C.sc.active; f.sc.s = C.sc.s; f.sc.v = C.sc.v; f.sc.d = C.sc.d; f.sc.ending = C.sc.ending; Object.assign(f.weather, W.now); f.wetness = W.wetness; f.dryLine = W.dryLine; f.rubber = W.rubber; f.daylight = W.daylight; f.fastest = S.fastest;
+  f.sc.active = C.sc.active; f.sc.s = C.sc.s; f.sc.v = C.sc.v; f.sc.d = C.sc.d; f.sc.ending = C.sc.ending; Object.assign(f.weather, W.now); f.wetness = W.wetness; const T = S.track; const w3 = f.sectorWet!; w3[0] = W.wetAt(T.sector1 / 2); w3[1] = W.wetAt((T.sector1 + T.sector2) / 2); w3[2] = W.wetAt((T.sector2 + T.L) / 2); f.dryLine = W.dryLine; f.rubber = W.rubber; f.daylight = W.daylight; f.fastest = S.fastest;
   const order = S.isRace ? S.order : S.planner.order(); f.order.length = order.length; for (let q = 0; q < order.length; q++) f.order[q] = order[q]!;
   const L = S.track.L; const lead = S.isRace ? S.cars[order[0]!]! : null; const best0 = !S.isRace && order.length ? S.cars[order[0]!]!.bestLap : 0;
   for (const c of S.cars) fillCar(S, c, f.cars[c.idx]!, L, lead);
@@ -39,6 +39,6 @@ function fillCar(S: Sim, c: Car, o: CarFrame, L: number, lead: Car | null): void
   for (let q = 0; q < 3; q++) { o.sectors[q] = c.sectors[q]!; o.bestSectors[q] = c.bestSectors[q]!; o.sectorColors[q] = color(c.sectors[q]!, c.bestSectors[q]!, S.bestSec[q]!); }
   y.set = t.set; y.kind = t.kind; if (t.compound) y.compound = t.compound; else delete y.compound; y.age = t.age; y.wear = t.wear; y.graining = t.graining; y.blister = t.blister; y.flat = t.flat; y.puncture = t.puncture;
   for (let q = 0; q < 4; q++) { y.surf[q] = t.surf[q]!; y.core[q] = t.core[q]!; o.brakeTemp[q] = c.brkT[q]!; }
-  o.engineTemp = c.engineTemp; Object.assign(o.damage, c.damage); o.paceMode = c.paceMode; o.ersMode = c.ersMode; o.fight = c.fight; o.liftCoast = c.liftCoast; o.stops = c.stops; o.pitPlanned = c.pitPlanned; o.inBattle = c.battleWith >= 0 && c.gapAhead < 1.1; o.blueFlag = c.blue; o.penaltyS = c.penaltyS; o.warnings = c.warnings; o.surface = surfaceAt(S, c); o.estPace = c.estPace;
+  o.engineTemp = c.engineTemp; Object.assign(o.damage, c.damage); o.paceMode = c.paceMode; o.ersMode = c.ersMode; o.fight = c.fight; o.liftCoast = c.liftCoast; if (c.plan) o.plan = c.plan; else delete o.plan; o.stops = c.stops; o.pitPlanned = c.pitPlanned; o.inBattle = c.battleWith >= 0 && c.gapAhead < 1.1; o.blueFlag = c.blue; o.penaltyS = c.penaltyS; o.warnings = c.warnings; o.surface = surfaceAt(S, c); o.estPace = c.estPace;
   if (!S.isRace) { o.segment = S.segment; o.eliminated = c.eliminated; if (c.run) o.program = c.run.program; else delete o.program; o.runLapsLeft = c.runLapsLeft; }
 }

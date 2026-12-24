@@ -90,7 +90,7 @@ function ensureDriver(s: GameState, t: Team, c: 0 | 1): void {
 function reportPu(s: GameState, t: Team, c: 0 | 1, ch: ReturnType<typeof managePu>): void {
   if (!t.isPlayer) return; const pen = ch.reduce((a, x) => a + x.penalty, 0), l = ch.filter(x => x.fresh).map(x => PU_NAMES[x.type]); if (!l.length) return; const who = driverName(s, t.cars[c].driverId);
   if (!pen) { reportDelegated(s, 'pu', `Montamos ${l.join(', ')} en el auto de ${who}, dentro del cupo.`); return; }
-  addInbox(s, { kind: 'report', from: 'Jefe de motores', fromRole: 'Unidad de potencia', urgent: true, subject: `Sanción para ${who}: ${pen > 15 ? 'larga del fondo' : `${pen} puestos`}`, body: `Montamos ${l.join(', ')} en el auto de ${who}. Pasamos el cupo anual: ${pen > 15 ? 'suma más de 15 puestos y larga detrás de todos los clasificados.' : `son ${pen} puestos en la grilla del domingo.`} Preferimos pagarla acá antes que romper en una pista donde no se pasa.`, link: { screen: 'pu' } });
+  addInbox(s, { kind: 'report', from: 'Jefe de motores', fromRole: 'Unidad de potencia', urgent: true, subject: `Sanción para ${who}: ${pen > 15 ? 'larga del fondo' : `${pen} puestos`}`, body: `Montamos ${l.join(', ')} en el auto de ${who}. Pasamos el cupo anual: ${pen > 15 ? 'suma más de 15 puestos y larga detrás de todos los clasificados.' : `son ${pen} puestos en la grilla del domingo.`} Preferimos pagarla acá antes que romper en una pista donde no se pasa.`, link: { screen: 'motor' } });
 }
 
 // ───────────── Novatos en la primera práctica ─────────────
@@ -108,7 +108,7 @@ function planRookies(s: GameState, r: RoundState): void {
   const step = !tot ? 0 : left <= tot ? 2 : left <= tot + 3 ? 1 : 0;
   if (step && !s.manager.unemployed && numFlag(s, `core:rkMail:${s.year}`) < step) {
     flag(s, `core:rkMail:${s.year}`, step); const where = need.map((n, i) => (n ? `${n} en el auto ${i + 1}` : '')).filter(Boolean).join(' y ');
-    addInbox(s, { kind: 'fia', from: 'Director deportivo', fromRole: 'Equipo', urgent: step === 2, subject: tot === 1 ? 'Falta una práctica de novato' : `Faltan ${tot} prácticas de novato`, body: `El reglamento pide ${rookiePerCar(s.regs)} primeras prácticas con un novato en cada auto. Nos faltan ${where} y quedan ${left} fechas. Elegí quién sube desde la pantalla del fin de semana.${step === 2 ? ' Si no elegís, pongo yo a uno para que no nos multen.' : ''}`, link: { screen: 'weekend' } });
+    addInbox(s, { kind: 'fia', from: 'Director deportivo', fromRole: 'Equipo', urgent: step === 2, subject: tot === 1 ? 'Falta una práctica de novato' : `Faltan ${tot} prácticas de novato`, body: `El reglamento pide ${rookiePerCar(s.regs)} primeras prácticas con un novato en cada auto. Nos faltan ${where} y quedan ${left} fechas. Elegí quién sube desde la pantalla del fin de semana.${step === 2 ? ' Si no elegís, pongo yo a uno para que no nos multen.' : ''}`, link: { screen: 'finde' } });
   }
   for (const t of allTeams(s)) for (const c of [0, 1] as const) {
     const p = rookiePending(s, t.id, c); if (!p || (r.sprint && left > p + 1)) continue; const human = t.isPlayer && !s.manager.unemployed; if (human && left > tot) continue;
@@ -223,7 +223,7 @@ function checkTitles(s: GameState, rd: RoundState): void {
   for (const k of ['drivers', 'teams'] as const) {
     if (s.flags[`core:champ:${k}`] === s.year) continue; const id = clinched(s, k); if (!id) continue; flag(s, `core:champ:${k}`, s.year);
     const mine = !s.manager.unemployed && (k === 'teams' ? id === s.playerTeam : player(s).drivers.includes(id)), name = k === 'teams' ? s.teams[id]!.name : driverName(s, id);
-    if (mine) { addInbox(s, { kind: 'result', from: 'Todo el equipo', fromRole: 'Fábrica', urgent: true, subject: k === 'teams' ? `¡Somos campeones del mundo de constructores ${s.year}!` : `¡${name} es campeón del mundo ${s.year}!`, body: `Se definió en ${rd.gpName}. En la fábrica pararon todo para verlo. Esto es tuyo también.`, link: { screen: 'standings' } }); addMoment(s, 10, k === 'teams' ? 'title.constructors' : 'title.drivers', { nombre: name, gp: rd.gpName, anio: s.year }, rd.round); }
+    if (mine) { addInbox(s, { kind: 'result', from: 'Todo el equipo', fromRole: 'Fábrica', urgent: true, subject: k === 'teams' ? `¡Somos campeones del mundo de constructores ${s.year}!` : `¡${name} es campeón del mundo ${s.year}!`, body: `Se definió en ${rd.gpName}. En la fábrica pararon todo para verlo. Esto es tuyo también.`, link: { screen: 'clasificacion' } }); addMoment(s, 10, k === 'teams' ? 'title.constructors' : 'title.drivers', { nombre: name, gp: rd.gpName, anio: s.year }, rd.round); }
     log(s, 'título', `${k}: ${name} en ${rd.gpName}`);
   }
 }

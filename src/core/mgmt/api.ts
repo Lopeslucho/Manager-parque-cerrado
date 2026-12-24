@@ -16,8 +16,9 @@ import { newElementPenalty, usedCount } from './penalties';
 import { PU_TYPES } from './defaults';
 import { puLimit } from './regs';
 import { listScenarios } from './scenarios';
-import { applySession, buildSession, changePuElement, chooseStrategy, finishWeekend, nextRound, roundRef, setRookieFP1, setSetup, startWeekend } from './weekend';
-import { autopsy, buildDrill } from './whatif';
+import { applySession, breakParcFerme, buildSession, changePuElement, chooseStrategy, finishWeekend, nextRound, roundRef, setRookieFP1, setSetup, startWeekend } from './weekend';
+import { finalizeResult } from './stewards';
+import { autopsy, buildDrill, countDrill } from './whatif';
 
 type Slots = ReturnType<CoreApi['weekendSlots']>;
 export const coreApi: CoreApi = {
@@ -26,6 +27,8 @@ export const coreApi: CoreApi = {
   explainRound(s, round) { const rd = s.season.rounds.find(r => r.round === round); return topCauses(s.debriefs[roundRef(s, round)] ?? (rd ? debriefRound(s, rd) : [])); },
   autopsy: (s, round, car, ch, g) => autopsy(s, round, car, ch, g),
   puAllowance: (s, car) => PU_TYPES.map(type => ({ type, used: usedCount(s.teams[s.playerTeam]!.cars[car], type), limit: puLimit(s, s.playerTeam, type), nextPenalty: newElementPenalty(s, s.playerTeam, car, type) })),
+  breakParcFerme, finalizeResult, countDrill,
+  setLiveSave: (s, data) => { if (!s.weekend) return; if (data === undefined) delete s.weekend.liveSave; else s.weekend.liveSave = data; },
   // los huecos del fin de semana son del módulo mundo (M8)
   weekendSlots: s => fromWorld<(s: GameState) => Slots>('weekendSlots')?.(s) ?? [],
   useWeekendSlot: (s, a, t) => { if (!s.weekend) return fail('Sólo durante un fin de semana de carrera.'); return fromWorld<(s: GameState, a: string, t?: string) => ActionResult>('useWeekendSlot')?.(s, a, t) ?? fail('Esa actividad todavía no está disponible.'); },

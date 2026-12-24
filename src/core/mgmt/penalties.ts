@@ -106,7 +106,7 @@ export function applyBans(s: GameState): void {
     const d = id ? s.drivers[id] : undefined; if (!d || d.banned || livePenaltyPoints(s, d.id) < 12) continue;
     d.banned = 1; let left = 12;
     d.penaltyPoints = d.penaltyPoints.map(p => { const x = Math.min(left, p.points); left -= x; return { ...p, points: p.points - x }; }).filter(p => p.points > 0);
-    if (t.isPlayer) addInbox(s, { kind: 'fia', from: 'Comisarios Deportivos', fromRole: 'FIA', urgent: true, subject: `${driverName(s, d.id)} queda suspendido una fecha`, body: `${driverName(s, d.id)} llegó a 12 puntos de penalización en doce meses. No puede correr el próximo Gran Premio y tenés que presentar un reemplazo. Cumplida la fecha se le descuentan 12 puntos de la superlicencia.`, link: { screen: 'drivers', id: d.id } });
+    if (t.isPlayer) addInbox(s, { kind: 'fia', from: 'Comisarios Deportivos', fromRole: 'FIA', urgent: true, subject: `${driverName(s, d.id)} queda suspendido una fecha`, body: `${driverName(s, d.id)} llegó a 12 puntos de penalización en doce meses. No puede correr el próximo Gran Premio y tenés que presentar un reemplazo. Cumplida la fecha se le descuentan 12 puntos de la superlicencia.`, link: { screen: 'pilotos', id: d.id } });
     log(s, 'fia', `${d.id} suspendido por puntos`);
   }
 }

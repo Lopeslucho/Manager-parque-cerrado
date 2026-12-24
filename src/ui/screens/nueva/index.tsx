@@ -1,5 +1,5 @@
 /** Nueva partida: elegir la butaca, quién sos, cómo se juega y firmar. */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { GameState, NewGameOptions } from '@core/types';
 import { TEAM_BY_ID } from '@core/data';
 import { defaultDelegation, defaultSettings } from '@core/mgmt/defaults';
@@ -8,8 +8,8 @@ import { dinero } from '@core/util/format';
 import { api, hasApi, loadApi } from '@app/api';
 import { music } from '@app/audio';
 import { goBack } from '@app/router';
-import { openGame } from '@app/store';
-import { applyTheme, ask, Button, cx, DocPaper, Facts, Field, Flag, IconButton, Money, Notice, PersonAvatar, Prose, Seal, Select, sfx, Switch, TextInput, themeVars, countryName } from '@ui/kit';
+import { openGame, useApp } from '@app/store';
+import { applyTheme, ask, Button, cx, DocPaper, Facts, Field, Flag, IconButton, Money, Notice, PersonAvatar, Prose, Seal, Select, sfx, Switch, TextInput, countryName } from '@ui/kit';
 import { LEVELS, ORIGINS } from './data';
 import { OwnTeam, ownReady, START_OWN, type Own } from './OwnTeam';
 import { TeamStep } from './TeamStep';
@@ -24,8 +24,9 @@ export default function Nueva({ param }: { param?: string }) {
   const [step, setStep] = useState(0), [team, setTeam] = useState<string>(param && TEAM_BY_ID[param] ? param : 'alpine'), [own, setOwn] = useState<Own>(START_OWN), mine = team === 'propio';
   const [name, setName] = useState(''), [nat, setNat] = useState('AR'), [origin, setOrigin] = useState<Origin>('engineer'), [face, setFace] = useState('jefe-1'), [level, setLevel] = useState<Level>('exigente'), [help, setHelp] = useState(true);
   const [draft, setDraft] = useState<GameState | null>(null), [error, setError] = useState(''), seed = useMemo(() => Math.floor(Math.random() * 2 ** 31), []);
-  const raw = TEAM_BY_ID[team], colors = mine ? own.colors : raw!.colors, vars = themeVars(colors) as CSSProperties;
-  useEffect(() => { music('title'); void loadApi(); return () => applyTheme(null); }, []);
+  const raw = TEAM_BY_ID[team], colors = mine ? own.colors : raw!.colors;
+  useEffect(() => { music('title'); void loadApi(); return () => { if (!useApp.getState().game) applyTheme(null); }; }, []);
+  useEffect(() => applyTheme(colors), [colors.primary, colors.secondary, colors.accent]);
   useEffect(() => { document.querySelector('.nue-cuerpo')?.scrollTo(0, 0); }, [step]);
 
   const options = (): NewGameOptions => ({
@@ -52,7 +53,7 @@ export default function Nueva({ param }: { param?: string }) {
     return true;
   };
   return (
-    <main className="nue" style={vars}>
+    <main className="nue">
       <header className="nue-cab"><IconButton icon="atras" label={step ? 'Volver al paso anterior' : 'Volver al menú'} onClick={back} sound={null} /><ol aria-label="Pasos">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? 'step' : undefined} className={cx(i < step && 'es-hecho')}><button type="button" disabled={i >= step} onClick={() => { sfx('tab'); setStep(i); }}>{t}</button></li>)}</ol></header>
       <div className={cx('nue-cuerpo', `nue-${step}`)}>
         {step === 0 && <TeamStep team={team} onPick={(id) => { sfx('tab'); setTeam(id); }}>{mine && <OwnTeam own={own} onChange={setOwn} />}</TeamStep>}
@@ -80,7 +81,7 @@ export default function Nueva({ param }: { param?: string }) {
             {error ? <Notice tone="bad" action={<Button size="s" onClick={() => setStep(mine ? 0 : 2)}>Volver a revisar</Button>}>{error}</Notice>
               : !draft ? <div className="cargando" role="status"><i /><span className="u-oculto">Redactando el contrato</span></div>
               : <DocPaper kind="contrato" from={draft.teams[draft.playerTeam]!.fullName} to={name.trim()} date={draft.date} title="Contrato de director de equipo" foot={<Seal id={draft.id} year={2026} label="Mantené para firmar" note="El precinto se cierra y arranca tu temporada." doneLabel="Firmado" onSeal={sign} />}>
-                  <Prose text={`${draft.teams[draft.playerTeam]!.name} te pone al frente del equipo desde hoy. Respondés por la gente, el auto, la plata y los resultados. ${draft.teams[draft.playerTeam]!.board.targetKey === 'constructorsPos' ? `Este año el directorio espera terminar ${draft.teams[draft.playerTeam]!.board.targetPos}.º o mejor en constructores.` : ''}`} />
+                  <Prose text={`${draft.teams[draft.playerTeam]!.name} te pone al frente del equipo desde hoy. Respondés por la gente, el auto, la plata y los resultados.\n\nEl primer día el directorio te pasa las metas. Las podés aceptar o discutir.`} />
                   <Facts items={[['Sueldo', <Money key="s" m={draft.manager.salaryM} />, 'por año'], ['Hasta', `fin de ${draft.manager.contractUntil}`], ['Caja al asumir', dinero(draft.teams[draft.playerTeam]!.finance.cashM)], ['Tope de gastos', dinero(draft.teams[draft.playerTeam]!.finance.capLimitM), 'para lo que hace rápido al auto'], ['Primera carrera', draft.season.rounds[0]!.gpName, fechaLarga(draft.season.rounds[0]!.dates[1]).replace(/ de \d+$/, '')]]} />
                 </DocPaper>}
           </div>

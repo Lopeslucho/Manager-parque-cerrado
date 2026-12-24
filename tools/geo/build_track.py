@@ -377,8 +377,10 @@ def build_pit(cfg, R, X, N, L, ds, w, sg, y, ybase, s, warn, k):
             o = sg * ((pts - X[j]) * N[j]).sum(1)
             inn = o < w[j] / 2 - 1.0
             m_ = len(pts) // 2
-            i0 = np.where(inn[:m_])[0]; i1 = np.where(inn[m_:])[0]
-            i0 = i0[-1] if len(i0) else 0; i1 = m_ + i1[0] if len(i1) else len(pts) - 1
+            # sólo los tramos dentro de pista pegados a cada punta (en Las Vegas la calle roza la recta)
+            out = np.where(~inn)[0]
+            i0 = max(0, out[0] - 1) if len(out) and out[0] < m_ else 0
+            i1 = min(len(pts) - 1, out[-1] + 1) if len(out) and out[-1] >= m_ else len(pts) - 1
             in0, in1 = bool(inn[i0]), bool(inn[i1])
             pts = pts[i0:i1 + 1]
             d, j = tr.query(pts[[0, -1]])

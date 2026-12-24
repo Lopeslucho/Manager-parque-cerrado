@@ -29,10 +29,10 @@ function neutralLaps(r: SessionResult): Set<number> {
 
 /** Pantalla donde se arregla cada causa. */
 const LINK: [string, string][] = [
-  ['res.pace', 'car'], ['res.quali', 'weekend'], ['res.gridPenalty', 'pu'], ['res.start', 'drivers'], ['res.crash', 'drivers'], ['res.collision', 'drivers'], ['res.mechanical', 'parts'], ['res.reliability', 'parts'], ['res.pit', 'pitcrew'],
-  ['res.strategy', 'staff'], ['res.sc', 'staff'], ['res.tyres', 'car'], ['res.traffic', 'weekend'], ['res.errors', 'drivers'], ['res.penalty', 'drivers'], ['res.overtakes', 'drivers'], ['res.setup', 'weekend'], ['res.rain', 'drivers'], ['res.power', 'pu'], ['res.heat', 'car'], ['res.driver', 'drivers'],
+  ['res.pace', 'auto'], ['res.quali', 'finde'], ['res.gridPenalty', 'motor'], ['res.start', 'pilotos'], ['res.crash', 'pilotos'], ['res.collision', 'pilotos'], ['res.mechanical', 'auto'], ['res.reliability', 'auto'], ['res.pit', 'boxes'],
+  ['res.strategy', 'personal'], ['res.sc', 'personal'], ['res.tyres', 'auto'], ['res.traffic', 'finde'], ['res.errors', 'pilotos'], ['res.penalty', 'pilotos'], ['res.overtakes', 'pilotos'], ['res.setup', 'finde'], ['res.rain', 'pilotos'], ['res.power', 'motor'], ['res.heat', 'auto'], ['res.driver', 'pilotos'],
 ];
-const linkOf = (key: string, id?: string): Explanation['link'] => { const l = LINK.find(x => key.startsWith(x[0])); return l ? { screen: l[1], ...(l[1] === 'drivers' && id ? { id } : {}) } : undefined; };
+const linkOf = (key: string, id?: string): Explanation['link'] => { const l = LINK.find(x => key.startsWith(x[0])); return l ? { screen: l[1], ...(l[1] === 'pilotos' && id ? { id } : {}) } : undefined; };
 
 /** Explicación de un auto. `weight` y `places` en puestos (positivo = ayudó); `seconds` cuando la causa se mide en tiempo. */
 export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: SessionCarResult): Explanation[] {

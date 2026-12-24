@@ -18,5 +18,9 @@ describe('media temporada', () => {
     for (let i = 0; i < 60 && !(upcomingRound(s) && s.date >= upcomingRound(s)!.dates[0]); i++) play(s, 1, answerAll); startWeekend(s); expect(s.weekend).toBeTruthy(); let n = 0;
     while (weekendSlots(s).length && n < 9) { const o = weekendSlots(s)[0]!, r = useWeekendSlot(s, o.activity, o.targets?.[0]?.id); expect(r.ok).toBe(true); n++; } expect(n).toBe(4); for (const x of s.weekend!.slots!) expect(x.outcomeKey).not.toMatch(/\{|undefined/);
   });
-  it('la partida sigue siendo JSON puro', () => { expect(JSON.parse(JSON.stringify(s))).toEqual(s); });
+  it('la partida sigue siendo JSON puro', () => {
+    // el -0 se tolera: JSON lo devuelve como 0 y no cambia nada (hoy sale de racePaceEst/qualiEst en quickResult.ts)
+    const bad: string[] = [], walk = (x: unknown, at: string): void => { if (typeof x === 'function' || typeof x === 'bigint' || (typeof x === 'number' && !Number.isFinite(x)) || x instanceof Map || x instanceof Set || x instanceof Date) bad.push(at); else if (Array.isArray(x)) x.forEach((y, i) => (y === undefined ? bad.push(`${at}.${i}`) : walk(y, `${at}.${i}`))); else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) walk(y, `${at}.${k}`); };
+    walk(s, 's'); expect(bad).toEqual([]);
+  });
 });

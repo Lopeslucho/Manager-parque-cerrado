@@ -48,7 +48,7 @@ function own(s: GameState, e: ScheduledEvent): boolean {
   switch (e.type) {
     case 'core:launch': launch(s, String(e.data?.team)); return true;
     case 'core:shutdownStart': shutdown(s, String(e.data?.kind), String(e.data?.until ?? addDays(s.date, 13))); return true;
-    case 'core:shutdownEnd': unflag(s, 'core:shutdown'); if (s.season.phase === 'summerBreak') s.season.phase = 'season'; if (e.data?.kind === 'summer' && !s.manager.unemployed) addInbox(s, { kind: 'info', from: 'Director de operaciones', fromRole: 'Fábrica', subject: 'La fábrica volvió a abrir', body: 'Terminó el receso obligatorio. Los proyectos siguen desde donde quedaron.', link: { screen: 'development' } }); return true;
+    case 'core:shutdownEnd': unflag(s, 'core:shutdown'); if (s.season.phase === 'summerBreak') s.season.phase = 'season'; if (e.data?.kind === 'summer' && !s.manager.unemployed) addInbox(s, { kind: 'info', from: 'Director de operaciones', fromRole: 'Fábrica', subject: 'La fábrica volvió a abrir', body: 'Terminó el receso obligatorio. Los proyectos siguen desde donde quedaron.', link: { screen: 'desarrollo' } }); return true;
     case 'core:calendar': announceCalendar(s); return true;
     case 'core:resign': if (s.weekend) schedule(s, 1, 'core:resign'); else resign(s); return true;
     case 'core:acceptJob': if (s.weekend) schedule(s, 1, 'core:acceptJob', e.data); else acceptJob(s, String(e.data?.team), true); return true;
@@ -58,11 +58,11 @@ function own(s: GameState, e: ScheduledEvent): boolean {
 function launch(s: GameState, id: TeamId): void {
   const t = s.teams[id]; if (!t) return; flag(s, `core:launched:${id}`, true); const [a, b] = t.drivers.map(d => driverName(s, d));
   addNews(s, { outlet: 'Paddock Express', headline: `${t.name} presentó el ${t.chassis}`, body: `${a} y ${b} descubrieron el auto con el que ${t.fullName} correrá en ${s.year}. Las fotos muestran poco: las soluciones que importan suelen aparecer recién en los tests.`, tone: 1, about: [id, ...t.drivers.filter((d): d is DriverId => !!d)] });
-  if (t.isPlayer && !s.manager.unemployed) addInbox(s, { kind: 'info', from: 'Directora de comunicación', fromRole: 'Equipo', subject: `Presentamos el ${t.chassis}`, body: `Salió bien. ${a} y ${b} hicieron las notas y los patrocinadores se llevaron sus fotos. Ahora queda saber si anda: el primer test empieza el ${fechaCorta(s.season.testing.days.find(d => !d.done)?.date ?? s.date)}.`, link: { screen: 'car' } });
+  if (t.isPlayer && !s.manager.unemployed) addInbox(s, { kind: 'info', from: 'Directora de comunicación', fromRole: 'Equipo', subject: `Presentamos el ${t.chassis}`, body: `Salió bien. ${a} y ${b} hicieron las notas y los patrocinadores se llevaron sus fotos. Ahora queda saber si anda: el primer test empieza el ${fechaCorta(s.season.testing.days.find(d => !d.done)?.date ?? s.date)}.`, link: { screen: 'auto' } });
 }
 function shutdown(s: GameState, kind: string, until: string): void {
   flag(s, 'core:shutdown', true); if (kind === 'summer') s.season.phase = 'summerBreak'; else schedule(s, addDays(until, 1), 'core:shutdownEnd', { kind }); if (s.manager.unemployed) return;
-  addInbox(s, { kind: 'info', from: 'Director de operaciones', fromRole: 'Fábrica', subject: kind === 'summer' ? 'Empieza el receso obligatorio' : 'La fábrica cierra por las fiestas', body: `Hasta el ${fechaCorta(until)} el reglamento prohíbe diseñar, simular y fabricar. ${kind === 'summer' ? 'El túnel queda apagado y nadie puede mandar correos de trabajo. Es buen momento para hablar con pilotos y mirar el mercado.' : 'Descansá vos también: enero viene cargado.'}`, link: { screen: 'development' } });
+  addInbox(s, { kind: 'info', from: 'Director de operaciones', fromRole: 'Fábrica', subject: kind === 'summer' ? 'Empieza el receso obligatorio' : 'La fábrica cierra por las fiestas', body: `Hasta el ${fechaCorta(until)} el reglamento prohíbe diseñar, simular y fabricar. ${kind === 'summer' ? 'El túnel queda apagado y nadie puede mandar correos de trabajo. Es buen momento para hablar con pilotos y mirar el mercado.' : 'Descansá vos también: enero viene cargado.'}`, link: { screen: 'desarrollo' } });
 }
 
 const AREA: Record<string, string> = { setup: 'Puesta a punto', strategy: 'Estrategia', parts: 'Piezas', pu: 'Unidad de potencia', sponsors: 'Patrocinadores', press: 'Prensa', scouting: 'Ojeo', pitTraining: 'Boxes', manufacture: 'Fabricación', staff: 'Personal' };
@@ -71,7 +71,7 @@ function weeklyReport(s: GameState): void {
   const p = s.flags['core:parte']; unflag(s, 'core:parte'); if (typeof p !== 'string' || !p || s.manager.unemployed) return;
   const by = new Map<string, string[]>(); for (const l of p.split('\n')) { const i = l.indexOf('|'), a = l.slice(0, i); by.set(a, [...(by.get(a) ?? []), l.slice(i + 1)]); }
   const n = [...by.values()].reduce((a, l) => a + l.length, 0);
-  addInbox(s, { kind: 'report', from: 'Tu equipo de dirección', fromRole: 'Parte semanal', subject: n === 1 ? 'Parte semanal: una cosa resuelta' : `Parte semanal: ${n} cosas resueltas`, body: [...by].map(([a, l]) => `${AREA[a] ?? a}\n${l.map(x => `- ${x}`).join('\n')}`).join('\n\n'), link: { screen: 'settings', id: 'delegate' } });
+  addInbox(s, { kind: 'report', from: 'Tu equipo de dirección', fromRole: 'Parte semanal', subject: n === 1 ? 'Parte semanal: una cosa resuelta' : `Parte semanal: ${n} cosas resueltas`, body: [...by].map(([a, l]) => `${AREA[a] ?? a}\n${l.map(x => `- ${x}`).join('\n')}`).join('\n\n'), link: { screen: 'opciones', id: 'delegate' } });
 }
 
 // ───────────── Tests de pretemporada ─────────────
@@ -94,7 +94,7 @@ function testDay(s: GameState): void {
   const top = times[0], last = i === 2 || i === 5; if (!top) return;
   addNews(s, { outlet: 'Paddock Express', headline: `${driverName(s, top.id)} lideró el día ${i + 1} de los tests`, body: `Marcó ${tiempo(top.time)} en ${c.shortName}. ${byLaps(s, times)} Nadie sabe con cuánta nafta giró cada uno.`, tone: 0, about: [top.id] });
   if (s.manager.unemployed || !last) return; const t = player(s), mine = t.drivers.map(d => times.findIndex(x => x.id === d)).filter(x => x >= 0), laps = s.season.testing.days.slice(i - 2, i + 1).flatMap(d => d.times ?? []).filter(x => t.drivers.includes(x.id)).reduce((a, x) => a + x.laps, 0);
-  addInbox(s, { kind: 'report', from: 'Jefe de ingeniería en pista', fromRole: 'Tests', urgent: true, subject: i === 2 ? 'Balance del primer test' : 'Balance del segundo test', body: `En los tres días dimos ${laps} vueltas. ${mine.length ? `Hoy el mejor nuestro quedó ${Math.min(...mine) + 1}.º, a ${round(times[Math.min(...mine)]!.time - top.time, 3).toFixed(3).replace('.', ',')} s.` : 'Hoy no marcamos tiempo.'} ${broken ? `Perdimos horas por ${broken}.` : 'No tuvimos problemas serios.'} ${i === 2 ? 'Es temprano para sacar conclusiones: casi todos esconden ritmo.' : 'La respuesta de verdad llega en la primera clasificación.'}`, link: { screen: 'car' } });
+  addInbox(s, { kind: 'report', from: 'Jefe de ingeniería en pista', fromRole: 'Tests', urgent: true, subject: i === 2 ? 'Balance del primer test' : 'Balance del segundo test', body: `En los tres días dimos ${laps} vueltas. ${mine.length ? `Hoy el mejor nuestro quedó ${Math.min(...mine) + 1}.º, a ${round(times[Math.min(...mine)]!.time - top.time, 3).toFixed(3).replace('.', ',')} s.` : 'Hoy no marcamos tiempo.'} ${broken ? `Perdimos horas por ${broken}.` : 'No tuvimos problemas serios.'} ${i === 2 ? 'Es temprano para sacar conclusiones: casi todos esconden ritmo.' : 'La respuesta de verdad llega en la primera clasificación.'}`, link: { screen: 'auto' } });
   requestStop(s, 'testing', String(i));
 }
 const byLaps = (s: GameState, l: { id: DriverId; laps: number }[]): string => { const m = l.reduce((a, b) => (b.laps > a.laps ? b : a)); return `El que más giró fue ${driverName(s, m.id)}, con ${m.laps} vueltas.`; };

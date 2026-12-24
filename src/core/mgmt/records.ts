@@ -55,5 +55,5 @@ export function applyRecords(s: GameState, rd: RoundState, r: SessionResult): vo
   }
   if (r.kind === 'Q' && r.classification[0]?.time) set(`pole:${rd.circuit}`, r.classification[0].time, r.classification[0].driverId, lower);
 }
-function milestone(s: GameState, team: TeamId, subject: string, body: string): void { if (team === s.playerTeam) addInbox(s, { kind: 'result', from: 'Archivo histórico', fromRole: 'Fábrica', subject, body, link: { screen: 'history' } }); }
+function milestone(s: GameState, team: TeamId, subject: string, body: string): void { if (team === s.playerTeam) addInbox(s, { kind: 'result', from: 'Archivo histórico', fromRole: 'Fábrica', subject, body, link: { screen: 'historia' } }); }
 export const recordHolder = (s: GameState, h: string): string => s.drivers[h] ? driverName(s, h) : s.teams[h]?.name ?? h;

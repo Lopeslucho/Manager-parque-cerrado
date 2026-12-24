@@ -69,4 +69,9 @@ export function DocPaper({ kind = 'carta', number, from, to, date, title, childr
   );
 }
 /** Texto con párrafos: separa por línea en blanco o salto */
-export function Prose({ text }: { text: string }) { return <div className="prosa">{text.split(/\n+/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>; }
+export function Prose({ text }: { text: string }) {
+  const out: ReactNode[] = []; let items: string[] = [];
+  const flush = (): void => { if (items.length) { const l = items; items = []; out.push(<ul key={out.length}>{l.map((t, i) => <li key={i}>{t}</li>)}</ul>); } };
+  for (const p of text.split(/\n+/)) { const t = p.trim(); if (!t) continue; if (/^[•·-]\s+/.test(t)) items.push(t.replace(/^[•·-]\s+/, '')); else { flush(); out.push(<p key={out.length}>{t}</p>); } }
+  flush(); return <div className="prosa">{out}</div>;
+}

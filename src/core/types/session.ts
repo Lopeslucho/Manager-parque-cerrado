@@ -170,6 +170,8 @@ export interface CarFrame {
   brakeTemp: [number, number, number, number];
   engineTemp: number; damage: { frontWing: number; floor: number; suspension: number; engine: number; gearbox: number };
   paceMode: PaceMode; ersMode: ErsMode; fight: FightMode; liftCoast: number;
+  /** plan de carrera vigente (el mismo objeto del motor: no modificar) */
+  plan?: StrategyPlan;
   stops: number; pitPlanned: boolean; inBattle: boolean; blueFlag: boolean;
   penaltyS: number; warnings: number;
   surface: 'track' | 'kerb' | 'grass' | 'gravel' | 'asphalt';
@@ -187,6 +189,8 @@ export interface SessionFrame {
   flag: Flag; sectorFlags: [Flag, Flag, Flag];
   sc: { active: boolean; s: number; v: number; d: number; ending: boolean };
   weather: WeatherPoint; wetness: number; dryLine: number; rubber: number; // 0-1; wetness 0 seco – 1 anegado
+  /** agua en la línea de carrera a mitad de cada sector, 0-1 */
+  sectorWet?: [number, number, number];
   daylight: number;          // 0 noche – 1 día pleno
   cars: CarFrame[];          // indexado por idx
   order: number[];           // idx por posición

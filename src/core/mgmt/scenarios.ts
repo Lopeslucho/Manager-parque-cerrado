@@ -74,7 +74,7 @@ export const listScenarios = (): { id: string; title: string; brief: string; dif
 export function applyScenario(s: GameState, d: ScenarioDef): void {
   s.scenario = { id: d.id, startedOn: s.date, deadline: d.deadline, goals: d.goals.map(g => ({ key: g.key, target: g.target, progress: 0, done: false })), status: 'active' }; s.manager.contractUntil = Math.max(s.manager.contractUntil, yearOf(d.deadline)); d.setup(s);
   for (const g of s.scenario.goals) g.progress = round(measure(s, g.key), 1);
-  addInbox(s, { kind: 'board', from: 'Dirección', fromRole: 'Desafío', subject: d.title, body: `${d.brief}\n\nObjetivos:\n${d.goals.map(g => `- ${g.text}.`).join('\n')}`, link: { screen: 'office' } });
+  addInbox(s, { kind: 'board', from: 'Dirección', fromRole: 'Desafío', subject: d.title, body: `${d.brief}\n\nObjetivos:\n${d.goals.map(g => `- ${g.text}.`).join('\n')}`, link: { screen: 'escritorio' } });
 }
 
 /** Valor actual de una métrica del desafío. Sirve también para decisiones y compromisos (decisions.ts). */
@@ -113,7 +113,7 @@ export function checkScenario(s: GameState): void {
   if (end) close(s, sc, d, 'lost', `Se cumplió el plazo y quedó pendiente: ${sc.goals.map((g, i) => (g.done ? '' : d.goals[i]!.text.toLowerCase())).filter(Boolean).join('; ')}. La partida sigue si querés seguir.`);
 }
 function close(s: GameState, sc: Scenario, d: ScenarioDef, st: 'won' | 'lost', body: string): void {
-  sc.status = st; addInbox(s, { kind: 'board', from: 'Dirección', fromRole: 'Desafío', urgent: true, subject: st === 'won' ? `Desafío cumplido: ${d.title}` : `Desafío no cumplido: ${d.title}`, body, link: { screen: 'office' } });
+  sc.status = st; addInbox(s, { kind: 'board', from: 'Dirección', fromRole: 'Desafío', urgent: true, subject: st === 'won' ? `Desafío cumplido: ${d.title}` : `Desafío no cumplido: ${d.title}`, body, link: { screen: 'escritorio' } });
   if (st === 'won') addMoment(s, 9, 'scenario.won', { titulo: d.title, medalla: sc.medal ?? 'bronze' }); log(s, 'desafío', `${d.id} ${st} ${sc.medal ?? ''}`); requestStop(s, 'scenario', d.id);
 }
 export const goalProgress = (g: Scenario['goals'][number]): number => clamp(g.progress / (g.target || 1), 0, 1);

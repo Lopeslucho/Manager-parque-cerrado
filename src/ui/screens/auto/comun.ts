@@ -109,3 +109,13 @@ export const activeProjects = (t: Team): DevProject[] => t.projects.filter((p) =
 export const condTone = (c: number): 'ok' | 'warn' | 'bad' | 'neutral' => (c < 30 ? 'bad' : c < 50 ? 'warn' : 'neutral');
 export const lastName = (s: GameState, id: string | null | undefined): string => (id ? s.drivers[id]?.last : undefined) ?? 'sin piloto';
 export const projectTitle = (p: Pick<DevProject, 'type' | 'trackType'>): string => `${PART[p.type].name}${p.trackType ? (p.trackType === 'low' ? ' de baja carga' : ' de alta carga') : ''}`;
+
+// ───────────── Previsión de un proyecto que todavía no empezó ─────────────
+const SPREAD: Record<DevProject['ambition'], number> = { minor: 0.13, major: 0.19, concept: 0.3 };
+/** margen de la previsión, con la misma cuenta que `projectOutlook` usa para uno en marcha */
+export const band = (gain: number, a: DevProject['ambition'], confidence: number): [number, number] => { const k = Math.abs(gain); return [gain - k * (SPREAD[a] * 1.3 + (1 - confidence) * 1.4), gain + k * SPREAD[a] * 1.3]; };
+export const preview = (s: GameState, r: Recipe): Preview | null => query('previewProject', (a) => a.previewProject(s, r), null);
+/** qué zonas de pista mejora (o empeora) un cambio, de mayor a menor, en s por vuelta */
+export const byZone = (s: GameState, st: PartStats): { key: PaceKey; s: number }[] => (Object.keys(PACE) as PaceKey[]).map((key) => ({ key, s: query('lapValue', (a) => a.lapValue(s, Object.fromEntries(PACE[key].areas.map((x) => [x, st[x] ?? 0])) as PartStats, { race: true }), 0) })).filter((z) => Math.abs(z.s) > 0.0015).sort((a, b) => Math.abs(b.s) - Math.abs(a.s));
+/** proyectos que todavía van a usar túnel o cálculo */
+export const needsTunnel = (p: DevProject): boolean => p.type !== 'gearbox' && (p.stage === 'concept' || p.stage === 'cfd' || p.stage === 'tunnel');

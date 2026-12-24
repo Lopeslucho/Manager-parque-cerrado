@@ -39,9 +39,10 @@ export const ORIGINS = [
   { id: 'strategist', name: 'Estrategia', text: 'Años en el muro. Pensás en ventanas, no en vueltas.', up: 'Estrategia y técnica', down: 'Prensa' },
   { id: 'journalist', name: 'Periodismo', text: 'Conocés a todos en el paddock y todos saben que hablás.', up: 'Prensa y política', down: 'Técnica' },
 ] as const;
+/** Sólo lo que hoy cambia de verdad en el motor. Faltan ahí el ancho de los informes y la paciencia del directorio. */
 export const LEVELS = [
-  { id: 'accesible', name: 'Accesible', rivals: 'Los rivales se equivocan seguido', info: 'Los informes traen rangos angostos', board: 'El directorio espera dos temporadas', live: 'La carrera se frena en cada decisión' },
-  { id: 'realista', name: 'Realista', rivals: 'Los rivales deciden bien casi siempre', info: 'Los informes dudan un poco', board: 'El directorio te da una temporada', live: 'La carrera se frena en cada decisión' },
-  { id: 'exigente', name: 'Exigente', rivals: 'Los rivales deciden como los mejores muros', info: 'Los rangos son anchos: hay que investigar', board: 'El directorio mira cada tercio del año', live: 'Las decisiones corren con el reloj de carrera' },
-  { id: 'leyenda', name: 'Leyenda', rivals: 'Los rivales casi no fallan', info: 'Sabés poco y tarde, como en la vida real', board: 'El directorio pierde la paciencia rápido', live: 'Las decisiones corren con el reloj de carrera' },
+  { id: 'accesible', name: 'Accesible', rivals: 'Los rivales se equivocan seguido', live: 'La carrera se frena en cada decisión' },
+  { id: 'realista', name: 'Realista', rivals: 'Los rivales deciden bien casi siempre', live: 'La carrera se frena en cada decisión' },
+  { id: 'exigente', name: 'Exigente', rivals: 'Los rivales deciden como los mejores muros', live: 'Las decisiones corren con el reloj de carrera' },
+  { id: 'leyenda', name: 'Leyenda', rivals: 'Los rivales casi no fallan', live: 'Las decisiones corren con el reloj de carrera' },
 ] as const;

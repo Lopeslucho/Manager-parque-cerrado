@@ -7,7 +7,7 @@ import { biz } from './state';
 /** Vuelca al acumulado los asientos de días ya cerrados (los de hoy todavía pueden sumarse en el mismo renglón). */
 export function sync(s: GameState, team: TeamId): void {
   const b = biz(s), l = s.teams[team]!.finance.ledger, ytd = (b.ytd[team] ??= {}), m = (b.month[team] ??= { inM: 0, outM: 0 });
-  let i = b.seen[team] ?? 0;
+  let i = Math.min(b.seen[team] ?? 0, l.length);
   for (; i < l.length && l[i]!.date < s.date; i++) {
     const e = l[i]!; ytd[e.cat] = (ytd[e.cat] ?? 0) + e.amountM;
     if (e.amountM > 0) m.inM += e.amountM; else m.outM -= e.amountM;

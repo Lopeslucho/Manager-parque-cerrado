@@ -1,27 +1,28 @@
 /** La sesión en vivo: motor + bucle + memoria + repetición. Los paneles la leen con useVivo() y se redibujan con usePulso(). */
 import { createContext, useContext, useEffect, useState } from 'react';
 import { create } from 'zustand';
-import type { CarFrame, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SimEvent, StrategyPlan, Team, TrackGeom, TyreSet, TyreSetState } from '@core/types';
+import type { CarFrame, CarSetup, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SetupFeedback, SetupKnowledge, SimEvent, StrategyPlan, Team, TrackGeom, TyreSet, TyreSetState } from '@core/types';
 import { RaceLoop, type RaceUi } from '@app/raceLoop';
 import { run } from '@app/store';
 import { toast } from '@ui/kit';
 import { linea, motivo, type Linea } from './textos';
+import { juegoPara, type Programa, type Tanda } from './programa';
 import { leerFoto, Registro, type GuardadoRegistro, type Momento } from './registro';
 
 export type Pintor = (prev: SessionFrame, next: SessionFrame, alpha: number, dt: number, speed: number) => void;
 export interface EstadoRep { m: Momento | null; t: number; vel: number; corre: boolean }
-export interface Guardado { v: 1; kind: SessionKey | 'simulacro'; sim: unknown; reg: GuardadoRegistro; lap: number; t: number }
+export interface Guardado { v: 1; kind: SessionKey | 'simulacro'; sim: unknown; reg: GuardadoRegistro; lap: number; t: number; garaje?: { cola: Record<number, Tanda[]>; hechas: Record<number, Tanda[]>; puesta: Record<number, CarSetup>; tocada: Record<number, boolean>; dijo: Record<number, string[]> } }
 
 let motor: Promise<{ createSession: CreateSession; restoreSession: RestoreSession }> | null = null;
 export const cargarMotor = (): NonNullable<typeof motor> => (motor ??= import('@core/engine').catch((e) => { motor = null; throw e; }));
 
 /** El motor tal cual, pero dejando marcas de paso cada 0,2 s aunque se salte de a una vuelta. */
 class SimGrabado implements SessionSim {
-  constructor(readonly real: SessionSim, private reg: Registro, private mios: Set<number>) {}
+  constructor(readonly real: SessionSim, private reg: Registro, private mios: Set<number>, private alPaso: (f: SessionFrame) => void) {}
   get config(): SessionConfig { return this.real.config; }
   get time(): number { return this.real.time; }
   get finished(): boolean { return this.real.finished; }
-  step(dt: number): void { let r = dt; while (r > 1e-6 && !this.real.finished) { const q = Math.min(r, 0.2); this.real.step(q); r -= q; this.reg.muestra(this.real.frame()); } }
+  step(dt: number): void { let r = dt; while (r > 1e-6 && !this.real.finished) { const q = Math.min(r, 0.2); this.real.step(q); r -= q; const f = this.real.frame(); this.reg.muestra(f); this.alPaso(f); } }
   frame(): SessionFrame { return this.real.frame(); }
   command(c: SessionCommand): CommandResult { return this.real.command(c); }
   decide(a: string, b: string): CommandResult { return this.real.decide(a, b); }
@@ -37,7 +38,9 @@ class SimGrabado implements SessionSim {
 
 /** quién habla por el muro: nombre y apellido */
 export interface GenteMuro { estratega: string; ingenieros: [string, string] }
-export interface OpcionesVivo { clave: SessionKey | 'simulacro'; gp: string; gente: GenteMuro; /** 0-1: cuánto se aprendió de las gomas en las prácticas */ sabeGomas: [number, number]; pausaDecisiones: boolean; saved?: Guardado; alTerminar?: () => void }
+/** lo aprendido de un auto en las prácticas, según el muro */
+export interface Saber { setup: SetupKnowledge; nivel: number; gomas: number; aero: number; carrera?: number; clasi?: number }
+export interface OpcionesVivo { /** tandas previstas por auto propio, en prácticas */ programa?: Programa; clave: SessionKey | 'simulacro'; gp: string; gente: GenteMuro; /** 0-1: cuánto se aprendió de las gomas en las prácticas */ sabeGomas: [number, number]; pausaDecisiones: boolean; saved?: Guardado; alTerminar?: () => void }
 export class Vivo {
   readonly sim: SessionSim; readonly loop: RaceLoop; readonly reg: Registro; readonly mios: number[]; readonly esMio: Set<number>;
   readonly geom: TrackGeom; readonly entries: SessionEntry[]; readonly clave: SessionKey | 'simulacro'; readonly esCarrera: boolean; readonly esClasi: boolean; readonly esPractica: boolean;
@@ -50,6 +53,8 @@ export class Vivo {
   readonly muro = new Map<number, ReturnType<SessionSim['insight']>>();
   /** radio completa, de la más vieja a la más nueva */ readonly lineas: Linea[] = [];
   readonly gp: string; readonly gente: GenteMuro; readonly sabeGomas: [number, number];
+  /** prácticas: tandas por hacer, puesta a punto montada y lo que se aprendió */
+  readonly garaje = create<{ cola: Record<number, Tanda[]>; hechas: Record<number, Tanda[]>; puesta: Record<number, CarSetup>; tocada: Record<number, boolean>; saber: Record<number, Saber>; dijo: Record<number, string[]>; /** hora desde la que puede volver a salir */ listo: Record<number, number>; frena: Record<number, boolean> }>()(() => ({ cola: {}, hechas: {}, puesta: {}, tocada: {}, saber: {}, dijo: {}, listo: {}, frena: {} }));
   private turno = 0; private reloj = 0;
   private fa: SessionFrame | null = null; private fb: SessionFrame | null = null;
   constructor(readonly cfg: SessionConfig, motorListo: { createSession: CreateSession; restoreSession: RestoreSession }, readonly equipos: Record<string, Team>, o: OpcionesVivo) {
@@ -59,18 +64,41 @@ export class Vivo {
     let real: SessionSim | null = null;
     if (o.saved) try { real = motorListo.restoreSession(cfg, o.saved.sim); } catch (e) { console.error('no se pudo retomar la sesión:', e); }
     this.restaurada = !!real; this.reg = new Registro(cfg, real ? o.saved!.reg : undefined);
-    this.sim = new SimGrabado(real ?? motorListo.createSession(cfg), this.reg, this.esMio); this.reg.muestra(this.sim.frame());
+    this.sim = new SimGrabado(real ?? motorListo.createSession(cfg), this.reg, this.esMio, this.alPaso); this.reg.muestra(this.sim.frame());
     this.foco.setState({ car: this.mios[0] ?? 0 });
     this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onEvents: this.alSuceder, onFinish: o.alTerminar, onDraw: this.dibujar });
-    if (!this.esCarrera) return;
+    if (!this.esCarrera) {
+      this.garaje.setState((g) => { for (const i of this.mios) { const e = cfg.entries[i]!; g.cola[i] = this.esPractica ? [...(o.programa?.[(i % 2) as 0 | 1] ?? [])] : []; g.hechas[i] = []; g.puesta[i] = { ...e.setup }; g.saber[i] = { setup: e.setupKnowledge, nivel: 0, gomas: 0, aero: 0 }; g.dijo[i] = []; g.listo[i] = this.sim.time + 20 + 70 * (i % 2); if (!this.restaurada) continue; this.aprender(i, g.saber); const s = o.saved?.garaje; if (s) { g.cola[i] = s.cola[i] ?? []; g.hechas[i] = s.hechas[i] ?? []; g.puesta[i] = s.puesta[i] ?? g.puesta[i]!; g.tocada[i] = s.tocada[i] ?? false; g.dijo[i] = s.dijo[i] ?? []; } } return { ...g }; });
+      return;
+    }
     for (const i of this.mios) this.calcular(i);
     this.reloj = window.setInterval(() => { if (!this.sim.finished && this.mios.length && !this.loop.ui.getState().jumping) this.calcular(this.mios[this.turno++ % this.mios.length]!); }, 900);
   }
   private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') this.muro.set(i, { ...this.sim.insight(i) }); } catch (e) { console.error('muro:', e); } }
   private alSuceder = (ev: SimEvent[]): void => {
-    for (const e of ev) { const l = linea(this, e); if (l) this.lineas.push(l); }
+    for (const e of ev) {
+      const l = linea(this, e); if (l) this.lineas.push(l);
+      if (this.esPractica && e.car !== undefined && this.esMio.has(e.car) && (e.type === 'runDone' || e.type === 'setupFeedback')) { const i = e.car; this.garaje.setState((g) => { if (e.type === 'setupFeedback') { const fb = (e.data?.feedback as SetupFeedback[] | undefined) ?? []; g.dijo[i] = (fb.length ? fb.map((x) => x.textKey) : [String(e.data?.textKey)]).slice(0, 3); } else { this.aprender(i, g.saber); g.listo[i] = this.sim.time + 110; } return { ...g }; }); }
+    }
     if (this.lineas.length > 900) this.lineas.splice(0, 200);
   };
+  private aprender(i: number, s: Record<number, Saber>): void { const c = this.sim.result().classification.find((x) => x.idx === i), p = c?.practice; if (c) s[i] = { setup: structuredClone(c.setupKnowledge), nivel: p?.setup ?? 0, gomas: p?.tyres ?? 0, aero: p?.aero ?? 0, ...(p?.racePaceEst ? { carrera: p.racePaceEst } : {}), ...(p?.qualiEst ? { clasi: p.qualiEst } : {}) }; }
+  /** saca la próxima tanda del programa cuando el auto está listo en el garaje */
+  private alPaso = (f: SessionFrame): void => {
+    if (!this.esPractica || f.phase !== 'running' || f.flag === 'red') return; const g = this.garaje.getState();
+    for (const i of this.mios) {
+      const c = f.cars[i]!, t = g.cola[i]?.[0]; if (!t || g.frena[i] || c.status !== 'garage' || f.t < (g.listo[i] ?? 0) || this.loop.delegated.has(i)) continue;
+      const max = Math.floor(f.timeLeft / (this.cfg.circuit.refPole * 1.08)) - 1; g.listo[i] = f.t + 25; if (max < 1) { this.garaje.setState((x) => ({ cola: { ...x.cola, [i]: [] } })); continue; }
+      this.salir(i, { ...t, laps: Math.min(t.laps, max) }, true);
+    }
+  };
+  /** manda el auto a la pista con esa tanda; devuelve si pudo */
+  salir(i: number, t: Tanda, callado = false): boolean {
+    const s = juegoPara([...this.juegos(i), ...this.entries[i]!.tyreSets.filter((x) => x.id === this.auto(i).tyre.set)], t.kind, t.program, this.cfg.kind); if (!s) { if (!callado) toast('No quedan juegos para esa tanda.', { tone: 'warn' }); return false; }
+    const r = this.sim.command({ type: 'run', car: i, program: t.program, set: s.id, laps: t.laps }); if (!r.ok) { if (!callado) toast(motivo(r.reason), { tone: 'warn' }); return false; }
+    this.garaje.setState((g) => ({ cola: { ...g.cola, [i]: (g.cola[i] ?? []).filter((x) => x.id !== t.id) }, hechas: { ...g.hechas, [i]: [...(g.hechas[i] ?? []), t] } })); return true;
+  }
+  montar(i: number, p: Partial<CarSetup>): boolean { if (!this.mandar({ type: 'setup', car: i, setup: p })) return false; this.garaje.setState((g) => ({ puesta: { ...g.puesta, [i]: { ...g.puesta[i]!, ...p } }, tocada: { ...g.tocada, [i]: true } })); return true; }
   plan(i: number): StrategyPlan | undefined { return this.auto(i).plan ?? this.entries[i]!.plan; }
   enAutomatico(i: number): boolean { return this.loop.delegated.has(i); }
   /** próxima parada según el plan, o null si no quedan */
@@ -111,7 +139,7 @@ export class Vivo {
   apellido(i: number): string { const n = this.entries[i]?.name ?? ''; return n.slice(n.indexOf(' ') + 1); }
   get cuadro(): SessionFrame { return this.loop.ui.getState().frame; }
   auto(i: number): CarFrame { return this.cuadro.cars[i]!; }
-  guardado(): Guardado { return { v: 1, kind: this.clave, sim: this.sim.save(), reg: this.reg.guardar(), lap: this.cuadro.lap, t: this.sim.time }; }
+  guardado(): Guardado { return { v: 1, kind: this.clave, sim: this.sim.save(), reg: this.reg.guardar(), ...(this.esPractica ? { garaje: (({ cola, hechas, puesta, tocada, dijo }) => ({ cola, hechas, puesta, tocada, dijo }))(this.garaje.getState()) } : {}), lap: this.cuadro.lap, t: this.sim.time }; }
   private ord: { rev: number; o: number[] } = { rev: -1, o: [] };
   /** Orden de la pista. Desde que gana el primero, el del cuadro mezcla rezagados: acá mandan las vueltas completas, y al terminar, el resultado. */
   get orden(): number[] {

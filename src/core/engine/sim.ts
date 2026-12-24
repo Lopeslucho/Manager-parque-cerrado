@@ -330,26 +330,32 @@ export class Sim implements EngineCtx {
 
   /** lateral: sigue la línea más un desplazamiento objetivo, sin superponerse con quien esté al lado */
   private lateral(c: Car, i: number, s: number, v: number, q: number): void {
-    const T = this.track; const rl = this.rlAt(s); const cars = this.cars; const nr = this.nRing; const L = T.L; let dT = rl + c.offT; let lo = -(T.wr[i]! - 1.05); let hi = T.wl[i]! - 1.05;
+    const T = this.track; const rl = this.rlAt(s); const cars = this.cars; const nr = this.nRing; const L = T.L; let dT = rl + c.offT; let hlo = -1e3; let hhi = 1e3; let lo = -(T.wr[i]! - 1.05); let hi = T.wl[i]! - 1.05;
     if ((c.errKind >= ERR.wide && c.errT > 0) || c.failing === 1) { lo = -80; hi = 80; } else {
-      for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - s; if (gp < -L * 0.5) gp += L; if (gp > 8.5) break; if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
-      for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q - e + nr) % nr]!]!; let gp = s - o.s; if (gp < -L * 0.5) gp += L; if (gp > 7.2) break; if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
+      for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - s; if (gp < -L * 0.5) gp += L; if (gp > 8.5) break; if (gp < CAR_LEN + 0.2) { if (o.d > c.d) { if (o.d - 1.98 < hhi) hhi = o.d - 1.98; } else if (o.d + 1.98 > hlo) hlo = o.d + 1.98; } if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
+      for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q - e + nr) % nr]!]!; let gp = s - o.s; if (gp < -L * 0.5) gp += L; if (gp > 7.2) break; if (gp < CAR_LEN + 0.2) { if (o.d > c.d) { if (o.d - 1.98 < hhi) hhi = o.d - 1.98; } else if (o.d + 1.98 > hlo) hlo = o.d + 1.98; } if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
       if (lo > hi) { lo = (lo + hi) / 2; hi = lo; }
     }
     if (dT < lo) dT = lo; else if (dT > hi) dT = hi; const w = c.errKind ? 2.6 : c.atk >= 0 || c.defBy >= 0 ? 3.2 : 1.9; let a = w * w * (dT - rl - c.off) - 2 * w * c.offV; const am = 4 + v * 0.12; if (a > am) a = am; else if (a < -am) a = -am;
-    let ov = c.offV + a * DT; const vm = Math.min(6.5, 0.12 * v); if (ov > vm) ov = vm; else if (ov < -vm) ov = -vm; c.offV = ov; c.off += ov * DT; const nd = rl + c.off; const dv = (nd - c.d) / DT; c.d = nd;
+    let ov = c.offV + a * DT; const vm = Math.min(6.5, 0.12 * v); if (ov > vm) ov = vm; else if (ov < -vm) ov = -vm; let nd = rl + c.off + ov * DT;
+    // al costado de otro auto manda el espacio: no se le tira encima aunque la línea vaya para ahí
+    if (hlo <= hhi) { if (nd > hhi) { nd = Math.max(hhi, c.d - 0.22); if (ov > 0) ov = 0; } else if (nd < hlo) { nd = Math.min(hlo, c.d + 0.22); if (ov < 0) ov = 0; } }
+    c.offV = ov; c.off = nd - rl; const dv = (nd - c.d) / DT; c.d = nd;
     const kr = T.kr[i]!; const sT = Math.max(-1, Math.min(1, kr * 9 + a * 0.02 + c.slide * 1.5)); c.steer += (sT - c.steer) * 0.45;
     if (!(c.errKind >= ERR.spin && c.errV0 > 0)) { const y = v > 4 ? Math.max(-0.12, Math.min(0.12, (dv / v) * 0.9)) - kr * v * 0.012 + c.slide : 0; c.yaw += (y - c.yaw) * 0.4; } if (c.slide !== 0) { c.slide *= 0.86; if (Math.abs(c.slide) < 0.002) c.slide = 0; }
     const kmh = v * 3.6; let r = kmh * GEAR[c.gear]!; if (r > 11900 && c.gear < 8) r = kmh * GEAR[++c.gear]!; else if (r < 8300 && c.gear > 1) r = kmh * GEAR[--c.gear]!; if (r < 4500) r = v < 1 ? 4500 : 7000; c.rpm += (Math.min(12600, r) - c.rpm) * 0.6;
   }
-  /** correcciones suaves si dos autos quedaron superpuestos; ahí pueden tocarse */
+  /** últimas correcciones si dos autos quedaron superpuestos (el de atrás afloja y se abren); al rozarse pueden tocarse */
   private separate(): void {
     const nr = this.nRing; if (nr < 2) return; const cars = this.cars; const L = this.track.L;
     for (let q = 0; q < nr; q++) {
-      const b = cars[this.ring[q]!]!; const a = cars[this.ring[(q + 1) % nr]!]!; if (a === b || a.zone !== Z.track || b.zone !== Z.track) continue; let gp = a.s - b.s; if (gp < 0) gp += L; if (gp > CAR_LEN + 0.3) continue;
-      const dd = a.d - b.d; const ad = Math.abs(dd); if (ad >= 2.12) { if (ad < 2.45) rub(this, a, b); continue; }
-      const push = Math.min(0.1, (2.12 - ad) * 0.5) * (dd === 0 ? (a.idx % 2 ? 1 : -1) : Math.sign(dd)); if (a.errKind < ERR.wide) { a.off += push; a.d += push; } if (b.errKind < ERR.wide) { b.off -= push; b.d -= push; }
-      if (gp < CAR_LEN - 0.4) { if (b.v > a.v) b.v = Math.max(0, b.v - Math.min(1.2, (b.v - a.v) * 0.5 + 0.25)); if (ad < 1.7) rub(this, a, b); }
+      const b = cars[this.ring[q]!]!; if (b.zone !== Z.track) continue;
+      for (let e = 1; e < nr && e < 6; e++) {
+        const a = cars[this.ring[(q + e) % nr]!]!; let gp = a.s - b.s; if (gp < 0) gp += L; if (gp > CAR_LEN + 0.3) break; if (a.zone !== Z.track) continue;
+        const dd = a.d - b.d; const ad = Math.abs(dd); if (ad >= 2.12) { if (ad < 2.45) rub(this, a, b); continue; }
+        const push = Math.min(0.1, (2.12 - ad) * 0.5) * (dd === 0 ? (a.idx % 2 ? 1 : -1) : Math.sign(dd)); if (a.errKind < ERR.wide) { a.off += push; a.d += push; } if (b.errKind < ERR.wide) { b.off -= push; b.d -= push; }
+        if (gp < CAR_LEN - 0.1 && ad < 1.95) { const to = a.v - 1 - (1.95 - ad) * 2; if (b.v > to) b.v = Math.max(0, b.v - Math.min(2.4, b.v - to)); if (ad < 1.7 && gp < CAR_LEN - 0.4) rub(this, a, b); }
+      }
     }
   }
 

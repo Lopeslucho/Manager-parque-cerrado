@@ -7,6 +7,7 @@ import { blockLeaving, navigate } from '@app/router';
 import { game, run, saveNow, useGame } from '@app/store';
 import { ask, Button, EmptyState, Screen, TrackOutline } from '@ui/kit';
 import { cargarMotor, CtxVivo, guardarVivo, leerVivo, Vivo, type GenteMuro } from './sesion';
+import { claveDe, leerPrograma } from './programa';
 import { SESION } from './textos';
 import { Muro } from './Muro';
 import './carrera.css';
@@ -36,8 +37,8 @@ export default function Carrera({ param }: { param?: string }) {
       const [geom, motor] = await Promise.all([loadTrack(ronda?.circuit ?? 'bahrain'), cargarMotor()]); if (!vive) return;
       const cfg = sim ? api.buildDrill(g, geom) : api.buildSession(g, clave, geom), tr = g.weekend?.practiceGain.tyres ?? [0, 0];
       v = new Vivo(cfg, motor, g.teams, {
-        clave, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 60), Math.min(1, tr[1] / 60)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),
-        alTerminar: () => { const r = v!.final(); run((a, st) => { if (sim) a.countDrill(st); else { a.setLiveSave(st); a.applySession(st, r); } }, { quiet: true }); void saveNow(); },
+        clave, programa: clave.startsWith('FP') ? leerPrograma(claveDe(clave as SessionKey, !!ronda?.sprint)) : undefined, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 60), Math.min(1, tr[1] / 60)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),
+        alTerminar: () => { const r = v!.final(); run((a, st) => { if (sim) a.countDrill(st); else { a.setLiveSave(st); const g2 = v!.garaje.getState(); if (v!.esPractica) for (const i of v!.mios) if (g2.tocada[i]) a.setSetup(st, (i % 2) as 0 | 1, g2.puesta[i]!); a.applySession(st, r); } }, { quiet: true }); void saveNow(); },
       });
       if (!vive) { v.dispose(); return; }
       if (import.meta.env.DEV) Object.assign(window, { vivo: v });

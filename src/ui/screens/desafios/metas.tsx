@@ -30,10 +30,11 @@ export const span = (d: ScenarioDef): string => { const n = yearOf(d.deadline) -
 export function Goals({ s }: { s: GameState }) {
   const sc = s.scenario, d = challenge(sc?.id);
   if (!sc || !d) return null;
+  const raced = s.season.rounds.some((r) => r.status === 'done');
   return (
     <ul className="metas">{sc.goals.map((g, i) => {
       const def = d.goals[i]!, now = def.lower ? g.progress <= g.target : g.progress >= g.target, count = !def.lower && g.target > 1;
-      return <li key={g.key} className={cx(g.done && 'es-hecha')}><Icono n={g.done ? 'tilde' : 'cronometro'} size={18} /><div><b>{def.text}</b>{count && !g.done && <Meter size="s" value={Math.max(0, g.progress)} max={g.target} />}<small>{g.done ? 'Cumplido' : <>Hoy: {amount(g.key, g.progress)}.{def.atEnd && (now ? ' Alcanza, pero se mide al final.' : ' Se mide al final.')}</>}</small></div></li>;
+      return <li key={g.key} className={cx(g.done && 'es-hecha')}><Icono n={g.done ? 'tilde' : 'cronometro'} size={18} /><div><b>{def.text}</b>{count && !g.done && <Meter size="s" value={Math.max(0, g.progress)} max={g.target} />}<small>{g.done ? 'Cumplido' : base(g.key) === 'teamPos' && !raced ? 'Todavía no se corrió.' : <>Hoy: {amount(g.key, g.progress)}.{def.atEnd && (now ? ' Alcanza, pero se mide al final.' : ' Se mide al final.')}</>}</small></div></li>;
     })}</ul>
   );
 }

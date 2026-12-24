@@ -19,7 +19,7 @@ export interface RaceUi {
   decision: Decision | null; /** el juego frenó solo por esto */ pausedBy: 'decision' | 'redFlag' | 'retire' | 'penalty' | 'hidden' | null;
   jumping: { progress: number; label: string } | null; finished: boolean; events: SimEvent[];
 }
-export type WhyKey = 'base' | 'start' | 'firstLaps' | 'lastLap' | 'pit' | 'battle' | 'neutral' | 'rain' | 'restart' | 'decision' | 'order' | 'action' | 'manual';
+export type WhyKey = 'base' | 'start' | 'firstLaps' | 'lastLap' | 'pit' | 'battle' | 'neutral' | 'rain' | 'restart' | 'decision' | 'order' | 'flying' | 'break' | 'action' | 'manual';
 export interface LoopOptions {
   /** idx de los autos del jugador */ mine: number[];
   base?: Speed; auto?: boolean;
@@ -151,6 +151,10 @@ export class RaceLoop {
     const at = (v: number, why: WhyKey, view: ViewHint, car?: number): { v: number; why: WhyKey; view: ViewHint; car?: number } => ({ v: Math.min(v, base), why, view, car });
     if (u.decision) { if (this.sim.time > u.decision.expiresAt + 1) this.closeDecision(); else return at(1, 'decision', 'map', u.decision.event.car); }
     if (this.held) return at(1, 'order', u.view, u.focus);
+    if (f.kind === 'Q' || f.kind === 'SQ') {
+      if (f.phase === 'segmentBreak') return { v: Math.max(base, 16), why: 'break', view: 'map' };
+      const fl = cars.find((c) => c.status === 'track' && c.curLapTime > 3 && c.v > 20); if (fl) return at(fl.sectors[0] > 0 && fl.sectors[1] > 0 ? 2 : 4, 'flying', 'tv', fl.idx);
+    }
     if (race && f.phase !== 'running' && f.phase !== 'finished' && f.phase !== 'suspended') return at(f.phase === 'formation' ? 4 : 1, 'start', 'tv', lead?.idx);
     const pit = cars.find((c) => c.status === 'pitEntry' || c.status === 'pitBox' || c.status === 'pitExit');
     if (race && pit) return at(1, 'pit', 'pit', pit.idx);

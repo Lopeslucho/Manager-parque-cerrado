@@ -28,7 +28,8 @@ export function migrate(raw: unknown): GameState {
 export function compact(s: GameState): void {
   const y = s.year;
   for (const t of Object.values(s.teams)) {
-    const f = t.finance, keep = t.isPlayer ? y - 1 : y; f.ledger = f.ledger.filter(l => yearOf(l.date) >= keep); if (f.months.length > 36) f.months = f.months.slice(-36); if (t.pit.history.length > 60) t.pit.history = t.pit.history.slice(-60);
+    // el libro diario lo poda negocio el día 1 de cada mes (books.ts): recortarlo acá le corría el índice y se perdían los asientos del primer trimestre
+    const f = t.finance; if (f.months.length > 36) f.months = f.months.slice(-36); if (t.pit.history.length > 60) t.pit.history = t.pit.history.slice(-60);
     if (t.board.history.length > 60) t.board.history = t.board.history.slice(-60); if (t.wall && t.wall.overrides.length > 40) t.wall.overrides = t.wall.overrides.slice(-40);
   }
   for (const d of Object.values(s.drivers)) if (d.moraleLog.length > 12) d.moraleLog = d.moraleLog.slice(-12);

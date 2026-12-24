@@ -19,7 +19,7 @@ export class Registro {
   /** orden de largada (idx → puesto) */ largada: number[] = [];
   /** por auto: juego → [vueltas, desgaste] de lo que se usó hoy */ juegos: Record<string, [number, number]>[] = [];
   /** margen de nafta al cerrar cada vuelta, por auto */ naftas: number[][] = [];
-  private marcas: Float32Array[] = []; private uD: Float64Array; private uT: Float64Array; private goma: TyreSet[] = []; private juego: string[] = [];
+  private marcas: Float32Array[] = []; private uD: Float64Array; private uT: Float64Array; private goma: TyreSet[] = []; private juego: string[] = []; /** goma que tenía antes del último cambio: el aviso de la parada llega con la nueva ya puesta */ private previa: TyreSet[] = [];
   private anillo: Float32Array[] = []; private anilloT: number[] = []; private cabeza = 0; private sigT = 0;
   private pendientes: SimEvent[] = []; private boxLap: number[] = []; private bandera: SessionFrame['flag'] = 'green';
   private perfilV = -1; private perfilA: Float32Array | null = null;
@@ -82,12 +82,12 @@ export class Registro {
         if (this.esCarrera) while (v.length < lap - 1) v.push({ lap: v.length + 1, time: v[v.length - 1]?.time ?? time, pos: v[v.length - 1]?.pos ?? c.pos, kind: c.tyre.kind, age: c.tyre.age, box: true, flag: 'red' });
         this.naftas[c.idx]!.push(Math.round(c.fuelDelta * 100) / 100);
         v.push({ lap, time, pos: Number(e.data?.pos ?? c.pos), kind: c.tyre.kind, age: c.tyre.age, box: this.boxLap[c.idx] === lap || this.boxLap[c.idx] === lap + 1 && c.pitS >= 0, flag: this.bandera });
-      } else if (e.type === 'pitStop' && c) this.paradas.push({ car: c.idx, lap: e.lap, time: Number(e.data?.time ?? 0), kind: (e.data?.kind as TyreSet) ?? c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0 });
+      } else if (e.type === 'pitStop' && c) this.paradas.push({ car: c.idx, lap: e.lap, time: Number(e.data?.time ?? 0), kind: (e.data?.kind as TyreSet) ?? c.tyre.kind, from: this.previa[c.idx] ?? this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0 });
       else if (e.type === 'pitError' && c) { const p = this.paradas[this.paradas.length - 1]; if (p?.car === c.idx) p.lost = Number(e.data?.lost ?? 0); }
       const mio = (e.car !== undefined && mios.has(e.car)) || (e.other !== undefined && mios.has(e.other));
       if (this.vale(e, mio)) this.pendientes.push(e);
     }
-    for (const c of f.cars) { const antes = this.juego[c.idx]; if (this.esCarrera && antes && c.tyre.set && antes !== c.tyre.set && c.lap > 1 && (f.phase === 'suspended' || f.phase === 'grid')) this.paradas.push({ car: c.idx, lap: c.lap - 1, time: 0, kind: c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0, roja: true }); this.juego[c.idx] = c.tyre.set ?? ''; this.goma[c.idx] = c.tyre.kind; if (c.tyre.set) this.juegos[c.idx]![c.tyre.set] = [c.tyre.age, c.tyre.wear]; }
+    for (const c of f.cars) { const antes = this.juego[c.idx]; if (this.esCarrera && antes && c.tyre.set && antes !== c.tyre.set && c.lap > 1 && (f.phase === 'suspended' || f.phase === 'grid')) this.paradas.push({ car: c.idx, lap: c.lap - 1, time: 0, kind: c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0, roja: true }); if (antes && antes !== c.tyre.set) this.previa[c.idx] = this.goma[c.idx] ?? c.tyre.kind; this.juego[c.idx] = c.tyre.set ?? ''; this.goma[c.idx] = c.tyre.kind; if (c.tyre.set) this.juegos[c.idx]![c.tyre.set] = [c.tyre.age, c.tyre.wear]; }
   }
   private vale(e: SimEvent, mio: boolean): boolean {
     if (e.type === 'decision' || e.type === 'message' || e.type === 'finish' || e.type === 'penalty' || e.type === 'investigation' || e.type === 'scStart' || e.type === 'vscStart' || e.type === 'planChange') return false;

@@ -1,7 +1,10 @@
 # motor-fisica (src/core/engine: física, neumáticos, energía, bucle de sesión)
-- Hecho: track, physics, laptime (calibración por circuito contra refPole), tyres, energy, pace, car, sim (bucle 0,1 s), fight, incidents, pits, frame, result, session, modules. **`createSession` corre una carrera completa (Monza, 22 autos).**
-- En curso: rendimiento (4,6 s → meta < 1,5 s por carrera), calibración estadística (adelantamientos, errores, fallas), clasificación y prácticas con el planner real.
-- Falta: tests/engine/*.test.ts, tools/balance/engine-report.ts, docs/creditos/motor-fisica.md, pasada de mejora (regla 18).
-- Perillas estadísticas en src/core/engine/tune.ts; físicas en physics.ts (BASE, MAP).
-- modules.ts conecta los módulos reales; brain y planner pasan de stubs a los de motor-estrategia cuando existan.
-- Scratchpad: /tmp/claude-0/s/446207330628/scratchpad/motor (of1/ = OpenF1 2026, run1.ts, dbg.ts, stats.ts).
+- Hecho: track, physics, laptime, tyres, energy, pace, car, sim (bucle 0,1 s), fight, incidents, pits, frame, result, session, modules. **`createSession` corre carreras completas de 22 autos** con clima, dirección de carrera, puesta a punto y cerebro reales; el planner (FP/Q) sigue en stub.
+- Aplicado lo de motor-estrategia: gomas nuevas (vidas ~28/34/39), createBrain en modules.ts, fase `pre` de 90 s en la grilla con autos del jugador (`Sim.skipPre()` la corta; runToEnd la saltea). FALTA AVISARLE y probar la fase `pre`.
+- Calibración: `npx tsx tools/balance/engine-report.ts race|pole|wear`. Vuelta de clasificación simulada = refPole en los 22 circuitos.
+- Última medición (2 semillas × 6 circuitos, entre paréntesis lo real 2026): pases netos 82 (47; Mónaco 50 contra 4, Monza 72/65, Las Vegas 178/125), abandonos 3,0 (3,96), accidentes 1,0 (1,2), paradas 1,92 (1,56), ritmo limpio +6,13 % (6,25), vuelta rápida +4,0 % (4,16), sanciones 12,5 (muchas), gana la pole 25 % (65 %), cambio de puesto 3,2 (2,05), contactos 13,7 (muchos). Muestra chica: los valores por circuito tienen mucho ruido.
+- Corregido: pases sin maniobra (la referencia lateral ahora es respecto de la línea), falso «auto lento» en frenadas, amontonamiento detrás del SC (frenada posible), vuelta fantasma tras bandera roja.
+- Pendiente inmediato: (1) Mónaco: pases que quedan (ver why.ts: maniobras `y` = cede el paso, y las que terminan a la par); (2) azules: siguen sumando sanciones; (3) contactos altos con dos autos a la par; (4) error raro: `lightsOut` y `restart` repetidos tras roja son normales, no tocar.
+- Después: rendimiento (~1,3-1,5 s de CPU por carrera; Mónaco 3,1 s, probable arranque en frío: es el primero), tests/engine/*.test.ts (determinismo, save/restore, continuidad, sin superposición), docs/creditos/motor-fisica.md, planner real, whatIf, pasada de mejora (regla 18).
+- Perillas: tune.ts (estadísticas), physics.ts BASE/MAP (física), laptime.ts RACE_G .95.
+- Scratchpad: /tmp/claude-0/s/446207330628/scratchpad/motor → `bun.sh script.ts args` empaqueta y corre; run1.ts, ev.ts (eventos), why.ts (causa de cada pase), scov.ts (pases con SC); of1/ = OpenF1 2026.

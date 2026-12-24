@@ -272,14 +272,17 @@ export class Sim implements EngineCtx {
       if (clear && calm && gp <= CAR_LEN) continue; if (clear && !calm && (c.atk === o.idx || opening || o.errKind >= ERR.wide || o.slow > 0 || o.failing > 0)) continue; if (o.errKind >= ERR.wide && dd > 1.6) continue;
       const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028);
       // al lado pero sin maniobra ganada: levanta un poco y vuelve a la fila
-      const vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55); if (vv < vf) vf = vv; break;
+      let vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55);
+      // el de adelante está mucho más lento: hay que poder frenar en el espacio que queda
+      if (v > o.v + 8) { const fr = gp - CAR_LEN - g0 * 0.6; const vb = Math.max(o.v + 8 * (fr > 3 ? 1 : 0), Math.sqrt(o.v * o.v + (calm ? 24 : 44) * (fr > 0 ? fr : 0))); if (vb < vv) vv = vb; }
+      if (vv < vf) vf = vv; break;
     }
-    if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 160) { const vv = sc.v + (gs - 14) / 1.1; if (vv < vf) vf = vv; } } }
+    if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 260) { const vv = Math.min(sc.v + (gs - 14) / 1.1, Math.sqrt(sc.v * sc.v + 24 * Math.max(0, gs - 14))); if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
     if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
     if (first >= 0 && gap1 < 14 + v * 0.75 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv); else if (c.atk >= 0) endAttack(this, c);
     if (c.atk >= 0) vmax *= c.atkWin === 1 ? 1.03 : c.atkLeft < c.clearT ? 0.955 : 1.008;
-    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) vmax *= c.yielded ? 0.93 : 0.962; }
+    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) vmax *= c.yielded === 2 ? 0.84 : c.yielded ? 0.93 : 0.962; // 2 = lo están doblando: levanta en serio }
     // ── fuerzas ──
     const m = p.m0 + c.fuelKg; const open = T.open[i] === 1 && cap >= 0.99 && c.errKind === 0 && this.control.straightModeEnabled; c.straight = open && v > 45;
     const cla = v <= V_LOW ? p.claL : v < V_MID ? p.claL + ((p.claM - p.claL) * (v - V_LOW)) / (V_MID - V_LOW) : v < V_HIGH ? p.claM + ((p.claH - p.claM) * (v - V_MID)) / (V_HIGH - V_MID) : p.claH;

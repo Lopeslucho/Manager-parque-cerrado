@@ -39,7 +39,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   if (slowA) { if (gap < 16 + (c.v - a.v) * 2.2 + c.v * 0.25) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); return; }
   const lapped = S.isRace && a.dist < c.dist - L * 0.4;
   // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable
-  if (lapped) { const k = T.corner[i]!; if (gap < 14 + c.v * 0.4 && c.atkCorner !== k && Math.abs(T.kr[i]!) < 0.006) { c.atkCorner = k; if (r.chance(0.8)) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 380, true); } return; }
+  if (lapped) { const k = T.corner[i]!; if (gap < 14 + c.v * 0.4 && c.atkCorner !== k && Math.abs(T.kr[i]!) < 0.006) { c.atkCorner = k; if (r.chance(0.8)) { startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); a.yielded = 2; } } return; }
   // una decisión por curva
   const co = T.corners[T.corner[i]!]; if (!co || c.atkCorner === co.i) return;
   let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db > Math.max(90, c.v * 2.3) || db < 12) return;

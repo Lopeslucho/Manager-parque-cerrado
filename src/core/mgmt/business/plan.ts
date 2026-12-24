@@ -1,0 +1,81 @@
+/** Presupuesto anual por áreas, fondos disponibles para técnica y para sueldos, y ajustes de la IA. */
+import type { ActionResult, GameState, LedgerCat, TeamId } from '../../types';
+import { clamp, round } from '../../util/math';
+import { monthOf } from '../../util/dates';
+import { rndRange } from '../../util/rng';
+import { dinero } from '../../util/format';
+import { addLedger, aiQuality, allTeams, fail, ok } from '../common';
+import { infl } from './config';
+import { biz } from './state';
+import { KINDS } from './owners';
+import { PLAN_CATS, T, annualCostsM, committedCapM, crashLeftM, fixedCostsM, needs, ownIncomeM, payDriversM, planM, reserveM, sponsorsM, techSpentM, type PlanCat } from './flows';
+import { SLOTS } from './config';
+import { slotFree, slotValueM } from './sponsors';
+import { nextPrizeM, restOfYear } from './forecast';
+import { mail } from './texts';
+import { cutEngineers } from './neighbors';
+
+const TECH_FLOOR = 14;
+/** Lo que cabe esperar de los lugares sin vender. */
+const openSlotsM = (s: GameState, team: TeamId): number => SLOTS.reduce((a, _, i) => a + (slotFree(T(s, team), i, s.year, s.year) ? slotValueM(s, team, i) : 0), 0);
+/** Lugar para técnica bajo el tope, con el margen de prudencia de cada uno. */
+export function capRoomM(s: GameState, team: TeamId): number { const f = T(s, team).finance; return f.capLimitM * 0.994 - f.capSpentM - committedCapM(s, team) - crashLeftM(s, team); }
+
+/** Enero (o al asumir): arma el presupuesto completo. Mismo cálculo para todos; el jugador lo recibe como propuesta y lo puede cambiar. */
+export function planYear(s: GameState, team: TeamId): void {
+  const t = T(s, team), f = t.finance, o = biz(s).owners[team]!, k = infl(s.year), n = needs(s, team), p = f.budgetPlan = {} as Partial<Record<LedgerCat, number>>;
+  for (const c of ['salStaff', 'facilities', 'logistics', 'hospitality', 'marketing', 'academy'] as const) p[c] = round(n[c], 2);
+  p.scouting = round(0.8 * k, 2); p.politics = round(0.4 * k, 2); p.development = 0; p.manufacture = 0;
+  const income = ownIncomeM(s, team) + 0.55 * openSlotsM(s, team), room = Math.max(TECH_FLOOR, capRoomM(s, team) + techSpentM(s, team)), spare = (f.cashM - reserveM(s, team)) * 0.5;
+  const capex = clamp(4 + (t.aiProfile.spend - 0.5) * 18, 2, 16) * k, fixed = fixedCostsM(s, team) + 3, gap = fixed + room + capex - income - Math.max(0, spare);
+  // el dueño cubre el hueco hasta donde se comprometió; los más ambiciosos no dejan plata sin usar
+  f.ownerBudgetM = round(clamp(gap, 0, o.commitM * infl(s.year) * (0.8 + o.ambition / 350)), 1);
+  let tech = income + f.ownerBudgetM + spare - fixed - Math.min(capex, Math.max(0, capex - (gap - f.ownerBudgetM)));
+  if (tech < room) for (const [c, q] of [['marketing', 0.8], ['hospitality', 0.75], ['academy', 0.8], ['salStaff', 0.88]] as [PlanCat, number][]) { if (tech >= Math.min(room, 45)) break; const cut = (p[c] ?? 0) * (1 - q); p[c] = round((p[c] ?? 0) - cut, 2); tech += cut; }
+  if (tech < TECH_FLOOR && !t.isPlayer) { const cut = Math.round(t.engineers * 0.06); if (cut > 5) { cutEngineers(s, team, cut); tech += cut * 0.12 * k; } }
+  tech = clamp(tech, TECH_FLOOR, room); p.development = round(tech * 0.5, 2); p.manufacture = round(tech * 0.5, 2);
+}
+export function budgetMail(s: GameState): void {
+  const id = s.playerTeam, f = T(s, id).finance, m = f.ownerBudgetM;
+  mail(s, 'budget', { anio: s.year, ingresos: dinero(ownIncomeM(s, id) + m), fijos: dinero(fixedCostsM(s, id)), tecnica: dinero(planM(s, id, 'development') + planM(s, id, 'manufacture')), aporte: m >= 1 ? `De los ingresos, ${dinero(m)} los ponen los dueños` : 'Los dueños no ponen plata este año' }, { kind: 'report', link: { screen: 'finance' } });
+}
+export function setBudget(s: GameState, team: TeamId, plan: Partial<Record<string, number>>): ActionResult {
+  const f = T(s, team).finance, next = { ...f.budgetPlan }; if (biz(s).crisis[team]?.stage === 'admin') return fail('El administrador judicial maneja el presupuesto.');
+  for (const [c, v] of Object.entries(plan)) { if (!(PLAN_CATS as readonly string[]).includes(c)) return fail('Esa partida sale de contratos firmados: no se cambia desde el presupuesto.'); if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 400) return fail('Monto fuera de rango.'); next[c as LedgerCat] = round(v, 2); }
+  const lo = needs(s, team); for (const c of ['salStaff', 'logistics'] as const) if ((next[c] ?? lo[c]) < lo[c] * 0.6) return fail(c === 'logistics' ? 'Con menos del 60 % de la logística prevista no llega la carga a todas las carreras.' : 'Con menos del 60 % del personal de apoyo la fábrica no abre.');
+  f.budgetPlan = next; return ok();
+}
+
+// ───────────── Consultas para técnica y personas ─────────────
+/** Lo que queda este año para desarrollo, piezas y choques, por tope, por caja y por plan. */
+export function techBudget(s: GameState, team: TeamId): { capRoomM: number; cashRoomM: number; planM: number } {
+  const t = T(s, team), y = restOfYear(s, team), cap = t.finance.capLimitM * 0.996 - t.finance.capSpentM - committedCapM(s, team), cash = t.finance.cashM + y.inM - y.outM - reserveM(s, team) * 0.35;
+  return { capRoomM: round(cap, 2), cashRoomM: round(cash, 2), planM: round(Math.max(0, planM(s, team, 'development') + planM(s, team, 'manufacture') - techSpentM(s, team) + crashLeftM(s, team)), 2) };
+}
+/** ¿Se puede gastar hoy? Caja con descubierto razonable y, en la IA, sin comerse el tope ni la reserva. */
+export function canSpend(s: GameState, team: TeamId, amountM: number, inCap: boolean): boolean {
+  const t = T(s, team), f = t.finance; if (s.flags[`biz.freeze.${team}`]) return false; if (biz(s).crisis[team]?.stage === 'arrears' && amountM > 0.5) return false;
+  if (f.cashM - amountM < -annualCostsM(s, team) * 0.02) return false; if (t.isPlayer) return true;
+  const b = techBudget(s, team); if (inCap && b.capRoomM < amountM) return false; return b.cashRoomM > amountM * (0.6 + 0.4 * aiQuality(s)) - 2;
+}
+/** Techo anual de sueldos que el equipo puede sostener, comprometidos incluidos. */
+export function salaryBudget(s: GameState, team: TeamId): { driversM: number; staffM: number } {
+  const t = T(s, team), o = biz(s).owners[team], inc = Math.max(60, (nextPrizeM(s, team) + (biz(s).prizes[team]?.totalM ?? 0)) / 2 + sponsorsM(s, team) + payDriversM(s, team)) + (o?.commitM ?? 30) * 0.5, amb = 0.8 + (o?.ambition ?? 60) / 300;
+  const top = t.reputation / 100; return { driversM: round(Math.max(3 * infl(s.year), inc * (0.05 + 0.1 * top ** 2) * amb), 1), staffM: round(Math.max(4 * infl(s.year), inc * (0.035 + 0.03 * top) * amb), 1) };
+}
+
+// ───────────── Ajustes durante el año ─────────────
+/** Día 1 de cada mes: la IA frena o suelta según caja y tope. */
+export function adjustPlan(s: GameState, team: TeamId): void {
+  const t = T(s, team), f = t.finance, m = monthOf(s.date); if (t.isPlayer && !s.manager.unemployed) return; if (m < 3) return;
+  const b = techBudget(s, team), spent = techSpentM(s, team), left = Math.max(0, Math.min(b.capRoomM, b.cashRoomM)) - crashLeftM(s, team), want = spent + Math.max(0, left), plan = planM(s, team, 'development') + planM(s, team, 'manufacture');
+  const noise = 1 + (1 - aiQuality(s)) * rndRange(s, -0.05, 0.12), next = clamp(plan + (want * noise - plan) * 0.6, spent, Math.max(spent, plan * 1.25)); f.budgetPlan.development = round(next * 0.5, 2); f.budgetPlan.manufacture = round(next * 0.5, 2);
+  if (b.cashRoomM < 0) for (const [c, q] of [['marketing', 0.92], ['hospitality', 0.9]] as [PlanCat, number][]) f.budgetPlan[c] = round(planM(s, team, c) * q, 2);
+}
+/** 31 de diciembre: los dueños retiran parte de lo que sobra por encima de la reserva. */
+export function dividends(s: GameState): void {
+  for (const t of allTeams(s)) {
+    const o = biz(s).owners[t.id]!, over = t.finance.cashM - reserveM(s, t.id) * 1.6 - 12; if (over < 4 || biz(s).crisis[t.id]) continue; const v = round(over * clamp(KINDS[o.kind].extract + 0.25, 0.3, 0.85), 1);
+    addLedger(s, t.id, 'other_out', -v, { inCap: false, noteKey: 'led.dividend' }); if (t.isPlayer && !s.manager.unemployed) mail(s, 'dividend', { monto: dinero(v) }, { kind: 'board', from: KINDS[o.kind].from });
+  }
+}

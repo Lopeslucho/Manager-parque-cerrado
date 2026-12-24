@@ -70,11 +70,11 @@ def atlas(parts0):
     A1, s1 = pack(parts0, AOS, w1, 'chart1', 'C1', pad=4)
     return A0, A1, s0, s1
 
-TILE = 2.5   # metros por unidad de UV0 en los materiales con trama
+TILE = 4.0   # metros por unidad de UV0 en los materiales con trama
 def assign(parts, A0, A1):
     for p in parts:
         p['uv1'] = np.clip(to_px(A1[p['chart1']], p['C1']), 0, AOS) / AOS
         if p['mat'] == 'livery': p['uv0'] = np.clip(to_px(A0[p['chart']], p['C']), 0, LIV) / LIV
         else:
-            c = p['C'] / TILE; p['uv0'] = c - np.floor(c.min(0))
+            c = p['C'] / TILE; p['uv0'] = np.clip(c - c.min(0), 0, 1)
     return parts

@@ -45,3 +45,7 @@
   .u-crece { flex: 1 1 0; min-width: 0; }
   .u-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
+@layer base {
+  .cargando { display: grid; place-items: center; min-height: 40dvh; } .cargando i { width: 120px; height: 3px; background: var(--asf-3); overflow: hidden; opacity: 0; animation: b-ver 1ms 250ms forwards; } .cargando i::after { content: ''; display: block; width: 40%; height: 100%; background: var(--acento); animation: k-ida 700ms ease-in-out infinite alternate; }
+  @keyframes b-ver { to { opacity: 1; } }
+}

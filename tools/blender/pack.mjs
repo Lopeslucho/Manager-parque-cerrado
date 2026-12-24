@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const [, , dir, out, base = 'car'] = process.argv;
 const req = createRequire(process.env.GLTFT + '/x.js');
 const imp = (n) => import(pathToFileURL(req.resolve(n)).href).then((m) => (m.default && !m.Document && !m.quantize && !m.EXTMeshoptCompression && !m.MeshoptEncoder ? m.default : m));
-const { Document, NodeIO } = await imp('@gltf-transform/core');
+const { Document, NodeIO, Logger, Verbosity } = await imp('@gltf-transform/core');
 const { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMaterialsClearcoat, KHRMaterialsEmissiveStrength } = await imp('@gltf-transform/extensions');
 const { quantize, reorder } = await imp('@gltf-transform/functions');
 const { MeshoptEncoder, MeshoptDecoder } = await imp('meshoptimizer');
@@ -14,7 +14,7 @@ await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 
 const man = JSON.parse(fs.readFileSync(`${dir}/${base}.json`));
 const bin = fs.readFileSync(`${dir}/${base}.bin`); const ab = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
-const doc = new Document(); const buf = doc.createBuffer(); const scene = doc.createScene('auto');
+const doc = new Document().setLogger(new Logger(Verbosity.ERROR)); const buf = doc.createBuffer(); const scene = doc.createScene('auto');
 const cc = doc.createExtension(KHRMaterialsClearcoat); const es = doc.createExtension(KHRMaterialsEmissiveStrength);
 const M = {
   livery: { c: [0.9, 0.9, 0.92], r: 0.34, m: 0, cc: 1, ccr: 0.04 }, carbon: { c: [0.022, 0.023, 0.026], r: 0.42, m: 0, cc: 0.35, ccr: 0.18 },

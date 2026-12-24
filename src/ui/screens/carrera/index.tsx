@@ -58,8 +58,8 @@ export default function Carrera({ param }: { param?: string }) {
       });
       return false;
     });
-    // guardado de fondo: cada 40 s de juego real y al esconder la pestaña
-    const t = setInterval(() => { if (vivo.loop.ui.getState().playing) guardarVivo(vivo); }, 40_000), oculta = (): void => { if (document.hidden) { guardarVivo(vivo); void saveNow(); } };
+    // guardado de fondo: cada 20 s de juego real y al esconder la pestaña
+    const t = setInterval(() => { if (vivo.loop.ui.getState().playing) guardarVivo(vivo); }, 20_000), oculta = (): void => { if (document.hidden) { guardarVivo(vivo); void saveNow(); } };
     document.addEventListener('visibilitychange', oculta); addEventListener('pagehide', oculta);
     return () => { suelta(); clearInterval(t); document.removeEventListener('visibilitychange', oculta); removeEventListener('pagehide', oculta); };
   }, [vivo]);

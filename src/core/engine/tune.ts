@@ -10,5 +10,5 @@ export const TUNE = {
   // errores por curva y reparto
   errRate: 1, wideP: 0.30, spinP: 0.055, crashP: 0.025,
   // fallas y toques
-  mechRate: 1, contact: 3,
+  mechRate: 1.3, contact: 2.4,
 };

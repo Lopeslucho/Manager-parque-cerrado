@@ -26,7 +26,7 @@ interface State {
 }
 
 /** suma de pesos de incidentes candidatos que hay en una carrera típica; se calibra corriendo el motor (tools/balance) */
-export const EXPECTED_WEIGHT = { sc: 2.1, vsc: 1.7 };
+export const EXPECTED_WEIGHT = { sc: 2.9, vsc: 0.95 };
 const SECONDS: Record<PenaltyKind, number> = { '5s': 5, '10s': 10, driveThrough: 20, stopGo: 30 };
 const SLOW = 0.25;
 

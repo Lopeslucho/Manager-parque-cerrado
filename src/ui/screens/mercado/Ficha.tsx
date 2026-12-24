@@ -8,6 +8,7 @@ import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { Button, cx, EntityLink, Flag, HelmetAvatar, Notice, PersonAvatar, RangeBar, Segmented, Select, Tip } from '@ui/kit';
 import { anios, ATR, ATR_GRUPOS, ATR_STAFF, bidFor, contractFor, cooling, donde, duelo, edad, enDias, ganas, isRace, juniorTeam, lista, lower, negFor, nombre, PESA, plural, RASGO, retiring, ROL, seatOf, staffRange, texto } from '../pilotos/gente';
+import './mercado.css';
 
 export const mitad = (r: [number, number]): number => (r[0] + r[1]) / 2;
 export const franja = (r: [number, number]): string => (r[1] - r[0] < 1.5 ? num(mitad(r)) : `${num(r[0])}-${num(r[1])}`);

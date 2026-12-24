@@ -36,12 +36,13 @@ export function AdvanceButton({ compact }: { compact?: boolean }) {
   return (
     <div className={cx('avz', `avz-${step.mode}`, running && 'es-corriendo')}>
       <button type="button" className="avz-btn" onClick={press} title="Barra espaciadora"><span className="u-crece"><b>{running ? 'Frenar' : step.title}</b><small>{running ? 'termina el día y para' : step.sub}</small></span><Icono n={running ? 'pausa' : step.mode === 'decide' ? 'correo' : step.mode === 'weekend' ? 'bandera' : 'avanzar'} size={24} /></button>
-      {step.mode === 'advance' && !running && <button ref={btn} type="button" className="avz-mas" aria-label="Elegir hasta cuándo avanzar" aria-expanded={menu} onClick={() => { sfx('tap'); setMenu((v) => !v); }}><Icono n="chevAbajo" size={18} /></button>}
+      {step.mode !== 'decide' && !running && <button ref={btn} type="button" className="avz-mas" aria-label={step.mode === 'weekend' ? 'Más opciones' : 'Elegir hasta cuándo avanzar'} aria-expanded={menu} onClick={() => { sfx('tap'); setMenu((v) => !v); }}><Icono n="chevAbajo" size={18} /></button>}
       {menu && date && (
         <div ref={pop} popover="auto" className="flotante avz-menu" onToggle={(e) => { if (e.newState === 'closed') setMenu(false); }}>
+          {step.mode === 'weekend' ? <><button type="button" onClick={() => { setMenu(false); step.go(); }}><Icono n="bandera" size={18} /><span className="u-crece">Ir al circuito</span></button><button type="button" onClick={() => { setMenu(false); void delegateWeekend(); }}><Icono n="gente" size={18} /><span className="u-crece">Que lo corra tu gente</span></button><p>Tu gente decide todo el fin de semana y vos ves el resultado.</p></> : <>
           <button type="button" onClick={() => { setMenu(false); void advance('day'); }}><Icono n="reloj" size={18} /><span className="u-crece">Un día</span><small>D</small></button>
           {step.list.slice(0, 7).map((m) => <button key={m.key} type="button" onClick={() => { setMenu(false); void advance(m.date); }}><Icono n={ICON[m.kind]} size={18} /><span className="u-crece">Hasta {m.until}</span><small>{cuando(date, m.date).replace(/^el /, '')}</small></button>)}
-          <p>Frena antes si algo necesita tu respuesta.</p>
+          <p>Frena antes si algo necesita tu respuesta.</p></>}
         </div>
       )}
     </div>

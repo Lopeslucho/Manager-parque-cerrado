@@ -1,7 +1,7 @@
 @layer screens {
   .mer h3 { font-size: var(--t-4); font-weight: 680; margin-bottom: 8px; } .mer h2 { font-size: var(--t-6); }
   .mer-tablero { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(340px, 1fr); gap: 48px; align-items: start; }
-  .mer-tablero > * { min-width: 0; } .mer-lado { display: grid; gap: 32px; } .mer-lado section > h2 { margin-bottom: 6px; } .mer-lado .mer-ficha { position: sticky; top: calc(var(--barra) + 20px); max-height: calc(100dvh - var(--barra) - 40px); overflow-y: auto; scrollbar-width: thin; padding-right: 10px; }
+  .mer-tablero.es-entero { grid-template-columns: minmax(0, 1fr); } .mer-tablero > * { min-width: 0; } .mer-tablero td { white-space: nowrap; } .mer-lado { display: grid; gap: 32px; } .mer-lado section > h2 { margin-bottom: 6px; } .mer-lado .mer-ficha { position: sticky; top: calc(var(--barra) + 20px); max-height: calc(100dvh - var(--barra) - 40px); overflow-y: auto; scrollbar-width: thin; padding-right: 10px; }
   .mer-barra { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; margin-bottom: 14px; } .mer-barra p { color: var(--txt-2); font-size: var(--t-3); flex: 1; min-width: 200px; } .mer-barra h2 { margin: 0 !important; }
   .mer-leyenda { color: var(--txt-3); font-size: var(--t-2); margin-top: 14px; line-height: 1.45; } .mer-leyenda i { display: inline-block; width: 2px; height: 12px; background: var(--equipo-texto); vertical-align: -1px; margin-right: 5px; }
   /* parrilla */
@@ -11,7 +11,7 @@
   .mer-asiento { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 3px 8px; text-align: left; line-height: 1.25; width: 100%; } button.mer-asiento:hover { background: var(--asf-2); } .mer-asiento b { display: block; font-weight: 560; } .mer-asiento small { color: var(--txt-3); font-size: var(--t-2); } .mer-asiento em { font-style: normal; color: var(--txt); font-weight: 620; }
   .mer-asiento.es-elegido, .mer-rumor.es-elegido { background: var(--asf-3); }
   .mer-asiento.es-abierto { display: grid; gap: 0; align-content: start; padding: 6px 8px 8px; border-left: 2px dashed var(--linea-fuerte); } .es-abierto > p { font-size: var(--t-3); font-weight: 640; margin-bottom: 2px; }
-  .mer-rumor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 84px) 76px; align-items: center; gap: 10px; min-height: 26px; padding: 0 4px; margin: 0 -4px; text-align: left; font-size: var(--t-3); } .mer-rumor:hover { background: var(--asf-2); } .mer-rumor small { color: var(--txt-2); font-size: var(--t-2); white-space: nowrap; }
+  .mer-rumor { display: grid; grid-template-columns: minmax(0, 1fr) 40px 62px; align-items: center; gap: 10px; min-height: 26px; padding: 0 4px; margin: 0 -4px; text-align: left; font-size: var(--t-3); } .mer-rumor:hover { background: var(--asf-2); } .mer-rumor small { color: var(--txt-2); font-size: var(--t-2); white-space: nowrap; }
   .mer-rumor i { height: 6px; background: linear-gradient(90deg, var(--txt-2) var(--v), var(--asf-3) var(--v)); }
   .mer-ultimo { margin-bottom: 18px; } .mer-ultimo li { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linea-2); font-size: var(--t-3); line-height: 1.4; } .mer-ultimo time { color: var(--txt-3); } .mer-ultimo small { color: var(--txt-3); font-size: inherit; }
   /* interés */

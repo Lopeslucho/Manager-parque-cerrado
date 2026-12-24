@@ -5,7 +5,7 @@ import { EVENTS } from '../../src/content/events';
 import { fill, varsIn } from '../../src/content/text';
 import type { Actors, ChoiceDef, MessageDef } from '../../src/content/types';
 import { actorVars as rich } from '../../src/content/vars';
-import { player } from '../../src/core/mgmt/common';
+import { player, setLogSink } from '../../src/core/mgmt/common';
 import { applyEffects } from '../../src/core/mgmt/world/effects';
 import { knownAction } from '../../src/core/mgmt/world/hooks';
 import { citesFact } from '../../src/core/mgmt/world/mail';
@@ -63,8 +63,9 @@ describe('sucesos', () => {
 describe('en una partida', () => {
   it('ciento cincuenta días con el guion real: hay historias y sucesos, y ningún texto queda a medias', () => {
     setContent({ events: EVENTS, storylines: STORYLINES, actorVars: rich }); const s = game(29, 'williams'), raro: string[] = [], vistos = new Set<string>();
-    play(s, 150, d => { for (const m of d.inbox) { const src = String(m.vars?._src ?? ''); if (src) vistos.add(src.startsWith('st:') ? 'historia' : 'suceso'); if (/\{\w|undefined|NaN/.test(`${m.subject} ${m.body}`)) raro.push(m.subject); } for (const l of JSON.stringify(d.log ?? []).match(/texto incompleto[^"]*|(?:suceso|historia) [\w-]+: [^"]*/g) ?? []) if (!raro.includes(l)) raro.push(l); answerAll(d); });
-    expect(raro).toEqual([]); expect([...vistos].sort()).toEqual(['historia', 'suceso']); testContent(); setContent({ actorVars: rich });
+    setLogSink((_, area, msg) => { if (area === 'world' && /^texto incompleto|^(suceso|historia) [\w-]+: /.test(msg)) raro.push(msg); });
+    play(s, 150, d => { for (const m of d.inbox) { const src = String(m.vars?._src ?? ''); if (src) vistos.add(src.startsWith('st:') ? 'historia' : 'suceso'); if (/\{\w|undefined|NaN/.test(`${m.subject} ${m.body}`)) raro.push(m.subject); } answerAll(d); });
+    setLogSink(null); expect(raro).toEqual([]); expect([...vistos].sort()).toEqual(['historia', 'suceso']); testContent(); setContent({ actorVars: rich });
   }, 120_000);
 });
 

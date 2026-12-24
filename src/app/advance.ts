@@ -70,7 +70,7 @@ export const roundNow = (s = useApp.getState().game): { round: number; gp: strin
 };
 export const enterWeekend = (): void => {
   const s = game();
-  if (!s.weekend && !run((a, g) => a.startWeekend(g), { silent: true }).ok) return;
+  if (!s.weekend && !run((a, g) => a.startWeekend(g)).ok) return;
   closeAdvance({ screen: 'finde' });
 };
 /** Tu gente corre el fin de semana entero y te trae el resultado. */

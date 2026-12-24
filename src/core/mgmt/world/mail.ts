@@ -4,15 +4,15 @@ import { fill, pickVariant, varsIn } from '../../../content/text';
 import type { ActionResult, GameState, Id, InboxItem } from '../../types';
 import { addDays, mondayOf } from '../../util/dates';
 import { rnd } from '../../util/rng';
-import { addInbox, addMoment, addNews, fail, isPending, log, logDecision, ok, player, schedule } from '../common';
+import { addInbox, addMoment, addNews, fail, isPending, lastDoneRound, log, logDecision, ok, player, schedule } from '../common';
 import { applyEffects, summarize } from './effects';
 import { runHook } from './hooks';
 import { appeal, defend, directiveChoice, isPart } from './legal';
 import { concordeChoice, favorChoice, vote } from './politics';
 import { biz, ppl, reasonOf, succeeded } from './neighbors';
 import { rivalChoice } from './rivalMoves';
-import { voiceChoice } from './voices';
-import { actorVars } from './vars';
+import { voiceChoice, voiceEvent } from './voices';
+import { actorVars, placeOf } from './vars';
 
 const A_KEYS = ['driver', 'driver2', 'staff', 'team', 'sponsor', 'pu'] as const;
 export const packActors = (a: Actors): Vars => Object.fromEntries(A_KEYS.filter(k => a[k]).map(k => [`_a.${k}`, a[k]!]));
@@ -74,6 +74,7 @@ export function chooseInbox(s: GameState, itemId: Id, choiceId: string, expired 
     if (!succeeded(r) && !expired) return fail(reasonOf(r) || 'No se pudo hacer.'); msg = r && typeof r === 'object' && 'messageKey' in r ? String((r as { messageKey?: string }).messageKey ?? '') : '';
   }
   if (prefix === 'w') { const r = internal(s, ch.action!); if (!r.ok && !expired) return r; msg = r.ok ? r.messageKey ?? '' : ''; }
+  if (ch.action?.startsWith('people:backCrew') && !expired) { const r = lastDoneRound(s); if (r) voiceEvent(s, 'que pusieras la cara por el equipo de paradas', { chiefMechanic: 6, telemetry: 1 }, 1, { t: 'backedUp', v: { ultimoLugar: placeOf(r.circuit) } }); }
   it.chosen = choiceId; it.read = true; if (expired) it.vars = { ...(it.vars ?? {}), _auto: 1 };
   const done = applyEffects(s, ch.effects, { actors, text: it.subject });
   if (prefix && !['biz', 'people', 'w'].includes(prefix)) msg = runHook(s, ch.action, actors, String(it.vars?._src ?? ''));

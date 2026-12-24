@@ -17,7 +17,7 @@ import { Guide } from './Guide';
 import { PinHere, Pins, RailNav } from './Atajos';
 
 const go = (id: string): void => { sfx('tab'); navigate(id); };
-const count = (x: ScreenDef | undefined, s: GameState): number => (x?.id === 'correo' ? attentionCount(s) : (x?.badge?.(s) ?? 0));
+const count = (x: ScreenDef | undefined, s: GameState): number => x?.badge?.(s) ?? 0;
 const useBadge = (id: string): number => useSel((s) => count(screenDef(id), s));
 const Badge = ({ id }: { id: string }) => { const n = useBadge(id); return n ? <span className="globo">{n > 99 ? '99+' : n}</span> : null; };
 const useAreaBadge = (a: AreaId): number => useSel((s) => areaScreens(a).reduce((n, x) => n + count(x, s), 0));

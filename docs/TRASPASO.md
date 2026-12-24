@@ -25,7 +25,7 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Textos: historias y personajes | `src/content` | 32 historias, 54 de 130 sucesos, ocho voces. Faltan sucesos, correos, cuaderno, compromisos, documental |
 | Textos: prensa y radio | `src/content/press`, `news`, `race` | **Sin empezar:** hoy el juego no tiene conferencias |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
-| Pantallas | `src/ui/screens` | Hechas: `titulo`, `nueva`, `escritorio`, `auto`, `desarrollo` y `mercado` (primera versión). A medias: `carrera` (mapa y conexión, sin `index.tsx`). El resto es un cartel o está en blanco; lo más urgente es `correo` |
+| Pantallas | `src/ui/screens` | Hechas: `titulo`, `nueva`, `escritorio`, `correo`, `cargar`, `opciones`, `calendario`, `desafios`, `creditos`; primera versión: `auto`, `desarrollo`, `mercado`. En curso: `carrera` y `finde` (ver su nota). El resto es un cartel |
 | Trazados | `public/tracks` | Los 24 circuitos de 2026 más Imola, con trazado, altura, sectores y boxes. Faltan escenas 3D (terreno, edificios, árboles) y los circuitos extra. En 7 la calle de boxes se encima con la pista (ver su nota) |
 | Auto 3D | `tools/blender`, `public/models/car.glb` | Modelo provisorio usable; falta la pasada de calidad, renders y safety car |
 | Render de autos | `src/render/cars` | Carga, decoración por equipo e instancias funcionan; faltan animación fina, cámaras y efectos |

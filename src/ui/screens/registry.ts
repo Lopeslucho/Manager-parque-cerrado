@@ -2,6 +2,7 @@
  * Registro de pantallas. Cada pantalla vive en su carpeta: src/ui/screens/<id>/index.tsx con `export default function X({ param })`.
  * Para hacer la tuya, reemplazá el index.tsx de tu carpeta: no hace falta tocar este archivo.
  */
+import { attentionCount } from './correo/bandeja';
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { GameState } from '@core/types';
 import type { IconName } from '@ui/kit/icons';
@@ -17,10 +18,9 @@ export const AREAS: { id: AreaId; title: string; icon: IconName }[] = [
   { id: 'hoy', title: 'Hoy', icon: 'tablero' }, { id: 'auto', title: 'Auto', icon: 'auto' }, { id: 'gente', title: 'Gente', icon: 'gente' },
   { id: 'negocio', title: 'Negocio', icon: 'finanzas' }, { id: 'paddock', title: 'Paddock', icon: 'fia' }, { id: 'temporada', title: 'Temporada', icon: 'trofeo' },
 ];
-const pend = (s: GameState): number => s.inbox.reduce((n, i) => n + (i.choices?.length && !i.chosen ? 1 : i.read ? 0 : 1), 0);
 export const SCREENS: ScreenDef[] = [
   { id: 'escritorio', title: 'Escritorio', icon: 'tablero', area: 'hoy', find: 'inicio hoy principal' },
-  { id: 'correo', title: 'Correo', icon: 'correo', area: 'hoy', find: 'mensajes decisiones bandeja', badge: pend },
+  { id: 'correo', title: 'Correo', icon: 'correo', area: 'hoy', find: 'mensajes decisiones bandeja', badge: (s) => attentionCount(s) },
   { id: 'agenda', title: 'Agenda', icon: 'agenda', area: 'hoy', find: 'semana reuniones tiempo' },
   { id: 'calendario', title: 'Calendario', icon: 'dias', area: 'hoy', find: 'fechas circuitos gran premio' },
   { id: 'cuaderno', title: 'Cuaderno', icon: 'lista', area: 'hoy', find: 'decisiones promesas compromisos resultado', badge: (s) => s.decisions?.filter((d) => d.actual !== undefined && !d.reviewed).length ?? 0 },

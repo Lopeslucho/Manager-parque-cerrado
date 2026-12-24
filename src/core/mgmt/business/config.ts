@@ -23,8 +23,15 @@ export const infl = (year: number, rate = INFLATION): number => (1 + rate) ** (y
 // ───────────── Premios ─────────────
 /** Liberty Media pagó ~1.400 M a los equipos en 2025; se proyecta +6 % para lo que se cobra en 2026. */
 export const PRIZE_POOL_M = FIN.prizes?.poolM?.['2026'] ?? 1480;
-/** El fondo creció ~7 % anual entre 2022 y 2025; a largo plazo se supone apenas por encima de la inflación. */
-export const PRIZE_GROWTH = 0.035;
+/**
+ * El fondo creció ~7 % anual entre 2022 y 2025. Se supone que sigue a 6 % hasta 2030 (dura el Concorde vigente) y después apenas por encima de la inflación.
+ * Con el tope de gastos creciendo menos que los ingresos, a los grandes les sobra y a los chicos les alcanza: es lo que pasó de verdad desde 2021.
+ */
+export const PRIZE_GROWTH = 0.06;
+export const PRIZE_GROWTH_LATE = 0.035;
+export const GROWTH_UNTIL = 2030;
+/** Factor acumulado desde 2026 con dos ritmos: el de ahora y el de largo plazo. */
+export const grown = (year: number, now: number, late: number): number => (1 + now) ** (Math.min(year, GROWTH_UNTIL) - BASE_YEAR) * (1 + late) ** Math.max(0, year - GROWTH_UNTIL);
 /** 75 % por posición, 20 % por éxitos de los últimos diez años (3-2-1 al podio de constructores), 5 % fijo para Ferrari. */
 export const PRIZE_SPLIT = { position: 0.75, heritage: 0.2, ferrari: 0.05 } as const;
 /** Relación entre lo que cobra el primero y el último en la columna por posición (14 % contra 6 %). */
@@ -94,4 +101,6 @@ export const SLOTS: { tier: Tier; share: number; name: string }[] = [
 ];
 export const TIER_RANK: Record<Tier, number> = { title: 3, major: 2, minor: 1, supplier: 0 };
 export const EVENTS_PER_YEAR: Record<Tier, number> = { title: 10, major: 5, minor: 2, supplier: 1 };
-export const SPONSOR_GROWTH = 0.03;
+/** Los ingresos totales de los equipos subieron 15 % en 2025 (Forbes): 5 % hasta 2030 es prudente. */
+export const SPONSOR_GROWTH = 0.05;
+export const SPONSOR_GROWTH_LATE = 0.03;

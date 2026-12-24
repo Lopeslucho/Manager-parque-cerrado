@@ -6,7 +6,7 @@ import { clamp, round, sum } from '../../util/math';
 import { addDays, diffDays, monthOf } from '../../util/dates';
 import { chance, rnd, rndInt, rndRange, weighted } from '../../util/rng';
 import { addLedger, aiQuality, allTeams, boardEvent, delegated, fail, lastDoneRound, logDecision, newId, ok, reportDelegated, teamDrivers, teamStanding } from '../common';
-import { EVENTS_PER_YEAR, SLOTS, SPONSOR_GROWTH, TIER_RANK, infl, type Tier } from './config';
+import { EVENTS_PER_YEAR, SLOTS, SPONSOR_GROWTH, SPONSOR_GROWTH_LATE, grown, TIER_RANK, infl, type Tier } from './config';
 import { biz, type DealMeta, type OwnerKind } from './state';
 import { T, activeDeals, funding } from './flows';
 import { staffEffect } from './neighbors';
@@ -33,8 +33,8 @@ export function heat(s: GameState, team: TeamId): number {
  * unos 850 M, Williams 329 y Haas 199 (Forbes, noviembre de 2026; fuente en docs/creditos/negocio.md).
  */
 export function marketPotentialM(s: GameState, team: TeamId, year = s.year): number {
-  const com = 0.93 + 0.14 * staffEffect(s, team, 'commercialDirector') / 100, mk = 0.9 + 0.1 * clamp(funding(s, team, 'marketing'), 0, 1.5);
-  return (26 + 620 * (heat(s, team) / 100) ** 2.95) * com * mk * (biz(s).market || 1) * (1 + SPONSOR_GROWTH) ** (year - 2026);
+  const com = 0.93 + 0.14 * staffEffect(s, team, 'commercialDirector') / 100, mk = 0.78 + 0.22 * clamp(funding(s, team, 'marketing'), 0, 1.5);
+  return (26 + 620 * (heat(s, team) / 100) ** 2.95) * com * mk * (biz(s).market || 1) * grown(year, SPONSOR_GROWTH, SPONSOR_GROWTH_LATE);
 }
 export const slotValueM = (s: GameState, team: TeamId, slot: number, year = s.year): number => marketPotentialM(s, team, year) * SLOTS[slot]!.share;
 
@@ -134,7 +134,7 @@ export function weeklyOffers(s: GameState): void {
     for (const o of openSlots(s, t)) {
       if (t.finance.offers.filter(x => x.slot === o.slot).length >= 2 || t.finance.offers.length >= 6) continue;
       const p = 0.17 * (0.45 + h / 90) * (SLOTS[o.slot]!.tier === 'title' ? 0.65 : 1) * (1 + hunt) * (0.7 + 0.3 * clamp(funding(s, t.id, 'marketing'), 0, 1.6));
-      if (chance(s, clamp(p, 0, 0.7))) { const of = makeOffer(s, t.id, o.slot, { from: o.from }); if (of && t.isPlayer) offerMail(s, of); }
+      if (chance(s, clamp(p, 0, 0.7))) { const of = makeOffer(s, t.id, o.slot, { from: o.from, quality: Math.min(2, hunt * 1.5) }); if (of && t.isPlayer) offerMail(s, of); }
     }
     if (hunt > 0) { const v = hunt - 0.25; if (v <= 0.01) delete s.flags[`biz.hunt.${t.id}`]; else s.flags[`biz.hunt.${t.id}`] = v; }
     autoSponsors(s, t.id);

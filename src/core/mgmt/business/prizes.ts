@@ -2,11 +2,11 @@
 import type { GameState, TeamId } from '../../types';
 import { clamp, round } from '../../util/math';
 import { addLedger, allTeams } from '../common';
-import { ANTI_DILUTION_M, HERITAGE_BASE, FIN, PRIZE_GROWTH, PRIZE_MONTHS, PRIZE_POOL_M, PRIZE_SPLIT, PRIZE_TOP_BOTTOM } from './config';
+import { ANTI_DILUTION_M, HERITAGE_BASE, FIN, PRIZE_GROWTH, PRIZE_GROWTH_LATE, grown, PRIZE_MONTHS, PRIZE_POOL_M, PRIZE_SPLIT, PRIZE_TOP_BOTTOM } from './config';
 import { biz } from './state';
 
 /** Fondo que se cobra durante `year` (por la temporada anterior). */
-export const poolM = (year: number): number => PRIZE_POOL_M * (1 + PRIZE_GROWTH) ** (year - 2026);
+export const poolM = (year: number): number => PRIZE_POOL_M * grown(year, PRIZE_GROWTH, PRIZE_GROWTH_LATE);
 /** Parte de la columna por posición para el puesto `pos` entre `n`. */
 export function positionShare(pos: number, n: number): number {
   const lo = 2 / (n * (1 + PRIZE_TOP_BOTTOM)), hi = lo * PRIZE_TOP_BOTTOM;

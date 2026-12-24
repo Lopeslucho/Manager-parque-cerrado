@@ -66,7 +66,7 @@ export class Vivo {
     this.restaurada = !!real; this.reg = new Registro(cfg, real ? o.saved!.reg : undefined);
     this.sim = new SimGrabado(real ?? motorListo.createSession(cfg), this.reg, this.esMio, this.alPaso); this.reg.muestra(this.sim.frame());
     this.foco.setState({ car: this.mios[0] ?? 0 });
-    this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onEvents: this.alSuceder, onFinish: o.alTerminar, onDraw: this.dibujar });
+    this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onEvents: this.alSuceder, onFinish: () => { this.llegadas(); o.alTerminar?.(); }, onDraw: this.dibujar });
     if (this.restaurada && o.saved?.radio) this.lineas.push(...o.saved.radio);
     if (!this.esCarrera) {
       this.garaje.setState((g) => { for (const i of this.mios) { const e = cfg.entries[i]!; g.cola[i] = this.esPractica ? [...(o.programa?.[(i % 2) as 0 | 1] ?? [])] : []; g.hechas[i] = []; g.puesta[i] = { ...e.setup }; g.saber[i] = { setup: e.setupKnowledge, nivel: 0, gomas: 0, aero: 0 }; g.dijo[i] = []; g.listo[i] = this.sim.time + 20 + 70 * (i % 2); if (!this.restaurada) continue; this.aprender(i, g.saber); const s = o.saved?.garaje; if (s) { g.cola[i] = s.cola[i] ?? []; g.hechas[i] = s.hechas[i] ?? []; g.puesta[i] = s.puesta[i] ?? g.puesta[i]!; g.tocada[i] = s.tocada[i] ?? false; g.dijo[i] = s.dijo[i] ?? []; } } return { ...g }; });
@@ -86,6 +86,10 @@ export class Vivo {
     }
     if (this.lineas.length > 900) this.lineas.splice(0, 200);
   };
+  /** el puesto del aviso de llegada mezcla rezagados: la radio lo dice al final, con el resultado en la mano */
+  private llegadas(): void {
+    if (!this.esCarrera) return; for (const c of this.final().classification) if (this.esMio.has(c.idx) && c.status === 'finished' && c.pos > 1) this.lineas.push({ id: 9e6 + c.idx, t: this.sim.time, lap: c.laps, voz: 'ingeniero', texto: `${this.apellido(c.idx)} termina ${c.pos}.º.`, tono: c.points ? 'bien' : undefined, car: c.idx, peso: 4 });
+  }
   private aprender(i: number, s: Record<number, Saber>): void { const c = this.sim.result().classification.find((x) => x.idx === i), p = c?.practice; if (c) s[i] = { setup: structuredClone(c.setupKnowledge), nivel: p?.setup ?? 0, gomas: p?.tyres ?? 0, aero: p?.aero ?? 0, ...(p?.racePaceEst ? { carrera: p.racePaceEst } : {}), ...(p?.qualiEst ? { clasi: p.qualiEst } : {}) }; }
   /** saca la próxima tanda del programa cuando el auto está listo en el garaje */
   private alPaso = (f: SessionFrame): void => {

@@ -49,6 +49,7 @@
 - **render / pantallas-carrera:** nadie lee `prefs.fpsCap`, `showFps`, `cameraShake`, `motionBlur` ni `subtitles`: por eso no se muestran en Opciones. Avisar cuando se usen.
 - **negocio (texto):** «cae cerca de Gran Premio de Japón» debería decir «del Gran Premio de Japón».
 - **guion / nucleo:** el primer correo dice «Bienvenido a Haas»: el juego no sabe el género del jugador. Alternativa: «Desde hoy, Haas es tuyo» o «Tu primer día en Haas».
-- **main (`src/ui/screens/registry.ts`):** `pend` cuenta como no leídos el «Parte semanal» y «Tu cuaderno». La cuenta buena es `attentionCount` de `correo/bandeja.ts`; hoy `Shell.tsx` la usa por su cuenta. Con cambiar `pend` por `attentionCount`, se borra ese caso especial.
 - **tecnica:** exponer el margen real de `estimatedRatings` (cuánto pueden errar tus ingenieros por equipo y área). Hoy la ventana de comparar usa ±1,5 puntos fijos y el calendario ±1,6 (`calendario/pista.ts`, `kit/compare.tsx`).
 - **negocio (texto):** con equipo propio, «Medirnos contra Cadillac» dice «Terminó 11.º el año pasado»: Cadillac no corrió en 2025.
+- **interfaz:** en `correo`, la solapa dice «Sin leer 29» y el contador del menú 22 (uno cuenta los partes semanales y el otro no): unificar.
+- **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.

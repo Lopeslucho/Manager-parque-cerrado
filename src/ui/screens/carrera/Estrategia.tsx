@@ -26,10 +26,12 @@ export function espera(v: Vivo, i: number, dur: Record<TyreSet, number>): Espera
 
 function Tira({ v, i, plan, chica }: { v: Vivo; i: number; plan: StrategyPlan; chica?: boolean }) {
   const f = v.cuadro, c = f.cars[i]!, N = f.totalLaps, w = v.muro.get(i)?.pitWindow, cae = v.caida(i), x = (l: number): string => `${Math.max(0, Math.min(100, (l / N) * 100))}%`;
-  const hechas = chica ? [] : v.reg.paradas.filter((p) => p.car === i), fin = (k: number): number => hechas[k]?.lap ?? plan.stints[k]?.endLap ?? N;
+  const hechas = chica ? [] : v.reg.paradas.filter((p) => p.car === i), q = v.tramo(i), prox = v.proxima(i);
+  // lo hecho sale de las paradas de verdad; lo que falta, del plan
+  const tandas = chica ? plan.stints.map((s) => ({ kind: s.kind, fin: s.endLap })) : [...hechas.map((p) => ({ kind: p.from, fin: p.lap })), { kind: c.tyre.kind, fin: prox?.lap ?? N }, ...(prox ? plan.stints.slice(q + 1).map((s) => ({ kind: s.kind, fin: s.endLap })) : [])]; tandas[tandas.length - 1]!.fin = N;
   return (
-    <div className={cx('car-tira', chica && 'es-chica')} role="img" aria-label={plan.stints.map((s, k) => `${gomas(s.kind)} hasta la vuelta ${fin(k)}`).join(', ')}>
-      {plan.stints.map((s, k) => { const a = k ? fin(k - 1) : 0, b = k === plan.stints.length - 1 ? N : fin(k), kind = hechas[k]?.from ?? s.kind; return <i key={k} style={{ left: x(a), width: `calc(${x(b - a)} - 2px)`, background: TYRE_COLOR[kind] }} className={cx(!chica && b <= c.lap && 'es-hecha')}><span>{kind}{!chica && b - a > N * 0.1 ? ` ${b - a}` : ''}</span></i>; })}
+    <div className={cx('car-tira', chica && 'es-chica')} role="img" aria-label={tandas.map((s) => `${gomas(s.kind)} hasta la vuelta ${s.fin}`).join(', ')}>
+      {tandas.map((s, k) => { const a = k ? tandas[k - 1]!.fin : 0, b = s.fin, kind = s.kind; return <i key={k} style={{ left: x(a), width: `calc(${x(b - a)} - 2px)`, background: TYRE_COLOR[kind] }} className={cx(!chica && b <= c.lap && 'es-hecha')}><span>{kind}{!chica && b - a > N * 0.1 ? ` ${b - a}` : ''}</span></i>; })}
       {!chica && w && w[1] > c.lap && <em style={{ left: x(Math.max(c.lap, w[0])), width: `calc(${x(w[1] - Math.max(c.lap, w[0]))})` }} title="Ventana de parada" />}
       {!chica && cae && cae[0] < N && <u style={{ left: x(cae[0]), width: x(Math.min(N, cae[1]) - cae[0]) }} title="Acá se cae la goma" />}
       {!chica && <b style={{ left: x(c.lap - 1) }} />}

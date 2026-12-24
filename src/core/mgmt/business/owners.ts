@@ -21,16 +21,19 @@ export const KINDS: Record<OwnerKind, KindInfo> = {
   corporate: { label: 'Grupo empresario', from: 'Directorio del grupo', wealth: 84, ambition: 66, patience: 58, interference: 45, frugality: 48, commitM: 80, extract: 0.4, sellP: 0.035 },
   founder: { label: 'Socios fundadores', from: 'Directorio', wealth: 45, ambition: 55, patience: 72, interference: 30, frugality: 60, commitM: 30, extract: 0.1, sellP: 0.05 },
 };
-/** Tipo de propiedad real a comienzos de 2026, con retoques. */
+/**
+ * Tipo de propiedad real a comienzos de 2026, con retoques. El aporte sale de restar premios y patrocinio a los ingresos publicados (Forbes, 2025):
+ * en 2026 todos gastan al tope menos Haas (Komatsu, The Race y Autosport, 2026). Lo que pone cada dueño es estimación nuestra.
+ */
 const REAL: Record<TeamId, { kind: OwnerKind; tweak?: Partial<OwnerState> }> = {
   mercedes: { kind: 'manufacturer', tweak: { ambition: 88, patience: 62, interference: 35 } },
   ferrari: { kind: 'manufacturer', tweak: { ambition: 96, patience: 34, interference: 78 } },
   mclaren: { kind: 'fund', tweak: { ambition: 90, patience: 60, wealth: 90, frugality: 45, commitM: 60 } },
-  redbull: { kind: 'energyDrink' }, racingbulls: { kind: 'energyDrink', tweak: { ambition: 48, patience: 58, commitM: 45, frugality: 62 } },
-  alpine: { kind: 'manufacturer', tweak: { ambition: 60, patience: 36, commitM: 55, frugality: 70 } },
-  haas: { kind: 'family' }, audi: { kind: 'manufacturer', tweak: { ambition: 82, patience: 64, commitM: 130 } },
-  williams: { kind: 'fund', tweak: { patience: 74, ambition: 68, commitM: 60 } }, astonmartin: { kind: 'tycoon', tweak: { commitM: 120 } },
-  cadillac: { kind: 'corporate', tweak: { patience: 72, commitM: 150 } },
+  redbull: { kind: 'energyDrink' }, racingbulls: { kind: 'energyDrink', tweak: { ambition: 48, patience: 58, commitM: 95, frugality: 62 } },
+  alpine: { kind: 'manufacturer', tweak: { ambition: 60, patience: 36, commitM: 125, frugality: 62 } },
+  haas: { kind: 'family' }, audi: { kind: 'manufacturer', tweak: { ambition: 82, patience: 64, commitM: 150 } },
+  williams: { kind: 'fund', tweak: { patience: 74, ambition: 68, commitM: 75 } }, astonmartin: { kind: 'tycoon', tweak: { commitM: 170 } },
+  cadillac: { kind: 'corporate', tweak: { patience: 72, commitM: 215 } },
 };
 export const ownerInfo = (o: OwnerState): KindInfo => KINDS[o.kind];
 export function makeOwner(s: GameState, kind: OwnerKind, name: string, since: ISODate, tweak: Partial<OwnerState> = {}): OwnerState {

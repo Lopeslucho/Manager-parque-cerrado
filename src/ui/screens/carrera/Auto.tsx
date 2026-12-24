@@ -25,7 +25,7 @@ function Vecino({ v, c, lado }: { v: Vivo; c: CarFrame; lado: 'adelante' | 'atra
 }
 export const aire = (v: Vivo, c: CarFrame): string => (c.inBattle ? 'Peleando' : c.gapAhead >= 0 && c.gapAhead < 1.6 && c.pos > 1 ? 'En aire sucio' : c.gapAhead >= 0 && c.gapAhead < 3.5 && c.pos > 1 ? 'Algo de aire sucio' : 'Aire limpio');
 export function textoPlan(v: Vivo, i: number): string {
-  const c = v.auto(i), p = v.plan(i), x = v.proxima(i), w = v.muro.get(i)?.pitWindow, faltan = p ? Math.max(0, p.stints.length - 1 - c.stops) : 0; if (!p) return 'Sin plan';
+  const c = v.auto(i), p = v.plan(i), x = v.proxima(i), w = v.muro.get(i)?.pitWindow, faltan = p ? Math.max(0, p.stints.length - 1 - v.tramo(i)) : 0; if (!p) return 'Sin plan';
   if (c.pitPlanned) return 'Entra a boxes en esta vuelta'; if (!x) return 'Hasta el final sin parar';
   return `${w && w[1] >= c.lap && x.lap >= w[0] - 3 && x.lap <= w[1] + 3 ? `Para entre la ${Math.max(c.lap, w[0])} y la ${w[1]}` : `Para en la ${x.lap}`} por ${gomas(x.kind)}${faltan > 1 ? ` · quedan ${faltan} paradas` : ''}`;
 }

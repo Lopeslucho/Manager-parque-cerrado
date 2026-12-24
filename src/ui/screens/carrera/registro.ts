@@ -5,7 +5,7 @@
 import type { SessionConfig, SessionFrame, SimEvent, TyreSet } from '@core/types';
 
 export interface Vuelta { lap: number; time: number; pos: number; kind: TyreSet; age: number; box: boolean; flag: SessionFrame['flag'] }
-export interface Parada { car: number; lap: number; time: number; kind: TyreSet; from: TyreSet; pos: number; lost: number }
+export interface Parada { car: number; lap: number; time: number; kind: TyreSet; from: TyreSet; pos: number; lost: number; /** cambio con la carrera parada: no cuenta como detención */ roja?: boolean }
 /** posiciones de 14 s alrededor de un suceso, para volver a verlo */
 export interface Momento { id: number; t: number; lap: number; ev: SimEvent; cars: number[]; weight: number; t0: number; paso: number; n: number; datos: Float32Array }
 export interface GuardadoRegistro { v: 1; meta: number[][]; vueltas: Vuelta[][]; paradas: Parada[]; largada: number[]; juegos?: Record<string, [number, number]>[]; naftas?: number[][] }
@@ -19,7 +19,7 @@ export class Registro {
   /** orden de largada (idx → puesto) */ largada: number[] = [];
   /** por auto: juego → [vueltas, desgaste] de lo que se usó hoy */ juegos: Record<string, [number, number]>[] = [];
   /** margen de nafta al cerrar cada vuelta, por auto */ naftas: number[][] = [];
-  private marcas: Float32Array[] = []; private uD: Float64Array; private uT: Float64Array; private goma: TyreSet[] = [];
+  private marcas: Float32Array[] = []; private uD: Float64Array; private uT: Float64Array; private goma: TyreSet[] = []; private juego: string[] = [];
   private anillo: Float32Array[] = []; private anilloT: number[] = []; private cabeza = 0; private sigT = 0;
   private pendientes: SimEvent[] = []; private boxLap: number[] = []; private bandera: SessionFrame['flag'] = 'green';
   private perfilV = -1; private perfilA: Float32Array | null = null;
@@ -77,7 +77,9 @@ export class Registro {
     for (const e of ev) {
       const c = e.car !== undefined ? f.cars[e.car] : undefined;
       if (e.type === 'lapDone' && c) {
-        const v = this.vueltas[c.idx]!, time = Number(e.data?.time ?? c.lastLap), lap = this.esCarrera ? v.length + 1 : Math.max(1, e.lap);
+        const v = this.vueltas[c.idx]!, time = Number(e.data?.time ?? c.lastLap), lap = Math.max(1, e.lap);
+        // con bandera roja el motor da por hechas vueltas sin avisar: se anotan como vuelta parada para no correr la cuenta
+        if (this.esCarrera) while (v.length < lap - 1) v.push({ lap: v.length + 1, time: v[v.length - 1]?.time ?? time, pos: v[v.length - 1]?.pos ?? c.pos, kind: c.tyre.kind, age: c.tyre.age, box: true, flag: 'red' });
         this.naftas[c.idx]!.push(Math.round(c.fuelDelta * 100) / 100);
         v.push({ lap, time, pos: Number(e.data?.pos ?? c.pos), kind: c.tyre.kind, age: c.tyre.age, box: this.boxLap[c.idx] === lap || this.boxLap[c.idx] === lap + 1 && c.pitS >= 0, flag: this.bandera });
       } else if (e.type === 'pitStop' && c) this.paradas.push({ car: c.idx, lap: e.lap, time: Number(e.data?.time ?? 0), kind: (e.data?.kind as TyreSet) ?? c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0 });
@@ -85,7 +87,7 @@ export class Registro {
       const mio = (e.car !== undefined && mios.has(e.car)) || (e.other !== undefined && mios.has(e.other));
       if (this.vale(e, mio)) this.pendientes.push(e);
     }
-    for (const c of f.cars) { this.goma[c.idx] = c.tyre.kind; if (c.tyre.set) this.juegos[c.idx]![c.tyre.set] = [c.tyre.age, c.tyre.wear]; }
+    for (const c of f.cars) { const antes = this.juego[c.idx]; if (this.esCarrera && antes && c.tyre.set && antes !== c.tyre.set && c.lap > 1 && (f.phase === 'suspended' || f.phase === 'grid')) this.paradas.push({ car: c.idx, lap: c.lap - 1, time: 0, kind: c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0, roja: true }); this.juego[c.idx] = c.tyre.set ?? ''; this.goma[c.idx] = c.tyre.kind; if (c.tyre.set) this.juegos[c.idx]![c.tyre.set] = [c.tyre.age, c.tyre.wear]; }
   }
   private vale(e: SimEvent, mio: boolean): boolean {
     if (e.type === 'decision' || e.type === 'message' || e.type === 'finish' || e.type === 'penalty' || e.type === 'investigation' || e.type === 'scStart' || e.type === 'vscStart' || e.type === 'planChange') return false;

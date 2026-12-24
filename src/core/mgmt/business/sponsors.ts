@@ -28,10 +28,13 @@ export function heat(s: GameState, team: TeamId): number {
   const mk = ds.length ? sum(ds.map(d => d.marketability)) / ds.length : 40;
   return clamp(0.31 * t.reputation + 0.25 * t.fanbase + 0.24 * res + 0.14 * mk + 0.06 * t.prestige, 5, 100);
 }
-/** Facturación anual posible con todos los lugares vendidos. */
+/**
+ * Facturación anual posible con todos los lugares vendidos. La curva es muy empinada porque la real lo es: en 2025 Ferrari y Mercedes facturaron
+ * unos 850 M, Williams 329 y Haas 199 (Forbes, noviembre de 2026; fuente en docs/creditos/negocio.md).
+ */
 export function marketPotentialM(s: GameState, team: TeamId, year = s.year): number {
   const com = 0.93 + 0.14 * staffEffect(s, team, 'commercialDirector') / 100, mk = 0.9 + 0.1 * clamp(funding(s, team, 'marketing'), 0, 1.5);
-  return (26 + 380 * (heat(s, team) / 100) ** 2.3) * com * mk * (biz(s).market || 1) * (1 + SPONSOR_GROWTH) ** (year - 2026);
+  return (26 + 620 * (heat(s, team) / 100) ** 2.95) * com * mk * (biz(s).market || 1) * (1 + SPONSOR_GROWTH) ** (year - 2026);
 }
 export const slotValueM = (s: GameState, team: TeamId, slot: number, year = s.year): number => marketPotentialM(s, team, year) * SLOTS[slot]!.share;
 

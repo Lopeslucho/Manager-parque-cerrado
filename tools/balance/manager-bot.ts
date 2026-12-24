@@ -56,14 +56,15 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   const f = focusPct(s); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
   if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, 'balanced');
   engine(s); seats(s, 1); if (turn % 4 === 2) hireTalent(s); if (turn % 4) return;
-  // una vez por mes se miran la caja a doce meses y el tope: crecer sólo con plata que se repite
-  const fc = api.forecast(s), low = Math.min(...fc.map(x => x.cashM)), last = fc[fc.length - 1]!.cashM, year = fc.reduce((a, x) => a + x.outM, 0), safe = year * 0.06, b = techBudget(s, t.id), p = t.finance.budgetPlan;
+  // una vez por mes: lo que se gasta en el auto se ajusta a la caja; la gente y las obras, a la plata que se repite todos los años
+  const fc = api.forecast(s), last = fc[fc.length - 1]!.cashM, year = fc.reduce((a, x) => a + x.outM, 0), safe = year * 0.06, b = techBudget(s, t.id), p = t.finance.budgetPlan, k = 1.03 ** (s.year - 2026);
+  const tech = (p.development ?? 0) + (p.manufacture ?? 0), yearly = tech + last - t.finance.cashM; // técnica por año que los ingresos sostienen sin comerse la caja
   if (month(s) >= 2 && month(s) <= 10) {
     const room = Math.min(b.capRoomM, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
   }
-  const k = [...WORKS].filter(x => x !== 'hq' || t.engineers > 170 + 22 * t.facilities.hq.level - 8).sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, k).next?.costM ?? 99;
-  if (!WORKS.some(x => t.facilities[x].upgrading) && low > safe && last > safe + c * 1.3 && t.finance.cashM > c + safe) api.upgradeFacility(s, k);
-  else if (last > safe * 3 && b.capRoomM > b.planM + 10) api.hireEngineers(s, 5); else if (last < 0 && t.engineers > 170) api.hireEngineers(s, -5);
+  const w = [...WORKS].filter(x => x !== 'hq' || t.engineers > 170 + 22 * t.facilities.hq.level - 8).sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, w).next?.costM ?? 99;
+  if (yearly > 58 * k && !WORKS.some(x => t.facilities[x].upgrading) && t.finance.cashM > c + safe) { if (api.upgradeFacility(s, w).ok) return; }
+  if (yearly > 62 * k) api.hireEngineers(s, 6); else if (yearly < 38 * k && t.engineers > 190) api.hireEngineers(s, -5);
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */
 const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1 } as const;

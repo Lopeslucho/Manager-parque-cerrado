@@ -38,7 +38,7 @@
 - **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).
 
 ## De pantallas-carrera (24/12/2026)
-- **motor-fisica:** todos los autos largan con 6,7 a 6,9 vueltas menos de nafta de la que necesitan (Baréin y Mónaco, `fuelDelta` en la grilla): el tope `fuelMaxKg` corta. Por eso la IA y el ingeniero levantan al máximo casi toda la carrera. Revisar `fuelLap` contra los 70-75 kg reales.
+- **motor-fisica (nafta, medido):** `cal.fuelLap` sobreestima lo que gastan de verdad: 1,47 contra 1,23 kg por vuelta en Baréin (rango de los 22 autos: 1,21-1,25) y 1,04 contra 0,78 en Mónaco (0,75-0,81). Por eso `fuelDelta` larga en −5/−7 vueltas («no llega»), la IA y el ingeniero levantan al máximo las primeras 20 vueltas (`strategy.ts:332`) y todos terminan con 6 a 16 kg de sobra (5 vueltas en Baréin, 13 a 15 en Mónaco). Bajar `fuelLap` al consumo real y cargar para eso. La pantalla ya no usa `fuelDelta` crudo: proyecta con lo gastado en las últimas vueltas.
 - **motor-fisica:** con la bandera a cuadros, `SessionFrame.order` y `pos` ordenan por hora de cruce: un rezagado que cruza antes aparece adelante de autos con más vueltas (Baréin semilla 2: PER 2.º en el cuadro, 17.º en el resultado). El resultado está bien; la pantalla lo corrige por su cuenta.
 - **nucleo / causas:** el abandono muestra la causa sin traducir («rotura en la vuelta 13: engine»).
 
@@ -49,5 +49,4 @@
 - **render / pantallas-carrera:** nadie lee `prefs.fpsCap`, `showFps`, `cameraShake`, `motionBlur` ni `subtitles`: por eso no se muestran en Opciones. Avisar cuando se usen.
 - **negocio (texto):** «cae cerca de Gran Premio de Japón» debería decir «del Gran Premio de Japón».
 - **guion / nucleo:** el primer correo dice «Bienvenido a Haas»: el juego no sabe el género del jugador. Alternativa: «Desde hoy, Haas es tuyo» o «Tu primer día en Haas».
-- **main (`src/ui/screens/registry.ts`):** `pend` cuenta como no leídos el «Parte semanal» y «Tu cuaderno». La cuenta buena es `waiting` de `correo/bandeja.ts`; hoy `Shell.tsx` la usa por su cuenta. Con cambiar `pend` por `waiting`, se borra ese caso especial.
-- **main (`src/main.tsx`):** sumar `run` a `window.pc` (sólo en desarrollo) para probar acciones rechazadas desde los guiones.
+- **main (`src/ui/screens/registry.ts`):** `pend` cuenta como no leídos el «Parte semanal» y «Tu cuaderno». La cuenta buena es `attentionCount` de `correo/bandeja.ts`; hoy `Shell.tsx` la usa por su cuenta. Con cambiar `pend` por `attentionCount`, se borra ese caso especial.

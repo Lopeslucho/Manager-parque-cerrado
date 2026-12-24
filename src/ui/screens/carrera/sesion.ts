@@ -102,7 +102,9 @@ export class Vivo {
   plan(i: number): StrategyPlan | undefined { return this.auto(i).plan ?? this.entries[i]!.plan; }
   enAutomatico(i: number): boolean { return this.loop.delegated.has(i); }
   /** próxima parada según el plan, o null si no quedan */
-  proxima(i: number): { lap: number; kind: TyreSet; set: string } | null { const p = this.plan(i), st = this.auto(i).stops, a = p?.stints[st], b = p?.stints[st + 1]; return a && b ? { lap: a.endLap, kind: b.kind, set: b.set } : null; }
+  /** tanda del plan en la que está: con bandera roja se cambia goma sin que cuente como parada, y un plan puede quedar viejo */
+  tramo(i: number): number { const p = this.plan(i), c = this.auto(i); let k = Math.max(c.stops, this.reg.paradas.filter((x) => x.car === i).length); if (!p) return k; while (k < p.stints.length - 1 && (p.stints[k]!.endLap < c.lap || p.stints[k + 1]!.set === c.tyre.set)) k++; return Math.min(k, p.stints.length - 1); }
+  proxima(i: number): { lap: number; kind: TyreSet; set: string } | null { const p = this.plan(i), st = this.tramo(i), a = p?.stints[st], b = p?.stints[st + 1]; return a && b ? { lap: a.endLap, kind: b.kind, set: b.set } : null; }
   /** vueltas entre las que el muro cree que se cae la goma: más ancho cuanto menos se rodó en las prácticas */
   caida(i: number): [number, number] | null {
     const m = this.muro.get(i), c = this.auto(i); if (!m || !m.tyreCliffLap || !this.esCarrera) return null;

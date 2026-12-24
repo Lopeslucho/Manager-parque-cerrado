@@ -25,7 +25,7 @@ export class Mapa {
   private geo: Geo; private cx: CanvasRenderingContext2D; private bg: CanvasRenderingContext2D; private w = 0; private h = 0; private dpr = 1;
   private base: Vista = { k: 1, rot: 0, cx: 0, cy: 0 }; vista: Vista = { k: 1, rot: 0, cx: 0, cy: 0 }; private libre = false; private firma = ''; private firmaBg = ''; private sucio = true;
   private marcas: Marca[] = []; private lado: number[] = []; private p: Punto = { x: 0, y: 0, tx: 0, ty: 0 }; private col: string[]; private tinta: string[]; private zoomSeg = 1.6; private sect: Path2D[];
-  private zonas: Path2D[]; private cuadro: SessionFrame | null = null; private cajas: number[][] = [];
+  private zonas: Path2D[]; private cuadro: SessionFrame | null = null; private cajas: number[][] = []; /** rótulos fijos ya puestos: el que no entra de un lado prueba del otro, y si no, no va */ private puestos: number[][] = [];
   constructor(private fondo: HTMLCanvasElement, private canvas: HTMLCanvasElement, private v: Vivo) {
     this.geo = new Geo(v.geom); this.bg = fondo.getContext('2d')!; this.cx = canvas.getContext('2d')!;
     this.col = v.entries.map((e) => ensureContrast(v.color(e.idx), FONDO, 2.4)); this.tinta = this.col.map((c) => onColor(c)); this.marcas = v.entries.map(() => ({ x: 0, y: 0, nx: 0, ny: 0, ok: false, box: false }));
@@ -70,7 +70,7 @@ export class Mapa {
   private mundo(c: CanvasRenderingContext2D): void { const v = this.vista, d = this.dpr, co = Math.cos(v.rot) * v.k * d, si = Math.sin(v.rot) * v.k * d; c.setTransform(co, si, -si, co, (this.w / 2) * d - v.cx * co + v.cy * si, (this.h / 2) * d - v.cx * si - v.cy * co); }
   private pistaFija(f: SessionFrame): void {
     const v = this.vista, wet = Math.round(f.wetness * 30), dry = Math.round(f.dryLine * 10), sw = (f as SessionFrame & { sectorWet?: number[] }).sectorWet;
-    const fi = `${v.k.toFixed(4)}|${v.cx.toFixed(1)}|${v.cy.toFixed(1)}|${this.w}x${this.h}|${f.flag}|${f.sectorFlags.join()}|${wet}|${dry}|${sw?.map((x) => Math.round(x * 20)).join() ?? ''}|${this.capas.curvas}${this.capas.zonas}|${Math.round(f.weather.windDir / 5)}`;
+    const fi = `${v.k.toFixed(4)}|${v.cx.toFixed(1)}|${v.cy.toFixed(1)}|${this.w}x${this.h}|${f.flag}|${f.sectorFlags.join()}|${wet}|${dry}|${sw?.map((x) => Math.round(x * 20)).join() ?? ''}|${this.capas.curvas}${this.capas.zonas}${this.mecha !== null}|${Math.round(f.weather.windDir / 5)}`;
     if (fi === this.firmaBg) return; this.firmaBg = fi;
     const c = this.bg, g = this.grosor, px = 1 / v.k; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.fondo.width, this.fondo.height); this.mundo(c); c.lineJoin = 'round'; c.lineCap = 'butt';
     c.strokeStyle = TENUE; c.lineWidth = Math.max(3 * px, this.vista.k > 1.5 ? 8 : 0); c.globalAlpha = 0.75; c.stroke(this.geo.boxes); c.globalAlpha = 1;
@@ -83,6 +83,7 @@ export class Mapa {
     if (f.dryLine > 0.08 && f.wetness > 0.03) { c.strokeStyle = ASFALTO; c.globalAlpha = f.dryLine; c.lineWidth = g * 0.36 * px; c.stroke(this.geo.pista); c.globalAlpha = 1; }
     if (this.capas.zonas && !this.miniatura) { c.strokeStyle = TXT2; c.lineWidth = 1.6 * px; c.setLineDash([7 * px, 5 * px]); for (const z of this.zonas) c.stroke(z); c.setLineDash([]); }
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); if (this.miniatura) { this.tick(c, 0, g + 6, TXT, 2); return; }
+    this.puestos = []; if (this.mecha !== null) { this.tick(c, this.v.geom.pit.entryS, g + 14, TXT, 3); this.rotulo(c, this.v.geom.pit.entryS, 'Entrada a boxes', -(g / 2 + 14), TXT, 12); }
     this.tick(c, 0, g + 12, TXT, 3); this.rotulo(c, 0, 'Meta', -(g / 2 + 15), TXT);
     const G = this.v.geom; G.sectors.forEach((s, i) => { this.tick(c, s, g + 9, TXT2, 1.5); this.rotulo(c, s, `S${i + 2}`, g / 2 + 13, TXT2); }); this.rotulo(c, 40 * px, 'S1', g / 2 + 13, TXT2);
     if (this.capas.zonas && this.mecha === null) { this.tick(c, G.overtakeDetect, g + 7, AZUL, 2); this.rotulo(c, G.overtakeDetect, 'Det.', g / 2 + 13, AZUL); this.tick(c, G.overtakeActivate, g + 7, AZUL, 2); this.rotulo(c, G.overtakeActivate, 'Adel.', -(g / 2 + 16), AZUL); }
@@ -96,7 +97,8 @@ export class Mapa {
   /** texto a `d` px del eje, + a la izquierda del sentido de marcha */
   private rotulo(c: CanvasRenderingContext2D, s: number, t: string, d: number, color: string, tam = 12): void {
     const p = this.geo.punto(s, 0, this.p), [x, y] = aPantalla(this.vista, this.w, this.h, p.x, p.y), co = Math.cos(this.vista.rot), si = Math.sin(this.vista.rot), nx = p.ty * co + p.tx * si, ny = p.ty * si - p.tx * co;
-    if (x < -60 || y < -60 || x > this.w + 60 || y > this.h + 60) return; c.font = `560 ${tam}px ${LETRA}`; const w = c.measureText(t).width, ex = Math.abs(nx) * (w / 2 - 3); c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x + nx * (d + Math.sign(d) * ex), y + ny * (d + Math.sign(d) * ex));
+    if (x < -60 || y < -60 || x > this.w + 60 || y > this.h + 60) return; c.font = `560 ${tam}px ${LETRA}`; const w = c.measureText(t).width, ex = Math.abs(nx) * (w / 2 - 3); c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const q of [d, -d]) { const tx = x + nx * (q + Math.sign(q) * ex), ty = y + ny * (q + Math.sign(q) * ex), b = [tx - w / 2 - 2, ty - tam / 2 - 1, tx + w / 2 + 2, ty + tam / 2 + 1]; if (this.puestos.some((o) => b[0]! < o[2]! && b[2]! > o[0]! && b[1]! < o[3]! && b[3]! > o[1]!)) continue; this.puestos.push(b); c.fillText(t, tx, ty); return; }
   }
   /** norte y viento: hacia dónde sopla */
   private rosa(c: CanvasRenderingContext2D, f: SessionFrame): void {
@@ -112,7 +114,6 @@ export class Mapa {
     // pelea: el tramo entre dos autos a menos de un segundo
     if (V.esCarrera && f.phase === 'running') for (let k = 1; k < f.order.length; k++) { const b = f.cars[f.order[k]!]!, a = f.cars[f.order[k - 1]!]!; if (b.gapAhead > 0 && b.gapAhead < 1 && a.pitS < 0 && b.pitS < 0 && b.status === 'track' && a.status === 'track') { const len = (((a.s - b.s) % L) + L) % L; if (len < 120) { c.strokeStyle = V.esMio.has(a.idx) || V.esMio.has(b.idx) ? TXT : TXT2; c.lineWidth = 2.4 * px; c.stroke(this.geo.camino(b.s, b.s + len)); } } }
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.lineCap = 'butt';
-    if (this.mecha !== null && !this.miniatura) { this.tick(c, V.geom.pit.entryS, g + 14, TXT, 3); this.rotulo(c, V.geom.pit.entryS, 'Entrada a boxes', -(g / 2 + 14), TXT, 12); }
     if (this.fantasma && V.esCarrera) this.pintarFantasma(c, f);
     if (f.sc.active) { const p = this.geo.punto(f.sc.s, 0, this.p), [x, y] = aPantalla(v, this.w, this.h, p.x, p.y); c.fillStyle = AMA; c.strokeStyle = FONDO; c.lineWidth = 2; caja(c, x - 13, y - 9, 26, 18, 3); c.stroke(); c.fill(); c.fillStyle = FONDO; c.font = `750 12px ${LETRA}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SC', x, y + 0.5); }
     this.autos(c, f, foco.car, foco.rival);

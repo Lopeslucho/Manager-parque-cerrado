@@ -93,6 +93,7 @@ export class Vivo {
   private aprender(i: number, s: Record<number, Saber>): void { const c = this.sim.result().classification.find((x) => x.idx === i), p = c?.practice; if (c) s[i] = { setup: structuredClone(c.setupKnowledge), nivel: p?.setup ?? 0, gomas: p?.tyres ?? 0, aero: p?.aero ?? 0, ...(p?.racePaceEst ? { carrera: p.racePaceEst } : {}), ...(p?.qualiEst ? { clasi: p.qualiEst } : {}) }; }
   /** saca la próxima tanda del programa cuando el auto está listo en el garaje */
   private alPaso = (f: SessionFrame): void => {
+    if (this.esClasi) { this.ultimaSalida(f); return; }
     if (!this.esPractica || f.phase !== 'running' || f.flag === 'red') return; const g = this.garaje.getState();
     for (const i of this.mios) {
       const c = f.cars[i]!, t = g.cola[i]?.[0]; if (!t || g.frena[i] || c.status !== 'garage' || f.t < (g.listo[i] ?? 0) || this.loop.delegated.has(i)) continue;
@@ -100,6 +101,19 @@ export class Vivo {
       this.salir(i, { ...t, laps: Math.min(t.laps, max) }, true);
     }
   };
+  private avisado = new Set<string>();
+  /** Clasificación: si un auto tuyo sigue en el garaje, afuera del corte, y queda el tiempo justo para una vuelta más, frena. Vale también dentro de un salto. */
+  private ultimaSalida(f: SessionFrame): void {
+    const justo = this.cfg.circuit.refPole * 1.35 + 75; if (f.phase !== 'running' || f.flag === 'red' || f.timeLeft <= 0 || f.timeLeft > justo) return;
+    const r = this.cfg.rules, corte = (this.clave === 'SQ' ? r.sprintQualiSegments : r.qualiSegments)[f.segment]?.advance ?? 0;
+    for (const i of this.mios) {
+      const c = f.cars[i]!, k = `${f.segment}:${i}`; if (this.avisado.has(k) || c.status !== 'garage' || c.eliminated || this.loop.delegated.has(i)) continue;
+      const t = this.sim.result().classification.find((x) => x.idx === i)?.segmentTimes?.[f.segment] ?? 0, p = f.order.indexOf(i) + 1; if (t > 0 && (!corte || p <= corte)) continue;
+      if (!this.loop.stop('lastRun')) return; this.avisado.add(k); this.foco.setState({ car: i });
+      this.lineas.push({ id: 8e6 + this.avisado.size, t: f.t, lap: c.lap, voz: 'ingeniero', texto: t ? `${this.apellido(i)} está ${p}.º y pasan ${corte}. Queda tiempo para una vuelta más: tiene que salir ya.` : `${this.apellido(i)} no tiene tiempo y queda lugar para una sola vuelta. Tiene que salir ya.`, tono: 'mal', car: i, peso: 5 });
+      toast(`${this.apellido(i)} ${t ? `está ${p}.º, afuera del corte` : 'sigue sin tiempo'}. Es la última chance de salir.`, { tone: 'warn', ms: 8000 }); return;
+    }
+  }
   /** manda el auto a la pista con esa tanda; devuelve si pudo */
   salir(i: number, t: Tanda, callado = false): boolean {
     const s = juegoPara([...this.juegos(i), ...this.entries[i]!.tyreSets.filter((x) => x.id === this.auto(i).tyre.set)], t.kind, t.program, this.cfg.kind); if (!s) { if (!callado) toast('No quedan juegos para esa tanda.', { tone: 'warn' }); return false; }

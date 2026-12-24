@@ -12,7 +12,11 @@ export function auto(s: Session, each?: (s: Session) => void, max = 160000): Ses
 export function player(s: Session, answer: (d: NonNullable<SimEvent['decision']>, e: SimEvent) => string | undefined, max = 16000): SimEvent[] {
   const all: SimEvent[] = []; for (let i = 0; i < max && !s.finished; i++) { s.step(1); for (const e of s.drainEvents()) { all.push(e); if (e.decision) { const a = answer(e.decision, e); if (a !== undefined) s.decide(e.decision.id, a); } } } all.push(...s.drainEvents()); return all;
 }
-export const crash = (s: Session, car: number, sev: number): void => { const c = s.sim.cars[car]!; s.sim.control.report({ kind: 'crash', car, s: c.s, severity: sev, stopped: true }); };
+/** pide una neutralización como si hubiera un auto parado en la pista */
+export function force(s: Session, need: 'vsc' | 'sc' | 'red', dur = 90): void {
+  const S = s.sim, h = { id: 9999, car: -1, s: 1000, level: 2, t0: S.t, clearAt: S.t + dur, stopped: true, need, needAt: S.t, cause: 'debris', sev: 0.5, told: true };
+  (S.control as unknown as { neutralise(n: string, h: object): void }).neutralise(need, h);
+}
 export const events = (s: Session, type: string): SimEvent[] => s.sim.events.filter((e) => e.type === type);
 /** nada raro en ningún rincón del resultado */
 export function badNumbers(x: unknown, path = '', out: string[] = []): string[] { if (typeof x === 'number') { if (!Number.isFinite(x)) out.push(path); } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) badNumbers(v, `${path}.${k}`, out); return out; }

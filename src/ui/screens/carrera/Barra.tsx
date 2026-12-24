@@ -24,7 +24,7 @@ export function Barra({ teclas }: { teclas: () => void }) {
 }
 function Tiempo({ teclas }: { teclas: () => void }) {
   const v = useVivo(), L = v.loop, juega = useUi((u) => u.playing), base = useUi((u) => u.base), auto = useUi((u) => u.auto), vel = useUi((u) => u.speed), why = useUi((u) => u.why), quien = useUi((u) => u.whyCar), por = useUi((u) => u.pausedBy), fin = useUi((u) => u.finished), [menu, setMenu] = useState(false);
-  const POR = { decision: 'Frenado: tenés que decidir', redFlag: 'Frenado por bandera roja', retire: 'Frenado por el abandono', penalty: 'Frenado por la sanción', hidden: 'En pausa' } as const, real = juega && auto && Math.round(vel) !== base;
+  const POR = { decision: 'Frenado: tenés que decidir', redFlag: 'Frenado por bandera roja', retire: 'Frenado por el abandono', penalty: 'Frenado por la sanción', lastRun: 'Frenado: última salida', hidden: 'En pausa' } as const, real = juega && auto && Math.round(vel) !== base;
   return (
     <div className="car-tiempo">
       <div className="car-tiempo-fila">

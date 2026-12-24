@@ -16,7 +16,7 @@ export interface RaceUi {
   rev: number; /** cuadro actual: se reutiliza, no lo guardes */ frame: SessionFrame;
   playing: boolean; /** velocidad real de este momento */ speed: number; base: Speed; auto: boolean;
   /** por qué la dirección eligió esta velocidad («Parada de Colapinto») */ why: WhyKey; whyCar?: number; view: ViewHint; focus?: number;
-  decision: Decision | null; /** el juego frenó solo por esto */ pausedBy: 'decision' | 'redFlag' | 'retire' | 'penalty' | 'hidden' | null;
+  decision: Decision | null; /** el juego frenó solo por esto */ pausedBy: 'decision' | 'redFlag' | 'retire' | 'penalty' | 'lastRun' | 'hidden' | null;
   jumping: { progress: number; label: string } | null; finished: boolean; events: SimEvent[];
 }
 export type WhyKey = 'base' | 'start' | 'firstLaps' | 'lastLap' | 'pit' | 'battle' | 'neutral' | 'rain' | 'restart' | 'decision' | 'order' | 'flying' | 'break' | 'action' | 'manual';
@@ -94,6 +94,7 @@ export class RaceLoop {
   async jump(done: (e: SimEvent[], f: SessionFrame) => boolean, label: string, o: { autopilot?: boolean } = {}): Promise<boolean> {
     const me = ++this.skip, was = this.ui.getState().playing, start = this.sim.time;
     this.pause(); this.ui.setState({ jumping: { progress: 0, label }, pausedBy: null });
+    this.solo = !!o.autopilot;
     if (o.autopilot) for (const car of this.mine) this.sim.command({ type: 'autoStrategy', car, on: true });
     let ok = false;
     while (this.alive && me === this.skip && !this.sim.finished && !ok) {
@@ -105,6 +106,7 @@ export class RaceLoop {
       await new Promise((r) => setTimeout(r));
     }
     if (o.autopilot && this.alive && !this.sim.finished) for (const car of this.mine) if (!this.delegated.has(car)) this.sim.command({ type: 'autoStrategy', car, on: false });
+    if (me === this.skip || !this.ui.getState().jumping) this.solo = false;
     if (!this.alive) return false;
     this.viewT = this.sim.time; this.ui.setState({ jumping: null }); this.pull(true);
     if (this.sim.finished) this.finish(); else if (was && !this.ui.getState().pausedBy) this.play();
@@ -147,6 +149,9 @@ export class RaceLoop {
     this.o.onEvents?.(ev);
     return ev;
   }
+  /** Frena todo, un salto incluido, porque la pantalla vio algo que no puede esperar. Durante «Hasta la bandera» decide el muro y no frena. */
+  stop(by: NonNullable<RaceUi['pausedBy']>): boolean { if (this.solo) return false; this.skip++; this.halt(by); return true; }
+  private solo = false;
   private halt(by: NonNullable<RaceUi['pausedBy']>): void { this.ui.setState({ playing: false, pausedBy: by }); }
   private direct(dt: number): { v: number; why: WhyKey; view: ViewHint; car?: number } {
     const u = this.ui.getState(), f = this.next, base = u.base || 1, cars = [...this.mine].map((i) => f.cars[i]).filter((c) => !!c), race = f.kind === 'RACE' || f.kind === 'SPRINT', lead = [...cars].sort((a, b) => a.pos - b.pos)[0];

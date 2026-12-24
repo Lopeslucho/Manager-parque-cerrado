@@ -16,7 +16,7 @@ import { BASE, G, V_HIGH, V_LOW, V_MID, carPhys } from './physics';
 import { drivePit, pitApproach, pitMap, toGarage, tryPitEntry } from './pits';
 import type { TrackTables } from './track';
 import { TUNE } from './tune';
-import { PACE_WEAR, QUALI_PACE, axleGrip, carWear, circuitWear, condWear, mountTyre, specOf, stepTyre, type TyreStep } from './tyres';
+import { PACE_WEAR, QUALI_PACE, axleGrip, carWear, circuitWear, condWear, mountTyre, softShift, specOf, stepTyre, type TyreStep } from './tyres';
 
 export const DT = 0.1;
 export const MARKS = 100;           // marcas de paso por vuelta para medir diferencias
@@ -60,7 +60,7 @@ export class Sim implements EngineCtx {
     this.eRefLat = eL / tt; this.eRefLon = eX / tt;
     this.ovF = (Math.pow(cfg.circuit.overtaking / 50, 1.15) + 0.02) / Math.max(0.3, tr.corners.reduce((a, c) => a + c.opp, 0));
     let s = tr.pitEntryS; const pe = tr.tRef(s); for (let q = 0; q < tr.n; q++) { s = (s - tr.ds + L) % L; if ((((pe - tr.tRef(s)) % tr.lapRef) + tr.lapRef) % tr.lapRef >= 9) break; } this.decS = s;
-    this.k = { dt: 0.5, eLat: 1, eLon: 1, side: 0, v: 50, trackTemp: 35, airTemp: 25, water: 0, thermal: (cfg.circuit.tyreThermal - 50) * 0.16, warmMul: 1, wearLap: 0.03, lapRef: this.cal.refLap, dirty: 0, balance: 0, sens: this.cal.sens, braking: 0, paceMul: 1 };
+    this.k = { dt: 0.5, eLat: 1, eLon: 1, side: 0, v: 50, trackTemp: 35, airTemp: 25, water: 0, thermal: (cfg.circuit.tyreThermal - 50) * 0.16, warmMul: 1, wearLap: 0.03, lapRef: this.cal.refLap, dirty: 0, balance: 0, sens: this.cal.sens, braking: 0, paceMul: 1, shift: softShift(cfg.compounds[2]) };
     this.act = this.actions();
     this.weather = mods.weather(this); this.setup = mods.setup(this); this.control = mods.control(this); this.planner = mods.planner(this); this.brain = mods.brain(this);
     if (!restoring) { for (const c of this.cars) this.rebuild(c); this.init(); }
@@ -383,7 +383,7 @@ export class Sim implements EngineCtx {
   line(c: Car, tc: number): void {
     if (this.phase !== 'running' && this.phase !== 'suspended' && this.phase !== 'segmentBreak') return; const first = c.lapTimes.length === 0; const time = tc - c.lapStart; this.closeSector(c, 2, tc); if (c.finished) return;
     const info: LapInfo = { lap: c.lap, type: c.lapType, time, sectors: [c.sectors[0], c.sectors[1], c.sectors[2]], valid: c.lapValid, traffic: c.lapTraffic, tyreAge: c.tyre.age, kind: c.tyre.kind, fuelKg: c.fuelKg, wear: c.tyre.wear }; if (c.tyre.compound) info.compound = c.tyre.compound;
-    c.lapStart = tc; c.tyre.age++; c.tyre.stintLaps++; c.lapTraffic = 0; c.harvLap = 0; c.lapForm = this.streams.phys.normal(0, TUNE.lapNoise * c.noise); c.lapValid = true; c.lapTimes.push(time); c.positions.push(c.pos);
+    c.lapStart = tc; c.tyre.age++; c.tyre.stintLaps++; c.lapTraffic = 0; c.harvLap = 0; c.lapForm = this.streams.phys.normal(0, TUNE.lapNoise * c.noise * (this.isRace ? 1 : 0.7)); c.lapValid = true; c.lapTimes.push(time); c.positions.push(c.pos);
     if (!this.isRace) {
       if (info.type === 'push') {
         c.lastLap = time; c.runLapsLeft--;

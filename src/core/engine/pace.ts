@@ -2,7 +2,7 @@
 import type { Compound, TyreSet } from '../types/data';
 import type { PaceMode, SessionConfig, SessionEntry, TrackGeom } from '../types/session';
 import { RACE_G, calibrate, quickLap, type CircuitCal } from './laptime';
-import { tyrePace } from './tyres';
+import { softShift, tyrePace } from './tyres';
 import { buildTrack, type TrackTables } from './track';
 
 export interface EngineTables { track: TrackTables; cal: CircuitCal; clean: Map<string, number> }
@@ -36,7 +36,7 @@ export function baseRaceLap(cfg: SessionConfig, e: SessionEntry): number {
 }
 export function cleanLap(cfg: SessionConfig, e: SessionEntry, c: PaceCond): number {
   const T = engineTables(cfg);
-  return baseRaceLap(cfg, e) + c.fuelKg * T.cal.perKg + (paceModeDelta[c.pace ?? 3].pace * cfg.circuit.refPole) / 85 + rubberLoss(c.rubber ?? 0.6) * cfg.circuit.refPole
+  return baseRaceLap(cfg, e) + (c.kind === 'I' || c.kind === 'W' ? 0 : softShift(cfg.compounds[2]) * cfg.circuit.refPole) + c.fuelKg * T.cal.perKg + (paceModeDelta[c.pace ?? 3].pace * cfg.circuit.refPole) / 85 + rubberLoss(c.rubber ?? 0.6) * cfg.circuit.refPole
     + tyrePace({ kind: c.kind, compound: c.compound, wear: c.wear, trackTemp: c.trackTemp, wetness: c.wetness, dryLine: c.dryLine, entry: e, circuit: cfg.circuit });
 }
 /** pista verde: hasta ~2 % más lenta que con goma */

@@ -42,8 +42,8 @@ interface Car {
 const prep = (cfg: SessionConfig, e: SessionEntry): Car => {
   const s = carScore(e.car, e.pu, cfg.circuit), base = (78 - s) * PCT_PER_POINT, fit = setupFit(e.setup, quickOptimum(cfg, e)), know = (1 - e.trackKnowledge) * 0.12, st = (1 - fit) * 0.75;
   // la ventana de goma y el asfalto no le caen igual a todos: varía por equipo y por fin de semana, igual para los dos autos
-  const day = new Rng(hashSeed(cfg.weatherSeed, 'form', e.teamId)).normal(0, 0.14);
-  return { e, fit, q: day + base + (90 - qualiSkill(e.attrs)) * DRIVER_PCT + st + know, r: day + base * 0.92 + (90 - raceSkill(e.attrs)) * DRIVER_PCT * 1.05 + st * 0.8 + know, wetSkill: e.attrs.wet };
+  const day = new Rng(hashSeed(cfg.weatherSeed, 'form', e.teamId)).normal(0, 0.25), own = new Rng(hashSeed(cfg.weatherSeed, 'pilot', e.driverId)).normal(0, 0.09);
+  return { e, fit, q: day + own + base + (90 - qualiSkill(e.attrs)) * DRIVER_PCT + st + know, r: day * 0.9 + own + base * 0.92 + (90 - raceSkill(e.attrs)) * DRIVER_PCT * 1.05 + st * 0.8 + know, wetSkill: e.attrs.wet };
 };
 
 interface Wx { wet: number; air: number; track: number; start: number; end: number }
@@ -102,7 +102,7 @@ function qualifying(cfg: SessionConfig): SessionResult {
   const g = new Rng(cfg.seed), wx = weather(cfg), wet = wx.wet > 0.2, ev = new Events(), segs = cfg.kind === 'SQ' ? cfg.rules.sprintQualiSegments : cfg.rules.qualiSegments, pole = cfg.circuit.refPole;
   let alive = cfg.entries.map(e => ({ c: prep(cfg, e), out: blank(e), last: 0 })); const done: typeof alive = []; let red = 0;
   segs.forEach((sg, si) => {
-    const evo = (segs.length - 1 - si) * 0.18 + (1 - cfg.rubber) * 0.25;
+    const evo = (segs.length - 1 - si) * 0.48 + (1 - cfg.rubber) * 0.25;
     for (const a of alive) {
       const e = a.c.e, sd = 0.1 + (100 - e.attrs.consistency) * 0.0035 + (wet ? 0.35 : 0); let t = 99; const tries = cfg.kind === 'SQ' ? 1 : 2;
       for (let k = 0; k < tries; k++) t = Math.min(t, a.c.q + evo + Math.abs(g.normal(0, sd)) - (k ? 0.04 : 0) + (g.chance(0.05) ? 0.6 : 0) + (wet ? 11 + (90 - a.c.wetSkill) * 0.055 + g.normal(0, 0.25) : 0));
@@ -124,6 +124,8 @@ const COMP: Record<'S' | 'M' | 'H', Tyre> = { S: { off: 0, deg: 0.098, life: 88 
 interface Stint { kind: TyreSet; end: number; set?: string }
 interface RCar extends Car { out: SessionCarResult; T: number; pos: number; alive: boolean; plan: Stint[]; stint: number; from: number; kind: TyreSet; age: number; used: Set<TyreSet>; degK: number; mech: number; crash: number; pen: number; slowFix: number; dead: number; box: boolean }
 
+/** Ventaja del que va solo adelante, en % de vuelta: aire limpio y goma más fría. */
+const CLEAN_AIR = 0.16;
 const PACE_K = 0.055; // el ritmo de carrera corre ~5-6 % por encima de la pole
 function race(cfg: SessionConfig): SessionResult {
   const g = new Rng(cfg.seed), c = cfg.circuit, wx = weather(cfg), ev = new Events(), sprint = cfg.kind === 'SPRINT', N = cfg.laps ?? c.laps, km = c.lengthM / 1000, L = c.refPole, wearF = 0.55 + (c.tyreWear * 0.6 + c.tyreThermal * 0.4) / 111, loss = c.pitLossGreen;
@@ -146,7 +148,7 @@ function race(cfg: SessionConfig): SessionResult {
   };
   const cars: RCar[] = cfg.entries.map(e => {
     const b = prep(cfg, e), rel = e.car.reliability * 0.55 + e.pu.reliability * 0.45, worn = Math.max(0, ...e.pu.elements.map(x => x.wear)), scale = N / c.laps, degK = clamp(1.16 - (e.car.tyreDeg - 50) * 0.0065 - (e.attrs.tyreMgmt - 72) * 0.0055, 0.6, 1.5);
-    const pm = clamp((cfg.year === 2026 || cfg.year % 5 === 0 ? 1.12 : 0.85) * (0.022 + 0.0037 * Math.max(0, 93 - rel)) * (1 + 1.8 * worn ** 5) * scale, 0, 0.6), pc = 0.042 * (1.95 - e.attrs.consistency / 84) * (0.75 + e.aggression / 200) * (wx.wet > 0.2 ? 1.8 : 1) * (c.street ? 1.35 : 0.92) * (0.35 + 0.65 * scale);
+    const pm = clamp((cfg.year === 2026 || cfg.year % 5 === 0 ? 1.12 : 0.85) * (0.025 + 0.0043 * Math.max(0, 93 - rel)) * (1 + 1.8 * worn ** 5) * scale, 0, 0.6), pc = 0.054 * (1.95 - e.attrs.consistency / 84) * (0.75 + e.aggression / 200) * (wx.wet > 0.2 ? 1.8 : 1) * (c.street ? 1.35 : 0.92) * (0.35 + 0.65 * scale);
     const mech = g.chance(pm) ? g.int(1, N) : 0, crash = !mech && g.chance(clamp(pc, 0.005, 0.5)) ? (g.chance(0.27) ? 1 : g.int(2, N)) : 0, plan = makePlan(e, degK);
     return { ...b, out: blank(e), T: 0, pos: e.gridPos ?? cfg.entries.length, alive: true, plan, stint: 0, from: 1, kind: plan[0]!.kind, age: 0, used: new Set<TyreSet>([plan[0]!.kind]), degK, mech, crash, pen: 0, slowFix: 0, dead: 0, box: false };
   });
@@ -155,7 +157,7 @@ function race(cfg: SessionConfig): SessionResult {
   const cr = cars.filter(x => x.crash > 0).map(x => x.crash), sc = new Map<number, 'sc' | 'vsc'>(); let nSc = 0, nVsc = 0, nRed = 0;
   const addSc = (lap: number, k: 'sc' | 'vsc'): void => { const n = k === 'sc' ? g.int(3, 6) : g.int(1, 2); if ([...sc.keys()].some(q => Math.abs(q - lap) < 6)) return; for (let i = 0; i < n && lap + i < N; i++) sc.set(lap + i, k); if (k === 'sc') nSc++; else nVsc++; };
   if (g.chance(c.scProb * (cr.length ? 1.12 : 0.55) * (sprint ? 0.45 : 1))) addSc(Math.min(N - 2, cr.length ? g.pick(cr) : g.int(2, N - 4)), 'sc');
-  if (nSc && g.chance(0.28)) addSc(g.int(3, Math.max(4, N - 5)), 'sc'); if (g.chance(c.vscProb * (sprint ? 0.4 : 1.2))) addSc(g.int(3, Math.max(4, N - 4)), 'vsc'); if (nSc && g.chance(c.redFlagProb * 2)) nRed = 1;
+  if (nSc && g.chance(0.28)) addSc(g.int(3, Math.max(4, N - 5)), 'sc'); if (g.chance(c.vscProb * (sprint ? 0.4 : 1.7))) addSc(g.int(3, Math.max(4, N - 4)), 'vsc'); if (nSc && g.chance(c.redFlagProb * 1.65)) nRed = 1;
   // largada
   let order = [...cars].sort((a, b) => (a.e.pitLaneStart ? 99 : a.pos) - (b.e.pitLaneStart ? 99 : b.pos));
   const startScore = new Map(order.map((x, i) => [x, x.e.pitLaneStart ? 60 + i : i * 1.05 - (x.e.attrs.starts - 78) * 0.05 - (x.kind === 'S' ? 0.55 : x.kind === 'H' ? -0.4 : 0) + g.normal(0, 0.55 + i * 0.05)]));
@@ -173,7 +175,7 @@ function race(cfg: SessionConfig): SessionResult {
         else { o.dnfKind = 'mechanical'; const cause = g.weighted(['engine', 'gearbox', 'brakes', 'battery', 'hydraulics', 'suspension', 'overheating', 'electrical', 'waterPressure'], k => ({ engine: 11, gearbox: 8, brakes: 7, battery: 5, hydraulics: 5, suspension: 4, overheating: 3, electrical: 3, waterPressure: 3 })[k]!); o.dnfCause = cause; if (cause === 'engine') o.partsBroken = g.chance(0.6) ? ['ICE', 'TC'] : ['ICE']; if (cause === 'battery') o.partsBroken = ['ES']; if (cause === 'gearbox') o.partsBroken = ['gearboxInternals']; ev.add('mechanical', x.T, lap, 4, x.e.idx, undefined, { cause }); }
         ev.add('retire', x.T, lap, 4, x.e.idx); continue;
       }
-      let p = x.r + lapPct(x.kind, x.age, x.degK) + fuel + g.normal(0, 0.12 + (100 - x.e.attrs.consistency) * 0.006);
+      let p = x.r + lapPct(x.kind, x.age, x.degK) + fuel - (x === order[0] ? CLEAN_AIR : 0) + g.normal(0, 0.12 + (100 - x.e.attrs.consistency) * 0.006);
       const slick = x.kind !== 'I' && x.kind !== 'W'; if (wet) p += slick ? 9 + wx.wet * 9 : 7 + wx.wet * 4 + (90 - x.wetSkill) * 0.07 + g.normal(0, 0.3); else if (!slick) p += 6 + x.age * 0.15;
       if (g.chance(0.006 * (1.9 - x.e.attrs.consistency / 100) * (wet ? 2.4 : 1))) { p += g.range(1.5, 8); o.incidents++; ev.add(g.chance(0.5) ? 'offTrack' : 'lockup', x.T, lap, 2, x.e.idx); }
       let t = L * (1 + PACE_K + p / 100) + x.slowFix; if (neutral === 'sc') t = L * 1.48 + g.range(0, 0.4); else if (neutral === 'vsc') t = L * 1.36 + g.range(0, 0.4); if (lap === 1) t += 4.5;

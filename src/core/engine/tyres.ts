@@ -20,6 +20,8 @@ export const COMPOUNDS: Record<Compound, CompoundSpec> = {
 };
 /** a una vuelta el escalón entre compuestos es ~0,5 %; en carrera, cuidando la goma, ~0,2 % */
 export const QUALI_PACE = 2.4;
+/** la pole de referencia de cada pista se hizo con el blando de ese fin de semana: que lleve C3 y no C5 no la hace una pista más lenta */
+export const softShift = (soft: Compound | undefined): number => COMPOUNDS.C5.pace - 0.0011 - COMPOUNDS[soft ?? 'C5'].pace; // −0,0011: desgaste y tránsito de una vuelta de clasificación
 const INTER: CompoundSpec = { pace: 0, wear: 0.020, lo: 55, hi: 92, cliff: 0.80, warm: 0.6, grain: 0.3 };
 const WET: CompoundSpec = { pace: 0, wear: 0.015, lo: 45, hi: 80, cliff: 0.85, warm: 0.5, grain: 0.2 };
 export const specOf = (kind: TyreSet, compound?: Compound): CompoundSpec => (kind === 'I' ? INTER : kind === 'W' ? WET : COMPOUNDS[compound ?? 'C3']);
@@ -109,6 +111,7 @@ export interface TyreStep {
   wearLap: number; lapRef: number; dirty: number; balance: number; sens: number; braking: number;
   /** multiplica la diferencia de ritmo entre compuestos (vuelta a fondo) */
   paceMul: number;
+  /** corrimiento de ritmo del fin de semana, ver softShift */ shift?: number;
 }
 /** avanza térmica, desgaste y agarre por eje de un juego */
 export function stepTyre(t: CarTyre, k: TyreStep): void {
@@ -136,7 +139,7 @@ export function stepTyre(t: CarTyre, k: TyreStep): void {
   if (t.graining > 0) t.graining = Math.max(0, t.graining - 0.0011 * k.dt * e);
   t.wear = sum / 4; const wf = (t.wheelWear[0]! + t.wheelWear[1]!) / 2; const wr = (t.wheelWear[2]! + t.wheelWear[3]!) / 2;
   t.cliff = Math.max(0, Math.min(1, (t.wear - (sp.cliff - 0.06)) / 0.14));
-  const base = sp.pace * k.paceMul + waterLoss(t.kind, k.water) + 0.010 * t.blister + 0.006 * t.flat + (t.puncture ? 0.35 : 0);
+  const base = (sp.pace + (wetK ? 0 : k.shift ?? 0)) * k.paceMul + waterLoss(t.kind, k.water) + 0.010 * t.blister + 0.006 * t.flat + (t.puncture ? 0.35 : 0);
   const lf = base + wearLoss(t.kind, t.compound, wf) + 0.012 * t.graining; const lr = base + wearLoss(t.kind, t.compound, wr) + 0.003 * t.graining;
   t.gripF = f * Math.exp(-lf / k.sens); t.gripR = r * Math.exp(-lr / k.sens);
 }

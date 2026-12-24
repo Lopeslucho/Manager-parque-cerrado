@@ -68,6 +68,12 @@ export const HOOKS: Record<string, Hook> = {
     s.drivers[id] = { id, first, last, code: last.slice(0, 3).toUpperCase(), nat: t.nat, birth: `${s.year - 23}-05-12`, attrs: { pace: v(), racePace: v(), tyreMgmt: v(), wet: v(), overtaking: v(), defending: v(), consistency: v(), starts: v(), energyMgmt: v(), feedback: v(), adaptability: v(), composure: v(), fitness: v() }, potential: 68, aggression: 55, marketability: 38, traits: ['moneyDriven'], helmet: [t.colors.primary, '#ffffff', t.colors.secondary], fictional: true, series: 'OTHER', contract: k, morale: 80, confidence: 60, form: 50, fatigue: 0, superLicence: [{ year: s.year - 1, points: 40 }], penaltyPoints: [], career: { starts: 0, wins: 0, podiums: 0, poles: 0, fastestLaps: 0, points: 0, titles: 0 }, seasons: [], trackKnowledge: {}, relTeam: 40, relMate: 0, wants: { roleFirst: false, winning: 0.3, money: 0.2, loyalty: 0.5, project: 0.3 }, scouted: 0.8, moraleLog: [], growthRate: 0.4, peakAge: 27, retireIntent: 0 };
     const prev = t.reserve ? s.drivers[t.reserve] : undefined; if (prev && !t.drivers.includes(prev.id)) prev.contract = undefined; t.reserve = id; return `${first} ${last} es tu nuevo piloto de reserva.`;
   },
+  promise: (s, c) => {
+    const [k = '', n = ''] = c.arg.split(':'), d = drv(s, c), p = stf(s, c), f = ppl('makePromise'), g = ppl('promiseStaff');
+    if (d && f && ['seat', 'fp1', 'equalParts', 'topCar', 'firstDriver'].includes(k)) return f(s, d.id, k, s.year + (Number(n) || (k === 'seat' ? 2 : 0))) ? `Tu palabra a ${d.last} queda anotada en el cuaderno, con fecha.` : `Eso ya se lo habías prometido a ${d.last}.`;
+    if (p && g && ['raise', 'promotion'].includes(k)) return g(s, p.id, k, Number(n) || 180) ? `Tu palabra a ${p.name} queda anotada en el cuaderno, con fecha.` : `Eso ya se lo habías prometido a ${p.name}.`;
+    return '';
+  },
   // ── auto y fábrica
   selfReport: s => selfReport(s),
   withdrawPart: s => { const d = riskiest(player(s)); if (!d) return ''; makeLegal(d, 0.3); return `${d.name}: volvés a la versión anterior.`; },

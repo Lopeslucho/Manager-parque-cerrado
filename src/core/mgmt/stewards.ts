@@ -26,9 +26,13 @@ export function afterFlag(s: GameState, rd: RoundState, r: SessionResult): void 
   const w = s.weekend; if (!w) return; const g = new Rng(hashSeed(s.seed, s.year, rd.round, 'docs')), end = startMin(rd) + r.duration / 60, docs: Docs = []; let no = 40 + g.int(0, 14), at = end;
   const doc = (key: string, vars: Record<string, string | number>, wait: number): void => { at += wait; docs.push({ no: no++, time: clock(at), key, vars }); };
   doc('doc.provisional', { gp: rd.gpName }, g.range(4, 9));
-  for (const e of r.events.filter(x => x.type === 'penalty' && x.car !== undefined).slice(0, 8)) { const c = r.classification.find(x => x.idx === e.car); if (c) doc('doc.penalty', { piloto: driverName(s, c.driverId), equipo: s.teams[c.teamId]!.name, n: Number(e.data?.s ?? 5), causa: String(e.data?.reason ?? '') }, g.range(3, 12)); }
-  const sus = r.classification.filter(c => c.status === 'finished' && ((c.plank ?? 0) > 1 || (c.fuelLeft !== undefined && c.fuelLeft < 1)));
-  doc('doc.scrutineering', { n: g.int(3, 6) }, g.range(35, 60));
+  for (const e of r.events.filter(x => x.type === 'penalty' && x.car !== undefined).slice(0, 8)) {
+    const c = r.classification.find(x => x.idx === e.car), d = e.data ?? {}, kind = String(d.kind ?? 'time'); if (!c) continue;
+    doc(kind === 'grid' ? 'doc.gridPenalty' : kind === 'fine' ? 'doc.fine' : 'doc.penalty', { piloto: driverName(s, c.driverId), equipo: s.teams[c.teamId]!.name, n: Number(kind === 'grid' ? d.places : kind === 'fine' ? d.euros : d.seconds ?? d.s ?? 5), causa: String(d.offence ?? d.reason ?? '') }, g.range(3, 12));
+  }
+  // no revisan todos los autos: siempre el podio y algunos elegidos al azar. La muestra es de un litro, unos 0,75 kg
+  const fin = r.classification.filter(c => c.status === 'finished'), rest = g.shuffle(fin.slice(3)).slice(0, g.int(2, 4)), seen = [...fin.slice(0, 3), ...rest], sus = seen.filter(c => (c.plank ?? 0) > 1 || (c.fuelLeft !== undefined && c.fuelLeft < 0.75));
+  doc('doc.scrutineering', { n: seen.length, autos: seen.map(c => s.drivers[c.driverId]?.last ?? '').join(', ') }, g.range(35, 60));
   for (const c of sus) { const fuel = (c.plank ?? 0) <= 1; doc(fuel ? 'doc.summonsFuel' : 'doc.summonsPlank', { piloto: driverName(s, c.driverId), equipo: s.teams[c.teamId]!.name }, g.range(10, 25)); doc(fuel ? 'doc.dsqFuel' : 'doc.dsqPlank', { piloto: driverName(s, c.driverId), equipo: s.teams[c.teamId]!.name, mm: (9 - clamp(((c.plank ?? 1) - 1) * 2, 0.02, 0.6)).toFixed(2).replace('.', ',') }, g.range(45, 110)); flag(s, `core:dsq:${c.driverId}`, fuel ? 'fuel' : 'plank'); }
   doc('doc.final', { gp: rd.gpName }, g.range(12, 30)); w.provisional = { docs, final: false };
 }

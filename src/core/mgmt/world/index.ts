@@ -4,7 +4,7 @@ import type { GameState, ScheduledEvent, SessionResult, WorldApi } from '../../t
 import { weekday } from '../../util/dates';
 import { sum } from '../../util/math';
 import type { Subsystem } from '../hooks';
-import { addInbox, addMoment, driverName, numFlag, player, teammate } from '../common';
+import { addInbox, addMoment, driverName, numFlag, player, teammate, schedule, unflag } from '../common';
 import { achievementsList, raceAchievements, weeklyAchievements, yearAchievements } from './achievements';
 import { agendaOptions, clearBoosts, dailyAgenda, planAgenda, unplanAgenda, weeklyAgenda, weekSlots } from './agenda';
 import { expectedPoints, initClimate, raceClimate, weeklyClimate } from './climate';
@@ -23,7 +23,8 @@ import { applyPassedProposals, dailyPolitics, initPolitics, lobby, propose, vote
 import { answerPress, dailyPress, newSeasonPress, seatContradiction, sessionPress, skipPress } from './press';
 import { checkPacts, rivalMoves } from './rivalMoves';
 import { activeStories, dailyStories, weeklyStories } from './storylines';
-import { dailyVoices, initVoices, raceVoices, replaceVoice, voicesPush, weeklyVoices } from './voices';
+import { placeOf } from './vars';
+import { dailyVoices, initVoices, introduce, raceVoices, replaceVoice, voiceEvent, voicesPush, weeklyFacts, weeklyVoices } from './voices';
 
 export { applyPassedProposals };
 export { climateMods, climateOf } from './climate';
@@ -53,9 +54,10 @@ function raceDay(s: GameState, r: SessionResult): void {
   else if (best <= 3 && top && t.board.targetPos >= 4) addMoment(s, t.board.targetPos >= 7 ? 8 : 6, 'mom.podium', { piloto: driverName(s, top.driverId), pos: best, gp }, r.round);
   const clash = r.events.find(e => e.type === 'contact' && mine.some(c => c.idx === e.car) && mine.some(c => c.idx === e.other));
   if (clash && mine[0]) { const b = teammate(s, mine[0].driverId); addMoment(s, 7, 'mom.clash', { piloto: driverName(s, mine[0].driverId), companero: b ? driverName(s, b.id) : '', gp }, r.round); s.climate.unity = Math.max(0, s.climate.unity - 6); } else if (mine.length === 2 && !fin.length) addMoment(s, 6, 'mom.zero', { gp }, r.round);
-  raceClimate(s, pts, exp); raceVoices(s, { gp, best, podium: best <= 3, crashes: mine.filter(c => c.damageCost > 0.8 || c.dnfKind === 'crash' || c.dnfKind === 'collision').length, points: pts, expected: exp }); raceAchievements(s, r);
+  raceClimate(s, pts, exp); const broke = mine.filter(c => c.damageCost > 0.8 || c.dnfKind === 'crash' || c.dnfKind === 'collision'), mech = mine.find(c => c.dnfKind === 'mechanical');
+  raceVoices(s, { gp, lugar: placeOf(rd?.circuit), best, podium: best <= 3, piloto: top ? driverName(s, top.driverId) : '', ...(broke[0] ? { crash: driverName(s, broke[0].driverId) } : {}), ...(mech ? { mech: driverName(s, mech.driverId) } : {}), crashes: broke.length, points: pts, expected: exp, stops: mine.flatMap(c => c.pitTimes) }); raceAchievements(s, r);
 }
-function settleIn(s: GameState): void { initClimate(s); initVoices(s); s.flags[`world:start.${s.playerTeam}`] = teamPos(s, s.playerTeam); s.agenda.planned = []; s.agenda.slots = weekSlots(s); }
+function settleIn(s: GameState): void { initClimate(s); initVoices(s); s.flags[`world:start.${s.playerTeam}`] = teamPos(s, s.playerTeam); s.agenda.planned = []; s.agenda.slots = weekSlots(s); s.flags['world:joined'] = s.date; for (const k of ['dry', 'curfew', 'rush', 'wall', 'press', 'eng', 'team']) unflag(s, `world:vf.${k}`); introduce(s, 'cabinet'); schedule(s, 5, 'world:hello', { role: 'pressChief' }); }
 
 export const subsystem: Subsystem = {
   init(s) { initPolitics(s); grantInitialPerks(s); s.flags['world:perks0'] = s.manager.perks.length; settleIn(s); weeklyRumors(s); },
@@ -66,7 +68,7 @@ export const subsystem: Subsystem = {
   },
   onWeek(s) {
     weeklyPolitics(s); weeklyRumors(s); if (idle(s)) return;
-    weeklyClimate(s); s.climate.factoryMorale = Math.max(0, Math.min(100, s.climate.factoryMorale + voicesPush(s) * 0.6)); weeklyIntel(s); weeklyAgenda(s); weeklyVoices(s); seedHorizon(s); weeklyStories(s); weeklyAchievements(s);
+    weeklyClimate(s); s.climate.factoryMorale = Math.max(0, Math.min(100, s.climate.factoryMorale + voicesPush(s) * 0.6)); weeklyIntel(s); weeklyAgenda(s); weeklyFacts(s); weeklyVoices(s); seedHorizon(s); weeklyStories(s); weeklyAchievements(s);
   },
   onMonth(s) { monthlyDirective(s); if (!idle(s)) monthlyRivalIntel(s); },
   onSessionDone(s, r) {
@@ -74,7 +76,7 @@ export const subsystem: Subsystem = {
     if (idle(s)) return; if (r.kind === 'RACE') { sessionPress(s, r); raceDay(s, r); } else sessionPress(s, r);
   },
   onRoundDone(s) { aiProtests(s); clearBoosts(s); if (hasPerk(s, 'relato')) s.climate.pressure = Math.max(0, s.climate.pressure - 1.5); if (!idle(s)) afterRoundHooks(s); },
-  onSeasonEnd(s) { seasonNews(s, false); if (idle(s)) return; yearAchievements(s); releaseDocumentary(s, 'season'); },
+  onSeasonEnd(s) { seasonNews(s, false); if (idle(s)) return; yearAchievements(s); const pos = teamPos(s, s.playerTeam), up = player(s).board.targetPos - pos; voiceEvent(s, `el ${pos}.º puesto de ${s.year}`, Object.fromEntries((['cabinet', 'chiefMechanic', 'truckDriver', 'cook', 'tunnel'] as const).map(r => [r, up >= 0 ? 2 : -1.5])), 1, { t: 'yearEnd', v: { pos, anio: s.year } }); releaseDocumentary(s, 'season'); },
   onSeasonStart(s) { pruneEventFlags(s); newSeasonPress(s); seasonNews(s, true); },
   onEvent(s, e: ScheduledEvent) {
     const d = e.data ?? {};
@@ -82,6 +84,7 @@ export const subsystem: Subsystem = {
       case 'world:news': emitNews(s, String(d.key), d.vars as Record<string, string | number>, d.about as string[], false, Number(d.tries ?? 1)); break;
       case 'world:appeal': if (!idle(s)) resolveAppeal(s, String(d.id)); break;
       case 'world:directive': if (isPart(String(d.part))) applyDirective(s, d.part as Parameters<typeof applyDirective>[1]); break;
+      case 'world:hello': if (!idle(s)) introduce(s, d.role as Parameters<typeof introduce>[1]); break;
       case 'world:voice': if (!idle(s)) replaceVoice(s, d.role as Parameters<typeof replaceVoice>[1]); break;
       case 'world:reply': if (!idle(s)) addInbox(s, { kind: d.kind as 'info', from: String(d.from), fromRole: String(d.fromRole), subject: `Re: ${String(d.subject)}`, body: String(d.text) }); break;
       default: break;

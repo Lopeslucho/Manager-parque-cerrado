@@ -12,10 +12,10 @@ export function TeamStep({ team, onPick, children }: { team: string; onPick: (id
       <section className="nue-parrilla"><h1>Elegí tu cajón</h1>
         <ol role="radiogroup" aria-label="Equipos" onKeyDown={(e) => { const d = { ArrowDown: 2, ArrowUp: -2, ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const all = [...GRID.map((x) => x.id), 'propio'], n = all[(all.indexOf(team) + d + all.length) % all.length]!; onPick(n); e.currentTarget.querySelector<HTMLElement>(`[data-id="${n}"]`)?.focus(); }}>
           {GRID.map((x, i) => <li key={x.id}><button type="button" role="radio" data-id={x.id} tabIndex={team === x.id ? 0 : -1} aria-checked={team === x.id} onClick={() => onPick(x.id)}><i className="u-num">{i + 1}</i><TeamMark team={x} size={34} /><span><b>{x.name}</b><small>Le piden {x.boardExpectation === 1 ? 'el título' : `${x.boardExpectation}.º`}</small></span></button></li>)}
-          <li><button type="button" role="radio" data-id="propio" tabIndex={team === 'propio' ? 0 : -1} aria-checked={team === 'propio'} className="nue-propio" onClick={() => onPick('propio')}><i className="u-num">12</i><span className="nue-mas"><Icono n="sumar" size={20} /></span><span><b>Fundar el tuyo</b><small>Nombre, colores y motor</small></span></button></li>
+          <li><button type="button" role="radio" data-id="propio" tabIndex={team === 'propio' ? 0 : -1} aria-checked={team === 'propio'} className="nue-propio" onClick={() => onPick('propio')}><i className="u-num">12</i><span className="nue-mas"><Icono n="sumar" size={20} /></span><span><b>Fundar el tuyo</b><small>Nombre y colores</small></span></button></li>
         </ol>
       </section>
-      {children ?? (t && (
+      {children || (t && (
         <section className="nue-ficha" key={t.id}>
           <div className="nue-nombre"><h2>{t.name}</h2><p>{JOB[t.id]}</p></div>
           <Car3D team={t} className="nue-auto" number={pilots(t.id)[0]?.number} code={pilots(t.id)[0]?.code} orbit={[Math.PI / 2 - 0.55, 0.12, 7.4]} />

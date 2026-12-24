@@ -84,8 +84,11 @@ export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: Se
   const ps = CIRCUIT_BY_ID[rd.circuit]!.powerSens; if (ps > 58) { const me = puPower(puRatings(s, team.id, car)), m = avg(allTeams(s).map(t => puPower(puRatings(s, t.id, 0)))); if (Math.abs(me - m) > 4) add(me > m ? 'res.power.good' : 'res.power.bad', (me - m) * 0.14 * (ps / 100)); }
   const gone = others.filter(x => x.status === 'dnf' && (exp.find(y => y.driver === x.driverId)?.pos ?? 99) < e).length; if (gone) add('res.rivals.out', gone * 0.8, { n: gone });
   if (r.red && c.gridPos && c.pos < c.gridPos - 2) add('res.redFlag.good', 0.5); if (r.weatherSummary.airAvg > 33) { const cl = carRatings(s, team.id, car).cooling; if (cl < 50) add('res.heat', -(50 - cl) * 0.08); }
-  // lo que midió el motor manda sobre lo deducido
-  for (const [k, sec] of Object.entries(c.causes ?? {})) { const x = out.find(y => y.key.startsWith(`res.${k}`)); if (x && Number.isFinite(sec)) x.seconds = round(sec, 1); }
+  // si el motor midió la causa, sus segundos reemplazan a los deducidos (negativo = perdido); la goma se compara con la media de los demás
+  const m = c.causes; if (m) for (const [k, key] of [['traffic', 'res.traffic'], ['errors', 'res.errors'], ['sc', 'res.sc'], ['damage', 'res.damage'], ['tyres', 'res.tyres']] as const) {
+    const v = m[k]; if (v === undefined || !Number.isFinite(v)) continue; const sec = k === 'tyres' ? v - median(others.map(x => x.causes?.tyres ?? 0)) : v, x = out.find(y => y.key.startsWith(key)); if (x && Math.sign(sec) === Math.sign(x.weight)) x.seconds = round(sec, 1);
+    else if (!x && k === 'damage' && sec < -4) add('res.damage', clamp(sec / 9, -4, -0.3), {}, sec);
+  }
   return sorted(out);
 }
 const sorted = (l: Explanation[]): Explanation[] => l.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight)).slice(0, 7);

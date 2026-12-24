@@ -25,11 +25,13 @@ export interface ContentBank {
   achievements: Record<string, { title: string; desc: string }>;
   /** M1: correos de las voces fijas. Plantillas con {hecho}: lo que recuerdan, en minúscula y sin punto */
   voices: Partial<Record<FactoryVoice['role'], { good: string[]; bad: string[] }>>;
+  /** M1: frase escrita para un hecho concreto (win, pitError, absent…); null si esa voz no lo comenta o falta una variable */
+  voiceLine: ((role: FactoryVoice['role'], trigger: string, vars: Vars, rnd: () => number, mem?: GameState['flags']) => string | null) | null;
   /** M12: texto de cada escena del documental, por clave de momento */
   moments: Record<string, string[]>;
 }
 const bank: ContentBank = {
-  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {}, voices: {}, moments: {},
+  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {}, voices: {}, voiceLine: null, moments: {},
 };
 export const content = (): ContentBank => bank;
 export function setContent(p: Partial<ContentBank>): void { Object.assign(bank, p); }

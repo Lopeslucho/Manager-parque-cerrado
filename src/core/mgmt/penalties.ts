@@ -96,8 +96,8 @@ export function applyStewards(s: GameState, r: SessionResult): void {
   for (const c of r.classification) {
     const d = s.drivers[c.driverId]; if (!d) continue;
     if (c.newPenaltyPoints > 0) d.penaltyPoints.push({ date: s.date, points: c.newPenaltyPoints });
-    const speeding = r.events.filter(e => e.car === c.idx && e.type === 'penalty' && e.data?.reason === 'pitSpeeding').length;
-    if (speeding) addLedger(s, c.teamId, 'fines', -0.001 * speeding * Math.round(rndRange(s, 1, 10)), { inCap: false, noteKey: 'led.pitSpeeding' });
+    const fines = r.events.filter(e => e.car === c.idx && e.type === 'penalty' && (e.data?.kind === 'fine' || e.data?.reason === 'pitSpeeding')), eur = fines.reduce((a, e) => a + (Number(e.data?.euros) || 100 * Math.round(rndRange(s, 1, 10))), 0);
+    if (eur) addLedger(s, c.teamId, 'fines', -(eur * 1.15) / 1e6, { inCap: false, noteKey: 'led.pitSpeeding' }); // euros a millones de dólares
   }
 }
 /** Después de la fecha: quien llegó a 12 queda suspendido para la siguiente y se le descuentan 12 puntos. */

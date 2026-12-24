@@ -233,7 +233,13 @@ export function finishWeekend(s: GameState): void {
   const w = s.weekend; if (!w) return; const rd = s.season.rounds.find(x => x.round === w.round)!;
   passTo(s, rd.dates[1]); finalizeResult(s); rd.status = 'done'; s.season.current = s.season.rounds.indexOf(rd) + 1; if (rd.results.RACE) checkTitles(s, rd);
   s.weekend = null;
-  for (const t of allTeams(s)) for (const c of t.cars) { if (c.driverId) unflag(s, `core:gridDrop:${c.driverId}`); if (rd.results.RACE) { for (const x of rd.results.RACE.classification) if (x.status === 'dnf' && x.penaltyS > 0 && x.driverId === c.driverId) flag(s, `core:gridDrop:${c.driverId}`, x.penaltyS >= 10 ? 5 : 3); } c.gridPenalty = 0; c.pitLaneStart = false; c.tyreSets = []; }
+  const race = rd.results.RACE;
+  for (const t of allTeams(s)) for (const c of t.cars) {
+    if (c.driverId) unflag(s, `core:gridDrop:${c.driverId}`); c.gridPenalty = 0; c.pitLaneStart = false; c.tyreSets = [];
+    // sanción para la fecha siguiente: la que dictaron los comisarios o el castigo de tiempo que no pudo cumplir porque abandonó
+    const x = race?.classification.find(y => y.driverId === c.driverId); if (!race || !x || !c.driverId) continue;
+    const g = race.events.filter(e => e.type === 'penalty' && e.car === x.idx && e.data?.kind === 'grid').reduce((q, e) => q + Number(e.data?.places ?? 0), 0), drop = g || (x.status === 'dnf' && x.penaltyS > 0 ? (x.penaltyS >= 10 ? 5 : 3) : 0); if (drop) flag(s, `core:gridDrop:${c.driverId}`, drop);
+  }
   runHook(s, 'onRoundDone'); applyBans(s); trimRound(rd);
   if (!upcomingRound(s)) { s.season.phase = 'postseason'; archiveSeason(s); flag(s, 'core:seasonEnd', addDays(s.date, 1)); requestStop(s, 'seasonEnd'); }
 }

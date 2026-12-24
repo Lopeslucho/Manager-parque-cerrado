@@ -81,7 +81,7 @@ export function marketSalary(s: GameState, d: Driver): number {
   const o = overall(d), age = ageOf(s, d), up = age <= 24 ? clamp((d.potential - o) * 0.12, 0, 1.2) : 0;
   const exp = d.career.starts < 22 ? 0.42 : d.career.starts < 48 ? 0.7 : 1;
   const k = (0.85 + d.marketability / 330) * (1 + 0.06 * Math.min(d.career.titles, 4)) * exp * (age >= 38 ? 0.8 : age >= 35 ? 0.92 : 1);
-  return clamp(salaryCurve(o + up) * k * priceIndex(s.year), 0.5, 90 * priceIndex(s.year));
+  return clamp(salaryCurve(o + up - clamp(numFlag(s, 'people:levelShift'), -4, 4)) * k * priceIndex(s.year), 0.5, 90 * priceIndex(s.year));
 }
 export const roundSalary = (v: number): number => (v >= 10 ? Math.round(v * 2) / 2 : v >= 2 ? Math.round(v * 10) / 10 : Math.round(v * 20) / 20);
 

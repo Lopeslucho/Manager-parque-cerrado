@@ -35,11 +35,11 @@ export function developMonth(s: GameState, d: Driver): void {
     const gain = clamp((d.potential - o) * 0.032 * learnRate(eff) * d.growthRate * environment(s, d, team) + (eff < 25 ? normal(s, 0, 0.09) : 0), -0.25, 2.2), old = clamp((eff - 21) / 6, 0, 1);
     for (const k of ATTR_KEYS) { const c = CURVE[k]; a[k] = clamp(a[k] + gain * (c[0] * (1 - old) + c[1] * old), 5, 99); }
   }
-  const over = age - (d.peakAge + 4.5);
+  const over = age - (d.peakAge + 3.8);
   if (over > 0) { const loss = (declineRate(over) / 12) * (has(d, 'workaholic') ? 0.85 : has(d, 'partyLife') ? 1.15 : 1); for (const k of ATTR_KEYS) a[k] = clamp(a[k] - loss * CURVE[k][2] * rndRange(s, 0.6, 1.4), 5, 99); d.potential = Math.min(d.potential, overall(d) + 0.5); }
   else if (eff < 24 && chance(s, 0.12)) {
-    // la carrera de un juvenil no está escrita: un buen año sube el techo, uno malo lo baja
-    const push = (d.form - 50) * 0.012 + normal(s, 0, 0.55); d.potential = clamp(d.potential + push, o, 99);
+    // la carrera de un juvenil no está escrita: un buen año sube el techo, uno malo lo baja. En promedio las promesas quedan algo cortas
+    const push = (d.form - 50) * 0.012 - 0.24 + normal(s, 0, 0.6); d.potential = clamp(d.potential + push, o, 99);
   }
   unflag(s, `people:tpc:${d.id}`);
 }
@@ -186,6 +186,7 @@ function moodBase(s: GameState, d: Driver): number {
 const moodDrift = (s: GameState, d: Driver): void => { d.morale = clamp(d.morale + (moodBase(s, d) - d.morale) * 0.07, 0, 100); };
 
 export function driversMonth(s: GameState): void {
+  const g = mateAvg(s), ref = numFlag(s, 'people:refLevel'); if (ref) flag(s, 'people:levelShift', Math.round((g - ref) * 100) / 100); // los sueldos se pagan por escasez, no por nivel absoluto
   for (const id in s.drivers) { const d = s.drivers[id]!; if (d.series !== 'RETIRED') developMonth(s, d); }
   for (const t of allTeams(s)) for (const id of t.drivers) {
     if (!id) continue; const d = s.drivers[id]!, c = d.contract; if (!c) continue;
@@ -225,7 +226,7 @@ function retirementMonth(s: GameState): void {
   const m = monthOf(s.date);
   for (const id in s.drivers) {
     const d = s.drivers[id]!; if (d.series === 'RETIRED') continue; const age = ageOf(s, d); if (age < 32) { d.retireIntent = 0; continue; }
-    const seat = hasSeat(s, id), over = Math.max(0, ageExact(s, d) - (d.peakAge + 4.5)), o = overall(d);
+    const seat = hasSeat(s, id), over = Math.max(0, ageExact(s, d) - (d.peakAge + 3.8)), o = overall(d);
     d.retireIntent = clamp(d.retireIntent + (age - 34) * 0.42 + over * 0.5 + (60 - d.morale) * 0.05 + (seat ? 0 : 3.2) - (seat && teamOutlook(s, d.contract?.team ?? '') > 80 ? 1.4 : 0) - (o > 90 ? 0.8 : 0) + normal(s, 0, 1.2), 0, 100);
     if (m < 7 || m > 11 || !seat || isRetiring(s, id)) continue;
     const locked = !!contractIn(d, s.year + 1), old = clamp((age - 42) * 0.09, 0, 0.45), p = Math.max(clamp((d.retireIntent - 58) / 120, 0, 0.4) * (locked ? 0.35 : 1) * (d.nextContract ? 0.1 : 1), old * (locked ? 0.4 : 1)); // después de los 43 casi nadie sigue

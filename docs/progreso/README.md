@@ -38,3 +38,8 @@ Frenados a medias: nucleo (temporada completa ya simula; hacía los bots trampos
 
 ## Retomado (24-12-2026, 11:41 hora argentina)
 Los 17 a la vez, por pedido del usuario. Se vuelve a frenar cerca del 90 % del límite de 5 h.
+
+## Forma de trabajo desde el 24-12 a las 11:50 (eficiencia, pedido del usuario)
+- Retomar un agente viejo relee toda su historia: 17 a la vez gastaron un tercio del límite de 5 h. **No se retoman más por id.** Cada área cierra con una nota completa y la sigue un agente nuevo que lee sólo la nota y el encargo.
+- Pocos a la vez (3 a 5), en orden de TRASPASO §4, y sin pausarlos a mitad de camino.
+- Siguen hasta terminar: nucleo, motor-fisica, motor-estrategia, ui-base. Cierran ahora: el resto.

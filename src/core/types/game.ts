@@ -248,7 +248,8 @@ export interface HouseRules { signedOn: ISODate; pitPriority: 'ahead' | 'first' 
 
 /** Explicación de un resultado o de un cambio: se muestra al jugador */
 export interface Explanation { key: string; weight: number; vars?: Record<string, string | number>;
-  /** efecto en segundos de carrera o en puestos */ seconds?: number; places?: number; /** pantalla donde se arregla */ link?: { screen: string; id?: string } }
+  /** efecto en segundos de carrera o en puestos */ seconds?: number; places?: number; /** pantalla donde se arregla */ link?: { screen: string; id?: string };
+  /** contra qué se cuentan los puestos. `expected`: el puesto que daban auto, motor y piloto ese día (viene en `vars.esperado` y `vars.final`); la suma de las causas da esperado − final */ vs?: 'expected' }
 
 export interface ScheduledEvent { date: ISODate; type: string; data?: Record<string, unknown>; id: Id }
 

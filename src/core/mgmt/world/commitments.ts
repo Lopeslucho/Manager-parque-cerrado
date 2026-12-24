@@ -6,6 +6,8 @@ import type { ActionResult, Commitment, GameState, Id, ISODate } from '../../typ
 import { clamp } from '../../util/math';
 import { addDays, diffDays, fechaLarga } from '../../util/dates';
 import { rnd } from '../../util/rng';
+import * as business from '../business/commitments';
+import * as people from '../people/commitments';
 import { addInbox, addMoment, boardEvent, fail, lastDoneRound, newId, ok, player } from '../common';
 import { doneRounds, managerSkill, roundsLeft, teamPos } from './ctx';
 import { applyEffects } from './effects';
@@ -54,7 +56,7 @@ function settle(s: GameState, c: Commitment, kept: boolean): void {
 }
 export function dailyCommitments(s: GameState): void {
   for (const c of s.commitments) {
-    if (c.status !== 'open') continue;
+    if (c.status !== 'open' || !c.metric.startsWith('world.')) continue; // 'people:' y 'biz:' los miden y cierran sus dueños
     const left = diffDays(s.date, c.due), m = measure(s, c); if (m) c.progress = m.progress;
     if (m && (m.settled || left < 0)) { settle(s, c, m.ok); continue; }
     if (left <= 21 && left > 0 && !c.warned && diffDays(c.madeOn, s.date) > 10 && (!m || !m.ok)) {
@@ -70,6 +72,7 @@ export function outsideCause(s: GameState): string | null {
 }
 export function renegotiate(s: GameState, id: Id): ActionResult {
   const c = s.commitments.find(x => x.id === id); if (!c) return fail('Ese compromiso no existe.'); if (c.status !== 'open') return fail('Ese compromiso ya está cerrado.');
+  if (c.metric.startsWith('people:')) return people.renegotiateCommitment(s, id); if (c.metric.startsWith('biz:')) return business.renegotiateCommitment(s, id);
   if (c.metric === 'world.vote') return fail('Una palabra de voto se cumple o se rompe.'); if (s.flags[`world:reneg.${id}`]) return fail('Ya lo renegociaste una vez.');
   s.flags[`world:reneg.${id}`] = true; const cause = outsideCause(s), late = diffDays(s.date, c.due) < 21; practice(s, 'negotiation', 0.6);
   const p = clamp(0.25 + managerSkill(s, 'negotiation') / 220 + (cause ? 0.35 : 0) - (late ? 0.12 : 0), 0.1, 0.95);

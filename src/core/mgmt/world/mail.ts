@@ -10,6 +10,7 @@ import { runHook } from './hooks';
 import { appeal, defend, directiveChoice, isPart } from './legal';
 import { concordeChoice, favorChoice, vote } from './politics';
 import { biz, ppl, reasonOf, succeeded } from './neighbors';
+import { voiceChoice } from './voices';
 import { actorVars } from './vars';
 
 const A_KEYS = ['driver', 'driver2', 'staff', 'team', 'sponsor', 'pu'] as const;
@@ -57,6 +58,7 @@ function internal(s: GameState, action: string): ActionResult {
   else if (what === 'concorde') msg = concordeChoice(s, a);
   else if (what === 'defend') msg = defend(s, a, b);
   else if (what === 'appeal') msg = appeal(s, a);
+  else if (what === 'voice') msg = voiceChoice(s, a, b);
   else if (what === 'directive' && isPart(a)) msg = directiveChoice(s, a, b);
   return ok(undefined, msg);
 }

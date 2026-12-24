@@ -3,7 +3,7 @@
  * y el juego los completos (ver wire.ts).
  */
 import type { Actors, EventDef, PressQuestionDef, StorylineDef, Vars } from '../../../content/types';
-import type { AgendaActivity, EffectSpec, GameState } from '../../types';
+import type { AgendaActivity, EffectSpec, FactoryVoice, GameState } from '../../types';
 
 export type PressContext = PressQuestionDef['context'][number];
 export interface PressPick {
@@ -23,9 +23,13 @@ export interface ContentBank {
   actorVars: ((s: GameState, a: Actors) => Vars) | null;
   agenda: Partial<Record<AgendaActivity, AgendaText>>;
   achievements: Record<string, { title: string; desc: string }>;
+  /** M1: correos de las voces fijas. Plantillas con {hecho}: lo que recuerdan, en minúscula y sin punto */
+  voices: Partial<Record<FactoryVoice['role'], { good: string[]; bad: string[] }>>;
+  /** M12: texto de cada escena del documental, por clave de momento */
+  moments: Record<string, string[]>;
 }
 const bank: ContentBank = {
-  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {},
+  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {}, voices: {}, moments: {},
 };
 export const content = (): ContentBank => bank;
 export function setContent(p: Partial<ContentBank>): void { Object.assign(bank, p); }

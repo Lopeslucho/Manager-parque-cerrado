@@ -55,7 +55,9 @@ export const SCREENS: ScreenDef[] = [
 export const screenDef = (id: string): ScreenDef | undefined => SCREENS.find((s) => s.id === id);
 export const areaScreens = (a: AreaId): ScreenDef[] => SCREENS.filter((s) => s.area === a);
 
-const files = import.meta.glob<{ default: ComponentType<ScreenProps> }>('./*/index.tsx');
+if (import.meta.env.DEV) SCREENS.push({ id: 'muestrario', title: 'Muestrario', icon: 'info' });
+const files = import.meta.glob<{ default: ComponentType<ScreenProps> }>(['./*/index.tsx', '!./muestrario/index.tsx']);
+if (import.meta.env.DEV) files['./muestrario/index.tsx'] = () => import('./muestrario/index');
 const made = new Map<string, LazyExoticComponent<ComponentType<ScreenProps>>>();
 export const screenComponent = (id: string): LazyExoticComponent<ComponentType<ScreenProps>> | null => {
   const f = files[`./${id}/index.tsx`];

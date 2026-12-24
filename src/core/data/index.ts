@@ -13,7 +13,7 @@ import regsJson from './json/regs.json'
 import sponsorsJson from './json/sponsors.json'
 import juniorsJson from '../../../tests/fixtures/data/juniors.json'; // FIXTURE
 import juniorSeriesJson from '../../../tests/fixtures/data/juniorSeries.json'; // FIXTURE
-import namesJson from '../../../tests/fixtures/data/names.json'; // FIXTURE
+import namesJson from './json/names.json';
 import cal2026Json from './json/calendar2026.json'
 import cal2027Json from './json/calendar2027.json'
 import circuitsJson from './json/circuits.json'

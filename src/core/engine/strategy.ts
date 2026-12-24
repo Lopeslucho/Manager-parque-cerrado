@@ -275,9 +275,9 @@ export class Brain implements StrategyBrain {
     const m = this.mate(c); if (!m || m.pos !== c.pos - 1) return; const ts = this.st.team[c.team]!, g = this.wall.gap(m, c); // c viene detrás de m
     if (ts.order === 'swap' || c.lap < ts.until || c.lap < this.wall.m.N * 0.2 || this.ctx.control.flag !== 'green') return;
     const d = this.wall.form[m.idx]! + this.wall.m.pace(m.entry, this.wall.tyre(m, m.team), this.wall.cond()) - this.wall.form[c.idx]! - this.wall.m.pace(c.entry, this.wall.tyre(c, c.team), this.wall.cond()), k = this.ctx.cfg.circuit.refPole / 85;
-    const badStop = ts.owed && g < 3 && ruleOf(this.ctx, c).swapBackAfterBadStop; if (!badStop && (g > 1.4 || d < 0.35 * k)) return;
+    const badStop = ts.owed && g < 3 && ruleOf(this.ctx, c).swapBackAfterBadStop; if (!badStop && (g > 1.4 || d < (c.entry.isPlayer ? 0.35 : 0.5) * k)) return;
     if (c.entry.isPlayer) { if (!c.auto) this.dec.swap(m, c, d, badStop); return; }
-    if (badStop || this.r().chance(0.14 + 0.2 * this.q(c))) this.orderSwap(m, c, badStop);
+    if (badStop || this.r().chance(0.02 + 0.045 * this.q(c))) this.orderSwap(m, c, badStop);
   }
   private oppose(c: CarState): boolean {
     const i = this.st.opp[c.idx]!; if (i < 0) return false; const o = this.ctx.cars[i]!, w = this.wall; if (o.retired || o.finished || this.ctx.totalLaps - c.lap < 2) { this.st.opp[c.idx] = -1; return false; }

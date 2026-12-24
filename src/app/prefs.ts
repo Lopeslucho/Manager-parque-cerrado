@@ -2,17 +2,22 @@
 import { create } from 'zustand';
 
 export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'ultra';
+export type Medal = 'gold' | 'silver' | 'bronze';
 export interface Prefs {
   quality: Quality; fpsCap: 0 | 30 | 60; showFps: boolean; cameraShake: number; motionBlur: boolean;
   mute: boolean; master: number; music: number; sfx: number; engines: number; radio: number; voice: number; ambience: number;
   text: 'normal' | 'grande' | 'enorme'; contrast: 'normal' | 'alto'; motion: 'auto' | 'menos'; tapSeal: boolean; colorSafe: boolean; subtitles: boolean;
   hotkeys: boolean; advanceSpeed: 1 | 2 | 3; cloud: boolean; lastSave?: string; seenTips: string[];
+  /** medallas ganadas en los desafíos: quedan aunque se borre la partida */
+  medals: Record<string, Medal>;
+  /** cómo te llamaste la última vez, para no volver a escribirlo */
+  me?: { name: string; nat: string; avatar: string; background: 'engineer' | 'exDriver' | 'business' | 'strategist' | 'journalist' };
 }
 export const DEFAULT_PREFS: Prefs = {
   quality: 'auto', fpsCap: 0, showFps: false, cameraShake: 0.6, motionBlur: false,
   mute: false, master: 0.8, music: 0.5, sfx: 0.8, engines: 0.8, radio: 0.9, voice: 0.9, ambience: 0.6,
   text: 'normal', contrast: 'normal', motion: 'auto', tapSeal: false, colorSafe: false, subtitles: true,
-  hotkeys: true, advanceSpeed: 1, cloud: true, seenTips: [],
+  hotkeys: true, advanceSpeed: 1, cloud: true, seenTips: [], medals: {},
 };
 const KEY = 'pc:prefs';
 const read = (): Prefs => {
@@ -33,6 +38,6 @@ export const usePrefs = create<Prefs & { set: (p: Partial<Prefs>) => void; reset
     try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento: valen por esta sesión */ }
     applyToDom(p);
   };
-  return { ...read(), set: (p) => { set(p); save(); }, reset: () => { set({ ...DEFAULT_PREFS }); save(); } };
+  return { ...read(), set: (p) => { set(p); save(); }, reset: () => { const { medals, me } = get(); set({ ...DEFAULT_PREFS, medals, me }); save(); } };
 });
 export const initPrefs = (): void => { applyToDom(usePrefs.getState()); reducedMq?.addEventListener('change', () => applyToDom(usePrefs.getState())); };

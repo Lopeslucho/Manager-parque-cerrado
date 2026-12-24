@@ -61,7 +61,7 @@ export function canSpend(s: GameState, team: TeamId, amountM: number, inCap: boo
 /** Techo anual de sueldos que el equipo puede sostener, comprometidos incluidos. */
 export function salaryBudget(s: GameState, team: TeamId): { driversM: number; staffM: number } {
   const t = T(s, team), o = biz(s).owners[team], inc = Math.max(60, (nextPrizeM(s, team) + (biz(s).prizes[team]?.totalM ?? 0)) / 2 + sponsorsM(s, team) + payDriversM(s, team)) + (o?.commitM ?? 30) * 0.5, amb = 0.8 + (o?.ambition ?? 60) / 300;
-  const top = t.reputation / 100; return { driversM: round(Math.max(3 * infl(s.year), inc * (0.05 + 0.1 * top ** 2) * amb), 1), staffM: round(Math.max(4 * infl(s.year), inc * (0.035 + 0.03 * top) * amb), 1) };
+  const top = t.reputation / 100; return { driversM: round(Math.max(3 * infl(s.year), inc * (0.05 + 0.1 * top ** 2) * amb), 1), staffM: round(Math.max(4 * infl(s.year), inc * (0.045 + 0.035 * top) * amb), 1) };
 }
 
 // ───────────── Ajustes durante el año ─────────────

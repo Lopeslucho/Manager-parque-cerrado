@@ -3,10 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameState, NewGameOptions } from '@core/types';
 import { TEAM_BY_ID } from '@core/data';
 import { defaultDelegation, defaultSettings } from '@core/mgmt/defaults';
+import { scenarioById } from '@core/mgmt/scenarios';
 import { fechaLarga } from '@core/util/dates';
 import { dinero } from '@core/util/format';
 import { api, hasApi, loadApi } from '@app/api';
 import { music } from '@app/audio';
+import { usePrefs } from '@app/prefs';
 import { goBack } from '@app/router';
 import { openGame, useApp } from '@app/store';
 import { applyTheme, ask, Button, cx, DocPaper, Facts, Field, Flag, IconButton, Money, Notice, PersonAvatar, Prose, Seal, Select, sfx, Switch, TextInput, countryName } from '@ui/kit';
@@ -21,8 +23,10 @@ type Origin = (typeof ORIGINS)[number]['id'];
 type Level = (typeof LEVELS)[number]['id'];
 
 export default function Nueva({ param }: { param?: string }) {
-  const [step, setStep] = useState(0), [team, setTeam] = useState<string>(param && TEAM_BY_ID[param] ? param : 'alpine'), [own, setOwn] = useState<Own>(START_OWN), mine = team === 'propio';
-  const [name, setName] = useState(''), [nat, setNat] = useState('AR'), [origin, setOrigin] = useState<Origin>('engineer'), [face, setFace] = useState('jefe-1'), [level, setLevel] = useState<Level>('exigente'), [help, setHelp] = useState(true);
+  /** `param`: un equipo, o el desafío que se juega con equipo propio */
+  const duel = param ? scenarioById(param) : undefined, me = usePrefs.getState().me;
+  const [step, setStep] = useState(0), [team, setTeam] = useState<string>(duel ? 'propio' : param && TEAM_BY_ID[param] ? param : 'alpine'), [own, setOwn] = useState<Own>(START_OWN), mine = team === 'propio';
+  const [name, setName] = useState(me?.name ?? ''), [nat, setNat] = useState(me?.nat ?? 'AR'), [origin, setOrigin] = useState<Origin>(me?.background ?? 'engineer'), [face, setFace] = useState(me?.avatar ?? 'jefe-1'), [level, setLevel] = useState<Level>('exigente'), [help, setHelp] = useState(true);
   const [draft, setDraft] = useState<GameState | null>(null), [error, setError] = useState(''), seed = useMemo(() => Math.floor(Math.random() * 2 ** 31), []);
   const raw = TEAM_BY_ID[team], colors = mine ? own.colors : raw!.colors;
   useEffect(() => { music('title'); void loadApi(); return () => { if (!useApp.getState().game) applyTheme(null); }; }, []);
@@ -30,7 +34,7 @@ export default function Nueva({ param }: { param?: string }) {
   useEffect(() => { document.querySelector('.nue-cuerpo')?.scrollTo(0, 0); }, [step]);
 
   const options = (): NewGameOptions => ({
-    mode: mine ? 'newTeam' : 'career', seed, saveName: `${name.trim()} en ${mine ? own.name.trim() : raw!.name}`, createdOn: new Date().toISOString().slice(0, 10), manager: { name: name.trim(), nat, avatar: face, background: origin }, ...(mine ? {} : { team }),
+    mode: mine ? (duel ? 'scenario' : 'newTeam') : 'career', ...(mine && duel ? { scenarioId: duel.id } : {}), seed, saveName: `${name.trim()} en ${mine ? own.name.trim() : raw!.name}`, createdOn: new Date().toISOString().slice(0, 10), manager: { name: name.trim(), nat, avatar: face, background: origin }, ...(mine ? {} : { team }),
     settings: { ...defaultSettings(), difficulty: level, rookieHelp: help, delegate: defaultDelegation(help) },
     ...(mine ? { newTeam: { name: own.name.trim(), fullName: own.fullName.trim() || `${own.name.trim()} Formula One Team`, shortCode: own.code.toUpperCase(), nat: own.base.nat, base: { city: own.base.city, country: own.base.country, lat: own.base.lat, lon: own.base.lon }, colors: own.colors, livery: own.livery, pu: own.pu, budget: own.budget, drivers: null, specialty: own.specialty } } : {}),
   });
@@ -46,6 +50,7 @@ export default function Nueva({ param }: { param?: string }) {
   const back = (): void => { sfx('back'); if (step === 0) goBack('titulo'); else setStep(step - 1); };
   const sign = async (): Promise<boolean> => {
     if (!draft) return false;
+    usePrefs.getState().set({ me: { name: name.trim(), nat, avatar: face, background: origin } });
     setTimeout(async () => {
       const r = await ask({ title: 'Antes de la fábrica, ¿querés probar el muro?', body: 'Son las últimas doce vueltas de una carrera, con tus dos autos y un Safety Car por salir. Dura unos cinco minutos y no cuenta para la temporada.', options: [{ id: 'no', label: 'Ir a la fábrica' }, { id: 'si', label: 'Al muro', kind: 'primary' }] });
       openGame(draft, r === 'si' ? { go: 'carrera', param: 'simulacro' } : {});

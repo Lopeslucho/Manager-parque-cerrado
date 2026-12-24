@@ -19,7 +19,7 @@ export interface RaceUi {
   decision: Decision | null; /** el juego frenó solo por esto */ pausedBy: 'decision' | 'redFlag' | 'retire' | 'penalty' | 'hidden' | null;
   jumping: { progress: number; label: string } | null; finished: boolean; events: SimEvent[];
 }
-export type WhyKey = 'base' | 'start' | 'firstLaps' | 'lastLap' | 'pit' | 'battle' | 'neutral' | 'rain' | 'restart' | 'decision' | 'action' | 'manual';
+export type WhyKey = 'base' | 'start' | 'firstLaps' | 'lastLap' | 'pit' | 'battle' | 'neutral' | 'rain' | 'restart' | 'decision' | 'order' | 'action' | 'manual';
 export interface LoopOptions {
   /** idx de los autos del jugador */ mine: number[];
   base?: Speed; auto?: boolean;
@@ -52,7 +52,8 @@ export class RaceLoop {
   prev: SessionFrame; next: SessionFrame;
   private raf = 0; private last = 0; private uiAt = 0; private viewT: number; private alive = true; private eff = 0; private skip = 0;
   private hot = { until: 0, why: 'action' as WhyKey, car: undefined as number | undefined, view: 'tv' as ViewHint };
-  private fight = { key: '', spent: 0, coolUntil: 0 }; private real = 0; private resumeAfterHide = false; private mine: Set<number>;
+  private fight = { key: '', spent: 0, coolUntil: 0 }; private real = 0; private resumeAfterHide = false; private mine: Set<number>; private held = false;
+  /** autos que el jugador le dejó al ingeniero */ readonly delegated = new Set<number>();
   constructor(readonly sim: SessionSim, private o: LoopOptions) {
     this.mine = new Set(o.mine);
     const f = sim.frame();
@@ -70,10 +71,19 @@ export class RaceLoop {
   /** Cambia la base sin soltar la dirección automática. */
   setBase(v: Exclude<Speed, 0>): void { this.ui.setState({ base: v }); }
   setAuto(on: boolean): void { this.ui.setState({ auto: on, why: on ? 'base' : 'manual' }); }
-  command(c: SessionCommand): CommandResult { const r = this.sim.command(c); this.pull(); return r; }
+  /** Mientras el jugador arma una orden el tiempo corre a 1×, sin tocar su velocidad. */
+  hold(on: boolean): void { this.held = on; if (on && this.eff > 1) this.eff = 1; }
+  command(c: SessionCommand): CommandResult {
+    const r = this.sim.command(c);
+    if (r.ok && c.type === 'autoStrategy') { if (c.on) this.delegated.add(c.car); else this.delegated.delete(c.car); }
+    // una orden directa contesta la pregunta que hubiera abierta sobre ese auto
+    const d = this.ui.getState().decision; if (r.ok && d && 'car' in c && c.car === d.event.car && (c.type === 'pit' || c.type === 'autoStrategy' || c.type === 'retire')) this.closeDecision();
+    this.pull(); return r;
+  }
+  private closeDecision(): void { const held = this.ui.getState().pausedBy === 'decision'; this.ui.setState({ decision: null, ...(held ? { pausedBy: null } : {}) }); if (held) this.play(); }
   decide(id: string, option: string): CommandResult {
     const r = this.sim.decide(id, option);
-    if (r.ok && this.ui.getState().decision?.id === id) { const held = this.ui.getState().pausedBy === 'decision'; this.ui.setState({ decision: null, pausedBy: null }); if (held) this.play(); }
+    if ((r.ok || r.reason === 'expired') && this.ui.getState().decision?.id === id) this.closeDecision();
     this.pull();
     return r;
   }
@@ -94,7 +104,7 @@ export class RaceLoop {
       this.ui.setState({ jumping: { progress: p, label } });
       await new Promise((r) => setTimeout(r));
     }
-    if (o.autopilot && this.alive && !this.sim.finished) for (const car of this.mine) this.sim.command({ type: 'autoStrategy', car, on: false });
+    if (o.autopilot && this.alive && !this.sim.finished) for (const car of this.mine) if (!this.delegated.has(car)) this.sim.command({ type: 'autoStrategy', car, on: false });
     if (!this.alive) return false;
     this.viewT = this.sim.time; this.ui.setState({ jumping: null }); this.pull(true);
     if (this.sim.finished) this.finish(); else if (was && !this.ui.getState().pausedBy) this.play();
@@ -125,6 +135,7 @@ export class RaceLoop {
         else { this.ui.setState({ decision: { ...e.decision, event: e } }); if (this.o.pauseOnDecision) this.halt('decision'); }
       }
       if (autopilot) continue;
+      const open = this.ui.getState().decision; if (open && e.type === 'message' && (e.data?.decision === open.id && e.data?.option !== undefined || e.data?.textKey === 'dec.gone')) this.closeDecision();
       const mine = this.own(e);
       if (e.type === 'redFlag') this.halt('redFlag'); else if (mine && e.type === 'retire' && e.car !== undefined && this.mine.has(e.car)) this.halt('retire'); else if (mine && e.type === 'penalty' && e.car !== undefined && this.mine.has(e.car)) this.halt('penalty');
       const why: WhyKey = /^(scStart|vscStart|yellow)$/.test(e.type) ? 'neutral' : /^(rainStart|rainHeavy|crossover)$/.test(e.type) ? 'rain' : /^(restart|scIn|green)$/.test(e.type) ? 'restart' : 'action';
@@ -138,7 +149,8 @@ export class RaceLoop {
   private direct(dt: number): { v: number; why: WhyKey; view: ViewHint; car?: number } {
     const u = this.ui.getState(), f = this.next, base = u.base || 1, cars = [...this.mine].map((i) => f.cars[i]).filter((c) => !!c), race = f.kind === 'RACE' || f.kind === 'SPRINT', lead = [...cars].sort((a, b) => a.pos - b.pos)[0];
     const at = (v: number, why: WhyKey, view: ViewHint, car?: number): { v: number; why: WhyKey; view: ViewHint; car?: number } => ({ v: Math.min(v, base), why, view, car });
-    if (u.decision) { if (this.sim.time > u.decision.expiresAt) this.ui.setState({ decision: null, pausedBy: null }); else return at(1, 'decision', 'map', u.decision.event.car); }
+    if (u.decision) { if (this.sim.time > u.decision.expiresAt + 1) this.closeDecision(); else return at(1, 'decision', 'map', u.decision.event.car); }
+    if (this.held) return at(1, 'order', u.view, u.focus);
     if (race && f.phase !== 'running' && f.phase !== 'finished' && f.phase !== 'suspended') return at(f.phase === 'formation' ? 4 : 1, 'start', 'tv', lead?.idx);
     const pit = cars.find((c) => c.status === 'pitEntry' || c.status === 'pitBox' || c.status === 'pitExit');
     if (race && pit) return at(1, 'pit', 'pit', pit.idx);
@@ -161,7 +173,7 @@ export class RaceLoop {
     if (u.jumping) return;
     if (u.playing) {
       this.real += dt;
-      const d = u.auto ? this.direct(dt) : { v: u.base as number, why: 'manual' as WhyKey, view: u.view, car: u.focus };
+      const d = u.auto ? this.direct(dt) : { v: this.held || u.decision ? Math.min(1, u.base) : u.base as number, why: 'manual' as WhyKey, view: u.view, car: u.focus };
       // frena enseguida, vuelve a la base en un segundo
       if (d.v < this.eff || this.eff < 1) this.eff = d.v; else if (d.v > this.eff) this.eff = Math.min(d.v, this.eff * 2 ** ((dt / 1000) * Math.max(1, Math.log2(u.base || 1))));
       if (d.why !== u.why || d.view !== u.view || d.car !== u.focus) this.ui.setState({ why: d.why, view: d.view, focus: d.car, whyCar: d.car });

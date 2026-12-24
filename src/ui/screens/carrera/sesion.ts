@@ -1,11 +1,11 @@
 /** La sesión en vivo: motor + bucle + memoria + repetición. Los paneles la leen con useVivo() y se redibujan con usePulso(). */
 import { createContext, useContext, useEffect, useState } from 'react';
 import { create } from 'zustand';
-import type { CarFrame, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SimEvent, StrategyPlan, Team, TrackGeom, TyreSet } from '@core/types';
+import type { CarFrame, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SimEvent, StrategyPlan, Team, TrackGeom, TyreSet, TyreSetState } from '@core/types';
 import { RaceLoop, type RaceUi } from '@app/raceLoop';
 import { run } from '@app/store';
 import { toast } from '@ui/kit';
-import { motivo } from './textos';
+import { linea, motivo, type Linea } from './textos';
 import { leerFoto, Registro, type GuardadoRegistro, type Momento } from './registro';
 
 export type Pintor = (prev: SessionFrame, next: SessionFrame, alpha: number, dt: number, speed: number) => void;
@@ -35,7 +35,9 @@ class SimGrabado implements SessionSim {
   save(): unknown { return this.real.save(); }
 }
 
-export interface OpcionesVivo { clave: SessionKey | 'simulacro'; pausaDecisiones: boolean; saved?: Guardado; alTerminar?: () => void }
+/** quién habla por el muro: nombre y apellido */
+export interface GenteMuro { estratega: string; ingenieros: [string, string] }
+export interface OpcionesVivo { clave: SessionKey | 'simulacro'; gp: string; gente: GenteMuro; /** 0-1: cuánto se aprendió de las gomas en las prácticas */ sabeGomas: [number, number]; pausaDecisiones: boolean; saved?: Guardado; alTerminar?: () => void }
 export class Vivo {
   readonly sim: SessionSim; readonly loop: RaceLoop; readonly reg: Registro; readonly mios: number[]; readonly esMio: Set<number>;
   readonly geom: TrackGeom; readonly entries: SessionEntry[]; readonly clave: SessionKey | 'simulacro'; readonly esCarrera: boolean; readonly esClasi: boolean; readonly esPractica: boolean;
@@ -46,11 +48,12 @@ export class Vivo {
   readonly restaurada: boolean;
   /** lo que el muro cree de cada auto propio; se rehace de a uno porque la primera consulta de cada vuelta tarda ~85 ms */
   readonly muro = new Map<number, ReturnType<SessionSim['insight']>>();
-  /** plan vigente (el motor no lo expone: se sigue con los sucesos planChange) */ readonly planes = new Map<number, StrategyPlan>();
-  readonly enAutomatico = new Set<number>(); private turno = 0; private reloj = 0;
+  /** radio completa, de la más vieja a la más nueva */ readonly lineas: Linea[] = [];
+  readonly gp: string; readonly gente: GenteMuro; readonly sabeGomas: [number, number];
+  private turno = 0; private reloj = 0;
   private fa: SessionFrame | null = null; private fb: SessionFrame | null = null;
   constructor(readonly cfg: SessionConfig, motorListo: { createSession: CreateSession; restoreSession: RestoreSession }, readonly equipos: Record<string, Team>, o: OpcionesVivo) {
-    this.geom = cfg.geom; this.entries = cfg.entries; this.clave = o.clave;
+    this.geom = cfg.geom; this.entries = cfg.entries; this.clave = o.clave; this.gp = o.gp; this.gente = o.gente; this.sabeGomas = o.sabeGomas;
     this.esCarrera = cfg.kind === 'RACE' || cfg.kind === 'SPRINT'; this.esClasi = cfg.kind === 'Q' || cfg.kind === 'SQ'; this.esPractica = !this.esCarrera && !this.esClasi;
     this.mios = cfg.entries.filter((e) => e.isPlayer).map((e) => e.idx); this.esMio = new Set(this.mios);
     let real: SessionSim | null = null;
@@ -60,22 +63,32 @@ export class Vivo {
     this.foco.setState({ car: this.mios[0] ?? 0 });
     this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onEvents: this.alSuceder, onFinish: o.alTerminar, onDraw: this.dibujar });
     if (!this.esCarrera) return;
-    for (const i of this.mios) { const p = cfg.entries[i]!.plan ?? this.sim.strategies(i)[0]; if (p) this.planes.set(i, p); this.calcular(i); }
+    for (const i of this.mios) this.calcular(i);
     this.reloj = window.setInterval(() => { if (!this.sim.finished && this.mios.length && !this.loop.ui.getState().jumping) this.calcular(this.mios[this.turno++ % this.mios.length]!); }, 900);
   }
   private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') this.muro.set(i, { ...this.sim.insight(i) }); } catch (e) { console.error('muro:', e); } }
   private alSuceder = (ev: SimEvent[]): void => {
-    for (const e of ev) if (e.type === 'planChange' && e.car !== undefined && this.esMio.has(e.car)) {
-      const end = Number(e.data?.endLap ?? 0), l = String(e.data?.label ?? ''), st = this.sim.frame().cars[e.car]!.stops, p = this.sim.strategies(e.car).find((x) => x.label === l && x.stints[st]?.endLap === end), old = this.planes.get(e.car);
-      if (p) this.planes.set(e.car, p); else if (old && end) this.planes.set(e.car, { ...old, label: l || old.label, stints: old.stints.map((x, k) => (k === st ? { ...x, endLap: end } : x)) });
-    }
+    for (const e of ev) { const l = linea(this, e); if (l) this.lineas.push(l); }
+    if (this.lineas.length > 900) this.lineas.splice(0, 200);
   };
+  plan(i: number): StrategyPlan | undefined { return this.auto(i).plan ?? this.entries[i]!.plan; }
+  enAutomatico(i: number): boolean { return this.loop.delegated.has(i); }
   /** próxima parada según el plan, o null si no quedan */
-  proxima(i: number): { lap: number; kind: TyreSet } | null { const p = this.planes.get(i), st = this.cuadro.cars[i]!.stops, a = p?.stints[st], b = p?.stints[st + 1]; return a && b ? { lap: a.endLap, kind: b.kind } : null; }
+  proxima(i: number): { lap: number; kind: TyreSet; set: string } | null { const p = this.plan(i), st = this.auto(i).stops, a = p?.stints[st], b = p?.stints[st + 1]; return a && b ? { lap: a.endLap, kind: b.kind, set: b.set } : null; }
+  /** vueltas entre las que el muro cree que se cae la goma: más ancho cuanto menos se rodó en las prácticas */
+  caida(i: number): [number, number] | null {
+    const m = this.muro.get(i), c = this.auto(i); if (!m || !m.tyreCliffLap || !this.esCarrera) return null;
+    const falta = Math.max(0, m.tyreCliffLap - c.lap), e = Math.max(1, Math.round(1 + falta * (0.16 - 0.1 * this.sabeGomas[(i % 2) as 0 | 1])));
+    return [Math.max(c.lap, m.tyreCliffLap - e), m.tyreCliffLap + e];
+  }
+  /** juegos que le quedan al auto para esta carrera, con lo que ya rodaron hoy */
+  juegos(i: number): TyreSetState[] {
+    const hoy = this.reg.juegos[i] ?? {}, puesto = this.auto(i).tyre.set;
+    return this.entries[i]!.tyreSets.filter((x) => !x.returned && x.id !== puesto).map((x) => { const h = hoy[x.id]; return h ? { ...x, ageLaps: h[0], wear: h[1], used: true } : x; });
+  }
   /** toda orden del jugador pasa por acá: si el motor dice que no, avisa por qué */
   mandar(c: SessionCommand, ok?: string): boolean {
     const r = this.loop.command(c); if (!r.ok) { toast(motivo(r.reason), { tone: 'warn' }); return false; }
-    if (c.type === 'plan') this.planes.set(c.car, c.plan); if (c.type === 'autoStrategy') { if (c.on) this.enAutomatico.add(c.car); else this.enAutomatico.delete(c.car); }
     if (ok) toast(ok, { ms: 2200, silent: true }); return true;
   }
   private dibujar: Pintor = (p, n, a, dt, v) => {
@@ -108,9 +121,9 @@ export class Vivo {
 /** Guarda la sesión a mitad de camino dentro de la partida. */
 export const guardarVivo = (v: Vivo | null): void => {
   if (!v || v.sim.finished || v.clave === 'simulacro' || v.sim.time < 1) return;
-  run((_a, s: GameState) => { if (s.weekend) s.weekend.liveSave = v.guardado(); });
+  if (v.loop.ui.getState().decision) return; // con una pregunta abierta no se guarda: vale el guardado anterior
+  run((a, s: GameState) => { a.setLiveSave(s, v.guardado()); });
 };
-export const borrarVivo = (s: GameState): void => { if (s.weekend) delete s.weekend.liveSave; };
 export const leerVivo = (s: GameState, kind: string): Guardado | undefined => { const g = s.weekend?.liveSave as Guardado | undefined; return g?.v === 1 && g.kind === kind ? g : undefined; };
 
 export const CtxVivo = createContext<Vivo | null>(null);

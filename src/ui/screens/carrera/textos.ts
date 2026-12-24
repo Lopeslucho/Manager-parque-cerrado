@@ -55,7 +55,7 @@ const MOTIVO: Record<string, string> = {
 export const motivo = (r?: string): string => (r ? MOTIVO[r] ?? (/\s/.test(r) ? r : 'El muro no pudo hacerlo.') : 'El muro no pudo hacerlo.');
 
 export const PORQUE: Record<WhyKey, (q: string) => string> = {
-  base: () => 'Todo tranquilo', start: () => 'Largada', firstLaps: () => 'Primeras vueltas', lastLap: () => 'Última vuelta', pit: (q) => `Parada de ${q}`, battle: (q) => `Pelea de ${q}`, neutral: () => 'Carrera neutralizada', rain: () => 'Cambia el clima', restart: () => 'Relargada', decision: () => 'Tenés que decidir', action: (q) => (q ? `Atención a ${q}` : 'Pasa algo'), manual: () => 'Velocidad a mano',
+  base: () => 'Todo tranquilo', start: () => 'Largada', firstLaps: () => 'Primeras vueltas', lastLap: () => 'Última vuelta', pit: (q) => `Parada de ${q}`, battle: (q) => `Pelea de ${q}`, neutral: () => 'Carrera neutralizada', rain: () => 'Cambia el clima', restart: () => 'Relargada', decision: () => 'Tenés que decidir', order: () => 'Esperando tu orden', action: (q) => (q ? `Atención a ${q}` : 'Pasa algo'), manual: () => 'Velocidad a mano',
 };
 
 // ───────────── Actos: la pregunta de cada momento ─────────────

@@ -8,7 +8,7 @@ export interface Vuelta { lap: number; time: number; pos: number; kind: TyreSet;
 export interface Parada { car: number; lap: number; time: number; kind: TyreSet; from: TyreSet; pos: number; lost: number }
 /** posiciones de 14 s alrededor de un suceso, para volver a verlo */
 export interface Momento { id: number; t: number; lap: number; ev: SimEvent; cars: number[]; weight: number; t0: number; paso: number; n: number; datos: Float32Array }
-export interface GuardadoRegistro { v: 1; meta: number[][]; vueltas: Vuelta[][]; paradas: Parada[]; largada: number[] }
+export interface GuardadoRegistro { v: 1; meta: number[][]; vueltas: Vuelta[][]; paradas: Parada[]; largada: number[]; juegos?: Record<string, [number, number]>[] }
 
 const PASO = 0.2, ANTES = 8, DESPUES = 6, CAMPOS = 5; // s, d, pitS, v, yaw
 export const fueraDePista = (st: string): boolean => st === 'retired' || st === 'stopped' || st === 'garage';
@@ -17,6 +17,7 @@ export class Registro {
   readonly largo: number; readonly nm: number; readonly md: number;
   readonly esCarrera: boolean; readonly vueltas: Vuelta[][]; readonly paradas: Parada[] = []; readonly momentos: Momento[] = [];
   /** orden de largada (idx → puesto) */ largada: number[] = [];
+  /** por auto: juego → [vueltas, desgaste] de lo que se usó hoy */ juegos: Record<string, [number, number]>[] = [];
   private marcas: Float32Array[] = []; private uD: Float64Array; private uT: Float64Array; private goma: TyreSet[] = [];
   private anillo: Float32Array[] = []; private anilloT: number[] = []; private cabeza = 0; private sigT = 0;
   private pendientes: SimEvent[] = []; private boxLap: number[] = []; private bandera: SessionFrame['flag'] = 'green';
@@ -29,15 +30,15 @@ export class Registro {
     const vueltas = this.esCarrera ? (cfg.laps ?? cfg.circuit.laps) + 3 : 0;
     this.uD = new Float64Array(n).fill(NaN); this.uT = new Float64Array(n);
     this.vueltas = cfg.entries.map(() => []);
-    for (let i = 0; i < n; i++) { this.marcas.push(new Float32Array(this.nm * vueltas).fill(NaN)); this.boxLap.push(-1); }
+    for (let i = 0; i < n; i++) { this.marcas.push(new Float32Array(this.nm * vueltas).fill(NaN)); this.boxLap.push(-1); this.juegos.push({}); }
     if (saved) {
-      saved.vueltas.forEach((v, i) => { this.vueltas[i] = v; }); this.paradas.push(...saved.paradas); this.largada = saved.largada;
+      saved.vueltas.forEach((v, i) => { this.vueltas[i] = v; }); this.paradas.push(...saved.paradas); this.largada = saved.largada; if (saved.juegos) this.juegos = saved.juegos;
       saved.meta.forEach((m, i) => m.forEach((t, l) => { if (t >= 0 && this.marcas[i]) this.marcas[i]![l * this.nm] = t; }));
     }
   }
   guardar(): GuardadoRegistro {
     const meta = this.marcas.map((m) => { const o: number[] = []; for (let k = 0; k < m.length; k += this.nm) o.push(Number.isNaN(m[k]!) ? -1 : Math.round(m[k]! * 1000) / 1000); return o; });
-    return { v: 1, meta, vueltas: this.vueltas, paradas: this.paradas, largada: this.largada };
+    return { v: 1, meta, vueltas: this.vueltas, paradas: this.paradas, largada: this.largada, juegos: this.juegos };
   }
 
   // ───────────── Entrada ─────────────
@@ -82,7 +83,7 @@ export class Registro {
       const mio = (e.car !== undefined && mios.has(e.car)) || (e.other !== undefined && mios.has(e.other));
       if (this.vale(e, mio)) this.pendientes.push(e);
     }
-    for (const c of f.cars) this.goma[c.idx] = c.tyre.kind;
+    for (const c of f.cars) { this.goma[c.idx] = c.tyre.kind; if (c.tyre.set) this.juegos[c.idx]![c.tyre.set] = [c.tyre.age, c.tyre.wear]; }
   }
   private vale(e: SimEvent, mio: boolean): boolean {
     if (e.type === 'decision' || e.type === 'message' || e.type === 'finish' || e.type === 'penalty' || e.type === 'investigation' || e.type === 'scStart' || e.type === 'vscStart' || e.type === 'planChange') return false;

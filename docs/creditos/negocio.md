@@ -10,7 +10,7 @@ No se redistribuye ningún archivo ajeno: sólo cifras citadas. Las marcas y los
 ## Dinero
 - Premios: pagos de 2025 por equipo y reparto 75/20/5: the-race.com y planetf1.com, sobre informes de Liberty Media. El contrato es confidencial: el reparto es un **ajuste estimado**.
 - Patrocinio: 2.540 M en 382 contratos (2025): the-race.com. El valor de cada lugar del auto es **estimado**.
-- Ingresos y valuaciones 2025: Forbes, vía forbes.com.au. Balances británicos: racingnews365.com y gpfans.com.
+- Ingresos 2025 por equipo (con ellos se ajustó la curva de patrocinio): Forbes, noviembre de 2026, vía the-race.com («F1 team values jump 47 % in 2026»). Valuaciones 2025: Forbes, vía forbes.com.au. Balances británicos: racingnews365.com y gpfans.com.
 - Plantillas: McLaren 1.246, Aston Martin 996, Mercedes 1.289, Williams 845. Sueldos medios de £85.500 a £105.000.
 - Pago antidilución de 450 M de Cadillac: autosport.com.
 - Sueldos de jefes de equipo (estimaciones de prensa): frontofficesports.com.

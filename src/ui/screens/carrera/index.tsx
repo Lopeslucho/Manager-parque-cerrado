@@ -1,6 +1,6 @@
 /** Carrera en vivo: carga la sesión (o la retoma donde quedó), aplica el resultado y cuida la salida. El muro está en Muro.tsx. */
 import { useEffect, useRef, useState } from 'react';
-import type { GameState, SessionConfig, SessionKey, SessionSim } from '@core/types';
+import type { GameState, SessionKey } from '@core/types';
 import { api } from '@app/api';
 import { loadTrack } from '@app/assets';
 import { blockLeaving, navigate } from '@app/router';
@@ -18,18 +18,6 @@ const gente = (s: GameState): GenteMuro => {
   const t = s.teams[s.playerTeam]!, de = (rol: string): string[] => t.staff.map((id) => s.staff[id]).filter((p) => p?.role === rol).map((p) => p!.name), i = de('raceEngineer');
   return { estratega: de('headStrategy')[0] ?? 'El muro', ingenieros: [i[0] ?? 'Ingeniero de pista', i[1] ?? i[0] ?? 'Ingeniero de pista'] };
 };
-/** El núcleo pide «12 vueltas desde la 46»; el motor cuenta vueltas de carrera completa: sin esto largan pasados de vuelta. El tope de nafta se saca porque el motor lo aplica antes de descontar las 45 vueltas ya corridas. */
-const ensayo = (c: SessionConfig): SessionConfig => { const d = c.drill?.startLap ?? 1, n = c.laps ?? 12; return n >= d ? c : { ...c, laps: d - 1 + n, rules: { ...c.rules, fuelMaxKg: 400 }, drill: { ...c.drill, forceScLap: d - 1 + (c.drill?.forceScLap ?? 5) } }; };
-/** El simulacro promete un Safety Car y el motor todavía no lee `drill.forceScLap`: se busca una suerte que lo traiga entre la tercera y la octava vuelta. */
-async function conSafety(c: SessionConfig, crear: (c: SessionConfig) => SessionSim, sigue: () => boolean): Promise<SessionConfig> {
-  const d = c.drill?.startLap ?? 1;
-  for (let k = 0; k < 14 && sigue(); k++) {
-    const x = { ...c, seed: (c.seed + k * 7919) >>> 0 }, s = crear(structuredClone(x)); let sc = 0;
-    while (!s.finished && s.frame().lap < d + 8 && !sc) { s.step(20); for (const e of s.drainEvents()) if (e.type === 'scStart') sc = Math.max(1, e.lap - d); }
-    if (sc >= 2) return x; await new Promise((f) => setTimeout(f, 0));
-  }
-  return c;
-}
 /** Por qué no se puede entrar a esa sesión, o null si se puede */
 const traba = (s: GameState, k: string): string | null => {
   if (!VALIDAS.has(k)) return 'Esa sesión no existe.'; if (k === 'simulacro') return null;
@@ -47,7 +35,7 @@ export default function Carrera({ param }: { param?: string }) {
     void (async () => {
       const g = game(), sim = clave === 'simulacro', ronda = sim && !g.weekend ? api.nextRound(g) : g.season.rounds.find((r) => r.round === g.weekend?.round);
       const [geom, motor] = await Promise.all([loadTrack(ronda?.circuit ?? 'bahrain'), cargarMotor()]); if (!vive) return;
-      const cfg = sim ? await conSafety(ensayo(api.buildDrill(g, geom)), motor.createSession, () => vive) : api.buildSession(g, clave, geom), tr = g.weekend?.practiceGain.tyres ?? [0, 0];
+      const cfg = sim ? api.buildDrill(g, geom) : api.buildSession(g, clave, geom), tr = g.weekend?.practiceGain.tyres ?? [0, 0];
       if (!vive) return;
       v = new Vivo(cfg, motor, g.teams, {
         clave, programa: clave.startsWith('FP') ? leerPrograma(claveDe(clave as SessionKey, !!ronda?.sprint), cfg.circuit.refPole * 1.07) : undefined, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 1.3), Math.min(1, tr[1] / 1.3)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),

@@ -1,19 +1,15 @@
-# negocio (src/core/mgmt/business) — CERRADO con un objetivo de balance SIN cumplir
-Hecho: `BusinessApi`, enganches, IA con las mismas reglas. tsc sin errores propios; `tests/mgmt/business.test.ts` 33/33. Fuentes en docs/creditos/negocio.md. Estado en `s.biz` (state.ts, ampliación de tipos).
-Informe: `npx tsx tools/balance/business-report.ts --years 10 --seed 11 --team mclaren --detail haas` (~6 min; imprime al final). `--bot` = jefe prolijo; `--newteam solid`.
-**Medido, 10 años, semillas 11 y 21 (McLaren del jugador, todo delegado):**
-- Tope usado en 2035: grandes 87-96 %, medianos 82-93 %; en la 21, audi 56, racingbulls 60 y haas 72 %. Jefes de la IA que cambian: 1,5 por año. Echado el jugador: 1 y 1. Avisos 15 y 22, plazos 9 y 15, ventas 1 y 5.
-- Pagos atrasados: 0 y 4 (haas 2029-30, racingbulls 2032-33). Administraciones: 0. Tope: ferrari 2030 menor 1,21 % y 2031 material 2,58 %; 2 faltas de forma.
-- Último crónico (sem. 11): Haas 11.º casi siempre, 205→103 ingenieros, 38 % del tope. En la 21 lo compró un magnate y llegó a 107 M de caja.
-**Medido, 5 años con `--bot`:** Haas 7-8-11-11-11 (1 administración, 2030); en la versión anterior 7-11-11-11-11 y despido. Pampa (equipo nuevo, bot anterior) 12.º los cinco años, atrasos 2030-31. **NO se cumple «un chico bien manejado crece en 3-5 años».**
-Causas vistas: (1) personas firma el 1-1 pilotos sobre `salaryBudget`: 20 M y 26 M con techo de 17 y 14; (2) el presupuesto técnico del jugador no subía solo aunque sobrara caja; (3) queda en 55-68 % del tope contra 80-95 % de los demás.
-Agregado al final y **sin medir a 10 años**: `drained` (sale.ts: gastar <55 % del tope 2 de 3 años empuja la venta) y `spareMail` (plan.ts: abril, junio y agosto, Finanzas ofrece usar lo que sobra). `spareMail` no tiene prueba propia.
-**Perillas:**
-- config.ts: INFLATION .03, PRIZE_GROWTH .035, PRIZE_TOP_BOTTOM 14/6, SPONSOR_GROWTH .03, CAP_SHARE, supportPerEngineer .35+.27·nivel, RESERVE_SHARE .16, OVERDRAFT_SHARE .035.
-- board.ts `mood`: aviso 47−.12·paciencia, plazo 37−.14·paciencia. Meta = 75 % ritmo del auto + 25 % último puesto, ±1.
-- plan.ts: `ownerShock` (recorte del dueño), `salaryBudget`, recorte de apoyo .95 (bajo .94 se van ingenieros), `spareTechM`. index.ts `bossMoves` (renuncias). owners.ts `KINDS` (aporte, paciencia, venta).
-**Próximo paso, en orden:** arreglar (1) en personas → repetir `--bot` con 3 semillas → si sigue 11.º, subir el premio por posición media o el aporte de dueños chicos (`KINDS.family`), nunca plata sólo para el jugador → 10 años con 3 semillas.
-Pendiente: leer `politics.concorde.shares` en prizes.ts; la pasada de mejora (regla 18) quedó a medias: contrastados sólo ingresos 2025 y cambios de jefe 2026; el multiplicador de ingresos no se retocó.
-Desvío del encargo: en 2026 no hay límite de inversión aparte (el reglamento no lo tiene); la amortización va dentro del tope.
-Decisiones: despido sólo tras aviso y plazo. Precios de espacios, aportes y reparto de premios son estimados.
-Corridas: /tmp/claude-0/s/446207330628/scratchpad/negocio/ (m10_11, m10_21, bot_haas, bot_haas2, bot_new, probe.mts); se pueden perder.
+# negocio (src/core/mgmt/business) — al día 24-12-2026 (lo sigue `gestion`)
+Hecho: `BusinessApi`, enganches, IA con las mismas reglas que el jugador. `tests/mgmt/business.test.ts` 33/33. Fuentes en docs/creditos/negocio.md. Estado en `s.biz` (tipos en state.ts, ya oficial en types/game.ts).
+Informe: `npx tsx tools/balance/business-report.ts --years 5 --seed 1 --team haas --bot [prolijo|dejado|manirroto]` (jefes en manager-bot.ts); `--detail haas`, `--newteam solid`. Un año ≈ 3 s.
+**Chico bien manejado (tabla en gestion.md):** Haas ya no quiebra ni se atrasa y mejora desde 2028 (promedio 10,5 en 2028 → 8,3 en 2031); el dejado y el manirroto terminan despedidos en 2 de 3 semillas. Falta repetirlo con el pacto en premios y el `quickResult` nuevo.
+**Qué cambió el 24-12:**
+- Contratos dentro de `salaryBudget` (people/market.ts y staff.ts); `staffM = ingresos·(0,045+0,035·top)`.
+- Piezas compradas (caja, suspensión): `biz.partsPaid` las descuenta de `techSpentM`; antes se pagaban dos veces (9-16 M menos de desarrollo por año).
+- Patrocinio: `marketPotentialM = 55 + 530·(calor/100)^3,43`, ajustado a los ingresos 2025 de Forbes. Marketing y salir a buscar mejoran el precio.
+- Premios: +6 % anual hasta 2030, después 3,5 % (`grown`). El reparto por puesto lo da `politics.concorde.shares` (`concordeShare`); el bono propio va a `world:concorde.bonusTeam`.
+- Práctica 1 vendida: `biz.fp1Sold.<equipo>` = las que faltan; las cumple weekend.ts.
+**Tope, 2026-2028, 4 semillas (Haas sin bot):** grandes 86-102 %, medianos 70-90 %, Haas sin atender 53-64 %. Un exceso material (Mercedes 2027, semilla 2) y una falta de forma.
+**Perillas:** config.ts: INFLATION .03, PRIZE_GROWTH .06 / _LATE .035, SPONSOR_GROWTH .05 / _LATE .03, GROWTH_UNTIL 2030, PRIZE_TOP_BOTTOM 14/6, CAP_SHARE, supportPerEngineer .35+.27·nivel, RESERVE_SHARE .16, OVERDRAFT_SHARE .035. board.ts `mood` (aviso 47−.12·paciencia, plazo 37−.14·paciencia; `patienceOf` suma la dificultad). owners.ts REAL (aporte máximo por equipo) y `KINDS`. index.ts PARTS (compra de piezas) y `bossMoves`. plan.ts `ownerShock`, `salaryBudget`, recorte de apoyo .95 (bajo .94 se van ingenieros), `spareTechM`.
+**Falta, en orden:** (1) repetir los tres jefes con 3 semillas; (2) 10 años × 3 semillas de toda la economía; (3) Cadillac, Racing Bulls y Williams cierran con 45-60 M de tope sin usar y 80-130 M de margen, y Mercedes con más de 500 M: buscar en qué gastarían de verdad; (4) `drained` (sale.ts) y `spareMail` (plan.ts) siguen sin medir ni probar; (5) equipo nuevo con bot (la última vez, 12.º cinco años); (6) regla 18 a medias.
+Decisiones: despido sólo tras aviso y plazo; nunca plata sólo para el jugador. En 2026 no hay límite de inversión aparte: la amortización va dentro del tope. Precios de espacios, aportes y reparto de premios son estimados.
+Trampas: al contratar ingenieros sube solo el presupuesto de apoyo (`follow()` en tech/develop.ts); si no, se van. El pronóstico no ve plata inyectada a mano: no sirve para probar «con más dinero».

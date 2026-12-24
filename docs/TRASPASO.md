@@ -20,8 +20,7 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Completo, 25 pruebas pasan; 20 años sin butacas vacías. Falta: firmas del 1/1 por encima de `salaryBudget`, juveniles reales que crecen de más, repetir los 20 años tras el último cambio |
 | Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo, 33 pruebas pasan. **Balance sin cumplir:** un equipo chico bien manejado no crece (Haas quiebra en 2030); primero arreglar en `people` que el 1/1 firma pilotos por encima de `salaryBudget` |
 | Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
-| Motor de carrera: física | `src/core/engine` | Corre carrera y clasificación completas; guardar y restaurar da idéntico (Monza, 14 vueltas). Falta calibrar y no tiene tests. Sin probar: sprint, lluvia completa, simulacro, `whatIf` |
-| Motor de carrera: clima, estrategia, dirección, prácticas y clasificación | `src/core/engine` | Escrito y conectado. Paradas altas; varias funciones para el jugador nunca probadas (ver `PENDIENTES.md`) |
+| Motor de carrera completo (física, clima, estrategia, dirección, prácticas, clasificación) | `src/core/engine` | Calibrado contra 2026 y con 32 pruebas (nota única: `docs/progreso/motor.md`). Falta: victorias desde la pole, frecuencia de rojas, pases por pista |
 | Textos: historias y personajes | `src/content` | 32 historias, 54 de 130 sucesos, ocho voces. Faltan sucesos, correos, cuaderno, compromisos, documental |
 | Textos: prensa y radio | `src/content/press`, `news`, `race` | **Sin empezar:** hoy el juego no tiene conferencias |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
@@ -35,7 +34,7 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Herramientas y repos | `docs/HERRAMIENTAS.md` | Sólo gráficos, y a medias. Sonido y voces sin investigar |
 
 ## 3. Números para saber si anda bien
-Motor de carrera, última medición (sólo 12 carreras, mucho ruido) contra 2026 real: sobrepasos 69 contra 47 (Mónaco 34 contra 4), abandonos 3,1 contra 4,0, paradas 2,0 contra 1,56, victorias desde la pole 42 % contra 65 %, contactos unos 12 contra unos 3 (estimado). Cerca del real: accidentes 1,1 contra 1,2 y ritmo limpio. Se mide con `tools/balance/engine-*.ts`.
+Motor de carrera, 176 carreras en seco (22 pistas × 8 semillas) contra 2026 real: sobrepasos 40,6 contra 47,2, abandonos 3,7 contra 4,1, paradas 1,63 contra 1,54, SC 51 % contra 48 %, ritmo limpio +6,3 % contra +6,25 %. Lejos todavía: victorias desde la pole 41 % contra 65 % y bandera roja 6 % contra 17 %. Se mide con `tools/balance/engine-*.ts`.
 `quickResult` (simulación rápida) ya está calibrada: pole gana 52 %, paradas 1,54, adelantamientos 44, SC 51 %.
 La fuente de comparación es `src/core/data/json/calib2026.json`.
 

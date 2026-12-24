@@ -91,7 +91,7 @@ function practice(cfg: SessionConfig): SessionResult {
     const soft = takeSet(out.tyreSets, wetSes ? ['I'] : ['S', 'M']), med = takeSet(out.tyreSets, wetSes ? ['W', 'I'] : ['M', 'H']); use(soft, Math.round(laps * 0.35), 0.3); use(med, Math.round(laps * 0.65), 0.45);
     // cada equipo esconde nafta y modo de motor: por eso los viernes engañan
     out.bestLap = round(cfg.circuit.refPole * (1 + (c.q + 0.9 - cfg.rubber * 0.35 + Math.abs(g.normal(0, 0.45)) + (wetSes ? 9 + (90 - c.wetSkill) * 0.05 : 0)) / 100), 3); out.bestLapNo = g.int(3, Math.max(4, laps)); out.wear = wearOf(e, 'FP', clamp01(laps / 28), g);
-    out.practice = { setup: round(learn * 100), tyres: round(clamp01(laps / 30) * 60), aero: round(clamp01(laps / 30) * 50), racePaceEst: round(c.r + g.normal(0, 0.18), 2), qualiEst: round(c.q + g.normal(0, 0.15), 2) }; out.rating = 6; return out;
+    out.practice = { setup: round(learn * 100), tyres: round(clamp01(laps / 30) * 60), aero: round(clamp01(laps / 30) * 50), racePaceEst: round(c.r + g.normal(0, 0.18), 2) + 0, qualiEst: round(c.q + g.normal(0, 0.15), 2) + 0 }; out.rating = 6; return out;
   }).sort((a, b) => a.bestLap - b.bestLap);
   cls.forEach((c, i) => { c.pos = i + 1; c.gap = round(c.bestLap - cls[0]!.bestLap, 3); c.time = c.bestLap; });
   return result(cfg, cls, ev, wx, {});

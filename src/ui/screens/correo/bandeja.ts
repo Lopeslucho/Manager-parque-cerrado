@@ -59,3 +59,5 @@ export function people(s: GameState, i: InboxItem): { drivers: string[]; staff: 
   for (const id of t.staff) { const x = s.staff[id]; if (x && x.name === i.from) p.add(id); }
   return { drivers: [...d].slice(0, 3), staff: [...p].slice(0, 2) };
 }
+/** ¿Lo firma una persona con nombre y apellido, o un área? */
+export const signed = (s: GameState, i: InboxItem): boolean => i.kind !== 'sponsor' && i.kind !== 'fia' && i.kind !== 'board' && (/^\p{Lu}\p{L}+( \p{Ll}+)* \p{Lu}/u.test(i.from) || s.voices.some((v) => v.name === i.from));

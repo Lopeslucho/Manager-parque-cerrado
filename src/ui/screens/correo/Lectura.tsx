@@ -7,7 +7,7 @@ import { cuando, hace } from '@app/milestones';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { Button, ChoiceList, cx, DocPaper, EntityLink, fallbackChoice, HelmetAvatar, Icono, mailChoices, PersonAvatar, Prose, TeamMark } from '@ui/kit';
-import { icon, left, people, target, thread, waiting } from './bandeja';
+import { icon, left, people, signed, target, thread, waiting } from './bandeja';
 
 /** lo que dijo el motor al decidir: el correo no lo guarda, así que vale mientras dura la sesión */
 const after = new Map<string, string[]>();
@@ -45,7 +45,7 @@ function Decide({ s, i, next }: { s: GameState; i: InboxItem; next?: InboxItem }
   if (open) return (
     <section className={cx('cor-decidir', (i.urgent || n <= 1) && 'es-ya')}>
       <header><h2>Tu respuesta</h2><p><Icono n="reloj" size={17} />{i.urgent ? 'El calendario espera a que contestes' : n <= 0 ? 'Vence hoy' : `Vence ${cuando(s.date, i.expires ?? s.date)}`}</p></header>
-      <ChoiceList choices={mailChoices(s, i)} busy={busy} onChoose={choose} extra={def && i.expires ? <>Si no contestás{i.urgent ? ` y se pasa ${cuando(s.date, i.expires)}` : ''}, se hace esto: <b>{low(def.label)}</b>.</> : undefined} />
+      <ChoiceList choices={mailChoices(s, i)} busy={busy} onChoose={choose} extra={def && i.expires ? <>{n <= 0 ? 'Si termina el día sin respuesta' : `Si ${cuando(s.date, i.expires)} termina sin respuesta`}, se hace esto: <b>{low(def.label)}</b>.</> : undefined} />
     </section>
   );
   const c = i.choices!.find((x) => x.id === i.chosen);
@@ -60,7 +60,7 @@ function Decide({ s, i, next }: { s: GameState; i: InboxItem; next?: InboxItem }
 }
 
 export function Lectura({ s, i, next }: { s: GameState; i: InboxItem; next?: InboxItem }) {
-  const t = s.teams[s.playerTeam]!, to = target(i), paper = i.kind === 'fia' || i.kind === 'board', person = people(s, i).staff[0];
+  const t = s.teams[s.playerTeam]!, to = target(i), paper = i.kind === 'fia' || i.kind === 'board';
   const go = to && <Button iconEnd="adelante" onClick={() => navigate(to.screen, to.id)}>{to.label}</Button>;
   return (
     <article className="cor-carta" aria-label={i.subject}>
@@ -68,7 +68,7 @@ export function Lectura({ s, i, next }: { s: GameState; i: InboxItem; next?: Inb
         {paper
           ? <DocPaper kind={i.kind === 'fia' ? 'fia' : 'carta'} from={i.from} to={<>Jefatura de {t.name}</>} date={i.date} title={i.subject}><Prose text={i.body} /></DocPaper>
           : <><header className="cor-cab">
-              <span className="cor-foto">{person ? <PersonAvatar name={i.from} colors={t.colors} size={44} /> : i.kind === 'report' && !i.from.startsWith('Tu ') ? <PersonAvatar name={i.from} colors={t.colors} size={44} /> : i.from === 'Tu cuaderno' || i.from.startsWith('Tu ') ? <TeamMark team={t} size={44} /> : <Icono n={icon(i)} size={24} />}</span>
+              <span className="cor-foto">{signed(s, i) ? <PersonAvatar name={i.from} colors={t.colors} size={44} /> : i.from.startsWith('Tu ') ? <TeamMark team={t} size={44} /> : <Icono n={icon(i)} size={24} />}</span>
               <p><b>{i.from}</b><span>{i.fromRole}</span></p><time dateTime={i.date}>{fechaLarga(i.date).replace(` de ${s.year}`, '')}</time>
             </header><h1>{i.subject}</h1><Prose text={i.body} /></>}
         {i.choices?.length ? <Decide key={i.id} s={s} i={i} next={next} /> : null}

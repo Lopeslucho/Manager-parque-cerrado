@@ -57,7 +57,7 @@ export default function Correo({ param }: { param?: string }) {
             <input className="entrada" type="search" placeholder="Buscar" aria-label="Buscar en el correo" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </header>
-        <div ref={scroll} className="cor-grupos u-scroll">
+        <div ref={scroll} className="cor-grupos">
           {gs.map((g) => <section key={g.key} className={cx(g.key === 'pend' && 'es-pend')}><h2>{g.title}{g.key === 'pend' && <span className="globo">{g.items.length}</span>}</h2><ul>{g.items.map((i) => <Row key={i.id} s={s} i={i} on={i.id === cur?.id} />)}</ul></section>)}
           {!flat.length && <EmptyState title={q || origin !== '*' ? 'Nada coincide' : box === 'nuevo' ? 'Está todo leído' : box === 'decidido' ? 'Todavía no contestaste nada' : 'La bandeja está vacía'} action={q || origin !== '*' || box !== 'todo' ? <Button size="s" onClick={() => { setQ(''); setOrigin('*'); setBox('todo'); }}>Ver todo el correo</Button> : undefined}>{q || origin !== '*' || box !== 'todo' ? undefined : 'Cuando avance el calendario va a empezar a llegar gente a tu puerta.'}</EmptyState>}
         </div>

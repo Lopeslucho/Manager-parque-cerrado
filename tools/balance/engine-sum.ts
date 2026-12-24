@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { calib } from './common';
 import { avg } from './engine-metrics';
-type Row = Record<string, any>; const rows: Row[] = process.argv[2]!.split(',').flatMap((f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Row)); const real = new Map((calib.races as unknown as Row[]).map((r) => [r.circuit as string, r]));
+type Row = Record<string, any>; const rows: Row[] = process.argv[2]!.split(',').flatMap((f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Row)); const real = new Map((calib.races as unknown as Row[]).map((r) => [r.circuit as string, { ...r, overtakes: Math.round((r.overtakes * r.laps) / (r.greenLaps || r.laps)) } as Row])); // pases llevados a distancia completa
 const m = (k: string, R = rows): string => avg(R.map((r) => Number(r[k]))).toFixed(2); const S = calib.summary as Record<string, any>; const rec = (k: string, R = rows): string => { const o: Record<string, number> = {}; for (const r of R) for (const [a, v] of Object.entries(r[k] as Record<string, number>)) o[a] = (o[a] ?? 0) + v / R.length; return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([a, v]) => `${a} ${v.toFixed(1)}`).join(' · '); };
 const ids = [...new Set(rows.map((r) => r.id as string))]; const rr = ids.map((i) => real.get(i)!).filter((r) => r.race === 'dry'); const rm = (k: string): string => avg(rr.map((r) => r[k])).toFixed(2);
 console.log(`${rows.length} carreras, ${ids.length} circuitos (entre paréntesis: 2026 real, en esos circuitos si está por carrera)`);

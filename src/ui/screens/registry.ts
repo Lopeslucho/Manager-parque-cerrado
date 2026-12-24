@@ -17,7 +17,7 @@ export const AREAS: { id: AreaId; title: string; icon: IconName }[] = [
   { id: 'hoy', title: 'Hoy', icon: 'tablero' }, { id: 'auto', title: 'Auto', icon: 'auto' }, { id: 'gente', title: 'Gente', icon: 'gente' },
   { id: 'negocio', title: 'Negocio', icon: 'finanzas' }, { id: 'paddock', title: 'Paddock', icon: 'fia' }, { id: 'temporada', title: 'Temporada', icon: 'trofeo' },
 ];
-const pend = (s: GameState): number => s.inbox.reduce((n, i) => n + (i.choices?.length && !i.chosen ? 1 : i.read ? 0 : 1), 0);
+const pend = (s: GameState): number => s.inbox.reduce((n, i) => n + (i.choices?.length && !i.chosen ? 1 : i.read || i.fromRole === 'Parte semanal' || i.from === 'Tu cuaderno' ? 0 : 1), 0); // los partes de lo delegado no piden atención
 export const SCREENS: ScreenDef[] = [
   { id: 'escritorio', title: 'Escritorio', icon: 'tablero', area: 'hoy', find: 'inicio hoy principal' },
   { id: 'correo', title: 'Correo', icon: 'correo', area: 'hoy', find: 'mensajes decisiones bandeja', badge: pend },

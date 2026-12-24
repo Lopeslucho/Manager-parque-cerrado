@@ -78,7 +78,7 @@ export function equilibrium(trackTemp: number, c: Pick<RawCircuit, 'tyreThermal'
 }
 /** pérdida relativa de agarre por temperatura fuera de ventana */
 export function tempLoss(sp: CompoundSpec, t: number): number {
-  if (t < sp.lo) { const x = Math.min(45, sp.lo - t); return 0.00009 * x * x; }
+  if (t < sp.lo) { const x = Math.min(40, sp.lo - t); return 0.00013 * x * x; }
   if (t > sp.hi) { const x = Math.min(50, t - sp.hi); return 0.00007 * x * x; }
   return 0;
 }
@@ -123,7 +123,7 @@ export function stepTyre(t: CarTyre, k: TyreStep): void {
     const share = 1 + (left ? k.side : -k.side) * 0.16 + (front ? -k.balance : k.balance) * 0.10 + (front ? 0.02 * k.braking : 0.03 - 0.02 * k.braking);
     const heat = dT * (0.34 + 0.66 * Math.min(2.2, e)) * share * k.warmMul * (1 + 0.10 * k.dirty) * (wetK ? 0.72 + 0.35 * Math.max(0, 1 - k.water * 5) : 1);
     let s = t.surf[w]!; let c = t.core[w]!;
-    s += (((heat - (s - amb) * cool) / 11) * air + (c - s) / 22) * k.dt; c += ((s - c) / 55) * k.dt;
+    s += (((heat - (s - amb) * cool) / 13) * air + (c - s) / 22) * k.dt; c += ((s - c) / 80) * k.dt;
     t.surf[w] = s; t.core[w] = c;
     const te = 0.35 * s + 0.65 * c;
     const over = Math.max(0, te - sp.hi); const under = Math.max(0, sp.lo - 6 - te);

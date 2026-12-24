@@ -8,13 +8,13 @@ import { causa, cron, n1, SESION, vueltas } from './textos';
 
 /** Contra el que terminó justo adelante: dónde estuvo la diferencia, con lo que se midió en pista */
 function contra(v: Vivo, yo: number, el: number): string[] {
-  const out: string[] = [], r = v.final().classification, A = r.find((c) => c.idx === yo)!, B = r.find((c) => c.idx === el)!, q = v.apellido(el);
+  const out: string[] = [], r = v.final().classification, A = r.find((c) => c.idx === yo)!, B = r.find((c) => c.idx === el)!;
   const quieto = (i: number): { t: number; n: number } => { const p = v.reg.paradas.filter((x) => x.car === i && !x.roja); return { t: p.reduce((s, x) => s + x.time + x.lost, 0), n: p.length }; }, a = quieto(yo), b = quieto(el);
   if (a.n !== b.n) out.push(b.n < a.n ? `Paró ${a.n - b.n === 1 ? 'una vez menos' : `${a.n - b.n} veces menos`} que ${v.apellido(yo)}.` : `Paró ${b.n - a.n === 1 ? 'una vez más' : `${b.n - a.n} veces más`} y aun así terminó adelante: goma más fresca al final.`); else if (a.n && Math.abs(a.t - b.t) > 0.8) out.push(b.t < a.t ? `Estuvo ${n1(a.t - b.t)} s menos quieto en boxes.` : `Perdió ${n1(b.t - a.t)} s más en boxes: la diferencia no fue ahí.`);
   const med = (i: number): number | null => { const l = v.reg.vueltas[i]!.filter((x) => !x.box && x.lap > 1 && x.flag === 'green').map((x) => x.time).sort((x, y) => x - y); return l.length > 5 ? l[l.length >> 1]! : null; }, ma = med(yo), mb = med(el);
   if (ma && mb) out.push(Math.abs(ma - mb) < 0.05 ? 'En vuelta limpia fueron iguales.' : mb < ma ? `Fue ${n1(ma - mb, 2)} s por vuelta más rápido con pista libre.` : `En vuelta limpia fuiste ${n1(mb - ma, 2)} s más rápido: te faltó pista libre.`);
   const la = v.reg.vueltas[yo]![0]?.pos, lb = v.reg.vueltas[el]![0]?.pos; if (la && lb && A.gridPos && B.gridPos) { const ga = A.gridPos - la, gb = B.gridPos - lb; if (gb - ga >= 2) out.push(`Largó mejor: ${gb > 0 ? `ganó ${gb} ${gb === 1 ? 'puesto' : 'puestos'}` : 'no perdió nada'} en la primera vuelta${ga < 0 ? ` y ${v.apellido(yo)} cedió ${-ga}` : ''}.`); }
-  void q; return out.slice(0, 3);
+  return out.slice(0, 3);
 }
 export function Final() {
   const v = useVivo(), r = v.final(), mios = r.classification.filter((c) => v.esMio.has(c.idx)).sort((a, b) => a.pos - b.pos), sim = v.clave === 'simulacro', g = game();

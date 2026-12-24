@@ -17,6 +17,7 @@ import { chooseInbox, expireInbox } from '../../src/core/mgmt/world/mail';
 import { answerPress, openPress, say, skipPress } from '../../src/core/mgmt/world/press';
 import { lobby, NORMAL_VOTES, openProposal, vote } from '../../src/core/mgmt/world/politics';
 import { proposalDef } from '../../src/core/mgmt/world/proposals';
+import { makeLegal, riskiest } from '../../src/core/mgmt/world/legal';
 import { pactUntil, rivalChoice, rivalMoves } from '../../src/core/mgmt/world/rivalMoves';
 import { bossMemory, favor, remember } from '../../src/core/mgmt/world/rivals';
 import { activeStories, dailyStories, startStory } from '../../src/core/mgmt/world/storylines';
@@ -102,6 +103,10 @@ describe('política, legales e inteligencia', () => {
   it('deber un favor, pagarlo con el voto y el pacto de no llamarse la gente', () => {
     const s = fresh(), p = openProposal(s, proposalDef('cap.up')!, 'fom', addDays(s.date, 25)); rivalChoice(s, 'haas', 'staff.sorry'); expect(favor(s, 'haas')).toBe(-1); rivalChoice(s, 'haas', `debt.pay.${p.id}.yes`); expect(favor(s, 'haas')).toBe(0); expect(s.commitments.some(c => c.metric === 'world.vote' && c.to.id === 'haas')).toBe(true);
     for (let i = 0; i < 20 && !pactUntil(s, 'haas'); i++) rivalChoice(s, 'haas', 'staff.pact'); expect(pactUntil(s, 'haas')! > s.date).toBe(true);
+  });
+  it('volver legal un piso cuesta centésimas, no décimas', () => {
+    const s = fresh(), d = riskiest(player(s), 'floor')!, before = { ...d.stats }; d.legality = 60; makeLegal(d, 0.25); expect(d.legality).toBeGreaterThanOrEqual(90);
+    for (const [k, v] of Object.entries(before)) if (typeof v === 'number' && v > 0) { const now = (d.stats as Record<string, number>)[k]!; expect(now / v, k).toBeGreaterThan(0.9); }
   });
   it('la inteligencia termina y deja un resultado', () => { const s = fresh(); expect(startIntel(s, { type: 'gps', target: 'ferrari' }).ok).toBe(true); expect(startIntel(s, { type: 'photos', target: 'ferrari' }).ok).toBe(false); for (let i = 0; i < 16; i++) api.advanceDay(s); expect(s.politics.intel[0]!.status).not.toBe('running'); if (s.politics.intel[0]!.status === 'success') expect(intelOn(s, 'ferrari')).toBeGreaterThan(10); });
 });

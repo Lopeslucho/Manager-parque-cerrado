@@ -7,6 +7,7 @@ import { num } from '@core/util/format';
 import { query } from '@app/api';
 import { cuando, hace, milestones, nextRace, type Milestone } from '@app/milestones';
 import { navigate } from '@app/router';
+import { delegateWeekend, enterWeekend, roundNow } from '@app/advance';
 import { run, useGame } from '@app/store';
 import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
 import { attention, type Attn } from './attention';
@@ -28,7 +29,7 @@ function Lead({ a, s }: { a: Attn; s: GameState }) {
       <h1>{m.subject}</h1>
       <p className="esc-quien">{m.from}, {lower(m.fromRole)}</p>
       <Prose text={m.body} />
-      <ChoiceList key={m.id} choices={m.choices ?? []} busy={busy} onChoose={(id) => { setBusy(true); run((x, g) => x.chooseInbox(g, m.id, id), { ok: 'Decidido' }); setBusy(false); }}
+      <ChoiceList key={m.id} choices={m.choices ?? []} busy={busy} onChoose={(id) => { setBusy(true); run((x, g) => x.chooseInbox(g, m.id, id), { ok: `Decidido: ${lower(m.choices?.find((c) => c.id === id)?.label ?? '')}` }); setBusy(false); }}
         extra={<>{n !== null && (n <= 0 ? 'Es para hoy. ' : `Hay tiempo hasta ${cuando(s.date, m.expires!)}. `)}{def ? `Si no contestás, se hace esto: ${lower(def.label)}.` : ''}</>} />
     </>
   );
@@ -58,15 +59,26 @@ function Ahead({ s }: { s: GameState }) {
     </section>
   );
 }
+const lugar = (gp: string): string => gp.replace(/^Gran Premio (de |del )?/i, '');
+const done = (s: GameState): GameState['season']['rounds'][number] | undefined => [...s.season.rounds].reverse().find((x) => x.status === 'done' && x.results.RACE);
+/** El fin de semana ya empezó: ir vos o dejárselo a tu gente. */
+function AtTrack({ gp }: { gp: string }) {
+  return <><h1>Empieza el {gp}</h1><p className="esc-porque">Los camiones ya descargaron y los dos autos están armados. Podés ir al muro o dejar que tu gente corra el fin de semana y te cuente.</p><div className="esc-botones"><Button kind="primary" size="l" icon="bandera" onClick={enterWeekend}>Ir al circuito</Button><Button size="l" onClick={() => void delegateWeekend()}>Que lo corra tu gente</Button></div></>;
+}
+/** Recién terminó una carrera: el resultado es la noticia del día. */
+function JustRaced({ s }: { s: GameState }) {
+  const r = done(s)!, t = s.teams[s.playerTeam]!, cars = r.results.RACE!.classification.filter((c) => c.teamId === t.id).sort((a, b) => a.pos - b.pos), pts = cars.reduce((a, c) => a + c.points, 0), row = s.season.teams.find((x) => x.id === t.id), fin = cars.filter((c) => c.status === 'finished'), win = fin[0]?.pos === 1;
+  return <><h1>{win ? `Ganaste en ${lugar(r.gpName)}` : fin.length === 2 ? `${fin[0]!.pos}.º y ${fin[1]!.pos}.º en ${lugar(r.gpName)}` : fin.length ? `${fin[0]!.pos}.º en ${lugar(r.gpName)}, y un abandono` : `Los dos afuera en ${lugar(r.gpName)}`}</h1><p className="esc-porque">{pts ? `Sumaste ${num(pts)} ${pts === 1 ? 'punto' : 'puntos'}. ` : 'Esta vez no hubo puntos. '}{row && `Estás ${row.pos}.º en constructores y la meta es terminar ${t.board.targetPos}.º${row.pos <= t.board.targetPos ? ' o mejor' : ''}.`}</p></>;
+}
 /** Cómo salió la última: puesto de cada auto y las causas, con enlace a donde se arregla */
-function LastRace({ s }: { s: GameState }) {
-  const r = [...s.season.rounds].reverse().find((x) => x.status === 'done' && x.results.RACE), t = s.teams[s.playerTeam]!;
+function LastRace({ s, bare }: { s: GameState; bare?: boolean }) {
+  const r = done(s), t = s.teams[s.playerTeam]!;
   if (!r) return null;
   const cars = r.results.RACE!.classification.filter((c) => c.teamId === t.id).sort((a, b) => a.pos - b.pos), why = query('explainRound', (a) => a.explainRound(s, r.round), []), row = s.season.teams.find((x) => x.id === t.id);
   return (
-    <section className="esc-ultima"><h2>{r.gpName.replace(/^Gran Premio (de |del )?/i, '')}, la última</h2>
+    <section className="esc-ultima">{!bare && <h2>{lugar(r.gpName)}, la última</h2>}
       <div className="esc-ult-autos">{cars.map((c) => <div key={c.driverId}><PosBadge pos={c.status === 'finished' ? c.pos : null} dnf={c.status !== 'finished'} size="l" /><span><EntityLink kind="driver" id={c.driverId} plain>{s.drivers[c.driverId]?.last}</EntityLink><small>{c.status === 'dnf' ? 'abandonó' : c.gridPos > c.pos ? `ganó ${c.gridPos - c.pos} desde la largada` : c.gridPos < c.pos ? `perdió ${c.pos - c.gridPos} desde la largada` : 'terminó donde largó'}{c.points ? `, ${num(c.points)} ${c.points === 1 ? 'punto' : 'puntos'}` : ''}</small></span></div>)}
-        {row && <div className="esc-ult-camp"><b>{row.pos}.º</b><span>en constructores<small>{num(row.points)} {row.points === 1 ? 'punto' : 'puntos'}, objetivo {t.board.targetPos}.º</small></span></div>}</div>
+        {row && !bare && <div className="esc-ult-camp"><b>{row.pos}.º</b><span>en constructores<small>{num(row.points)} {row.points === 1 ? 'punto' : 'puntos'}, objetivo {t.board.targetPos}.º</small></span></div>}</div>
       <Causes items={why} />
     </section>
   );
@@ -103,14 +115,18 @@ function Headlines({ s }: { s: GameState }) {
 }
 
 export default function Escritorio() {
-  const s = useGame(), all = attention(s), lead = all[0] && all[0].weight >= 55 ? all[0] : null, rest = all.filter((a) => a !== lead).slice(0, 5);
-  const todo = rest.length ? rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />) : <p className="u-2">Nada más por hoy.</p>;
+  const s = useGame(), all = attention(s), now = roundNow(s), last = done(s), lead = all[0] && all[0].weight >= 55 ? all[0] : null, rest = all.filter((a) => a !== lead).slice(0, 5);
+  const fresh = !lead && !now && !!last && diffDays(last.dates[1], s.date) <= 3;
   return (
     <Screen className="esc">
-      <div className="esc-arriba"><section className="esc-hoy">{lead ? <Lead key={lead.key} a={lead} s={s} /> : <><Calm s={s} /><div className="esc-adelantar"><h2>Para adelantar</h2>{todo}</div></>}</section><NextGp s={s} /></div>
-      <div className="esc-medio">
-        <div className="esc-col">{lead && rest.length > 0 && <section><h2>También te espera</h2>{todo}</section>}<LastRace s={s} /></div>
-        <Ahead s={s} />
+      <div className="esc-cuerpo">
+        <div className="esc-col">
+          <section className="esc-hoy">{lead ? <Lead key={lead.key} a={lead} s={s} /> : now ? <AtTrack gp={now.gp} /> : fresh ? <JustRaced s={s} /> : <Calm s={s} />}</section>
+          {fresh && <LastRace s={s} bare />}
+          {rest.length > 0 && <section className="esc-lista"><h2>{lead ? 'También te espera' : 'Para adelantar'}</h2>{rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />)}</section>}
+          {!fresh && <LastRace s={s} />}
+        </div>
+        <div className="esc-col esc-der"><NextGp s={s} /><Ahead s={s} /></div>
       </div>
       <CarState s={s} />
       <Headlines s={s} />

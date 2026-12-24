@@ -109,7 +109,8 @@ export interface TyreStep {
 export function stepTyre(t: CarTyre, k: TyreStep): void {
   const sp = specOf(t.kind, t.compound); const wetK = t.kind === 'I' || t.kind === 'W';
   const amb = 0.45 * k.trackTemp + 0.55 * k.airTemp; const dT = 108 + (k.trackTemp - 35) * 0.42 + k.thermal - amb;
-  const e = 0.78 * k.eLat + 0.22 * k.eLon; const cool = 1 + 1.6 * k.water; let sum = 0; let f = 0; let r = 0; let wmax = 0;
+  const e = 0.78 * k.eLat + 0.22 * k.eLon; const cool = 1 + 1.6 * k.water; const air = 0.14 + 0.86 * Math.min(1, k.v / 30); // parado casi no hay ventilación
+  let sum = 0; let f = 0; let r = 0; let wmax = 0;
   const wearE = (0.25 + 0.75 * Math.min(1.8, e)) * k.dt / k.lapRef * k.wearLap;
   for (let w = 0; w < 4; w++) {
     const front = w < 2; const left = (w & 1) === 0;
@@ -117,7 +118,7 @@ export function stepTyre(t: CarTyre, k: TyreStep): void {
     const share = 1 + (left ? k.side : -k.side) * 0.16 + (front ? -k.balance : k.balance) * 0.10 + (front ? 0.02 * k.braking : 0.03 - 0.02 * k.braking);
     const heat = dT * (0.34 + 0.66 * Math.min(2.2, e)) * share * k.warmMul * (1 + 0.10 * k.dirty) * (wetK ? 0.72 + 0.35 * Math.max(0, 1 - k.water * 5) : 1);
     let s = t.surf[w]!; let c = t.core[w]!;
-    s += ((heat - (s - amb) * cool) / 11 + (c - s) / 22) * k.dt; c += ((s - c) / 55) * k.dt;
+    s += (((heat - (s - amb) * cool) / 11) * air + (c - s) / 22) * k.dt; c += ((s - c) / 55) * k.dt;
     t.surf[w] = s; t.core[w] = c;
     const te = 0.35 * s + 0.65 * c;
     const over = Math.max(0, te - sp.hi); const under = Math.max(0, sp.lo - 6 - te);

@@ -1,4 +1,5 @@
 /** Puerta a los textos de src/content: tolera que un banco todavía no exista. */
+import { causa } from './causas';
 type Any = Record<string, unknown>;
 const labelsMod = import.meta.glob<Any>('../../content/labels.ts', { eager: true });
 const helpMod = import.meta.glob<Any>('../../content/help/index.ts', { eager: true });
@@ -17,7 +18,7 @@ export const say = (key: string | undefined, vars: Record<string, string | numbe
   if (/\s/.test(key)) return key;
   const f = first(explainMod).explainKey as ((k: string, v: Any) => string) | undefined;
   if (f) { try { const r = f(key, vars); if (r && r !== key) return r; } catch { /* sigue */ } }
-  return human(key);
+  return causa(key, vars) ?? human(key);
 };
 
 export interface Term { title: string; text: string; long?: string }

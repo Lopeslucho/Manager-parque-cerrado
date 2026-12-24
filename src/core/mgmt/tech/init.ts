@@ -17,7 +17,7 @@ import { initPu } from './pu';
  */
 function firstCeiling(s: GameState, t: Team, raw: RawTeam): { ceiling: PartStats; concept: number } {
   const g = new Rng(hashSeed(s.seed, t.id, 'concept26')), gained = raw.pace2026.startGapPct - raw.pace2026.endGapPct;
-  const concept = clamp(1 + 0.55 * clamp(gained, -0.4, 0.7) + g.normal(0, 0.13), 0.55, 1.6), ceiling: PartStats = {};
+  const concept = clamp(1 + 0.95 * clamp(gained, -0.4, 0.6) + g.normal(0, 0.13), 0.55, 1.75), ceiling: PartStats = {};
   for (const a of AREAS) if (a !== 'weightOver') ceiling[a] = Math.min(106, raw.car[a] + (headroom(raw.car[a]) + 1.5) * concept * clamp(g.normal(1, 0.12), 0.7, 1.3));
   return { ceiling: roundStats(ceiling, 2), concept: Math.round(concept * 100) / 100 };
 }

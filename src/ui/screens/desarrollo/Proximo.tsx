@@ -35,7 +35,7 @@ export function NextCar({ s }: { s: GameState }) {
             <div><span>Auto {Y}</span><p><b className="u-dato">{num(eng)}</b> ingenieros</p>{v && <p><b className="u-dato">{num(runs)}</b> corridas por semana</p>}</div>
           </div>
           {asked > parts && <Notice tone="warn">Los proyectos en marcha piden {num(asked)} ingenieros: con {num(parts)} se atrasan todos.</Notice>}
-          {b && b.idle > b.v.runs.total * 0.12 && <p className="u-2">Hoy sobran {num(b.idle)} corridas hasta el {fechaCorta(b.v.to)}. Con el {num(all)} % para el {Y} no se perdería ninguna.</p>}
+          {b && b.idle > b.v.runs.total * 0.12 && all <= 60 && <p className="u-2">Hoy sobran {num(b.idle)} corridas hasta el {fechaCorta(b.v.to)}. Con el {num(all)} % para el {Y} no se perdería ninguna.</p>}
           <div><Button kind={pct !== t.nextCar.focusPct ? 'primary' : 'secondary'} disabled={pct === t.nextCar.focusPct} why="Es el reparto actual" onClick={() => run((a, x) => a.setNextCarFocus(x, pct), { ok: `Ahora el ${num(pct)} % trabaja en el auto ${Y}`, sound: 'confirm' })}>Aplicar el reparto</Button></div>
         </Panel>
         <Panel title={`Reglamento ${Y}`}>

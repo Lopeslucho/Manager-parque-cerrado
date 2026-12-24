@@ -1,5 +1,5 @@
 /** Directivas técnicas, protestas con depósito, investigaciones, defensas y apelaciones. */
-import type { ActionResult, CarRatings, GameState, Id, Investigation, PartDesign, PartType, Team, TeamId } from '../../types';
+import type { ActionResult, GameState, Id, Investigation, PartDesign, PartType, Team, TeamId } from '../../types';
 import { clamp, round } from '../../util/math';
 import { addDays, diffDays, fechaLarga } from '../../util/dates';
 import { dinero } from '../../util/format';
@@ -23,10 +23,9 @@ const PARTS: readonly PartType[] = ['frontWing', 'rearWing', 'floor', 'sidepods'
 export const isPart = (x: string): x is PartType => (PARTS as readonly string[]).includes(x);
 
 export const riskiest = (t: Team, type?: PartType): PartDesign | null => fittedDesigns(t).find(d => !type || d.type === type) ?? null;
-/** Vuelve legal un diseño: pierde parte de lo que ganaba. */
+/** Vuelve legal un diseño: pierde unas centésimas. `stats` es el aporte total de la pieza, así que el recorte lo calcula tecnica (también corrige lo esperado y lo medido). */
 export function makeLegal(d: PartDesign, loss = 0.25): void {
-  for (const k of Object.keys(d.stats) as (keyof CarRatings)[]) { const v = d.stats[k]; if (typeof v === 'number') d.stats[k] = v > 0 && k !== 'weightOver' ? v * (1 - loss) : v; }
-  d.legality = Math.max(d.legality, 90);
+  const f = tec('legalise'); if (f) f(d, loss); d.legality = Math.max(d.legality, 90);
 }
 export const evidenceOn = (s: GameState, team: TeamId, part: PartType): number => numFlag(s, `world:evid.${team}.${part}`);
 

@@ -1,9 +1,10 @@
 /** Butacas y contratos: firmar, rescindir, permutar, suplentes, promesas y el cambio de año. Único lugar que toca team.drivers / reserve / academy. */
 import type { ActionResult, Contract, Driver, DriverId, GameState, Team, TeamId } from '../../types';
-import { ageAt, diffDays } from '../../util/dates';
+import { addDays, ageAt, diffDays } from '../../util/dates';
+import { dinero } from '../../util/format';
 import { clamp } from '../../util/math';
 import { rndInt } from '../../util/rng';
-import { addInbox, addLedger, allTeams, boardEvent, fail, flag, log, moraleEvent, numFlag, ok, player, relTeamsDelta, unflag } from '../common';
+import { addInbox, addLedger, allTeams, boardEvent, fail, flag, log, logDecision, moraleEvent, numFlag, ok, player, relTeamsDelta, teamStanding, unflag } from '../common';
 import type { Subsystem } from '../hooks';
 import * as tech from '../tech';
 import * as business from '../business';
@@ -163,7 +164,7 @@ export function releaseDriver(s: GameState, id: DriverId): ActionResult<{ costM:
   const d = mine(s, id); if (!d) return fail('Ese piloto no tiene contrato con tu equipo');
   const t = player(s); if (s.weekend && s.weekend.stage !== 'done' && t.drivers.includes(id)) return fail('No podés rescindir en pleno fin de semana de carrera');
   const cost = releaseCost(s, d); if (cost > t.finance.cashM + 5) return fail(`La indemnización es de US$ ${cost.toFixed(1).replace('.', ',')} M y no hay caja para pagarla`);
-  releaseDriverCore(s, id, { cost }); return ok({ costM: cost });
+  releaseDriverCore(s, id, { cost }); logDecision(s, { kind: 'release', summaryKey: 'dec.release', vars: { piloto: fullName(d), monto: dinero(cost) }, expected: { metric: 'teamPos', value: teamStanding(s, t.id)?.pos ?? 11 }, reviewOn: addDays(s.date, 120) }); return ok({ costM: cost });
 }
 export function swapDrivers(s: GameState, out: DriverId, inn: DriverId): ActionResult {
   const t = player(s), a = t.drivers.indexOf(out), d = s.drivers[inn], o = s.drivers[out];

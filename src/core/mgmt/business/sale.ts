@@ -23,9 +23,11 @@ export function startSale(s: GameState, team: TeamId, forced = false): SaleState
   const x: SaleState = { team, stage: 'rumor', kind, name, priceM: valuationM(s, team), next: addDays(s.date, forced ? rndInt(s, 12, 24) : rndInt(s, 30, 70)), forced }; b.sales.push(x); flagSale(s, x);
   if (!forced) { bizNews(s, 'saleRumor', team, {}, 0); if (isBoss(s, team)) mail(s, 'saleRumor', { equipo: T(s, team).name }, { kind: 'board', link: { screen: 'board' } }); } return x;
 }
+/** Equipo sin fondos: de los últimos tres años, los que gastó menos del 55 % del tope. Desde el segundo, el dueño busca comprador: así se sale del último puesto crónico (Minardi, Jordan, Manor), no con plata regalada. */
+const drained = (s: GameState, team: TeamId): number => 0.16 * Math.max(0, (biz(s).books[team] ?? []).slice(-3).filter(k => k.limitM > 0 && k.capM < 0.55 * k.limitM).length - 1);
 /** Una vez al año, por equipo: dueños cansados o tentados venden. */
 export function saleSeason(s: GameState): void {
-  for (const t of allTeams(s)) { const o = biz(s).owners[t.id]!; if (diffDays(o.since, s.date) < 900 && s.year > 2028) continue; const p = KINDS[o.kind].sellP * (1 + 0.6 * o.missedYears) * (biz(s).crisis[t.id] ? 3 : 1) * (s.year < 2028 ? 0.4 : 1); if (chance(s, clamp(p, 0, 0.4))) startSale(s, t.id); }
+  for (const t of allTeams(s)) { const o = biz(s).owners[t.id]!; if (diffDays(o.since, s.date) < 900 && s.year > 2028) continue; const p = KINDS[o.kind].sellP * (1 + 0.6 * o.missedYears) * (biz(s).crisis[t.id] ? 3 : 1) * (s.year < 2028 ? 0.4 : 1) + drained(s, t.id); if (chance(s, clamp(p, 0, 0.45))) startSale(s, t.id); }
 }
 function drop(s: GameState, x: SaleState): void { biz(s).sales = biz(s).sales.filter(y => y !== x); unflag(s, `biz.sale.${x.team}`); }
 /** Lunes: avanza cada operación. */

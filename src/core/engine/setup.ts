@@ -80,7 +80,7 @@ export function setupEffect(c: RawCircuit, opt: CarSetup, s: CarSetup, el: Elast
   return {
     dev, balance, low: m(low, el.low), mid: m(mid, el.mid), high: m(high, el.high), drag: clamp(1 + (drag * k) / (el.drag * 100), 0.94, 1.12), traction: m(traction, el.traction), braking: m(braking, el.braking),
     wearMult: clamp(1 - 0.22 * level + 0.9 * huber(level) + 0.12 * Math.abs(balance) + 0.16 * dev.suspension + 0.35 * huber(dev.diff), 0.93, 1.25),
-    coolingMult: clamp(1 + 0.9 * dev.cooling, 0.72, 1.35), lapDelta, fit: Math.exp(-lapDelta / k / 0.36), plank: clamp(0.7 - 1.35 * dev.rideHeight - 0.25 * dev.suspension, 0.2, 1.6),
+    coolingMult: clamp(1 + 0.9 * dev.cooling, 0.72, 1.35), lapDelta, fit: Math.exp(-lapDelta / k / 0.36), plank: clamp(0.7 - 1.2 * dev.rideHeight - 0.18 * dev.suspension, 0.2, 1.6),
   };
 }
 
@@ -92,13 +92,14 @@ export function setupEffect(c: RawCircuit, opt: CarSetup, s: CarSetup, el: Elast
 export function initialKnowledge(c: RawCircuit, year: number, e: Car, prep: number, seed: number, airTemp = 23, memory?: CarSetup): SetupKnowledge {
   const opt = setupOptimum(c, year, e, { airTemp, trackTemp: airTemp + 15, wetness: 0 }), out = {} as SetupKnowledge, r = new Rng(hashSeed('prep', seed, e.driverId, c.id));
   for (const k of SETUP_KEYS) {
-    const half = lerp(25, 13, clamp01(prep)) * (memory ? 0.85 : 1), mid = clamp(opt[k] + r.normal(0, half * 0.5), 5, 95), m = memory ? lerp(mid, memory[k], 0.15) : mid;
+    // el patín se mide con calibre: por abajo la altura nunca queda muy lejos de lo legal
+    const half = lerp(25, 13, clamp01(prep)) * (memory ? 0.85 : 1), err = r.normal(0, half * 0.5), mid = clamp(opt[k] + (k === 'rideHeight' ? Math.max(err, -0.5 * half) : err), 5, 95), m = memory ? lerp(mid, memory[k], 0.15) : mid;
     out[k] = { lo: clamp(m - half, 0, 100), hi: clamp(m + half, 0, 100) };
   }
   return out;
 }
-/** reglaje de compromiso con lo que se sabe */
-export const suggestSetup = (kn: SetupKnowledge): CarSetup => { const o = {} as CarSetup; for (const k of SETUP_KEYS) o[k] = Math.round((kn[k].lo + kn[k].hi) / 2); return o; };
+/** reglaje de compromiso con lo que se sabe; con dudas el auto se levanta un poco para no gastar la plancha de más */
+export const suggestSetup = (kn: SetupKnowledge): CarSetup => { const o = {} as CarSetup; for (const k of SETUP_KEYS) o[k] = Math.round((kn[k].lo + kn[k].hi) / 2 + (k === 'rideHeight' ? 0.15 * (kn[k].hi - kn[k].lo) : 0)); return o; };
 /** 0-1: cuánto se sabe del óptimo */
 export const knowledgeLevel = (kn: SetupKnowledge): number => clamp01(1 - (SETUP_KEYS.reduce((a, k) => a + (kn[k].hi - kn[k].lo), 0) / SETUP_KEYS.length - 6) / 44);
 

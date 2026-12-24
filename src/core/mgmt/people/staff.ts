@@ -4,6 +4,7 @@ import { addDays, ageAt, diffDays, fechaLarga, monthOf } from '../../util/dates'
 import { dinero } from '../../util/format';
 import { avg, clamp } from '../../util/math';
 import { chance, hashSeed, normal, pick, rndInt, rndRange } from '../../util/rng';
+import * as business from '../business';
 import { addInbox, addLedger, allTeams, delegated, fail, flag, log, moraleEvent, numFlag, ok, player, relTeamsDelta, reportDelegated, staffOf, unflag } from '../common';
 import { keepPromise, voidPromises } from './commitments';
 import { createStaff, roleRating, staffSalary } from './gen';
@@ -70,6 +71,9 @@ export function staffInterest(s: GameState, p: Staff, team: TeamId): number {
 export const staffAsk = (s: GameState, p: Staff, team: TeamId, interest = staffInterest(s, p, team)): number => Math.max(0.06, Math.round(Math.max(staffSalary(p.role, roleRating(p, p.role), priceIndex(s.year)) * (1.08 + clamp(55 - interest, -20, 40) / 110), (p.contract?.salaryM ?? 0) * (p.team === team ? 1.03 : 1.15)) * 100) / 100);
 /** Compensación al equipo de origen por liberar a alguien con contrato. */
 export const staffBuyout = (s: GameState, p: Staff): number => (!p.contract || p.contract.until < s.year ? 0 : Math.round(p.contract.salaryM * (0.35 + 0.3 * (p.contract.until - s.year)) * 100) / 100);
+
+/** Lo que queda libre de la masa salarial que el equipo puede sostener (lo fija negocio). */
+export function staffRoom(s: GameState, team: TeamId): number { return business.salaryBudget(s, team).staffM - s.teams[team]!.staff.reduce((a, id) => a + (s.staff[id]?.contract?.salaryM ?? 0), 0); }
 
 export interface StaffTerms { salaryM: number; years: number; role: StaffRole; signOnM?: number; buyoutM?: number }
 /** Firma: renueva, suma a un libre o le saca gente a un rival. En ese caso cumple el receso antes de entrar. */
@@ -147,7 +151,8 @@ export function poachStaff(s: GameState, id: StaffId, by: TeamId): boolean {
   const p = s.staff[id], t = s.teams[by]; if (!p || !p.team || p.next || !t || p.team === by) return false; const ask = staffAsk(s, p, by), from = p.team;
   if (from !== s.playerTeam) { hireStaff(s, p, by, { salaryM: ask, years: rndInt(s, 2, 4), role: p.role, buyoutM: staffBuyout(s, p) }); return true; }
   const match = Math.round(Math.max(ask * 1.02, (p.contract?.salaryM ?? 0.1) * 1.12) * 100) / 100;
-  if (delegated(s, 'staff', { costM: match, touches: ['armonia'] })) { if (staffInterest(s, p, from) > 35) { hireStaff(s, p, from, { salaryM: match, years: 3, role: p.role }); reportDelegated(s, 'staff', `${t.name} quiso llevarse a ${p.name}. Se igualó la oferta: ${dinero(match)} por año.`); } else hireStaff(s, p, by, { salaryM: ask, years: 3, role: p.role, buyoutM: staffBuyout(s, p) }); return true; }
+  // Recursos humanos iguala si la persona lo vale y la masa salarial lo aguanta; si no, la deja ir y cobra
+  if (delegated(s, 'staff', { costM: match, touches: ['armonia'] })) { if (staffInterest(s, p, from) > 35 && match <= staffSalary(p.role, roleRating(p, p.role), priceIndex(s.year)) * 1.45 && match - (p.contract?.salaryM ?? 0) <= Math.max(0.15, staffRoom(s, from))) { hireStaff(s, p, from, { salaryM: match, years: 3, role: p.role }); reportDelegated(s, 'staff', `${t.name} quiso llevarse a ${p.name}. Se igualó la oferta: ${dinero(match)} por año.`); } else hireStaff(s, p, by, { salaryM: ask, years: 3, role: p.role, buyoutM: staffBuyout(s, p) }); return true; }
   addInbox(s, {
     kind: 'staff', from: p.name, fromRole: ROLE_ES[p.role], urgent: TOP.has(p.role), subject: `Me llamaron de ${t.name}`, link: { screen: 'staff', id }, expires: addDays(s.date, 9), defaultChoice: 'let',
     body: `Prefiero decírtelo yo: ${t.name} me ofreció la ${ROLE_ES[p.role]} por ${dinero(ask)} al año${ask > (p.contract?.salaryM ?? 0) * 1.3 ? ', bastante más de lo que gano acá' : ''}. ${p.morale > 60 ? 'Estoy cómodo en este equipo, pero es una propuesta seria.' : 'La verdad es que hace rato que no la paso bien, y lo estoy pensando.'}\n\nLes contesto en una semana.`,

@@ -8,7 +8,7 @@ import { afuera, colorDe } from './Torre';
 
 function franjas(v: Vivo, hasta: number): { from: number; to: number; label?: string; color?: string }[] {
   const base = v.reg.vueltas[v.orden[0] ?? 0] ?? [], o: { from: number; to: number; label?: string; color?: string }[] = []; let a = -1;
-  for (let l = 1; l <= hasta + 1; l++) { const fl = base[l - 1]?.flag, sc = fl === 'sc' || fl === 'vsc' || fl === 'red'; if (sc && a < 0) a = l; if (!sc && a >= 0) { o.push({ from: a - 0.5, to: l - 0.5, label: 'SC', color: '#ffd12e' }); a = -1; } }
+  for (let l = 1; l <= hasta + 1; l++) { const fl = base[l - 1]?.flag, sc = fl === 'sc' || fl === 'vsc' || fl === 'red'; if (sc && a < 0) a = l; if (!sc && a >= 0) { o.push({ from: a - 0.5, to: l - 0.5, label: 'SC' }); a = -1; } }
   return o;
 }
 export function Diferencias() {

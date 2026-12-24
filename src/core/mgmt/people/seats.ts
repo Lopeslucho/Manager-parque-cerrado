@@ -11,7 +11,7 @@ import * as business from '../business';
 import * as world from '../world';
 import * as people from './index';
 import { contractIn, grudgeKey, has, hasSeat, isRaceRole, marketSalary, overall, priceIndex, roundSalary, superLicenceOk } from './model';
-import { bestAvailable } from './market';
+import { bestAvailable, floorPrice, room } from './market';
 import { breakPromise, keepPromise, voidPromises } from './commitments';
 
 /** Aviso a los cuatro subsistemas, en el orden de siempre. Se resuelven al llamar: importar `subsystems.ts` acá arma un ciclo al cargar los módulos. */
@@ -229,13 +229,14 @@ export function rollContracts(s: GameState): void {
   // el que se quedó sin nada pasa a libre
   for (const d of Object.values(s.drivers)) if (d.series === 'F1' && !hasSeat(s, d.id) && d.contract?.role !== 'reserve') d.series = 'FREE';
 }
-/** Ningún auto sin titular: la IA toma lo mejor disponible; al jugador se lo resuelve el directorio y se lo avisa. */
+/** Ningún auto sin titular: la IA toma lo mejor que puede pagar; al jugador se lo resuelve el directorio, con la misma cuenta, y se lo avisa. */
 export function fillSeats(s: GameState): void {
   const order = allTeams(s).slice().sort((a, b) => b.reputation - a.reputation);
   for (const t of order) for (const c of [0, 1] as const) {
     if (t.drivers[c]) continue;
-    const d = bestAvailable(s, t.id, s.year); if (!d) continue;
-    const role = 'equal' as const, sal = roundSalary(marketSalary(s, d) * (t.isPlayer ? 1.1 : 0.9));
+    // la plata que queda se reparte entre las butacas vacías: gastarla toda en la primera dejaba al equipo por encima de lo que puede sostener
+    const empty = t.drivers.filter(x => !x).length, left = room(s, t, s.year), maxM = empty > 1 ? left * 0.6 : left, d = bestAvailable(s, t.id, s.year, maxM); if (!d) continue;
+    const role = 'equal' as const, sal = roundSalary(clamp(marketSalary(s, d) * (t.isPlayer ? 1.1 : 0.9), 0, Math.max(maxM, floorPrice(s, d))));
     d.contract = { team: t.id, from: s.year, until: s.year + (t.isPlayer ? 0 : ageAt(d.birth, s.date) < 26 ? 1 : 0), salaryM: sal, role, signedOn: s.date };
     if (d.series === 'RETIRED') d.series = 'FREE';
     setSeat(s, t.id, c, d.id); logMove(s, d.id, 'sign', { to: t.id, salaryM: sal });

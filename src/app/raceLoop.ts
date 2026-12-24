@@ -93,7 +93,7 @@ export class RaceLoop {
   /** Corre hasta que `done` dé verdadero, en tandas cortas que no traban la pantalla. Se corta con cancelJump(). */
   async jump(done: (e: SimEvent[], f: SessionFrame) => boolean, label: string, o: { autopilot?: boolean } = {}): Promise<boolean> {
     const me = ++this.skip, was = this.ui.getState().playing, start = this.sim.time;
-    this.pause(); this.ui.setState({ jumping: { progress: 0, label } });
+    this.pause(); this.ui.setState({ jumping: { progress: 0, label }, pausedBy: null });
     if (o.autopilot) for (const car of this.mine) this.sim.command({ type: 'autoStrategy', car, on: true });
     let ok = false;
     while (this.alive && me === this.skip && !this.sim.finished && !ok) {

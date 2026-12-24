@@ -16,13 +16,10 @@ import { fullName, releaseCost, releaseDriverCore, setSeat, signDriver, signedCo
 export function addRumor(s: GameState, key: string, vars: Rumor['vars'], truth: number, about: string[]): void { s.market.rumors.unshift({ id: newId(s, 'r'), date: s.date, key, vars, truth, about }); if (s.market.rumors.length > 120) s.market.rumors.length = 120; }
 
 // ───────────── Presupuesto ─────────────
-/** Cuánto puede gastar por año en pilotos. Lo decide negocio; hasta que exista, una regla por prestigio. */
-export function driverBudget(s: GameState, team: TeamId): number {
-  const f = (business as unknown as { salaryBudget?: (s: GameState, t: TeamId) => { driversM: number; staffM: number } }).salaryBudget, t = s.teams[team]!;
-  if (typeof f === 'function') { const v = f(s, team)?.driversM; if (Number.isFinite(v)) return Math.max(2, v); }
-  return (6 + 95 * Math.pow(t.reputation / 100, 2.6)) * priceIndex(s.year);
-}
-const room = (s: GameState, t: Team, year: number, except?: DriverId): number => driverBudget(s, t.id) - t.drivers.concat(Object.values(s.drivers).filter(d => d.nextContract?.team === t.id).map(d => d.id)).filter((x, i, a): x is DriverId => !!x && x !== except && a.indexOf(x) === i)
+/** Cuánto puede gastar por año en pilotos. Lo decide negocio según los ingresos que sostienen al equipo. */
+export const driverBudget = (s: GameState, team: TeamId): number => Math.max(2, business.salaryBudget(s, team).driversM);
+/** Lo que le queda a un equipo para firmar pilotos de `year`, descontado lo ya firmado. */
+export const room = (s: GameState, t: Team, year: number, except?: DriverId): number => driverBudget(s, t.id) - t.drivers.concat(Object.values(s.drivers).filter(d => d.nextContract?.team === t.id).map(d => d.id)).filter((x, i, a): x is DriverId => !!x && x !== except && a.indexOf(x) === i)
   .reduce((a, id) => { const c = contractIn(s.drivers[id]!, year); return a + (c?.team === t.id && isRaceRole(c.role) ? c.salaryM : 0); }, 0);
 
 // ───────────── Evaluación ─────────────
@@ -60,11 +57,15 @@ export function pool(s: GameState, year: number): Driver[] {
 /** ¿Lo ata a otro equipo un contrato de reserva o academia? Entonces sólo sale con acuerdo de ese equipo. */
 const tiedTo = (s: GameState, d: Driver, t: TeamId, year: number): TeamId | null => { const c = contractIn(d, year); return c && c.team !== t && !freeToLeave(s, d) ? c.team : null; };
 
-export function bestAvailable(s: GameState, team: TeamId, year: number): Driver | null {
+/** Lo mínimo que acepta un piloto sin butaca cuando ya no quedan más puertas: dos tercios de lo que vale. */
+export const floorPrice = (s: GameState, d: Driver): number => Math.max(0.5 * priceIndex(s.year), marketSalary(s, d) * 0.66);
+/** El mejor piloto sin butaca que el equipo puede pagar con `maxM`. Si no alcanza para ninguno, el más barato entre los que dan el nivel. */
+export function bestAvailable(s: GameState, team: TeamId, year: number, maxM = Infinity): Driver | null {
   const t = s.teams[team]!, val = (d: Driver): number => teamScore(s, t, d, year) + interestIn(s, d, t).value * 0.03 - (tiedTo(s, d, team, year) ? 6 : 0);
   let list = pool(s, year).filter(d => !hasSeat(s, d.id)); if (!list.length) list = Object.values(s.drivers).filter(d => d.series !== 'RETIRED' && !hasSeat(s, d.id) && ageOf(s, d) >= 18 && !contractIn(d, year)?.role.match(/first|second|equal/));
   if (!list.length) return createDriver(s, { series: 'FREE', age: 22, overall: 74, potential: 80 });
-  return list.reduce((a, b) => (val(b) > val(a) ? b : a));
+  const pay = list.filter(d => floorPrice(s, d) <= maxM); if (pay.length) return pay.reduce((a, b) => (val(b) > val(a) ? b : a));
+  return [...list].sort((a, b) => floorPrice(s, a) - floorPrice(s, b)).slice(0, 4).reduce((a, b) => (val(b) > val(a) ? b : a));
 }
 
 // ───────────── Semana de mercado ─────────────

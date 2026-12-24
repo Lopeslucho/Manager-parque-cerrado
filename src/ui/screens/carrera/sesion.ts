@@ -124,7 +124,7 @@ export class Vivo {
   puesto(i: number): number { return this.orden.indexOf(i) + 1; }
   private res: SessionResult | null = null; final(): SessionResult { return (this.res ??= this.sim.result()); }
   /** vueltas de nafta que sobran o faltan en la bandera si sigue gastando como en las últimas vueltas */
-  nafta(i: number): number { const c = this.auto(i), h = this.reg.naftas[i] ?? [], n = h.length, k = Math.max(0, n - 5); if (n < 4) return Math.max(0, c.fuelDelta); const ritmo = (h[n - 1]! - h[k]!) / (n - 1 - k); return c.fuelDelta + ritmo * Math.max(0, (this.cfg.laps ?? 0) - c.lap); }
+  nafta(i: number): number { const c = this.auto(i), h = (this.reg.naftas[i] ?? []).slice(-9), n = h.length; if (n < 4) return Math.max(0, c.fuelDelta); const d = h.slice(1).map((x, k) => x - h[k]!).sort((a, b) => a - b), ritmo = d[d.length >> 1]!; return c.fuelDelta + ritmo * Math.max(0, (this.cfg.laps ?? 0) - c.lap); }
   /** auto que viene atrás en el orden */
   detras(i: number): number | null { const o = this.orden, k = o.indexOf(i), x = o[k + 1]; return k < 0 || x === undefined || this.cuadro.cars[x]!.status === 'retired' ? null : x; }
   delante(i: number): number | null { const o = this.orden, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }

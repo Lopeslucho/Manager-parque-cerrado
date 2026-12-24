@@ -54,14 +54,14 @@ interface Cuenta { que: string; r: ReturnType<Vivo['sim']['whatIf']> }
 function YSi({ v, i }: { v: Vivo; i: number }) {
   const [hechas, setHechas] = useState<Cuenta[]>([]), [ocupado, setOcupado] = useState(''), c = v.auto(i), x = v.proxima(i), juego = x?.set ?? v.juegos(i).find((y) => y.kind === 'H' || y.kind === 'M')?.id ?? v.juegos(i)[0]?.id, d = v.delante(i), a = v.detras(i);
   const preg: { que: string; q: Parameters<Vivo['sim']['whatIf']>[1] }[] = [
-    ...(juego && c.lap < v.cuadro.totalLaps - 2 ? [{ que: 'paramos ahora', q: { type: 'pitNow' as const, set: juego } }, { que: `aguantamos hasta la ${Math.min(v.cuadro.totalLaps - 2, c.lap + 6)}`, q: { type: 'pitOnLap' as const, lap: Math.min(v.cuadro.totalLaps - 2, c.lap + 6), set: juego } }] : []),
-    { que: c.paceMode < 5 ? 'va a fondo' : 'cuida la goma', q: { type: 'pace', mode: c.paceMode < 5 ? 5 : 2 } }, ...(a !== null && c.pos < 22 ? [{ que: `deja pasar a ${v.apellido(a)}`, q: { type: 'letPass' as const } }] : []),
+    ...(juego && c.lap < v.cuadro.totalLaps - 2 ? [{ que: 'Paramos ahora', q: { type: 'pitNow' as const, set: juego } }, { que: `Aguantamos hasta la ${Math.min(v.cuadro.totalLaps - 2, c.lap + 6)}`, q: { type: 'pitOnLap' as const, lap: Math.min(v.cuadro.totalLaps - 2, c.lap + 6), set: juego } }] : []),
+    { que: c.paceMode < 5 ? 'Va a fondo' : 'Cuida la goma', q: { type: 'pace', mode: c.paceMode < 5 ? 5 : 2 } }, ...(a !== null && c.pos < 22 ? [{ que: `Deja pasar a ${v.apellido(a)}`, q: { type: 'letPass' as const } }] : []),
   ]; void d;
   const pedir = (que: string, q: Parameters<Vivo['sim']['whatIf']>[1]): void => { setOcupado(que); setTimeout(() => { try { const r = v.sim.whatIf(i, q); setHechas((h) => [{ que, r }, ...h.filter((y) => y.que !== que)].slice(0, 4)); } catch (e) { console.error('cuenta:', e); } setOcupado(''); }, 30); };
   useEffect(() => setHechas([]), [i]);
   return (
-    <section><h4>¿Y si {v.apellido(i)}…?</h4><div className="car-ysi">{preg.map((p) => <Button key={p.que} size="s" busy={ocupado === p.que} onClick={() => pedir(p.que, p.q)}>{p.que}</Button>)}</div>
-      {hechas.length > 0 && <ul className="car-ysi-r">{hechas.map((h) => <li key={h.que}><span>Si {h.que}</span><b>{rango(h.r.pos)}</b><small>{riesgo(h.r.risk)}{h.r.noteKey && NOTA[h.r.noteKey] ? `. ${NOTA[h.r.noteKey]}` : ''}</small></li>)}</ul>}
+    <section><h4>¿Y si…?</h4><div className="car-ysi">{preg.map((p) => <Button key={p.que} size="s" busy={ocupado === p.que} onClick={() => pedir(p.que, p.q)}>{p.que}</Button>)}</div>
+      {hechas.length > 0 && <ul className="car-ysi-r">{hechas.map((h) => <li key={h.que}><span>{h.que}</span><b>{rango(h.r.pos)}</b><small>{riesgo(h.r.risk)}{h.r.noteKey && NOTA[h.r.noteKey] ? `. ${NOTA[h.r.noteKey]}` : ''}</small></li>)}</ul>}
     </section>
   );
 }

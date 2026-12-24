@@ -46,7 +46,7 @@ export function Parar({ i, cerrar }: { i: number; cerrar: () => void }) {
         <div className="car-parar-extra"><Stepper label="Alerón delantero en la parada" value={ala} min={-6} max={6} onChange={setAla} format={(y) => (y === 0 ? 'Alerón igual' : `${y > 0 ? 'Más' : 'Menos'} trompa: ${y > 0 ? '+' : '−'}${Math.abs(y)}`)} />{roto && <Switch label="Cambiar el alerón roto" hint="Agrega entre 7 y 10 segundos." checked={cambiar} onChange={setCambiar} />}</div>
         <dl className="car-cuenta">
           {cuando === 'ya' && <div><dt>Si entra ahora vuelve</dt><dd>{m ? <><b>{m.pos}.º</b> {[m.ahead !== null ? `${n1(m.gapA)} s detrás de ${v.apellido(m.ahead)}` : '', m.behind !== null ? `${n1(m.gapB)} s delante de ${v.apellido(m.behind)}` : ''].filter(Boolean).join(' y ')}</> : 'sin cálculo todavía'}</dd></div>}
-          <div><dt>Termina, según el muro</dt><dd>{cuenta?.k === k ? <><b>{rango(cuenta.r.pos)}</b> lo más probable, {cuenta.r.likely}.º · {riesgo(cuenta.r.risk)}{cuenta.r.noteKey && NOTA[cuenta.r.noteKey] ? `. ${NOTA[cuenta.r.noteKey]}` : ''}</> : 'haciendo la cuenta…'}</dd></div>
+          <div><dt>Termina, según el muro</dt><dd>{cuenta?.k === k ? <><b>{rango(cuenta.r.pos)}</b>{cuenta.r.pos[0] === cuenta.r.pos[1] ? '' : `, lo más probable ${cuenta.r.likely}.º`} · {riesgo(cuenta.r.risk)}{cuenta.r.noteKey && NOTA[cuenta.r.noteKey] ? `. ${NOTA[cuenta.r.noteKey]}` : ''}</> : 'haciendo la cuenta…'}</dd></div>
         </dl>
       </div>
     </Modal>

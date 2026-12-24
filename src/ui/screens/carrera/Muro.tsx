@@ -10,11 +10,15 @@ import { Parar } from './Parar';
 import { Tarjeta } from './Decision';
 import { Radio } from './Radio';
 import { Final } from './Final';
+import { Estrategia } from './Estrategia';
+import { Diferencias } from './Diferencias';
+import { Vueltas } from './Vueltas';
+import { Clima } from './Clima';
 import { MapaVivo, SelectorVista, type VistaPista } from './Mapa';
 import { usePulso, useUi, useVivo } from './sesion';
 import { linea, SESION, vueltas } from './textos';
 
-type Lado = 'radio';
+type Lado = 'radio' | 'estrategia' | 'diferencias' | 'vueltas' | 'clima';
 type Solapa = 'pista' | 'torre' | 'autos' | 'muro';
 const VEL: Exclude<Speed, 0>[] = [1, 2, 4, 8, 16, 32];
 
@@ -24,6 +28,7 @@ export function Muro() {
   useHotkeys([
     { k: 'espacio', label: 'Pausa o seguir', group: 'Tiempo', run: () => v.loop.toggle() }, ...VEL.map((x, i) => ({ k: String(i + 1), label: `Velocidad ${x}×`, group: 'Tiempo' as const, run: () => { const u = v.loop.ui.getState(); if (u.auto && (!u.playing || Math.round(u.speed) === u.base)) v.loop.setBase(x); else v.loop.setSpeed(x); } })),
     { k: 'a', label: 'Dirección automática', group: 'Tiempo', run: () => v.loop.setAuto(!v.loop.ui.getState().auto) }, { k: 'n', label: 'Ir al próximo suceso', group: 'Tiempo', run: () => void v.loop.jumpToEvent() },
+    ...(['radio', ...(v.esCarrera ? ['estrategia', 'diferencias'] as const : []), 'vueltas', 'clima'] as const).map((x, k) => ({ k: ['r', 'p', 'g', 't', 'l'][v.esCarrera ? k : [0, 3, 4][k]!]!, label: `Muro: ${x === 'diferencias' ? 'ritmo' : x}`, group: 'Pantalla' as const, run: () => setLado(x) })),
     { k: 'm', label: 'Cambiar la vista de la pista', group: 'Pantalla', run: () => setVista(vista === 'circuito' ? 'reloj' : 'circuito') }, { k: 'z', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(1) }, { k: 'x', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(-1) },
     ...(v.esCarrera ? [{ k: 'b', label: 'A boxes', group: 'Pantalla' as const, run: () => { const i = v.foco.getState().car, c = v.auto(i); if (!fin && v.cuadro.phase === 'running' && c.status === 'track') setParar(i); } }] : []),
   ]);
@@ -39,8 +44,8 @@ export function Muro() {
       <div className="car-autos">{v.mios.map((i) => <PanelAuto key={i} i={i} parar={setParar} />)}</div>
       <aside className="car-lado">
         <Tarjeta />
-        <Tabs label="El muro" value={lado} onChange={setLado} options={[{ value: 'radio', label: 'Radio' }]} />
-        <div className="car-lado-cuerpo" key={lado}>{lado === 'radio' && <Radio />}</div>
+        <Tabs label="El muro" value={lado} onChange={setLado} options={[{ value: 'radio', label: 'Radio' }, ...(v.esCarrera ? [{ value: 'estrategia' as const, label: 'Estrategia' }, { value: 'diferencias' as const, label: 'Ritmo' }] : []), { value: 'vueltas', label: 'Vueltas' }, { value: 'clima', label: 'Clima' }]} />
+        <div className="car-lado-cuerpo" key={lado}>{lado === 'radio' ? <Radio /> : lado === 'estrategia' ? <Estrategia /> : lado === 'diferencias' ? <Diferencias /> : lado === 'vueltas' ? <Vueltas /> : <Clima />}</div>
       </aside>
       {movil && <nav className="car-solapas">{([['pista', 'Pista'], ['torre', 'Tiempos'], ['autos', 'Tus autos'], ['muro', 'Muro']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={solapa === k} onClick={() => setSolapa(k)}>{t}</button>)}</nav>}
       {parar !== null && <Parar i={parar} cerrar={() => setParar(null)} />}

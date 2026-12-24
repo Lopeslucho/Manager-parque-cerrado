@@ -92,6 +92,8 @@ export class Brain implements StrategyBrain {
     const tr = [neutral ? 0 : rj.cost]; if (!neutral) for (let i = 1; i <= 3; i++) tr.push(w.rejoin(c, w.m.loss.green, i).cost); const flat = 1.1 * (1 - ov / 110), traffic = (l: number): number => tr[l - lap0 - 1] ?? flat;
     const q = { ...base, lossNow: loss, traffic }, now = optimise(w.m, { ...q, first: 'now' }, this.caches[c.idx])[0] ?? null, later = optimise(w.m, { ...q, first: 'later' }, this.caches[c.idx])[0] ?? null;
     let delta = now && later ? now.cost - later.cost : now ? -99 : 99, why: Why = f === 'sc' ? 'sc' : f === 'vsc' ? 'vsc' : c.tyre.cliff > 0.25 ? 'tyres' : 'plan';
+    // una parada de más con neutralización: la ventaja de goma se gasta en parte en volver a pasar gente
+    if (neutral && now && later && now.stops > later.stops) delta = delta * (0.55 + 0.35 * (ov / 100)) + 3 + 5 * (1 - ov / 100);
     if (!neutral && now && later) { const b = this.positional(c, rj.pos); if (b.v > 0) { delta -= b.v; why = b.why; } }
     const id = now?.sets[1] ?? null; return { now, later, delta, set: id, kind: now?.kinds[1] ?? 'M', why, loss, pos: rj.pos };
   }

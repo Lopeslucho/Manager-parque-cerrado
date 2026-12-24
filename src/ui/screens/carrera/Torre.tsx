@@ -14,7 +14,7 @@ export const dif = (g: number): string => (g < 0 ? `+${-g} v` : g < 1.5 ? n1(g, 
 export const colorDe = (v: Vivo, i: number): string => ensureContrast(v.color(i), '#17191b', 2);
 const Tandas = ({ v, c }: { v: Vivo; c: CarFrame }) => {
   const p = v.reg.paradas.filter((x) => x.car === c.idx), t = [...p.map((x, k) => ({ kind: x.from, n: x.lap - (p[k - 1]?.lap ?? 0) })), { kind: c.tyre.kind, n: Math.max(0, c.lap - (p[p.length - 1]?.lap ?? 0)) }];
-  return <span className="car-t-tandas">{t.map((x, k) => <i key={k} style={{ flexGrow: Math.max(3, x.n), background: TYRE_COLOR[x.kind] }} title={`${x.n} v`}>{x.n > 4 ? x.n : ''}</i>)}</span>;
+  return <span className="car-t-tandas">{t.map((x, k) => <i key={k} style={{ flexGrow: Math.max(3, x.n), borderColor: TYRE_COLOR[x.kind] }} title={`${x.n} v`}>{x.n > 3 ? x.n : ''}</i>)}</span>;
 };
 function valor(v: Vivo, c: CarFrame, f: SessionFrame, modo: ModoTorre): { txt: string; clase?: string } {
   if (afuera(c)) return { txt: 'Abandonó', clase: 'es-tenue' };

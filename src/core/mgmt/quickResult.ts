@@ -10,6 +10,7 @@ import type {
 import { hashSeed, Rng } from '../util/rng';
 import { avg, clamp, clamp01, lerp, round } from '../util/math';
 import { SETUP_KEYS } from './defaults';
+import { setupOptimum } from '../engine/setup';
 
 // ───────────── Ritmo ─────────────
 /** Peso de cada área según el tipo de circuito. Suman 1. */
@@ -31,18 +32,15 @@ export const qualiSkill = (a: DriverAttrs): number => a.pace * 0.74 + a.composur
 export const raceSkill = (a: DriverAttrs): number => a.racePace * 0.6 + a.tyreMgmt * 0.12 + a.consistency * 0.14 + a.energyMgmt * 0.14;
 const DRIVER_PCT = 0.0215;
 
-/** Óptimo oculto de puesta a punto del modelo rápido (el motor 3D tiene el suyo). */
-export function quickOptimum(c: RawCircuit, teamId: string, year: number): CarSetup {
-  const g = new Rng(hashSeed('opt', c.id, teamId, year)), j = (v: number): number => clamp(v + g.normal(0, 6), 6, 94), df = c.downforce, st = c.street ? 14 : 0;
-  return { frontWing: j(18 + df * 0.62), rearWing: j(14 + df * 0.7), rideHeight: j(34 + st + (100 - c.powerSens) * 0.08), suspension: j(62 - st * 1.6), antiRoll: j(52 - st * 0.6), diff: j(40 + c.powerSens * 0.2), brakeBias: j(46 + c.brakeWear * 0.12), cooling: j(24 + (c.climate[0]?.airMax ?? 25) * 0.9) };
-}
+/** Óptimo oculto de puesta a punto: el mismo que usa el motor, en seco y con temperatura media. */
+export const quickOptimum = (cfg: SessionConfig, e: SessionEntry): CarSetup => setupOptimum(cfg.circuit, cfg.year, e, { airTemp: 23, trackTemp: 38, wetness: 0 });
 export const setupFit = (x: CarSetup, o: CarSetup): number => { const d = avg(SETUP_KEYS.map(k => Math.abs(x[k] - o[k]))); return clamp01(1 - (d / 36) ** 1.35); };
 
 interface Car {
   e: SessionEntry; q: number; r: number; fit: number; wetSkill: number;
 }
 const prep = (cfg: SessionConfig, e: SessionEntry): Car => {
-  const s = carScore(e.car, e.pu, cfg.circuit), base = (78 - s) * PCT_PER_POINT, fit = setupFit(e.setup, quickOptimum(cfg.circuit, e.teamId, cfg.year)), know = (1 - e.trackKnowledge) * 0.12, st = (1 - fit) * 0.75;
+  const s = carScore(e.car, e.pu, cfg.circuit), base = (78 - s) * PCT_PER_POINT, fit = setupFit(e.setup, quickOptimum(cfg, e)), know = (1 - e.trackKnowledge) * 0.12, st = (1 - fit) * 0.75;
   // la ventana de goma y el asfalto no le caen igual a todos: varía por equipo y por fin de semana, igual para los dos autos
   const day = new Rng(hashSeed(cfg.weatherSeed, 'form', e.teamId)).normal(0, 0.14);
   return { e, fit, q: day + base + (90 - qualiSkill(e.attrs)) * DRIVER_PCT + st + know, r: day + base * 0.92 + (90 - raceSkill(e.attrs)) * DRIVER_PCT * 1.05 + st * 0.8 + know, wetSkill: e.attrs.wet };
@@ -84,7 +82,7 @@ const crashParts = (g: Rng, sev: number): { cost: number; parts: string[] } => {
 function practice(cfg: SessionConfig): SessionResult {
   const g = new Rng(cfg.seed), wx = weather(cfg), ev = new Events(), wetSes = wx.wet > 0.2 && wx.end - wx.start > 0.4;
   const cls = cfg.entries.map(e => {
-    const c = prep(cfg, e), out = blank(e), opt = quickOptimum(cfg.circuit, e.teamId, cfg.year), dur = (cfg.durationS ?? 3600) / 3600;
+    const c = prep(cfg, e), out = blank(e), opt = quickOptimum(cfg, e), dur = (cfg.durationS ?? 3600) / 3600;
     let laps = Math.round(g.normal(26, 4) * dur * (wetSes ? 0.6 : 1)); const fail = g.chance(0.03 + (90 - e.car.reliability) / 900), crash = !fail && g.chance((wetSes ? 0.05 : 0.018) * (1.8 - e.attrs.consistency / 100));
     if (fail || crash) { laps = Math.round(laps * g.range(0.15, 0.8)); out.status = 'dnf'; out.dnfKind = fail ? 'mechanical' : 'crash'; out.dnfCause = fail ? 'mechanical' : 'crash'; ev.add(fail ? 'mechanical' : 'crash', g.range(200, 3300), laps, 3, e.idx); if (crash) { const d = crashParts(g, 0.7); out.damageCost = d.cost; out.partsBroken = d.parts; } }
     out.laps = Math.max(1, laps); const learn = clamp01(laps / 26) * (0.24 + e.attrs.feedback / 420 + e.engineer / 700) * (wetSes ? 0.45 : 1), k = {} as SetupKnowledge;

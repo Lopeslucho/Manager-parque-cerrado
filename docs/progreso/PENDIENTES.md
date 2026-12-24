@@ -1,0 +1,11 @@
+# Pendientes cruzados (de los informes de cierre)
+- **ui-base / kit:** en celular se parte el título de las pantallas con botón: `.u-crece` (capa `utiles`) pisa el `min-width` de `.pant-cab .u-crece`. Salvado sólo en `desarrollo.css`.
+- **UI:** mostrar lo que `world/index.ts` exporta fuera de `WorldApi`.
+- **negocio:** leer `politics.concorde.shares`.
+- **personas:** respetar `pactUntil`.
+- **tecnica:** corregir «proyecto de el alerón» en el parte semanal.
+- **nucleo:** `-0` en `quickResult.ts` (inofensivo); ids reales en `link.screen` de las causas; exponer `breakParcFerme`, `finalizeResult`, `countDrill` y guardar `liveSave` si no se hizo.
+- **motor:** agua por sector y plan vigente en `SessionFrame`; el resultado de carrera no trae órdenes de equipo, por eso las voces no las comentan.
+- **guion-historias:** faltan 76+ sucesos; `maqueta-dedo` y `estacionamiento` no citan un hecho; falla de tipografía en `correlacion/finSuerte`; sacar `juvenil-tentado` de `PENDIENTES` (mundo ya agregó `promise:<tipo>`).
+- **guion-prensa:** sin empezar. **Hoy el juego no tiene ruedas de prensa ni notas largas.** Cambiaron nombre y género de tres voces fijas: ver `src/content/voices.ts`.
+- **render (circuito y autos):** seguir con `WebGLRenderer`; cielo y nubes con `@takram/three-atmosphere`, `three-clouds` y `three-geospatial` (MIT), resolver sol bajo y noche. Sonido y voces: sin investigar.

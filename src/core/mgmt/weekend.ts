@@ -9,13 +9,14 @@ import { clamp, clamp01 } from '../util/math';
 import { hashSeed, Rng } from '../util/rng';
 import { addInbox, addMoment, aiQuality, allTeams, consults, delegated, driverName, explain, fail, flag, log, numFlag, ok, player, reportDelegated, requestStop, unflag, upcomingRound } from './common';
 import { carRatings, climateMods, crewFor, engineerRating, frontWingSpares, puRatings, raceBoosts, rookieEligible, sessionDriver, setSeat, staffEffect, substituteFor } from './bridge';
-import { midSetup, PU_TYPES, SETUP_KEYS } from './defaults';
+import { PU_TYPES, SETUP_KEYS } from './defaults';
+import { initialKnowledge, suggestSetup } from '../engine/setup';
 import { debriefRound, expectedOrder } from './debrief';
 import { applyBans, applyPuWear, applyStewards, buildGrid, gridDropOf, managePu, mountElement, PU_NAMES } from './penalties';
 import { afterFlag, finalizeResult, nightWork } from './stewards';
 import { quickSession } from './quickResult';
 import { applyRecords } from './records';
-import { archiveSeason, setupFor } from './season';
+import { archiveSeason } from './season';
 import { raceLaps, rookiePerCar, sessionRules, sprintLaps } from './regs';
 import { awardPoints, clinched, isClassified, recomputeStandings } from './standings';
 import { runHook, subsystems } from './subsystems';
@@ -61,8 +62,8 @@ export function startWeekend(s: GameState): ActionResult {
   if (s.date < addDays(r.dates[0], -1)) return fail(`Todavía faltan ${diffDays(s.date, r.dates[0])} días para ${r.gpName}.`);
   r.status = 'live'; s.season.phase = 'season';
   for (const t of allTeams(s)) for (const c of [0, 1] as const) {
-    ensureDriver(s, t, c); const slot = t.cars[c], m = setupFor(slot.setupMemory, r.circuit);
-    slot.tyreSets = allocateTyres(r, Number(s.regs.extra.tyreSets ?? 13) - 13); slot.setupKnowledge = m.knowledge; slot.setup = !t.isPlayer || delegated(s, 'setup') ? midSetup(m.knowledge) : m.setup;
+    ensureDriver(s, t, c); const slot = t.cars[c];
+    slot.tyreSets = allocateTyres(r, Number(s.regs.extra.tyreSets ?? 13) - 13); slot.setupKnowledge = baseline(s, t, c, r); slot.setup = suggestSetup(slot.setupKnowledge);
     if (slot.gearboxWear > 0.82) slot.gearboxWear = 0;
     if (!t.isPlayer || delegated(s, 'pu') || consults(s, 'pu')) reportPu(s, t, c, managePu(s, t, c));
   }
@@ -74,6 +75,13 @@ export function startWeekend(s: GameState): ActionResult {
     strategies: [null, null], chosen: [null, null], practiceGain: { setup: [0, 0], tyres: [0, 0], aero: 0 }, paddockEvents: [], slots: [], heatHazard: heat > 31, rainHazard: rainP > 0.4,
   };
   s.weekend = w; planRookies(s, r); return ok();
+}
+/** Base con la que llega el auto: simulador, ingeniero, memoria del piloto en la pista y kilómetros de pretemporada (pesan en las primeras fechas). */
+function baseline(s: GameState, t: Team, c: 0 | 1, r: RoundState): CarSlot['setupKnowledge'] {
+  const slot = t.cars[c], d = slot.driverId ? s.drivers[slot.driverId] : undefined, laps = numFlag(s, `core:testLaps:${t.id}`), early = Math.max(0, 1 - (r.round - 1) / 7);
+  const prep = clamp01(t.facilities.simulator.level * 0.045 + engineerRating(s, t.id, c) * 0.0028 + (d?.trackKnowledge[r.circuit] ?? 0) * 0.15 + (Math.min(1, laps / 420) - 0.6) * 0.3 * early);
+  const e = { driverId: d?.id ?? '', teamId: t.id, car: carRatings(s, t.id, c), traits: d?.traits ?? [], aggression: d?.aggression ?? 50 }, mem = slot.setupMemory[r.circuit];
+  return initialKnowledge(CIRCUIT_BY_ID[r.circuit]!, s.year, e, prep, hashSeed(s.seed, s.year, r.round, t.id, c), 23, mem);
 }
 function objectiveFor(s: GameState, exp: number): WeekendState['objective'] {
   const t = player(s), hard = s.settings.difficulty === 'exigente' || s.settings.difficulty === 'leyenda' ? 1 : 0;
@@ -160,6 +168,7 @@ export function buildSession(s: GameState, kind: SessionKey, geom: TrackGeom, ro
     kind, year: s.year, round: r.round, circuit: c, geom, entries, seed: hashSeed(s.seed, s.year, r.round, kind), ...(kind === 'RACE' ? { laps: raceLaps(s.regs, c) } : kind === 'SPRINT' ? { laps: sprintLaps(c) } : {}),
     ...(kind.startsWith('FP') ? { durationS: 3600 } : {}), compounds: r.compounds, rubber: w?.rubber ?? 0.1, weatherSeed: r.weatherSeed, month: monthOf(r.dates[1]), startLocalMin: minutes(kind === 'RACE' ? r.raceStartLocal || slotOf(s, r, kind).start : slotOf(s, r, kind).start),
     rules: sessionRules(s, kind, c, entries.length), difficulty: aiQuality(s), playerTeamId: s.playerTeam, assistPlayer: delegated(s, 'strategy'), wallDistrust: clamp01((45 - trust) / 45), ...(w?.heatHazard ? { heatHazard: true } : {}),
+    houseRules: Object.fromEntries(allTeams(s).filter(t => t.houseRules).map(t => [t.id, { pitPriority: t.houseRules!.pitPriority, swapBackAfterBadStop: t.houseRules!.swapBackAfterBadStop, racing: t.houseRules!.racing }])),
   };
 }
 
@@ -203,7 +212,7 @@ function applyCars(s: GameState, rd: RoundState, r: SessionResult): void {
     returnTyres(slot.tyreSets, r.kind, rd.sprint, r.kind === 'Q' && c.pos <= 10);
     if (c.setupKnowledge && SETUP_KEYS.every(k => c.setupKnowledge[k] && Number.isFinite(c.setupKnowledge[k].lo) && Number.isFinite(c.setupKnowledge[k].hi))) slot.setupKnowledge = c.setupKnowledge;
     // la IA (y el jugador si lo delega) adopta lo aprendido mientras no haya parque cerrado
-    if (prac && (!t.isPlayer || delegated(s, 'setup'))) slot.setup = midSetup(slot.setupKnowledge);
+    if (prac && (!t.isPlayer || delegated(s, 'setup'))) slot.setup = suggestSetup(slot.setupKnowledge);
     if (prac && t.isPlayer && c.practice) { const p = w.practiceGain; p.setup[car] = clamp(p.setup[car] + c.practice.setup, 0, 100); p.tyres[car] = clamp(p.tyres[car] + c.practice.tyres, 0, 100); p.aero = clamp(p.aero + c.practice.aero / 2, 0, 100); }
     if (r.kind === 'RACE') slot.setupMemory[rd.circuit] = { ...slot.setup };
   }

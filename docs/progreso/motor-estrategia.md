@@ -1,9 +1,18 @@
-# motor-estrategia (src/core/engine: clima, dirección de carrera, estrategia, puesta a punto, prácticas/clasificación)
-- Hecho y corriendo con el Sim real: weather, setup, racecontrol, stratmodel (planes por programación dinámica), wall (lo que ve el muro), lapsim (whatIf, llegada esperada, autopsia M5), strategy (createBrain), insight, decisions, quali + practice + planner (createPlanner).
-- createPlanner: listo; falta que motor-fisica lo sume a modules.ts (avisado).
-- En curso: sanciones por carrera, paradas, órdenes de equipo de la IA; después decisiones con auto del jugador, EVENTOS.md, tests strat-*, bots I8.
-- Cruces de goma: CROSS en weather.ts, derivados de waterLoss (intermedio 0,095, lluvia 0,477 de agua en la línea).
-- Decisiones: rainProb = prob. DIARIA (ventana de 2 h = ×0,55); radar «honesto»; la IA nunca ve el futuro ni datos ocultos.
-- Medir: `PC_DEVTRACKS=… npx tsx tools/balance/strat-run.ts [semillas] [circuitos] [--wet] [-v]` (carreras) y `strat-quali.ts Q|SQ|FP2 [semillas] [circuitos]`.
-- Pistas de prueba: PC_DEVTRACKS=/tmp/claude-0/s/446207330628/scratchpad/motor/tracks
-- Scratchpad: /tmp/claude-0/s/446207330628/scratchpad/motor-estrategia (p1.ts planes, fit3.ts calibración de gomas, prof.sh perfil, w1/s1 clima y setup)
+# motor-estrategia (src/core/engine: clima, dirección de carrera, estrategia, puesta a punto, prácticas y clasificación)
+Estado: todo escrito y conectado en modules.ts (incluido createPlanner). Falta calibrar, probar con auto del jugador, tests propios y EVENTOS.md. La IA nunca ve el futuro ni datos ocultos.
+**Módulos** — weather.ts: clima, radar «honesto», CROSS (cruces: intermedio 0,095, lluvia 0,477 de agua en la línea). racecontrol.ts: banderas, SC/VSC/roja, comisarios, azules, onImpeding. setup.ts: óptimo, efecto, conocimiento, initialKnowledge/suggestSetup.
+stratmodel.ts: tablas de stint y optimise (programación dinámica), racePlans para la pantalla previa. wall.ts: sólo lo observable por el muro. lapsim.ts: Monte Carlo por vuelta (whatIf, autopsy M5). strategy.ts: Brain/createBrain (evaluate, rainCall, think, teamwork, oppose, dummy). insight.ts: predicciones con error. decisions.ts: decisiones del jugador. planner.ts → quali.ts (Q/SQ) y practice.ts (FP).
+**Perillas** — strategy.ts: positional() `val` 1,4+3,4·(1−adel) (undercut/cubrir), evaluate() costo por puesto con SC `1+2,6·(1−adel)`, teamwork() umbrales `g>1.4`, `d<0.35*k`, chance `0.14+0.2q`. racecontrol.ts: EXPECTED_WEIGHT {sc 2.1, vsc 1.7}, note() probabilidades por falta. quali.ts: chance de estorbo 0,07. setup.ts: plank. Goma por circuito: circuitWear en tyres.ts (de motor-fisica) a partir de `tyreWear` en circuits.json.
+**Medido** (strat-run, 2 semillas × 24 circuitos en seco, 24/12; el motor cambió a mitad, repetir) — paradas 2,19 (real 1,60); SC 58 % (55), VSC 44 % (44), roja 19 % (13): bien. Abandonos 3,23. 5 paradas al final, 0 descalificados. Por carrera: contactos 14,4; sanciones: colisión 3,7, azules 2,5, adelantar con SC 1,0 y con amarilla 0,7; teamOrderObeyed 2,65; paradas por daño 2,0 y pinchadura 1,6. Estrategia ~0,75 s por carrera con la máquina cargada.
+Paradas de más, en 6 circuitos (monza, barcelona, jeddah, miami, singapore, mexico): plan inicial 1,61, hechas 2,38, real 1,40. Con SC entran 16 autos en promedio. Los callejeros planean de más (Miami 2,0 contra 1,16; Singapur 1,76 contra 1,30; México 1,74 contra 1,30): sospecha, `tyreWear` alto en esos circuitos.
+Clasificación: medida de motor-fisica (8 sesiones Q) contra la pole: P5 0,95 %, P10 1,58 %, P15 2,33 %, P20 3,52 % (real 0,52/1,52/2,46/3,93); nadie sin tiempo.
+Plancha: con initialKnowledge+suggestSetup, mediana 0,62-0,65 y 0 % sobre 1. La partida (mgmt/weekend.ts, season.ts) no los usa: arranca con openKnowledge+midSetup. Pedido a nucleo, sin respuesta todavía.
+**Falta, en orden**
+1. Desgaste por circuito: `bash $S/bun.sh $S/fitw.ts v` busca el `tyreWear` que da las paradas reales (cortado antes de terminar); pasar los valores al dueño de circuits.json/tyres.ts.
+2. Bajar entradas con SC y paradas extra; después undercut/cubrir. Bajar cesiones de la IA (meta 0,3-0,5 por carrera). Repetir strat-run con 4+ semillas. No tocar el umbral de 45 s de azules ni compensar contactos: los baja motor-fisica.
+3. Sin probar nunca: decisiones del jugador (meta 4-7 en seco, hasta 10 con lluvia), fase `pre` con cambio de goma en grilla (M9), insight, whatIf, drill (I10), autopsy (M5), bandera roja y save/load de mis módulos. Lluvia: sólo una Q mojada.
+4. src/core/engine/EVENTOS.md no existe: listar claves con `grep -n "textKey" src/core/engine/{strategy,decisions,racecontrol,quali,practice,setup,insight}.ts` (radio.*, dec.*, opt.*, rc.*, fb.*, plan.*, quali.*, whatif.*) y sus datos.
+5. tests/engine/strat-*.test.ts: sólo está strat-fixtures.ts. docs/creditos/motor-estrategia.md: reglamento deportivo FIA 2026 sección B ed. 09 y guía de sanciones FIA 2025.
+6. SessionConfig necesita `houseRules?: Record<TeamId, …>` (hoy strategy.ts lo lee con cast) y weekend.ts tiene que pasarlo. Opcional: Setup.calibrate con quickLap. Bots I8 con nucleo.
+**Correr** — `export PC_DEVTRACKS=/tmp/claude-0/s/446207330628/scratchpad/motor/tracks`; `npx tsx tools/balance/strat-run.ts [semillas] [circuitos] [--wet] [-v] [--ev]` (--ev: eventos por carrera); `npx tsx tools/balance/strat-quali.ts Q|SQ|FP2 [semillas] [circuitos] [--wet]`.
+S=/tmp/claude-0/s/446207330628/scratchpad/motor-estrategia (temporal, puede borrarse): fitw.ts, an.ts (plan contra paradas hechas), pl.ts (plancha), p1.ts (planes).

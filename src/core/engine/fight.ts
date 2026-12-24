@@ -35,7 +35,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   if (noOv || c.zone !== Z.track || a.zone !== Z.track || c.errKind) return;
   c.battleWith = gap < c.v * 1.05 && S.isRace && a.dist > c.dist && a.dist - c.dist < L * 0.5 ? a.idx : -1;
   // auto muy lento adelante (avería, trompo, vuelta de calentamiento, orden de equipo): esquivar donde haya lugar
-  const slowA = a.slow > 0 || a.errKind >= ERR.wide || a.failing > 0 || a.v < 0.6 * a.cap * T.vRef(a.s) || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
+  const slowA = a.slow > 0 || a.errKind >= ERR.wide || a.failing > 0 || (S.t - S.phaseT < 18 ? a.v < c.v - 8 : a.v < 0.6 * a.cap * T.vRef(a.s)) || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
   if (slowA) { if (gap < 16 + (c.v - a.v) * 2.2 + c.v * 0.25) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); return; }
   const lapped = S.isRace && a.dist < c.dist - L * 0.4;
   // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable
@@ -44,7 +44,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   const co = T.corners[T.corner[i]!]; if (!co || c.atkCorner === co.i) return;
   let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db > Math.max(90, c.v * 2.3) || db < 12) return;
   const reach = 9 + c.v * 0.42; if (gap > reach) return; c.atkCorner = co.i;
-  if (S.isRace && S.lap <= 1 && S.t - S.raceStart < 14) return;
+  if (S.isRace && S.t - S.phaseT < 12) return;
   if (!S.isRace || (a.team === c.team && S.teamOrder === 'hold' && c.entry.isPlayer)) return;
   const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(4, a.estPace - c.estPace));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;

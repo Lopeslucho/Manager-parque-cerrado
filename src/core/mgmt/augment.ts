@@ -4,6 +4,7 @@ import type { PuElementState } from '../types';
 export interface PuAllowanceRow { type: PuElementState['type']; /** elementos usados en el año */ used: number; /** cupo del año */ limit: number; /** puestos de sanción si montás uno nuevo hoy */ nextPenalty: number }
 declare module '../types/session' {
   interface PuElementState { /** kilómetros recorridos */ km?: number; /** número de fecha en la que se montó */ since?: number }
+  interface SessionConfig { /** M3: reglas internas de cada equipo; las respeta el cerebro de estrategia */ houseRules?: Record<string, Pick<import('../types/game').HouseRules, 'pitPriority' | 'swapBackAfterBadStop' | 'racing'>> }
 }
 declare module '../types/api' {
   interface CoreApi { /** cupo de la unidad de potencia del auto del jugador, por elemento */ puAllowance(s: import('../types').GameState, car: 0 | 1): PuAllowanceRow[];

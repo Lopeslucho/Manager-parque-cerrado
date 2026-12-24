@@ -5,7 +5,7 @@ import { hashSeed, Rng } from '../util/rng';
 import { addDays, dayOf, diffDays, monthOf, weekday } from '../util/dates';
 import { clamp } from '../util/math';
 import { addInbox, addNews, allTeams, driverName, flag, log, unflag } from './common';
-import { baseSetup, knowledgeAround, newPuPool, openKnowledge } from './defaults';
+import { baseSetup, newPuPool, openKnowledge } from './defaults';
 import { buildRegs, puAllocation } from './regs';
 import { recomputeStandings } from './standings';
 import { runHook } from './subsystems';
@@ -175,7 +175,7 @@ function awards(s: GameState): Record<string, string> {
 export function startNewYear(s: GameState): void {
   const y = s.year + 1, cal = announcedCalendar(s) ?? buildCalendar(s, y, s.season.rounds);
   s.year = y; s.regs = s.nextRegs.year === y ? s.nextRegs : buildRegs(s, y, s.regs); s.nextRegs = buildRegs(s, y + 1, s.regs);
-  unflag(s, 'core:nextCal'); for (const k of Object.keys(s.flags)) if (k.startsWith('core:gridDrop:') || k.startsWith('core:rk:') || k.startsWith('core:rkMail:') || k.startsWith('core:venue:') || k.startsWith('core:launched:')) delete s.flags[k];
+  unflag(s, 'core:nextCal'); for (const k of Object.keys(s.flags)) if (k.startsWith('core:gridDrop:') || k.startsWith('core:rk:') || k.startsWith('core:rkMail:') || k.startsWith('core:testLaps:') || k.startsWith('core:venue:') || k.startsWith('core:launched:')) delete s.flags[k];
   for (const k of Object.keys(s.flags)) if (k.startsWith('core:keepVenue:')) flag(s, `core:venue:${k.slice(15)}`, true); // sedes fijas del desafío
   s.season = createSeason(s, y, cal); s.weekend = null;
   for (const m of Object.values(s.puMakers)) if (!m.active && m.entryYear <= y) {
@@ -210,5 +210,3 @@ export function freeNumber(s: GameState, want: number): number {
   const used = new Set(raceDrivers(s).map(d => d.number).filter(Boolean)); if (want > 1 && want !== 17 && !used.has(want)) return want;
   for (let n = 2; n < 100; n++) if (n !== 17 && !used.has(n)) return n; return 98;
 }
-export const setupFor = (mem: Record<CircuitId, ReturnType<typeof baseSetup>>, id: CircuitId): { setup: ReturnType<typeof baseSetup>; knowledge: ReturnType<typeof openKnowledge> } =>
-  mem[id] ? { setup: { ...mem[id]! }, knowledge: knowledgeAround(mem[id]!, 22) } : { setup: baseSetup(), knowledge: openKnowledge() };

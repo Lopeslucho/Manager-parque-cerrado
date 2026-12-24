@@ -45,7 +45,7 @@ function NextGp({ s }: { s: GameState }) {
     <aside className="esc-gp">
       <button type="button" className="esc-pista" onClick={() => navigate('calendario', r.circuit)} aria-label={`${r.gp}: ver el circuito`}><TrackOutline id={r.circuit} size="100%" stroke={2.4} sectors draw /></button>
       <div className="esc-gp-txt">
-        <div className="esc-faltan"><b className="u-exp">{Math.max(0, r.days)}</b><span>{r.days === 1 ? 'día' : 'días'}</span></div>
+        <div className="esc-faltan">{r.days <= 0 ? <b className="u-exp es-hoy">Hoy</b> : <><b className="u-exp">{r.days}</b><span>{r.days === 1 ? 'día' : 'días'}</span></>}</div>
         <div><h2><EntityLink kind="circuit" id={r.circuit} plain><Flag c={r.nat} w={24} /> {r.gp}</EntityLink></h2><p>{c.shortName}, {rangoFechas(r.from, r.to)}. {c.laps} vueltas de {num(c.lengthM / 1000, 3)} km.</p></div>
       </div>
     </aside>

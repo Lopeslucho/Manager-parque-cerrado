@@ -5,7 +5,7 @@ import { addDays, fechaCorta, isMonday, isMonthStart, yearOf } from '../util/dat
 import { clamp, clamp01, round } from '../util/math';
 import { tiempo } from '../util/format';
 import { hashSeed, Rng } from '../util/rng';
-import { addInbox, addNews, allTeams, driverName, flag, log, player, requestStop, schedule, takeStop, unflag, upcomingRound } from './common';
+import { addInbox, addNews, allTeams, driverName, flag, log, numFlag, player, requestStop, schedule, takeStop, unflag, upcomingRound } from './common';
 import { carRatings } from './bridge';
 import { acceptJob, becomeUnemployed, resign } from './career';
 import { reviewDecisions } from './decisions';
@@ -87,7 +87,7 @@ function testDay(s: GameState): void {
       const d = t.drivers[k as 0 | 1], x = order.find(o => o.driver === (slot.driverId ?? d)); if (!d || !x) return; const laps = Math.max(0, Math.round(total * (k ? 1 - split : split))); if (laps < 4) return;
       const pct = (x.pct - best) * 0.75 + hide * (i >= 4 ? 0.65 : 1) + Math.abs(g.normal(0, 0.45)) + (5 - i) * 0.12 + (laps < 20 ? 1.1 : 0); times.push({ id: d, time: round(c.refPole * (1.008 + pct / 100), 3), laps });
       const dr = s.drivers[d]!, kn = dr.trackKnowledge[TEST_TRACK] ?? 0; dr.trackKnowledge[TEST_TRACK] = round(clamp01(kn + (1 - kn) * Math.min(0.25, laps / 400)), 3);
-      const kn0 = slot.setupKnowledge, pull = Math.min(0.3, laps / 420); for (const v of Object.values(kn0)) { const mid = (v.lo + v.hi) / 2, half = ((v.hi - v.lo) / 2) * (1 - pull); v.lo = round(mid - half, 1); v.hi = round(mid + half, 1); }
+flag(s, `core:testLaps:${t.id}`, numFlag(s, `core:testLaps:${t.id}`) + laps); // más vueltas, mejor base en las primeras fechas
     });
   }
   times.sort((a, b) => a.time - b.time); day.times = times; day.done = true; const rest = s.season.testing.days.some(d => !d.done); if (!rest) s.season.phase = 'season';

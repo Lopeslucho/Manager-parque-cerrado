@@ -8,6 +8,7 @@ import { chance, pick, rnd, shuffle, weighted } from '../../util/rng';
 import { addNews, allTeams, driverStanding, isRaceDriver, lastDoneRound, newId, numFlag, player, raceDrivers, schedule, teamDrivers, teammate, teamStanding, upcomingRound } from '../common';
 import { content } from './content';
 import { daysSince, doneRounds, raceInWeek, roundsLeft, scorelessRun, sillySeason, teamPos, titleAlive } from './ctx';
+import { fittedDesigns } from './effects';
 import { bossName, driverVars, PART, placeOf, ROLE } from './vars';
 
 const CAP = { race: 7, normal: 3 };
@@ -161,10 +162,10 @@ export function weeklyRumors(s: GameState): void {
     if (t.nextPu && t.nextPu.pu !== t.pu.pu) T.push({ w: 1.2, go: () => addRumor(s, 'rumor.pu', { ...teamVars(s, t.id), motorista: s.puMakers[t.nextPu!.pu]?.maker ?? '' }, 0.95, [t.id]) });
   }
   const mine = player(s).projects.filter(p => p.stage !== 'done'); if (mine.length && chance(s, s.climate.leaks / 160)) { const p = pick(s, mine); T.push({ w: 3, go: () => { addRumor(s, 'rumor.tech', { ...teamVars(s, s.playerTeam), pieza: PART[p.type] }, 1, [s.playerTeam]); s.flags['world:n.leaked'] = numFlag(s, 'world:n.leaked') + 1; } }); }
-  // inventados
-  T.push({ w: 2.4, go: () => { const d = pick(s, ds), t = pick(s, allTeams(s).filter(x => !x.drivers.includes(d.id))); addRumor(s, 'rumor.driverIn', { ...driverVars(s, d.id), ...teamVars(s, t.id) }, 0.08, [d.id, t.id]); } });
-  T.push({ w: 0.8, go: () => { const t = pick(s, allTeams(s)); addRumor(s, 'rumor.tech', { ...teamVars(s, t.id), pieza: PART[pick(s, ['floor', 'frontWing', 'sidepods', 'suspension'] as const)] }, 0.3, [t.id]); } });
-  if (chance(s, 0.12)) T.push({ w: 1, go: () => emitNews(s, 'season.newTeamInterest', { tema: 'una marca asiática que quiere entrar a la grilla' }, []) });
+  // versiones flojas: el dato de base es cierto (contrato que vence, butaca libre, pieza dudosa); la conclusión, no
+  const loose = ds.filter(d => d.contract && d.contract.until <= s.year && !d.nextContract), open = allTeams(s).filter(t => teamDrivers(s, t).some(d => d.contract && d.contract.until <= s.year && !d.nextContract));
+  if (loose.length && open.length) T.push({ w: 2.2, go: () => { const d = pick(s, loose), l = open.filter(t => !t.drivers.includes(d.id)); if (!l.length) return; const t = pick(s, l); addRumor(s, 'rumor.driverIn', { ...driverVars(s, d.id), ...teamVars(s, t.id) }, 0.12, [d.id, t.id]); } });
+  const edge = allTeams(s).flatMap(t => fittedDesigns(t).slice(0, 1).map(d => ({ t, d }))).filter(x => x.d.legality < 72); if (edge.length) T.push({ w: 0.9, go: () => { const x = pick(s, edge); addRumor(s, 'rumor.tech', { ...teamVars(s, x.t.id), pieza: PART[x.d.type] }, clamp((75 - x.d.legality) / 45, 0.1, 0.8), [x.t.id]); } });
   const old = s.market.rumors.find(r => r.truth < 0.2 && r.key === 'rumor.driverIn' && diffDays(r.date, s.date) >= 6 && diffDays(r.date, s.date) <= 20 && !s.flags[`world:denied.${r.id}`]);
   if (old && chance(s, 0.35)) { s.flags[`world:denied.${old.id}`] = true; T.push({ w: 2, go: () => emitNews(s, 'rumor.denied', { ...old.vars }, old.about) }); }
   for (let i = 0; i < n && T.length; i++) { const x = weighted(s, T, y => y.w); T.splice(T.indexOf(x), 1); x.go(); }
@@ -196,7 +197,7 @@ function features(s: GameState): void {
   }
   if ((wd === 1 || wd === 5) && !rw && chance(s, 0.45)) {
     const ds = raceDrivers(s), k = weighted(s, [{ k: 'tech.analysis', w: 2 }, { k: 'fans.poll', w: 1.2 }, { k: 'stat', w: done >= 3 ? 2 : 0 }, { k: 'tech.nextYear', w: s.year && done >= 12 ? 1.2 : 0 }], x => x.w).k, d = weighted(s, ds, x => x.marketability), t = allTeams(s).find(x => x.drivers.includes(d.id))!;
-    if (k === 'tech.analysis') { const x = pick(s, allTeams(s)); emitNews(s, k, { ...teamVars(s, x.id), pieza: PART[pick(s, ['floor', 'frontWing', 'rearWing', 'sidepods', 'suspension'] as const)] }, [x.id]); }
+    if (k === 'tech.analysis') { const l = allTeams(s).flatMap(x => x.designs.filter(q => q.year === s.year && (q.introducedRound ?? 0) > Math.max(1, done - 3)).map(q => ({ x, q }))); if (l.length) { const { x, q } = pick(s, l); emitNews(s, k, { ...teamVars(s, x.id), pieza: PART[q.type] }, [x.id]); } }
     else if (k === 'fans.poll') emitNews(s, k, { ...driverVars(s, d.id), ...teamVars(s, t.id), n: Math.round(clamp(12 + d.marketability * 0.25 + rnd(s) * 14, 8, 48)) }, [d.id]);
     else if (k === 'tech.nextYear') { const x = allTeams(s).slice().sort((a, b) => b.nextCar.focusPct - a.nextCar.focusPct)[0]!; if (x.nextCar.focusPct >= 60) emitNews(s, k, { ...teamVars(s, x.id), anio: s.year + 1 }, [x.id]); }
     else { const row = pick(s, s.season.drivers.slice(0, 14)), rt = allTeams(s).find(x => x.drivers.includes(row.id)); if (rt && s.drivers[row.id]) emitNews(s, 'rec.stat', { ...driverVars(s, row.id), ...teamVars(s, rt.id), tema: row.wins > 1 ? `${row.wins} victorias en ${done} fechas` : row.podiums > 1 ? `${row.podiums} podios en ${done} fechas` : `${row.points} puntos en ${done} fechas` }, [row.id]); }

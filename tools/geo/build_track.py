@@ -67,7 +67,7 @@ def pit_from_ref(cfg, R, X, N, L, ds, wtot, sgn, zoff):
 
 
 def build(cid, verbose=True):
-    cfg = C[cid]
+    cfg = dict(C[cid], id=cid)
     P, tw, pr, info = axis.solve(cfg)
     Loff = cfg['L']
     n = int(round(Loff / DS))
@@ -157,7 +157,15 @@ def build(cid, verbose=True):
     bank = np.zeros(n)
     kn = np.clip(np.abs(geom.smooth(kk, 3)) * 60, 0, 1)
     bank += -np.sign(geom.smooth(kk, 3)) * kn * cfg.get('camber', 1.5)
-    for a, b, v in cfg.get('bank', []):
+    bk = list(cfg.get('bank', []))
+    if cfg.get('banks'):
+        for num, sa, d in (cfg.get('corners') or mv_corners(cid, R, X, ds, geom.smooth(rk, 1.5))):
+            if num in cfg['banks']:
+                kz = geom.smooth(rk, 2); i = int(sa / ds); sg = 1 if d == 'L' else -1; a = b = i
+                while sg * kz[a % n] > 1 / 400 and i - a < 70: a -= 1
+                while sg * kz[b % n] > 1 / 400 and b - i < 70: b += 1
+                bk.append((a * ds - 25, b * ds + 25, cfg['banks'][num]))
+    for a, b, v in bk:
         r = (s - a) % Loff
         m = r < (b - a)
         prof = np.clip(np.minimum(r, (b - a) - r) / 30, 0, 1)
@@ -174,11 +182,17 @@ def build(cid, verbose=True):
     # curvas
     cor = []
     sk = geom.smooth(rk, 1.5)
-    for cc in cfg.get('corners', []):
+    clist = cfg.get('corners') or mv_corners(cid, R, X, ds, sk)
+    if len(clist) != cfg['ncor']:
+        warn.append(f"{len(clist)} curvas, circuits.json dice {cfg['ncor']}")
+    J_cw = bool(np.sum(X[:, 0] * np.roll(X[:, 1], -1) - np.roll(X[:, 0], -1) * X[:, 1]) < 0)
+    if J_cw != cfg['cw']:
+        warn.append('sentido de giro distinto al de circuits.json')
+    for cc in clist:
         num, sa, d = cc[:3]
         sg = 1 if d == 'L' else -1
         r = wrap(s - sa, Loff)
-        win = np.where(np.abs(r) < cfg.get('cwin', 45))[0]
+        win = np.where(np.abs(r) < cfg.get('cwin', 45 if cfg.get('corners') else 28))[0]
         i = win[np.argmax(sg * sk[win] - 1e-5 * np.abs(r[win]))]
         if sg * sk[i] < 1e-4:
             warn.append(f'curva {num}: sin curvatura {d} cerca de {sa}')
@@ -187,7 +201,7 @@ def build(cid, verbose=True):
         while sg * sk[a % n] > th and i - a < 140: a -= 1
         while sg * sk[b % n] > th and b - i < 140: b += 1
         cor.append(dict(n=num, s=round(float(i * ds), 1), s0=round(float((a * ds) % Loff), 1), s1=round(float((b * ds) % Loff), 1), dir=d,
-                        radius=round(float(min(1 / max(abs(sk[i]), 1e-4), 2000)), 1), **({'name': cc[3]} if len(cc) > 3 else {})))
+                        radius=round(float(min(1 / max(abs(sk[i]), 1e-4), 2000)), 1), **({'name': cfg['names'][str(num)]} if str(num) in cfg['names'] else {})))
     for a, b in zip(cor, cor[1:]):
         if wrap(b['s'] - a['s'], Loff) < 5:
             warn.append(f"curvas {a['n']} y {b['n']} casi en el mismo lugar o fuera de orden")
@@ -271,6 +285,25 @@ def build(cid, verbose=True):
               {a: (round(b, 2) if isinstance(b, float) else b) for a, b in info.items()}, 'AVISOS' if warn else '', *warn, sep='\n   ' if warn else ' ', flush=True)
     preview(cid, J, X, N, T, w, e, v, t, off, s, R)
     return J
+
+
+def mv_corners(cid, R, X, ds, sk):
+    """Numeración oficial (MultiViewer) proyectada sobre el eje."""
+    fn = f'{axis.CACHE}/mv/{cid}.json'
+    if not os.path.exists(fn) or R is None:
+        return []
+    d = json.load(open(fn))
+    tr = cKDTree(X)
+    n = len(X)
+    out = []
+    for c in d['corners']:
+        if c.get('letter'):
+            continue
+        j = int(tr.query(R.to(np.array([[c['trackPosition']['x'] / 10, c['trackPosition']['y'] / 10]])))[1][0])
+        w = np.arange(j - 6, j + 7) % n
+        i = w[np.argmax(np.abs(sk[w]))]
+        out.append((c['number'], float(j * ds), 'L' if sk[i] > 0 else 'R'))
+    return out
 
 
 def build_pit(cfg, R, X, N, L, ds, w, sg, y, ybase, s, warn, k):

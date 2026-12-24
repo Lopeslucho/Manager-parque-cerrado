@@ -1,0 +1,4248 @@
+[
+ {
+  "id": "toto-wolff",
+  "name": "Toto Wolff",
+  "nat": "AT",
+  "birth": "1972-01-12",
+  "role": "teamPrincipal",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 65,
+   "mech": 60,
+   "innovation": 62,
+   "leadership": 96,
+   "strategy": 89,
+   "communication": 93,
+   "negotiation": 96,
+   "scouting": 55,
+   "reliability": 63
+  },
+  "salaryM": 11.38,
+  "until": 2030,
+  "traits": [
+   "politician",
+   "workaholic"
+  ]
+ },
+ {
+  "id": "james-allison",
+  "name": "James Allison",
+  "nat": "GB",
+  "birth": "1968-02-21",
+  "role": "technicalDirector",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 97,
+   "mech": 95,
+   "innovation": 92,
+   "leadership": 93,
+   "strategy": 56,
+   "communication": 63,
+   "negotiation": 57,
+   "scouting": 53,
+   "reliability": 59
+  },
+  "salaryM": 8.1,
+  "until": 2028,
+  "traits": [
+   "mentor"
+  ]
+ },
+ {
+  "id": "jarrod-murphy",
+  "name": "Jarrod Murphy",
+  "nat": "GB",
+  "role": "headAero",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 90,
+   "mech": 65,
+   "innovation": 82,
+   "leadership": 91,
+   "strategy": 77,
+   "communication": 46,
+   "negotiation": 41,
+   "scouting": 56,
+   "reliability": 70
+  },
+  "salaryM": 1.92,
+  "until": 2027
+ },
+ {
+  "id": "john-owen",
+  "name": "John Owen",
+  "nat": "GB",
+  "role": "chiefDesigner",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 88,
+   "mech": 91,
+   "innovation": 93,
+   "leadership": 43,
+   "strategy": 62,
+   "communication": 68,
+   "negotiation": 59,
+   "scouting": 51,
+   "reliability": 86
+  },
+  "salaryM": 1.85,
+  "until": 2026
+ },
+ {
+  "id": "andrew-shovlin",
+  "name": "Andrew Shovlin",
+  "nat": "GB",
+  "role": "headPerformance",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 88,
+   "mech": 87,
+   "innovation": 60,
+   "leadership": 63,
+   "strategy": 94,
+   "communication": 53,
+   "negotiation": 51,
+   "scouting": 54,
+   "reliability": 93
+  },
+  "salaryM": 1.39,
+  "until": 2028,
+  "traits": [
+   "loyal"
+  ]
+ },
+ {
+  "id": "rosie-wait",
+  "name": "Rosie Wait",
+  "nat": "GB",
+  "role": "headStrategy",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 61,
+   "mech": 49,
+   "innovation": 56,
+   "leadership": 85,
+   "strategy": 84,
+   "communication": 89,
+   "negotiation": 62,
+   "scouting": 54,
+   "reliability": 61
+  },
+  "salaryM": 0.52,
+  "until": 2028
+ },
+ {
+  "id": "ron-meadows",
+  "name": "Ron Meadows",
+  "nat": "GB",
+  "birth": "1964-02-07",
+  "role": "sportingDirector",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 52,
+   "mech": 54,
+   "innovation": 53,
+   "leadership": 90,
+   "strategy": 88,
+   "communication": 82,
+   "negotiation": 84,
+   "scouting": 64,
+   "reliability": 50
+  },
+  "salaryM": 1.01,
+  "until": 2027,
+  "traits": [
+   "loyal"
+  ]
+ },
+ {
+  "id": "marcus-dudley",
+  "name": "Marcus Dudley",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "mercedes",
+  "engineerOf": "george-russell",
+  "attrs": {
+   "aero": 60,
+   "mech": 81,
+   "innovation": 63,
+   "leadership": 53,
+   "strategy": 84,
+   "communication": 84,
+   "negotiation": 48,
+   "scouting": 67,
+   "reliability": 71
+  },
+  "salaryM": 0.36,
+  "until": 2028
+ },
+ {
+  "id": "peter-bonnington",
+  "name": "Peter Bonnington",
+  "nat": "GB",
+  "birth": "1975-02-12",
+  "role": "raceEngineer",
+  "team": "mercedes",
+  "engineerOf": "kimi-antonelli",
+  "attrs": {
+   "aero": 57,
+   "mech": 94,
+   "innovation": 58,
+   "leadership": 43,
+   "strategy": 88,
+   "communication": 95,
+   "negotiation": 58,
+   "scouting": 65,
+   "reliability": 62
+  },
+  "salaryM": 0.63,
+  "until": 2028,
+  "traits": [
+   "mentor",
+   "iceCold"
+  ]
+ },
+ {
+  "id": "matt-deane",
+  "name": "Matt Deane",
+  "nat": "GB",
+  "role": "pitCrewChief",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 62,
+   "mech": 49,
+   "innovation": 61,
+   "leadership": 84,
+   "strategy": 60,
+   "communication": 85,
+   "negotiation": 58,
+   "scouting": 55,
+   "reliability": 84
+  },
+  "salaryM": 0.19,
+  "until": 2027
+ },
+ {
+  "id": "richard-sanders",
+  "name": "Richard Sanders",
+  "nat": "GB",
+  "role": "commercialDirector",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 57,
+   "mech": 58,
+   "innovation": 45,
+   "leadership": 58,
+   "strategy": 62,
+   "communication": 90,
+   "negotiation": 87,
+   "scouting": 58,
+   "reliability": 65
+  },
+  "salaryM": 1.24,
+  "until": 2028
+ },
+ {
+  "id": "gwen-lagrue",
+  "name": "Gwen Lagrue",
+  "nat": "FR",
+  "role": "academyDirector",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 60,
+   "mech": 57,
+   "innovation": 59,
+   "leadership": 96,
+   "strategy": 64,
+   "communication": 86,
+   "negotiation": 50,
+   "scouting": 95,
+   "reliability": 53
+  },
+  "salaryM": 0.63,
+  "until": 2028
+ },
+ {
+  "id": "x-emil-haverkamp",
+  "name": "Emil Haverkamp",
+  "nat": "NL",
+  "birth": "1978-11-20",
+  "role": "scout",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 46,
+   "mech": 67,
+   "innovation": 57,
+   "leadership": 44,
+   "strategy": 57,
+   "communication": 84,
+   "negotiation": 58,
+   "scouting": 79,
+   "reliability": 47
+  },
+  "salaryM": 0.11,
+  "until": 2028
+ },
+ {
+  "id": "hywel-thomas",
+  "name": "Hywel Thomas",
+  "nat": "GB",
+  "birth": "1972-09-18",
+  "role": "headPU",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 52,
+   "mech": 91,
+   "innovation": 97,
+   "leadership": 58,
+   "strategy": 59,
+   "communication": 59,
+   "negotiation": 47,
+   "scouting": 55,
+   "reliability": 88
+  },
+  "salaryM": 2.03,
+  "until": 2028
+ },
+ {
+  "id": "simone-resta",
+  "name": "Simone Resta",
+  "nat": "IT",
+  "birth": "1970-09-14",
+  "role": "technicalDirector",
+  "team": "mercedes",
+  "attrs": {
+   "aero": 87,
+   "mech": 82,
+   "innovation": 82,
+   "leadership": 77,
+   "strategy": 53,
+   "communication": 62,
+   "negotiation": 58,
+   "scouting": 63,
+   "reliability": 55
+  },
+  "salaryM": 4.07,
+  "until": 2027
+ },
+ {
+  "id": "frederic-vasseur",
+  "name": "Frédéric Vasseur",
+  "nat": "FR",
+  "birth": "1968-05-28",
+  "role": "teamPrincipal",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 61,
+   "mech": 67,
+   "innovation": 54,
+   "leadership": 82,
+   "strategy": 92,
+   "communication": 85,
+   "negotiation": 89,
+   "scouting": 84,
+   "reliability": 58
+  },
+  "salaryM": 7.3,
+  "until": 2027
+ },
+ {
+  "id": "loic-serra",
+  "name": "Loïc Serra",
+  "nat": "FR",
+  "birth": "1972-03-30",
+  "role": "technicalDirector",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 83,
+   "mech": 93,
+   "innovation": 86,
+   "leadership": 87,
+   "strategy": 47,
+   "communication": 59,
+   "negotiation": 63,
+   "scouting": 50,
+   "reliability": 63
+  },
+  "salaryM": 5.44,
+  "until": 2028
+ },
+ {
+  "id": "diego-tondi",
+  "name": "Diego Tondi",
+  "nat": "IT",
+  "role": "headAero",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 90,
+   "mech": 48,
+   "innovation": 80,
+   "leadership": 79,
+   "strategy": 48,
+   "communication": 51,
+   "negotiation": 63,
+   "scouting": 49,
+   "reliability": 60
+  },
+  "salaryM": 1.74,
+  "until": 2027
+ },
+ {
+  "id": "fabio-montecchi",
+  "name": "Fabio Montecchi",
+  "nat": "IT",
+  "role": "chiefDesigner",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 85,
+   "mech": 86,
+   "innovation": 81,
+   "leadership": 57,
+   "strategy": 49,
+   "communication": 60,
+   "negotiation": 62,
+   "scouting": 56,
+   "reliability": 87
+  },
+  "salaryM": 1.36,
+  "until": 2027
+ },
+ {
+  "id": "matteo-togninalli",
+  "name": "Matteo Togninalli",
+  "nat": "IT",
+  "role": "headPerformance",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 85,
+   "mech": 86,
+   "innovation": 64,
+   "leadership": 67,
+   "strategy": 83,
+   "communication": 53,
+   "negotiation": 55,
+   "scouting": 50,
+   "reliability": 80
+  },
+  "salaryM": 0.96,
+  "until": 2028
+ },
+ {
+  "id": "ravin-jain",
+  "name": "Ravin Jain",
+  "nat": "GB",
+  "birth": "1994-07-06",
+  "role": "headStrategy",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 54,
+   "mech": 58,
+   "innovation": 48,
+   "leadership": 81,
+   "strategy": 82,
+   "communication": 82,
+   "negotiation": 48,
+   "scouting": 48,
+   "reliability": 46
+  },
+  "salaryM": 0.43,
+  "until": 2027
+ },
+ {
+  "id": "diego-ioverno",
+  "name": "Diego Ioverno",
+  "nat": "IT",
+  "birth": "1974-05-31",
+  "role": "sportingDirector",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 50,
+   "mech": 48,
+   "innovation": 59,
+   "leadership": 82,
+   "strategy": 82,
+   "communication": 83,
+   "negotiation": 80,
+   "scouting": 51,
+   "reliability": 51
+  },
+  "salaryM": 0.76,
+  "until": 2027
+ },
+ {
+  "id": "bryan-bozzi",
+  "name": "Bryan Bozzi",
+  "nat": "IT",
+  "role": "raceEngineer",
+  "team": "ferrari",
+  "engineerOf": "charles-leclerc",
+  "attrs": {
+   "aero": 56,
+   "mech": 81,
+   "innovation": 63,
+   "leadership": 66,
+   "strategy": 88,
+   "communication": 83,
+   "negotiation": 58,
+   "scouting": 64,
+   "reliability": 59
+  },
+  "salaryM": 0.37,
+  "until": 2028
+ },
+ {
+  "id": "carlo-santi",
+  "name": "Carlo Santi",
+  "nat": "IT",
+  "role": "raceEngineer",
+  "team": "ferrari",
+  "engineerOf": "lewis-hamilton",
+  "attrs": {
+   "aero": 69,
+   "mech": 86,
+   "innovation": 58,
+   "leadership": 60,
+   "strategy": 78,
+   "communication": 77,
+   "negotiation": 54,
+   "scouting": 47,
+   "reliability": 44
+  },
+  "salaryM": 0.3,
+  "until": 2027
+ },
+ {
+  "id": "x-renzo-bellavista",
+  "name": "Renzo Bellavista",
+  "nat": "IT",
+  "birth": "1981-08-18",
+  "role": "pitCrewChief",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 58,
+   "mech": 67,
+   "innovation": 53,
+   "leadership": 87,
+   "strategy": 56,
+   "communication": 88,
+   "negotiation": 50,
+   "scouting": 62,
+   "reliability": 91
+  },
+  "salaryM": 0.25,
+  "until": 2027
+ },
+ {
+  "id": "lorenzo-giorgetti",
+  "name": "Lorenzo Giorgetti",
+  "nat": "IT",
+  "role": "commercialDirector",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 62,
+   "mech": 53,
+   "innovation": 62,
+   "leadership": 52,
+   "strategy": 55,
+   "communication": 88,
+   "negotiation": 90,
+   "scouting": 54,
+   "reliability": 59
+  },
+  "salaryM": 1.31,
+  "until": 2027
+ },
+ {
+  "id": "jerome-d-ambrosio",
+  "name": "Jérôme d'Ambrosio",
+  "nat": "BE",
+  "birth": "1985-12-27",
+  "role": "academyDirector",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 54,
+   "mech": 58,
+   "innovation": 52,
+   "leadership": 83,
+   "strategy": 67,
+   "communication": 89,
+   "negotiation": 57,
+   "scouting": 82,
+   "reliability": 55
+  },
+  "salaryM": 0.38,
+  "until": 2027
+ },
+ {
+  "id": "x-marco-bellandi",
+  "name": "Marco Bellandi",
+  "nat": "IT",
+  "birth": "1979-03-02",
+  "role": "scout",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 57,
+   "mech": 66,
+   "innovation": 57,
+   "leadership": 41,
+   "strategy": 49,
+   "communication": 79,
+   "negotiation": 58,
+   "scouting": 79,
+   "reliability": 46
+  },
+  "salaryM": 0.1,
+  "until": 2028
+ },
+ {
+  "id": "enrico-gualtieri",
+  "name": "Enrico Gualtieri",
+  "nat": "IT",
+  "birth": "1975-02-21",
+  "role": "headPU",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 58,
+   "mech": 84,
+   "innovation": 85,
+   "leadership": 54,
+   "strategy": 58,
+   "communication": 50,
+   "negotiation": 51,
+   "scouting": 43,
+   "reliability": 88
+  },
+  "salaryM": 1.45,
+  "until": 2028
+ },
+ {
+  "id": "riccardo-adami",
+  "name": "Riccardo Adami",
+  "nat": "IT",
+  "birth": "1973-11-27",
+  "role": "raceEngineer",
+  "team": "ferrari",
+  "attrs": {
+   "aero": 54,
+   "mech": 84,
+   "innovation": 66,
+   "leadership": 59,
+   "strategy": 75,
+   "communication": 82,
+   "negotiation": 63,
+   "scouting": 66,
+   "reliability": 75
+  },
+  "salaryM": 0.31,
+  "until": 2027
+ },
+ {
+  "id": "andrea-stella",
+  "name": "Andrea Stella",
+  "nat": "IT",
+  "birth": "1971-02-22",
+  "role": "teamPrincipal",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 68,
+   "mech": 51,
+   "innovation": 70,
+   "leadership": 96,
+   "strategy": 97,
+   "communication": 92,
+   "negotiation": 94,
+   "scouting": 54,
+   "reliability": 54
+  },
+  "salaryM": 12.0,
+  "until": 2029,
+  "traits": [
+   "mentor",
+   "iceCold",
+   "teamPlayer"
+  ]
+ },
+ {
+  "id": "neil-houldey",
+  "name": "Neil Houldey",
+  "nat": "GB",
+  "role": "technicalDirector",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 88,
+   "mech": 90,
+   "innovation": 88,
+   "leadership": 86,
+   "strategy": 54,
+   "communication": 55,
+   "negotiation": 62,
+   "scouting": 52,
+   "reliability": 61
+  },
+  "salaryM": 5.76,
+  "until": 2028
+ },
+ {
+  "id": "peter-prodromou",
+  "name": "Peter Prodromou",
+  "nat": "GB",
+  "birth": "1969-01-14",
+  "role": "headAero",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 95,
+   "mech": 69,
+   "innovation": 89,
+   "leadership": 89,
+   "strategy": 68,
+   "communication": 47,
+   "negotiation": 65,
+   "scouting": 53,
+   "reliability": 60
+  },
+  "salaryM": 2.5,
+  "until": 2027
+ },
+ {
+  "id": "rob-marshall",
+  "name": "Rob Marshall",
+  "nat": "GB",
+  "birth": "1968-04-14",
+  "role": "chiefDesigner",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 97,
+   "mech": 93,
+   "innovation": 95,
+   "leadership": 49,
+   "strategy": 67,
+   "communication": 71,
+   "negotiation": 53,
+   "scouting": 68,
+   "reliability": 94
+  },
+  "salaryM": 2.29,
+  "until": 2028
+ },
+ {
+  "id": "mark-temple",
+  "name": "Mark Temple",
+  "nat": "GB",
+  "role": "headPerformance",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 91,
+   "mech": 90,
+   "innovation": 71,
+   "leadership": 55,
+   "strategy": 85,
+   "communication": 60,
+   "negotiation": 60,
+   "scouting": 62,
+   "reliability": 90
+  },
+  "salaryM": 1.3,
+  "until": 2028
+ },
+ {
+  "id": "randeep-singh",
+  "name": "Randeep Singh",
+  "nat": "GB",
+  "role": "headStrategy",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 61,
+   "mech": 59,
+   "innovation": 56,
+   "leadership": 91,
+   "strategy": 88,
+   "communication": 86,
+   "negotiation": 54,
+   "scouting": 55,
+   "reliability": 47
+  },
+  "salaryM": 0.61,
+  "until": 2028
+ },
+ {
+  "id": "will-courtenay",
+  "name": "Will Courtenay",
+  "nat": "GB",
+  "role": "sportingDirector",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 57,
+   "mech": 70,
+   "innovation": 59,
+   "leadership": 81,
+   "strategy": 93,
+   "communication": 83,
+   "negotiation": 84,
+   "scouting": 56,
+   "reliability": 65
+  },
+  "salaryM": 0.92,
+  "until": 2029
+ },
+ {
+  "id": "will-joseph",
+  "name": "Will Joseph",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "mclaren",
+  "engineerOf": "lando-norris",
+  "attrs": {
+   "aero": 63,
+   "mech": 90,
+   "innovation": 71,
+   "leadership": 58,
+   "strategy": 88,
+   "communication": 89,
+   "negotiation": 58,
+   "scouting": 59,
+   "reliability": 52
+  },
+  "salaryM": 0.51,
+  "until": 2028
+ },
+ {
+  "id": "tom-stallard",
+  "name": "Tom Stallard",
+  "nat": "GB",
+  "birth": "1978-09-11",
+  "role": "raceEngineer",
+  "team": "mclaren",
+  "engineerOf": "oscar-piastri",
+  "attrs": {
+   "aero": 61,
+   "mech": 84,
+   "innovation": 62,
+   "leadership": 51,
+   "strategy": 87,
+   "communication": 93,
+   "negotiation": 74,
+   "scouting": 51,
+   "reliability": 65
+  },
+  "salaryM": 0.5,
+  "until": 2028,
+  "traits": [
+   "teamPlayer"
+  ]
+ },
+ {
+  "id": "charlie-hooper",
+  "name": "Charlie Hooper",
+  "nat": "GB",
+  "role": "pitCrewChief",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 62,
+   "mech": 57,
+   "innovation": 50,
+   "leadership": 83,
+   "strategy": 62,
+   "communication": 78,
+   "negotiation": 60,
+   "scouting": 55,
+   "reliability": 83
+  },
+  "salaryM": 0.17,
+  "until": 2027
+ },
+ {
+  "id": "matt-dennington",
+  "name": "Matt Dennington",
+  "nat": "GB",
+  "role": "commercialDirector",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 58,
+   "mech": 62,
+   "innovation": 49,
+   "leadership": 59,
+   "strategy": 53,
+   "communication": 97,
+   "negotiation": 90,
+   "scouting": 63,
+   "reliability": 46
+  },
+  "salaryM": 1.6,
+  "until": 2028
+ },
+ {
+  "id": "warren-hughes",
+  "name": "Warren Hughes",
+  "nat": "GB",
+  "birth": "1969-01-19",
+  "role": "academyDirector",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 48,
+   "mech": 48,
+   "innovation": 50,
+   "leadership": 82,
+   "strategy": 59,
+   "communication": 83,
+   "negotiation": 59,
+   "scouting": 77,
+   "reliability": 65
+  },
+  "salaryM": 0.29,
+  "until": 2027
+ },
+ {
+  "id": "x-callum-penrose",
+  "name": "Callum Penrose",
+  "nat": "GB",
+  "birth": "1979-04-28",
+  "role": "scout",
+  "team": "mclaren",
+  "attrs": {
+   "aero": 54,
+   "mech": 49,
+   "innovation": 56,
+   "leadership": 53,
+   "strategy": 46,
+   "communication": 78,
+   "negotiation": 55,
+   "scouting": 77,
+   "reliability": 58
+  },
+  "salaryM": 0.09,
+  "until": 2029
+ },
+ {
+  "id": "laurent-mekies",
+  "name": "Laurent Mekies",
+  "nat": "FR",
+  "birth": "1977-04-28",
+  "role": "teamPrincipal",
+  "team": "redbull",
+  "attrs": {
+   "aero": 70,
+   "mech": 55,
+   "innovation": 52,
+   "leadership": 88,
+   "strategy": 87,
+   "communication": 89,
+   "negotiation": 89,
+   "scouting": 56,
+   "reliability": 62
+  },
+  "salaryM": 8.28,
+  "until": 2028,
+  "traits": [
+   "teamPlayer"
+  ]
+ },
+ {
+  "id": "pierre-wache",
+  "name": "Pierre Waché",
+  "nat": "FR",
+  "birth": "1974-12-10",
+  "role": "technicalDirector",
+  "team": "redbull",
+  "attrs": {
+   "aero": 91,
+   "mech": 93,
+   "innovation": 93,
+   "leadership": 91,
+   "strategy": 43,
+   "communication": 68,
+   "negotiation": 51,
+   "scouting": 58,
+   "reliability": 70
+  },
+  "salaryM": 7.24,
+  "until": 2028
+ },
+ {
+  "id": "enrico-balbo",
+  "name": "Enrico Balbo",
+  "nat": "IT",
+  "role": "headAero",
+  "team": "redbull",
+  "attrs": {
+   "aero": 91,
+   "mech": 59,
+   "innovation": 84,
+   "leadership": 89,
+   "strategy": 52,
+   "communication": 52,
+   "negotiation": 57,
+   "scouting": 52,
+   "reliability": 61
+  },
+  "salaryM": 2.03,
+  "until": 2028
+ },
+ {
+  "id": "craig-skinner",
+  "name": "Craig Skinner",
+  "nat": "GB",
+  "birth": "1970-10-21",
+  "role": "chiefDesigner",
+  "team": "redbull",
+  "attrs": {
+   "aero": 92,
+   "mech": 92,
+   "innovation": 84,
+   "leadership": 65,
+   "strategy": 56,
+   "communication": 63,
+   "negotiation": 52,
+   "scouting": 62,
+   "reliability": 92
+  },
+  "salaryM": 1.83,
+  "until": 2027
+ },
+ {
+  "id": "ben-waterhouse",
+  "name": "Ben Waterhouse",
+  "nat": "GB",
+  "role": "headPerformance",
+  "team": "redbull",
+  "attrs": {
+   "aero": 90,
+   "mech": 87,
+   "innovation": 56,
+   "leadership": 55,
+   "strategy": 93,
+   "communication": 68,
+   "negotiation": 58,
+   "scouting": 51,
+   "reliability": 92
+  },
+  "salaryM": 1.38,
+  "until": 2028
+ },
+ {
+  "id": "hannah-schmitz",
+  "name": "Hannah Schmitz",
+  "nat": "GB",
+  "birth": "1985-05-02",
+  "role": "headStrategy",
+  "team": "redbull",
+  "attrs": {
+   "aero": 56,
+   "mech": 55,
+   "innovation": 60,
+   "leadership": 91,
+   "strategy": 95,
+   "communication": 87,
+   "negotiation": 63,
+   "scouting": 61,
+   "reliability": 52
+  },
+  "salaryM": 0.81,
+  "until": 2028,
+  "traits": [
+   "iceCold"
+  ]
+ },
+ {
+  "id": "stephen-knowles",
+  "name": "Stephen Knowles",
+  "nat": "GB",
+  "role": "sportingDirector",
+  "team": "redbull",
+  "attrs": {
+   "aero": 59,
+   "mech": 51,
+   "innovation": 56,
+   "leadership": 84,
+   "strategy": 81,
+   "communication": 77,
+   "negotiation": 76,
+   "scouting": 38,
+   "reliability": 53
+  },
+  "salaryM": 0.69,
+  "until": 2027
+ },
+ {
+  "id": "gianpiero-lambiase",
+  "name": "Gianpiero Lambiase",
+  "nat": "GB",
+  "birth": "1980-10-14",
+  "role": "raceEngineer",
+  "team": "redbull",
+  "engineerOf": "max-verstappen",
+  "attrs": {
+   "aero": 68,
+   "mech": 96,
+   "innovation": 74,
+   "leadership": 68,
+   "strategy": 92,
+   "communication": 96,
+   "negotiation": 64,
+   "scouting": 55,
+   "reliability": 63
+  },
+  "salaryM": 0.7,
+  "until": 2027
+ },
+ {
+  "id": "richard-wood",
+  "name": "Richard Wood",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "redbull",
+  "engineerOf": "isack-hadjar",
+  "attrs": {
+   "aero": 62,
+   "mech": 79,
+   "innovation": 65,
+   "leadership": 55,
+   "strategy": 78,
+   "communication": 82,
+   "negotiation": 62,
+   "scouting": 68,
+   "reliability": 60
+  },
+  "salaryM": 0.3,
+  "until": 2028
+ },
+ {
+  "id": "matt-caller",
+  "name": "Matt Caller",
+  "nat": "GB",
+  "role": "pitCrewChief",
+  "team": "redbull",
+  "attrs": {
+   "aero": 55,
+   "mech": 64,
+   "innovation": 58,
+   "leadership": 90,
+   "strategy": 49,
+   "communication": 92,
+   "negotiation": 48,
+   "scouting": 50,
+   "reliability": 87
+  },
+  "salaryM": 0.26,
+  "until": 2028
+ },
+ {
+  "id": "paul-gandolfi",
+  "name": "Paul Gandolfi",
+  "nat": "GB",
+  "role": "commercialDirector",
+  "team": "redbull",
+  "attrs": {
+   "aero": 55,
+   "mech": 67,
+   "innovation": 58,
+   "leadership": 64,
+   "strategy": 50,
+   "communication": 85,
+   "negotiation": 87,
+   "scouting": 50,
+   "reliability": 53
+  },
+  "salaryM": 1.11,
+  "until": 2028
+ },
+ {
+  "id": "guillaume-rocquelin",
+  "name": "Guillaume Rocquelin",
+  "nat": "FR",
+  "role": "academyDirector",
+  "team": "redbull",
+  "attrs": {
+   "aero": 68,
+   "mech": 46,
+   "innovation": 62,
+   "leadership": 86,
+   "strategy": 49,
+   "communication": 83,
+   "negotiation": 55,
+   "scouting": 84,
+   "reliability": 46
+  },
+  "salaryM": 0.38,
+  "until": 2027
+ },
+ {
+  "id": "x-lukas-edelbauer",
+  "name": "Lukas Edelbauer",
+  "nat": "AT",
+  "birth": "1984-05-08",
+  "role": "scout",
+  "team": "redbull",
+  "attrs": {
+   "aero": 47,
+   "mech": 50,
+   "innovation": 61,
+   "leadership": 58,
+   "strategy": 58,
+   "communication": 85,
+   "negotiation": 50,
+   "scouting": 86,
+   "reliability": 58
+  },
+  "salaryM": 0.15,
+  "until": 2027
+ },
+ {
+  "id": "ben-hodgkinson",
+  "name": "Ben Hodgkinson",
+  "nat": "GB",
+  "birth": "1975-06-15",
+  "role": "headPU",
+  "team": "redbull",
+  "attrs": {
+   "aero": 59,
+   "mech": 92,
+   "innovation": 93,
+   "leadership": 63,
+   "strategy": 64,
+   "communication": 55,
+   "negotiation": 45,
+   "scouting": 50,
+   "reliability": 91
+  },
+  "salaryM": 2.04,
+  "until": 2029
+ },
+ {
+  "id": "alan-permane",
+  "name": "Alan Permane",
+  "nat": "GB",
+  "birth": "1967-02-04",
+  "role": "teamPrincipal",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 55,
+   "mech": 49,
+   "innovation": 61,
+   "leadership": 80,
+   "strategy": 86,
+   "communication": 79,
+   "negotiation": 80,
+   "scouting": 57,
+   "reliability": 49
+  },
+  "salaryM": 5.41,
+  "until": 2028
+ },
+ {
+  "id": "tim-goss",
+  "name": "Tim Goss",
+  "nat": "GB",
+  "birth": "1963-02-28",
+  "role": "technicalDirector",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 82,
+   "mech": 81,
+   "innovation": 82,
+   "leadership": 83,
+   "strategy": 54,
+   "communication": 53,
+   "negotiation": 57,
+   "scouting": 66,
+   "reliability": 83
+  },
+  "salaryM": 4.09,
+  "until": 2027
+ },
+ {
+  "id": "x-silvano-marchetto",
+  "name": "Silvano Marchetto",
+  "nat": "IT",
+  "birth": "1978-09-14",
+  "role": "headAero",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 78,
+   "mech": 70,
+   "innovation": 79,
+   "leadership": 76,
+   "strategy": 60,
+   "communication": 58,
+   "negotiation": 46,
+   "scouting": 50,
+   "reliability": 55
+  },
+  "salaryM": 1.05,
+  "until": 2027
+ },
+ {
+  "id": "andrea-landi",
+  "name": "Andrea Landi",
+  "nat": "IT",
+  "role": "chiefDesigner",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 81,
+   "mech": 79,
+   "innovation": 80,
+   "leadership": 54,
+   "strategy": 49,
+   "communication": 51,
+   "negotiation": 61,
+   "scouting": 61,
+   "reliability": 82
+  },
+  "salaryM": 1.02,
+  "until": 2027
+ },
+ {
+  "id": "guillaume-cattelani",
+  "name": "Guillaume Cattelani",
+  "nat": "FR",
+  "role": "headPerformance",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 81,
+   "mech": 80,
+   "innovation": 70,
+   "leadership": 60,
+   "strategy": 82,
+   "communication": 56,
+   "negotiation": 61,
+   "scouting": 57,
+   "reliability": 81
+  },
+  "salaryM": 0.81,
+  "until": 2027
+ },
+ {
+  "id": "x-matteo-rinaldoni",
+  "name": "Matteo Rinaldoni",
+  "nat": "IT",
+  "birth": "1987-01-14",
+  "role": "headStrategy",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 59,
+   "mech": 57,
+   "innovation": 34,
+   "leadership": 74,
+   "strategy": 76,
+   "communication": 79,
+   "negotiation": 60,
+   "scouting": 55,
+   "reliability": 58
+  },
+  "salaryM": 0.3,
+  "until": 2027
+ },
+ {
+  "id": "marco-perrone",
+  "name": "Marco Perrone",
+  "nat": "IT",
+  "role": "sportingDirector",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 61,
+   "mech": 63,
+   "innovation": 60,
+   "leadership": 75,
+   "strategy": 77,
+   "communication": 75,
+   "negotiation": 81,
+   "scouting": 46,
+   "reliability": 50
+  },
+  "salaryM": 0.55,
+  "until": 2027
+ },
+ {
+  "id": "alexandre-iliopoulos",
+  "name": "Alexandre Iliopoulos",
+  "nat": "FR",
+  "role": "raceEngineer",
+  "team": "racingbulls",
+  "engineerOf": "liam-lawson",
+  "attrs": {
+   "aero": 58,
+   "mech": 80,
+   "innovation": 47,
+   "leadership": 49,
+   "strategy": 80,
+   "communication": 73,
+   "negotiation": 57,
+   "scouting": 51,
+   "reliability": 50
+  },
+  "salaryM": 0.24,
+  "until": 2027
+ },
+ {
+  "id": "pierre-hamelin",
+  "name": "Pierre Hamelin",
+  "nat": "FR",
+  "role": "raceEngineer",
+  "team": "racingbulls",
+  "engineerOf": "arvid-lindblad",
+  "attrs": {
+   "aero": 57,
+   "mech": 74,
+   "innovation": 58,
+   "leadership": 52,
+   "strategy": 78,
+   "communication": 83,
+   "negotiation": 46,
+   "scouting": 47,
+   "reliability": 57
+  },
+  "salaryM": 0.28,
+  "until": 2027
+ },
+ {
+  "id": "x-davide-fregnani",
+  "name": "Davide Fregnani",
+  "nat": "IT",
+  "birth": "1989-08-18",
+  "role": "pitCrewChief",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 52,
+   "mech": 50,
+   "innovation": 41,
+   "leadership": 87,
+   "strategy": 51,
+   "communication": 83,
+   "negotiation": 45,
+   "scouting": 63,
+   "reliability": 79
+  },
+  "salaryM": 0.18,
+  "until": 2028
+ },
+ {
+  "id": "x-isabella-corsaro",
+  "name": "Isabella Corsaro",
+  "nat": "IT",
+  "birth": "1969-06-15",
+  "role": "commercialDirector",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 48,
+   "mech": 54,
+   "innovation": 62,
+   "leadership": 60,
+   "strategy": 43,
+   "communication": 80,
+   "negotiation": 77,
+   "scouting": 47,
+   "reliability": 47
+  },
+  "salaryM": 0.68,
+  "until": 2028
+ },
+ {
+  "id": "x-thomas-kirchleitner",
+  "name": "Thomas Kirchleitner",
+  "nat": "AT",
+  "birth": "1983-03-24",
+  "role": "academyDirector",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 45,
+   "mech": 54,
+   "innovation": 56,
+   "leadership": 74,
+   "strategy": 59,
+   "communication": 77,
+   "negotiation": 66,
+   "scouting": 76,
+   "reliability": 45
+  },
+  "salaryM": 0.23,
+  "until": 2027
+ },
+ {
+  "id": "x-nina-aldersey",
+  "name": "Nina Aldersey",
+  "nat": "GB",
+  "birth": "1980-07-06",
+  "role": "scout",
+  "team": "racingbulls",
+  "attrs": {
+   "aero": 40,
+   "mech": 56,
+   "innovation": 49,
+   "leadership": 56,
+   "strategy": 56,
+   "communication": 77,
+   "negotiation": 51,
+   "scouting": 73,
+   "reliability": 51
+  },
+  "salaryM": 0.07,
+  "until": 2028
+ },
+ {
+  "id": "flavio-briatore",
+  "name": "Flavio Briatore",
+  "nat": "IT",
+  "birth": "1950-04-12",
+  "role": "teamPrincipal",
+  "team": "alpine",
+  "attrs": {
+   "aero": 53,
+   "mech": 50,
+   "innovation": 57,
+   "leadership": 77,
+   "strategy": 83,
+   "communication": 79,
+   "negotiation": 93,
+   "scouting": 55,
+   "reliability": 53
+  },
+  "salaryM": 3.41,
+  "until": 2027,
+  "traits": [
+   "politician"
+  ]
+ },
+ {
+  "id": "david-sanchez",
+  "name": "David Sanchez",
+  "nat": "FR",
+  "birth": "1980-01-31",
+  "role": "technicalDirector",
+  "team": "alpine",
+  "attrs": {
+   "aero": 89,
+   "mech": 84,
+   "innovation": 82,
+   "leadership": 81,
+   "strategy": 54,
+   "communication": 52,
+   "negotiation": 54,
+   "scouting": 47,
+   "reliability": 57
+  },
+  "salaryM": 4.57,
+  "until": 2028
+ },
+ {
+  "id": "michael-broadhurst",
+  "name": "Michael Broadhurst",
+  "nat": "GB",
+  "role": "headAero",
+  "team": "alpine",
+  "attrs": {
+   "aero": 80,
+   "mech": 64,
+   "innovation": 80,
+   "leadership": 79,
+   "strategy": 52,
+   "communication": 50,
+   "negotiation": 66,
+   "scouting": 61,
+   "reliability": 62
+  },
+  "salaryM": 1.18,
+  "until": 2028
+ },
+ {
+  "id": "joe-burnell",
+  "name": "Joe Burnell",
+  "nat": "GB",
+  "role": "chiefDesigner",
+  "team": "alpine",
+  "attrs": {
+   "aero": 75,
+   "mech": 80,
+   "innovation": 79,
+   "leadership": 55,
+   "strategy": 55,
+   "communication": 46,
+   "negotiation": 66,
+   "scouting": 53,
+   "reliability": 78
+  },
+  "salaryM": 0.95,
+  "until": 2027
+ },
+ {
+  "id": "vin-dhanani",
+  "name": "Vin Dhanani",
+  "nat": "GB",
+  "role": "headPerformance",
+  "team": "alpine",
+  "attrs": {
+   "aero": 76,
+   "mech": 78,
+   "innovation": 60,
+   "leadership": 62,
+   "strategy": 80,
+   "communication": 43,
+   "negotiation": 41,
+   "scouting": 55,
+   "reliability": 83
+  },
+  "salaryM": 0.72,
+  "until": 2028
+ },
+ {
+  "id": "x-oliver-pemberton-lacey",
+  "name": "Oliver Pemberton-Lacey",
+  "nat": "GB",
+  "birth": "1974-04-23",
+  "role": "headStrategy",
+  "team": "alpine",
+  "attrs": {
+   "aero": 42,
+   "mech": 44,
+   "innovation": 52,
+   "leadership": 70,
+   "strategy": 75,
+   "communication": 72,
+   "negotiation": 56,
+   "scouting": 65,
+   "reliability": 62
+  },
+  "salaryM": 0.26,
+  "until": 2028
+ },
+ {
+  "id": "steve-nielsen",
+  "name": "Steve Nielsen",
+  "nat": "GB",
+  "birth": "1964-07-02",
+  "role": "sportingDirector",
+  "team": "alpine",
+  "attrs": {
+   "aero": 67,
+   "mech": 48,
+   "innovation": 68,
+   "leadership": 85,
+   "strategy": 83,
+   "communication": 85,
+   "negotiation": 87,
+   "scouting": 56,
+   "reliability": 57
+  },
+  "salaryM": 0.91,
+  "until": 2028
+ },
+ {
+  "id": "josh-peckett",
+  "name": "Josh Peckett",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "alpine",
+  "engineerOf": "pierre-gasly",
+  "attrs": {
+   "aero": 64,
+   "mech": 79,
+   "innovation": 51,
+   "leadership": 56,
+   "strategy": 74,
+   "communication": 77,
+   "negotiation": 56,
+   "scouting": 36,
+   "reliability": 64
+  },
+  "salaryM": 0.24,
+  "until": 2027
+ },
+ {
+  "id": "stuart-barlow",
+  "name": "Stuart Barlow",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "alpine",
+  "engineerOf": "franco-colapinto",
+  "attrs": {
+   "aero": 54,
+   "mech": 74,
+   "innovation": 71,
+   "leadership": 62,
+   "strategy": 75,
+   "communication": 78,
+   "negotiation": 58,
+   "scouting": 55,
+   "reliability": 48
+  },
+  "salaryM": 0.23,
+  "until": 2027
+ },
+ {
+  "id": "rob-cherry",
+  "name": "Rob Cherry",
+  "nat": "GB",
+  "role": "pitCrewChief",
+  "team": "alpine",
+  "attrs": {
+   "aero": 49,
+   "mech": 58,
+   "innovation": 51,
+   "leadership": 75,
+   "strategy": 53,
+   "communication": 82,
+   "negotiation": 65,
+   "scouting": 59,
+   "reliability": 79
+  },
+  "salaryM": 0.13,
+  "until": 2027
+ },
+ {
+  "id": "x-mathilde-verancourt",
+  "name": "Mathilde Verancourt",
+  "nat": "FR",
+  "birth": "1968-06-10",
+  "role": "commercialDirector",
+  "team": "alpine",
+  "attrs": {
+   "aero": 58,
+   "mech": 46,
+   "innovation": 51,
+   "leadership": 57,
+   "strategy": 47,
+   "communication": 74,
+   "negotiation": 76,
+   "scouting": 56,
+   "reliability": 63
+  },
+  "salaryM": 0.56,
+  "until": 2029
+ },
+ {
+  "id": "julian-rouse",
+  "name": "Julian Rouse",
+  "nat": "GB",
+  "role": "academyDirector",
+  "team": "alpine",
+  "attrs": {
+   "aero": 54,
+   "mech": 50,
+   "innovation": 48,
+   "leadership": 79,
+   "strategy": 55,
+   "communication": 86,
+   "negotiation": 53,
+   "scouting": 78,
+   "reliability": 47
+  },
+  "salaryM": 0.3,
+  "until": 2027
+ },
+ {
+  "id": "x-bastien-lormier",
+  "name": "Bastien Lormier",
+  "nat": "FR",
+  "birth": "1976-07-11",
+  "role": "scout",
+  "team": "alpine",
+  "attrs": {
+   "aero": 38,
+   "mech": 61,
+   "innovation": 64,
+   "leadership": 40,
+   "strategy": 46,
+   "communication": 79,
+   "negotiation": 49,
+   "scouting": 73,
+   "reliability": 52
+  },
+  "salaryM": 0.07,
+  "until": 2029
+ },
+ {
+  "id": "ayao-komatsu",
+  "name": "Ayao Komatsu",
+  "nat": "JP",
+  "birth": "1976-01-28",
+  "role": "teamPrincipal",
+  "team": "haas",
+  "attrs": {
+   "aero": 55,
+   "mech": 59,
+   "innovation": 62,
+   "leadership": 82,
+   "strategy": 85,
+   "communication": 82,
+   "negotiation": 89,
+   "scouting": 56,
+   "reliability": 65
+  },
+  "salaryM": 6.49,
+  "until": 2028,
+  "traits": [
+   "teamPlayer",
+   "workaholic"
+  ]
+ },
+ {
+  "id": "andrea-de-zordo",
+  "name": "Andrea De Zordo",
+  "nat": "IT",
+  "birth": "1974-05-01",
+  "role": "technicalDirector",
+  "team": "haas",
+  "attrs": {
+   "aero": 79,
+   "mech": 80,
+   "innovation": 77,
+   "leadership": 73,
+   "strategy": 51,
+   "communication": 48,
+   "negotiation": 48,
+   "scouting": 51,
+   "reliability": 57
+  },
+  "salaryM": 2.99,
+  "until": 2027
+ },
+ {
+  "id": "davide-paganelli",
+  "name": "Davide Paganelli",
+  "nat": "IT",
+  "role": "headAero",
+  "team": "haas",
+  "attrs": {
+   "aero": 74,
+   "mech": 59,
+   "innovation": 82,
+   "leadership": 73,
+   "strategy": 49,
+   "communication": 61,
+   "negotiation": 50,
+   "scouting": 46,
+   "reliability": 67
+  },
+  "salaryM": 0.91,
+  "until": 2029
+ },
+ {
+  "id": "tom-coupland",
+  "name": "Tom Coupland",
+  "nat": "GB",
+  "role": "chiefDesigner",
+  "team": "haas",
+  "attrs": {
+   "aero": 74,
+   "mech": 77,
+   "innovation": 72,
+   "leadership": 57,
+   "strategy": 58,
+   "communication": 48,
+   "negotiation": 61,
+   "scouting": 55,
+   "reliability": 74
+  },
+  "salaryM": 0.73,
+  "until": 2027
+ },
+ {
+  "id": "damien-brayshaw",
+  "name": "Damien Brayshaw",
+  "nat": "GB",
+  "role": "headPerformance",
+  "team": "haas",
+  "attrs": {
+   "aero": 78,
+   "mech": 76,
+   "innovation": 55,
+   "leadership": 45,
+   "strategy": 78,
+   "communication": 47,
+   "negotiation": 44,
+   "scouting": 54,
+   "reliability": 77
+  },
+  "salaryM": 0.63,
+  "until": 2029
+ },
+ {
+  "id": "carine-cridelich",
+  "name": "Carine Cridelich",
+  "nat": "FR",
+  "role": "headStrategy",
+  "team": "haas",
+  "attrs": {
+   "aero": 59,
+   "mech": 53,
+   "innovation": 61,
+   "leadership": 80,
+   "strategy": 78,
+   "communication": 81,
+   "negotiation": 55,
+   "scouting": 47,
+   "reliability": 56
+  },
+  "salaryM": 0.35,
+  "until": 2028
+ },
+ {
+  "id": "mark-lowe",
+  "name": "Mark Lowe",
+  "nat": "GB",
+  "role": "sportingDirector",
+  "team": "haas",
+  "attrs": {
+   "aero": 44,
+   "mech": 61,
+   "innovation": 41,
+   "leadership": 76,
+   "strategy": 72,
+   "communication": 82,
+   "negotiation": 75,
+   "scouting": 55,
+   "reliability": 61
+  },
+  "salaryM": 0.52,
+  "until": 2029
+ },
+ {
+  "id": "laura-muller",
+  "name": "Laura Müller",
+  "nat": "DE",
+  "role": "raceEngineer",
+  "team": "haas",
+  "engineerOf": "esteban-ocon",
+  "attrs": {
+   "aero": 56,
+   "mech": 74,
+   "innovation": 65,
+   "leadership": 47,
+   "strategy": 74,
+   "communication": 83,
+   "negotiation": 51,
+   "scouting": 57,
+   "reliability": 47
+  },
+  "salaryM": 0.26,
+  "until": 2027
+ },
+ {
+  "id": "ronan-o-hare",
+  "name": "Ronan O'Hare",
+  "nat": "IE",
+  "role": "raceEngineer",
+  "team": "haas",
+  "engineerOf": "oliver-bearman",
+  "attrs": {
+   "aero": 73,
+   "mech": 81,
+   "innovation": 63,
+   "leadership": 49,
+   "strategy": 73,
+   "communication": 79,
+   "negotiation": 62,
+   "scouting": 46,
+   "reliability": 60
+  },
+  "salaryM": 0.26,
+  "until": 2027
+ },
+ {
+  "id": "x-toby-marlingford",
+  "name": "Toby Marlingford",
+  "nat": "GB",
+  "birth": "1984-11-24",
+  "role": "pitCrewChief",
+  "team": "haas",
+  "attrs": {
+   "aero": 47,
+   "mech": 50,
+   "innovation": 48,
+   "leadership": 65,
+   "strategy": 53,
+   "communication": 71,
+   "negotiation": 61,
+   "scouting": 58,
+   "reliability": 64
+  },
+  "salaryM": 0.06,
+  "until": 2027
+ },
+ {
+  "id": "x-grant-ellisor",
+  "name": "Grant Ellisor",
+  "nat": "US",
+  "birth": "1989-01-06",
+  "role": "commercialDirector",
+  "team": "haas",
+  "attrs": {
+   "aero": 48,
+   "mech": 49,
+   "innovation": 48,
+   "leadership": 62,
+   "strategy": 55,
+   "communication": 75,
+   "negotiation": 72,
+   "scouting": 49,
+   "reliability": 56
+  },
+  "salaryM": 0.49,
+  "until": 2027
+ },
+ {
+  "id": "x-paige-whitcombe",
+  "name": "Paige Whitcombe",
+  "nat": "US",
+  "birth": "1989-07-18",
+  "role": "academyDirector",
+  "team": "haas",
+  "attrs": {
+   "aero": 39,
+   "mech": 45,
+   "innovation": 51,
+   "leadership": 68,
+   "strategy": 50,
+   "communication": 62,
+   "negotiation": 50,
+   "scouting": 63,
+   "reliability": 48
+  },
+  "salaryM": 0.1,
+  "until": 2028
+ },
+ {
+  "id": "x-kenji-morohashi",
+  "name": "Kenji Morohashi",
+  "nat": "JP",
+  "birth": "1988-10-16",
+  "role": "scout",
+  "team": "haas",
+  "attrs": {
+   "aero": 40,
+   "mech": 58,
+   "innovation": 60,
+   "leadership": 46,
+   "strategy": 64,
+   "communication": 72,
+   "negotiation": 42,
+   "scouting": 64,
+   "reliability": 54
+  },
+  "salaryM": 0.06,
+  "until": 2027
+ },
+ {
+  "id": "jonathan-wheatley",
+  "name": "Jonathan Wheatley",
+  "nat": "GB",
+  "birth": "1967-05-07",
+  "role": "teamPrincipal",
+  "team": "audi",
+  "attrs": {
+   "aero": 58,
+   "mech": 65,
+   "innovation": 55,
+   "leadership": 87,
+   "strategy": 88,
+   "communication": 76,
+   "negotiation": 82,
+   "scouting": 52,
+   "reliability": 47
+  },
+  "salaryM": 6.49,
+  "until": 2028
+ },
+ {
+  "id": "james-key",
+  "name": "James Key",
+  "nat": "GB",
+  "birth": "1972-01-14",
+  "role": "technicalDirector",
+  "team": "audi",
+  "attrs": {
+   "aero": 84,
+   "mech": 83,
+   "innovation": 81,
+   "leadership": 80,
+   "strategy": 48,
+   "communication": 62,
+   "negotiation": 45,
+   "scouting": 56,
+   "reliability": 61
+  },
+  "salaryM": 4.05,
+  "until": 2027
+ },
+ {
+  "id": "alessandro-cinelli",
+  "name": "Alessandro Cinelli",
+  "nat": "IT",
+  "role": "headAero",
+  "team": "audi",
+  "attrs": {
+   "aero": 78,
+   "mech": 69,
+   "innovation": 81,
+   "leadership": 82,
+   "strategy": 67,
+   "communication": 50,
+   "negotiation": 51,
+   "scouting": 64,
+   "reliability": 59
+  },
+  "salaryM": 1.12,
+  "until": 2028
+ },
+ {
+  "id": "eric-gandelin",
+  "name": "Eric Gandelin",
+  "nat": "FR",
+  "role": "chiefDesigner",
+  "team": "audi",
+  "attrs": {
+   "aero": 82,
+   "mech": 82,
+   "innovation": 76,
+   "leadership": 57,
+   "strategy": 59,
+   "communication": 61,
+   "negotiation": 55,
+   "scouting": 53,
+   "reliability": 80
+  },
+  "salaryM": 1.02,
+  "until": 2029
+ },
+ {
+  "id": "stefano-sordo",
+  "name": "Stefano Sordo",
+  "nat": "IT",
+  "role": "headPerformance",
+  "team": "audi",
+  "attrs": {
+   "aero": 81,
+   "mech": 80,
+   "innovation": 58,
+   "leadership": 48,
+   "strategy": 78,
+   "communication": 55,
+   "negotiation": 64,
+   "scouting": 53,
+   "reliability": 76
+  },
+  "salaryM": 0.71,
+  "until": 2027
+ },
+ {
+  "id": "x-jan-wittenbach",
+  "name": "Jan Wittenbach",
+  "nat": "DE",
+  "birth": "1979-07-21",
+  "role": "headStrategy",
+  "team": "audi",
+  "attrs": {
+   "aero": 60,
+   "mech": 51,
+   "innovation": 58,
+   "leadership": 77,
+   "strategy": 76,
+   "communication": 76,
+   "negotiation": 57,
+   "scouting": 60,
+   "reliability": 51
+  },
+  "salaryM": 0.3,
+  "until": 2029
+ },
+ {
+  "id": "inaki-rueda",
+  "name": "Iñaki Rueda",
+  "nat": "ES",
+  "birth": "1978-08-06",
+  "role": "sportingDirector",
+  "team": "audi",
+  "attrs": {
+   "aero": 54,
+   "mech": 57,
+   "innovation": 46,
+   "leadership": 80,
+   "strategy": 84,
+   "communication": 81,
+   "negotiation": 79,
+   "scouting": 48,
+   "reliability": 59
+  },
+  "salaryM": 0.72,
+  "until": 2028
+ },
+ {
+  "id": "steven-petrik",
+  "name": "Steven Petrik",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "audi",
+  "engineerOf": "nico-hulkenberg",
+  "attrs": {
+   "aero": 66,
+   "mech": 82,
+   "innovation": 62,
+   "leadership": 56,
+   "strategy": 84,
+   "communication": 76,
+   "negotiation": 56,
+   "scouting": 60,
+   "reliability": 58
+  },
+  "salaryM": 0.29,
+  "until": 2027
+ },
+ {
+  "id": "jose-manuel-lopez",
+  "name": "José Manuel López",
+  "nat": "ES",
+  "role": "raceEngineer",
+  "team": "audi",
+  "engineerOf": "gabriel-bortoleto",
+  "attrs": {
+   "aero": 52,
+   "mech": 80,
+   "innovation": 50,
+   "leadership": 54,
+   "strategy": 74,
+   "communication": 81,
+   "negotiation": 42,
+   "scouting": 64,
+   "reliability": 64
+  },
+  "salaryM": 0.28,
+  "until": 2027
+ },
+ {
+  "id": "lee-stevenson",
+  "name": "Lee Stevenson",
+  "nat": "GB",
+  "role": "pitCrewChief",
+  "team": "audi",
+  "attrs": {
+   "aero": 48,
+   "mech": 55,
+   "innovation": 60,
+   "leadership": 81,
+   "strategy": 61,
+   "communication": 90,
+   "negotiation": 60,
+   "scouting": 53,
+   "reliability": 87
+  },
+  "salaryM": 0.2,
+  "until": 2028
+ },
+ {
+  "id": "stefano-battiston",
+  "name": "Stefano Battiston",
+  "nat": "IT",
+  "role": "commercialDirector",
+  "team": "audi",
+  "attrs": {
+   "aero": 51,
+   "mech": 58,
+   "innovation": 74,
+   "leadership": 52,
+   "strategy": 51,
+   "communication": 73,
+   "negotiation": 88,
+   "scouting": 63,
+   "reliability": 42
+  },
+  "salaryM": 0.86,
+  "until": 2027
+ },
+ {
+  "id": "allan-mcnish",
+  "name": "Allan McNish",
+  "nat": "GB",
+  "birth": "1969-12-29",
+  "role": "academyDirector",
+  "team": "audi",
+  "attrs": {
+   "aero": 50,
+   "mech": 47,
+   "innovation": 51,
+   "leadership": 77,
+   "strategy": 58,
+   "communication": 82,
+   "negotiation": 64,
+   "scouting": 77,
+   "reliability": 53
+  },
+  "salaryM": 0.27,
+  "until": 2028
+ },
+ {
+  "id": "x-reto-aeschlimann",
+  "name": "Reto Aeschlimann",
+  "nat": "CH",
+  "birth": "1973-01-07",
+  "role": "scout",
+  "team": "audi",
+  "attrs": {
+   "aero": 60,
+   "mech": 49,
+   "innovation": 35,
+   "leadership": 49,
+   "strategy": 60,
+   "communication": 75,
+   "negotiation": 59,
+   "scouting": 69,
+   "reliability": 54
+  },
+  "salaryM": 0.06,
+  "until": 2027
+ },
+ {
+  "id": "stefan-dreyer",
+  "name": "Stefan Dreyer",
+  "nat": "DE",
+  "role": "headPU",
+  "team": "audi",
+  "attrs": {
+   "aero": 61,
+   "mech": 83,
+   "innovation": 82,
+   "leadership": 58,
+   "strategy": 62,
+   "communication": 51,
+   "negotiation": 59,
+   "scouting": 59,
+   "reliability": 84
+  },
+  "salaryM": 1.23,
+  "until": 2028
+ },
+ {
+  "id": "mattia-binotto",
+  "name": "Mattia Binotto",
+  "nat": "IT",
+  "birth": "1969-11-03",
+  "role": "teamPrincipal",
+  "team": "audi",
+  "attrs": {
+   "aero": 55,
+   "mech": 84,
+   "innovation": 84,
+   "leadership": 82,
+   "strategy": 81,
+   "communication": 81,
+   "negotiation": 84,
+   "scouting": 44,
+   "reliability": 48
+  },
+  "salaryM": 5.75,
+  "until": 2029
+ },
+ {
+  "id": "james-vowles",
+  "name": "James Vowles",
+  "nat": "GB",
+  "birth": "1979-06-20",
+  "role": "teamPrincipal",
+  "team": "williams",
+  "attrs": {
+   "aero": 54,
+   "mech": 64,
+   "innovation": 58,
+   "leadership": 81,
+   "strategy": 94,
+   "communication": 91,
+   "negotiation": 88,
+   "scouting": 54,
+   "reliability": 73
+  },
+  "salaryM": 7.73,
+  "until": 2029,
+  "traits": [
+   "workaholic"
+  ]
+ },
+ {
+  "id": "pat-fry",
+  "name": "Pat Fry",
+  "nat": "GB",
+  "birth": "1964-03-17",
+  "role": "technicalDirector",
+  "team": "williams",
+  "attrs": {
+   "aero": 80,
+   "mech": 82,
+   "innovation": 83,
+   "leadership": 83,
+   "strategy": 59,
+   "communication": 58,
+   "negotiation": 65,
+   "scouting": 68,
+   "reliability": 48
+  },
+  "salaryM": 4.09,
+  "until": 2026
+ },
+ {
+  "id": "adam-kenyon",
+  "name": "Adam Kenyon",
+  "nat": "GB",
+  "role": "headAero",
+  "team": "williams",
+  "attrs": {
+   "aero": 78,
+   "mech": 59,
+   "innovation": 76,
+   "leadership": 77,
+   "strategy": 50,
+   "communication": 54,
+   "negotiation": 50,
+   "scouting": 56,
+   "reliability": 65
+  },
+  "salaryM": 1.01,
+  "until": 2028
+ },
+ {
+  "id": "matt-harman",
+  "name": "Matt Harman",
+  "nat": "GB",
+  "role": "chiefDesigner",
+  "team": "williams",
+  "attrs": {
+   "aero": 76,
+   "mech": 80,
+   "innovation": 78,
+   "leadership": 57,
+   "strategy": 53,
+   "communication": 47,
+   "negotiation": 53,
+   "scouting": 58,
+   "reliability": 79
+  },
+  "salaryM": 0.95,
+  "until": 2028
+ },
+ {
+  "id": "x-duncan-astbury",
+  "name": "Duncan Astbury",
+  "nat": "GB",
+  "birth": "1972-08-21",
+  "role": "headPerformance",
+  "team": "williams",
+  "attrs": {
+   "aero": 82,
+   "mech": 73,
+   "innovation": 55,
+   "leadership": 60,
+   "strategy": 77,
+   "communication": 50,
+   "negotiation": 59,
+   "scouting": 51,
+   "reliability": 74
+  },
+  "salaryM": 0.59,
+  "until": 2027
+ },
+ {
+  "id": "x-harriet-colebrooke",
+  "name": "Harriet Colebrooke",
+  "nat": "GB",
+  "birth": "1989-09-12",
+  "role": "headStrategy",
+  "team": "williams",
+  "attrs": {
+   "aero": 67,
+   "mech": 64,
+   "innovation": 47,
+   "leadership": 75,
+   "strategy": 78,
+   "communication": 80,
+   "negotiation": 52,
+   "scouting": 52,
+   "reliability": 52
+  },
+  "salaryM": 0.34,
+  "until": 2029
+ },
+ {
+  "id": "sven-smeets",
+  "name": "Sven Smeets",
+  "nat": "BE",
+  "birth": "1972-05-12",
+  "role": "sportingDirector",
+  "team": "williams",
+  "attrs": {
+   "aero": 49,
+   "mech": 56,
+   "innovation": 53,
+   "leadership": 83,
+   "strategy": 80,
+   "communication": 80,
+   "negotiation": 84,
+   "scouting": 61,
+   "reliability": 56
+  },
+  "salaryM": 0.76,
+  "until": 2028
+ },
+ {
+  "id": "james-urwin",
+  "name": "James Urwin",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "williams",
+  "engineerOf": "alexander-albon",
+  "attrs": {
+   "aero": 63,
+   "mech": 76,
+   "innovation": 63,
+   "leadership": 64,
+   "strategy": 85,
+   "communication": 82,
+   "negotiation": 61,
+   "scouting": 49,
+   "reliability": 67
+  },
+  "salaryM": 0.31,
+  "until": 2027
+ },
+ {
+  "id": "gaetan-jego",
+  "name": "Gaëtan Jégo",
+  "nat": "FR",
+  "role": "raceEngineer",
+  "team": "williams",
+  "engineerOf": "carlos-sainz",
+  "attrs": {
+   "aero": 54,
+   "mech": 81,
+   "innovation": 66,
+   "leadership": 52,
+   "strategy": 81,
+   "communication": 84,
+   "negotiation": 44,
+   "scouting": 57,
+   "reliability": 57
+  },
+  "salaryM": 0.34,
+  "until": 2027
+ },
+ {
+  "id": "dave-redding",
+  "name": "Dave Redding",
+  "nat": "GB",
+  "role": "pitCrewChief",
+  "team": "williams",
+  "attrs": {
+   "aero": 51,
+   "mech": 67,
+   "innovation": 55,
+   "leadership": 74,
+   "strategy": 58,
+   "communication": 76,
+   "negotiation": 58,
+   "scouting": 65,
+   "reliability": 81
+  },
+  "salaryM": 0.12,
+  "until": 2027
+ },
+ {
+  "id": "james-bower",
+  "name": "James Bower",
+  "nat": "GB",
+  "role": "commercialDirector",
+  "team": "williams",
+  "attrs": {
+   "aero": 46,
+   "mech": 51,
+   "innovation": 58,
+   "leadership": 48,
+   "strategy": 51,
+   "communication": 84,
+   "negotiation": 87,
+   "scouting": 58,
+   "reliability": 55
+  },
+  "salaryM": 1.08,
+  "until": 2028
+ },
+ {
+  "id": "x-louisa-farnham-reid",
+  "name": "Louisa Farnham-Reid",
+  "nat": "GB",
+  "birth": "1985-10-03",
+  "role": "academyDirector",
+  "team": "williams",
+  "attrs": {
+   "aero": 53,
+   "mech": 47,
+   "innovation": 48,
+   "leadership": 81,
+   "strategy": 55,
+   "communication": 74,
+   "negotiation": 60,
+   "scouting": 72,
+   "reliability": 57
+  },
+  "salaryM": 0.21,
+  "until": 2027
+ },
+ {
+  "id": "x-peter-kestrel",
+  "name": "Peter Kestrel",
+  "nat": "GB",
+  "birth": "1969-01-18",
+  "role": "scout",
+  "team": "williams",
+  "attrs": {
+   "aero": 53,
+   "mech": 57,
+   "innovation": 50,
+   "leadership": 48,
+   "strategy": 59,
+   "communication": 73,
+   "negotiation": 46,
+   "scouting": 73,
+   "reliability": 53
+  },
+  "salaryM": 0.07,
+  "until": 2028
+ },
+ {
+  "id": "adrian-newey",
+  "name": "Adrian Newey",
+  "nat": "GB",
+  "birth": "1958-12-26",
+  "role": "teamPrincipal",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 97,
+   "mech": 88,
+   "innovation": 96,
+   "leadership": 76,
+   "strategy": 71,
+   "communication": 72,
+   "negotiation": 66,
+   "scouting": 47,
+   "reliability": 42
+  },
+  "salaryM": 18.26,
+  "until": 2030,
+  "traits": [
+   "techSavvy",
+   "mediaShy"
+  ]
+ },
+ {
+  "id": "enrico-cardile",
+  "name": "Enrico Cardile",
+  "nat": "IT",
+  "birth": "1975-04-05",
+  "role": "technicalDirector",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 89,
+   "mech": 85,
+   "innovation": 84,
+   "leadership": 82,
+   "strategy": 56,
+   "communication": 67,
+   "negotiation": 54,
+   "scouting": 58,
+   "reliability": 66
+  },
+  "salaryM": 4.86,
+  "until": 2029
+ },
+ {
+  "id": "gioacchino-vino",
+  "name": "Gioacchino Vino",
+  "nat": "IT",
+  "role": "headAero",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 81,
+   "mech": 51,
+   "innovation": 79,
+   "leadership": 79,
+   "strategy": 60,
+   "communication": 67,
+   "negotiation": 52,
+   "scouting": 52,
+   "reliability": 66
+  },
+  "salaryM": 1.21,
+  "until": 2029
+ },
+ {
+  "id": "giles-wood",
+  "name": "Giles Wood",
+  "nat": "GB",
+  "role": "chiefDesigner",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 88,
+   "mech": 78,
+   "innovation": 83,
+   "leadership": 54,
+   "strategy": 50,
+   "communication": 60,
+   "negotiation": 49,
+   "scouting": 52,
+   "reliability": 79
+  },
+  "salaryM": 1.05,
+  "until": 2028
+ },
+ {
+  "id": "mike-krack",
+  "name": "Mike Krack",
+  "nat": "LU",
+  "birth": "1972-03-18",
+  "role": "headPerformance",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 81,
+   "mech": 81,
+   "innovation": 60,
+   "leadership": 64,
+   "strategy": 78,
+   "communication": 54,
+   "negotiation": 47,
+   "scouting": 47,
+   "reliability": 80
+  },
+  "salaryM": 0.76,
+  "until": 2027
+ },
+ {
+  "id": "peter-hall",
+  "name": "Peter Hall",
+  "nat": "GB",
+  "role": "headStrategy",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 55,
+   "mech": 51,
+   "innovation": 59,
+   "leadership": 78,
+   "strategy": 78,
+   "communication": 77,
+   "negotiation": 51,
+   "scouting": 45,
+   "reliability": 44
+  },
+  "salaryM": 0.33,
+  "until": 2027
+ },
+ {
+  "id": "andy-stevenson",
+  "name": "Andy Stevenson",
+  "nat": "GB",
+  "birth": "1967-09-20",
+  "role": "sportingDirector",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 60,
+   "mech": 64,
+   "innovation": 62,
+   "leadership": 82,
+   "strategy": 80,
+   "communication": 85,
+   "negotiation": 82,
+   "scouting": 54,
+   "reliability": 66
+  },
+  "salaryM": 0.77,
+  "until": 2027,
+  "traits": [
+   "loyal"
+  ]
+ },
+ {
+  "id": "andrew-vizard",
+  "name": "Andrew Vizard",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "astonmartin",
+  "engineerOf": "fernando-alonso",
+  "attrs": {
+   "aero": 58,
+   "mech": 79,
+   "innovation": 48,
+   "leadership": 48,
+   "strategy": 75,
+   "communication": 79,
+   "negotiation": 55,
+   "scouting": 69,
+   "reliability": 47
+  },
+  "salaryM": 0.26,
+  "until": 2027
+ },
+ {
+  "id": "gary-gannon",
+  "name": "Gary Gannon",
+  "nat": "US",
+  "role": "raceEngineer",
+  "team": "astonmartin",
+  "engineerOf": "lance-stroll",
+  "attrs": {
+   "aero": 59,
+   "mech": 73,
+   "innovation": 58,
+   "leadership": 53,
+   "strategy": 81,
+   "communication": 80,
+   "negotiation": 48,
+   "scouting": 47,
+   "reliability": 70
+  },
+  "salaryM": 0.26,
+  "until": 2027
+ },
+ {
+  "id": "x-simon-trelawny",
+  "name": "Simon Trelawny",
+  "nat": "GB",
+  "birth": "1971-12-07",
+  "role": "pitCrewChief",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 56,
+   "mech": 56,
+   "innovation": 52,
+   "leadership": 78,
+   "strategy": 54,
+   "communication": 81,
+   "negotiation": 50,
+   "scouting": 48,
+   "reliability": 79
+  },
+  "salaryM": 0.14,
+  "until": 2028
+ },
+ {
+  "id": "jefferson-slack",
+  "name": "Jefferson Slack",
+  "nat": "US",
+  "role": "commercialDirector",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 58,
+   "mech": 59,
+   "innovation": 54,
+   "leadership": 60,
+   "strategy": 59,
+   "communication": 93,
+   "negotiation": 85,
+   "scouting": 63,
+   "reliability": 53
+  },
+  "salaryM": 1.24,
+  "until": 2028
+ },
+ {
+  "id": "x-beatriz-llorente",
+  "name": "Beatriz Llorente",
+  "nat": "ES",
+  "birth": "1976-07-03",
+  "role": "academyDirector",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 55,
+   "mech": 49,
+   "innovation": 47,
+   "leadership": 71,
+   "strategy": 59,
+   "communication": 69,
+   "negotiation": 54,
+   "scouting": 74,
+   "reliability": 53
+  },
+  "salaryM": 0.18,
+  "until": 2027
+ },
+ {
+  "id": "x-edwin-marsham",
+  "name": "Edwin Marsham",
+  "nat": "GB",
+  "birth": "1973-11-23",
+  "role": "scout",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 52,
+   "mech": 45,
+   "innovation": 44,
+   "leadership": 51,
+   "strategy": 48,
+   "communication": 71,
+   "negotiation": 51,
+   "scouting": 74,
+   "reliability": 40
+  },
+  "salaryM": 0.07,
+  "until": 2027
+ },
+ {
+  "id": "tetsushi-kakuda",
+  "name": "Tetsushi Kakuda",
+  "nat": "JP",
+  "role": "headPU",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 57,
+   "mech": 82,
+   "innovation": 79,
+   "leadership": 54,
+   "strategy": 55,
+   "communication": 53,
+   "negotiation": 50,
+   "scouting": 48,
+   "reliability": 80
+  },
+  "salaryM": 1.03,
+  "until": 2027
+ },
+ {
+  "id": "andy-cowell",
+  "name": "Andy Cowell",
+  "nat": "GB",
+  "birth": "1969-02-12",
+  "role": "headPU",
+  "team": "astonmartin",
+  "attrs": {
+   "aero": 62,
+   "mech": 90,
+   "innovation": 90,
+   "leadership": 86,
+   "strategy": 53,
+   "communication": 64,
+   "negotiation": 68,
+   "scouting": 59,
+   "reliability": 90
+  },
+  "salaryM": 1.83,
+  "until": 2027
+ },
+ {
+  "id": "graeme-lowdon",
+  "name": "Graeme Lowdon",
+  "nat": "GB",
+  "birth": "1965-04-23",
+  "role": "teamPrincipal",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 53,
+   "mech": 55,
+   "innovation": 59,
+   "leadership": 80,
+   "strategy": 76,
+   "communication": 73,
+   "negotiation": 75,
+   "scouting": 58,
+   "reliability": 56
+  },
+  "salaryM": 4.14,
+  "until": 2028
+ },
+ {
+  "id": "nick-chester",
+  "name": "Nick Chester",
+  "nat": "GB",
+  "birth": "1969-03-22",
+  "role": "technicalDirector",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 76,
+   "mech": 80,
+   "innovation": 74,
+   "leadership": 76,
+   "strategy": 51,
+   "communication": 53,
+   "negotiation": 47,
+   "scouting": 54,
+   "reliability": 61
+  },
+  "salaryM": 2.82,
+  "until": 2028
+ },
+ {
+  "id": "jon-tomlinson",
+  "name": "Jon Tomlinson",
+  "nat": "GB",
+  "role": "headAero",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 72,
+   "mech": 66,
+   "innovation": 72,
+   "leadership": 72,
+   "strategy": 55,
+   "communication": 49,
+   "negotiation": 56,
+   "scouting": 45,
+   "reliability": 62
+  },
+  "salaryM": 0.7,
+  "until": 2027
+ },
+ {
+  "id": "john-mcquilliam",
+  "name": "John McQuilliam",
+  "nat": "GB",
+  "role": "chiefDesigner",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 76,
+   "mech": 78,
+   "innovation": 67,
+   "leadership": 40,
+   "strategy": 58,
+   "communication": 46,
+   "negotiation": 48,
+   "scouting": 63,
+   "reliability": 69
+  },
+  "salaryM": 0.65,
+  "until": 2029
+ },
+ {
+  "id": "xavier-marcos-padros",
+  "name": "Xavier Marcos Padrós",
+  "nat": "ES",
+  "role": "headPerformance",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 70,
+   "mech": 76,
+   "innovation": 60,
+   "leadership": 43,
+   "strategy": 75,
+   "communication": 49,
+   "negotiation": 38,
+   "scouting": 49,
+   "reliability": 69
+  },
+  "salaryM": 0.49,
+  "until": 2027
+ },
+ {
+  "id": "x-kyle-brannigan",
+  "name": "Kyle Brannigan",
+  "nat": "US",
+  "birth": "1967-06-17",
+  "role": "headStrategy",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 49,
+   "mech": 62,
+   "innovation": 55,
+   "leadership": 68,
+   "strategy": 67,
+   "communication": 70,
+   "negotiation": 43,
+   "scouting": 49,
+   "reliability": 56
+  },
+  "salaryM": 0.17,
+  "until": 2027
+ },
+ {
+  "id": "peter-crolla",
+  "name": "Peter Crolla",
+  "nat": "GB",
+  "role": "sportingDirector",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 39,
+   "mech": 54,
+   "innovation": 63,
+   "leadership": 73,
+   "strategy": 73,
+   "communication": 71,
+   "negotiation": 79,
+   "scouting": 52,
+   "reliability": 67
+  },
+  "salaryM": 0.45,
+  "until": 2027
+ },
+ {
+  "id": "carlo-pasetti",
+  "name": "Carlo Pasetti",
+  "nat": "IT",
+  "role": "raceEngineer",
+  "team": "cadillac",
+  "engineerOf": "sergio-perez",
+  "attrs": {
+   "aero": 58,
+   "mech": 73,
+   "innovation": 54,
+   "leadership": 57,
+   "strategy": 80,
+   "communication": 71,
+   "negotiation": 54,
+   "scouting": 48,
+   "reliability": 56
+  },
+  "salaryM": 0.2,
+  "until": 2027
+ },
+ {
+  "id": "john-howard",
+  "name": "John Howard",
+  "nat": "GB",
+  "role": "raceEngineer",
+  "team": "cadillac",
+  "engineerOf": "valtteri-bottas",
+  "attrs": {
+   "aero": 52,
+   "mech": 75,
+   "innovation": 52,
+   "leadership": 58,
+   "strategy": 74,
+   "communication": 74,
+   "negotiation": 58,
+   "scouting": 46,
+   "reliability": 65
+  },
+  "salaryM": 0.2,
+  "until": 2027
+ },
+ {
+  "id": "x-nathan-oakhurst",
+  "name": "Nathan Oakhurst",
+  "nat": "US",
+  "birth": "1968-05-15",
+  "role": "pitCrewChief",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 49,
+   "mech": 48,
+   "innovation": 44,
+   "leadership": 57,
+   "strategy": 55,
+   "communication": 59,
+   "negotiation": 50,
+   "scouting": 55,
+   "reliability": 68
+  },
+  "salaryM": 0.06,
+  "until": 2027
+ },
+ {
+  "id": "lauren-teixeira",
+  "name": "Lauren Teixeira",
+  "nat": "US",
+  "role": "commercialDirector",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 52,
+   "mech": 36,
+   "innovation": 50,
+   "leadership": 55,
+   "strategy": 52,
+   "communication": 85,
+   "negotiation": 83,
+   "scouting": 49,
+   "reliability": 52
+  },
+  "salaryM": 0.96,
+  "until": 2028
+ },
+ {
+  "id": "marc-hynes",
+  "name": "Marc Hynes",
+  "nat": "GB",
+  "birth": "1978-02-26",
+  "role": "academyDirector",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 72,
+   "mech": 57,
+   "innovation": 53,
+   "leadership": 76,
+   "strategy": 56,
+   "communication": 78,
+   "negotiation": 51,
+   "scouting": 71,
+   "reliability": 53
+  },
+  "salaryM": 0.2,
+  "until": 2027
+ },
+ {
+  "id": "x-travis-holloman",
+  "name": "Travis Holloman",
+  "nat": "US",
+  "birth": "1989-03-14",
+  "role": "scout",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 45,
+   "mech": 61,
+   "innovation": 46,
+   "leadership": 51,
+   "strategy": 60,
+   "communication": 71,
+   "negotiation": 51,
+   "scouting": 67,
+   "reliability": 53
+  },
+  "salaryM": 0.06,
+  "until": 2027
+ },
+ {
+  "id": "russ-o-blenes",
+  "name": "Russ O'Blenes",
+  "nat": "US",
+  "role": "headPU",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 58,
+   "mech": 71,
+   "innovation": 71,
+   "leadership": 44,
+   "strategy": 52,
+   "communication": 60,
+   "negotiation": 55,
+   "scouting": 48,
+   "reliability": 73
+  },
+  "salaryM": 0.59,
+  "until": 2029
+ },
+ {
+  "id": "pat-symonds",
+  "name": "Pat Symonds",
+  "nat": "GB",
+  "birth": "1953-06-11",
+  "role": "technicalDirector",
+  "team": "cadillac",
+  "attrs": {
+   "aero": 77,
+   "mech": 76,
+   "innovation": 77,
+   "leadership": 83,
+   "strategy": 48,
+   "communication": 53,
+   "negotiation": 54,
+   "scouting": 52,
+   "reliability": 53
+  },
+  "salaryM": 1.94,
+  "until": 2027
+ },
+ {
+  "id": "christian-horner",
+  "name": "Christian Horner",
+  "nat": "GB",
+  "birth": "1973-11-16",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 60,
+   "mech": 53,
+   "innovation": 52,
+   "leadership": 92,
+   "strategy": 90,
+   "communication": 92,
+   "negotiation": 94,
+   "scouting": 53,
+   "reliability": 57
+  },
+  "salaryM": 10.22,
+  "traits": [
+   "politician"
+  ]
+ },
+ {
+  "id": "guenther-steiner",
+  "name": "Guenther Steiner",
+  "nat": "IT",
+  "birth": "1965-04-07",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 56,
+   "mech": 51,
+   "innovation": 39,
+   "leadership": 73,
+   "strategy": 69,
+   "communication": 88,
+   "negotiation": 78,
+   "scouting": 47,
+   "reliability": 61
+  },
+  "salaryM": 3.98,
+  "traits": [
+   "fanFavourite"
+  ]
+ },
+ {
+  "id": "otmar-szafnauer",
+  "name": "Otmar Szafnauer",
+  "nat": "US",
+  "birth": "1964-08-13",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 53,
+   "mech": 52,
+   "innovation": 54,
+   "leadership": 80,
+   "strategy": 78,
+   "communication": 74,
+   "negotiation": 83,
+   "scouting": 61,
+   "reliability": 58
+  },
+  "salaryM": 4.77
+ },
+ {
+  "id": "oliver-oakes",
+  "name": "Oliver Oakes",
+  "nat": "GB",
+  "birth": "1988-01-11",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 44,
+   "mech": 50,
+   "innovation": 50,
+   "leadership": 75,
+   "strategy": 77,
+   "communication": 72,
+   "negotiation": 71,
+   "scouting": 82,
+   "reliability": 65
+  },
+  "salaryM": 3.44
+ },
+ {
+  "id": "marcin-budkowski",
+  "name": "Marcin Budkowski",
+  "nat": "PL",
+  "birth": "1977-04-23",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 64,
+   "mech": 59,
+   "innovation": 78,
+   "leadership": 78,
+   "strategy": 74,
+   "communication": 80,
+   "negotiation": 81,
+   "scouting": 47,
+   "reliability": 54
+  },
+  "salaryM": 4.54
+ },
+ {
+  "id": "andreas-seidl",
+  "name": "Andreas Seidl",
+  "nat": "DE",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 29,
+   "mech": 58,
+   "innovation": 52,
+   "leadership": 83,
+   "strategy": 80,
+   "communication": 82,
+   "negotiation": 83,
+   "scouting": 57,
+   "reliability": 59
+  },
+  "salaryM": 5.82
+ },
+ {
+  "id": "jost-capito",
+  "name": "Jost Capito",
+  "nat": "DE",
+  "birth": "1958-09-29",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 53,
+   "mech": 67,
+   "innovation": 56,
+   "leadership": 78,
+   "strategy": 70,
+   "communication": 76,
+   "negotiation": 73,
+   "scouting": 44,
+   "reliability": 47
+  },
+  "salaryM": 3.68
+ },
+ {
+  "id": "franz-tost",
+  "name": "Franz Tost",
+  "nat": "AT",
+  "birth": "1956-01-20",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 54,
+   "mech": 49,
+   "innovation": 51,
+   "leadership": 73,
+   "strategy": 81,
+   "communication": 82,
+   "negotiation": 77,
+   "scouting": 86,
+   "reliability": 50
+  },
+  "salaryM": 4.25,
+  "traits": [
+   "mentor",
+   "workaholic"
+  ]
+ },
+ {
+  "id": "claire-williams",
+  "name": "Claire Williams",
+  "nat": "GB",
+  "birth": "1976-07-21",
+  "role": "teamPrincipal",
+  "attrs": {
+   "aero": 57,
+   "mech": 53,
+   "innovation": 48,
+   "leadership": 65,
+   "strategy": 72,
+   "communication": 78,
+   "negotiation": 69,
+   "scouting": 51,
+   "reliability": 55
+  },
+  "salaryM": 2.57
+ },
+ {
+  "id": "helmut-marko",
+  "name": "Helmut Marko",
+  "nat": "AT",
+  "birth": "1943-04-27",
+  "role": "academyDirector",
+  "attrs": {
+   "aero": 58,
+   "mech": 47,
+   "innovation": 63,
+   "leadership": 85,
+   "strategy": 50,
+   "communication": 87,
+   "negotiation": 49,
+   "scouting": 94,
+   "reliability": 62
+  },
+  "salaryM": 0.53,
+  "traits": [
+   "politician"
+  ]
+ },
+ {
+  "id": "dan-fallows",
+  "name": "Dan Fallows",
+  "nat": "GB",
+  "birth": "1973-11-13",
+  "role": "technicalDirector",
+  "attrs": {
+   "aero": 89,
+   "mech": 80,
+   "innovation": 81,
+   "leadership": 82,
+   "strategy": 54,
+   "communication": 46,
+   "negotiation": 53,
+   "scouting": 44,
+   "reliability": 61
+  },
+  "salaryM": 4.34
+ },
+ {
+  "id": "mike-elliott",
+  "name": "Mike Elliott",
+  "nat": "GB",
+  "role": "technicalDirector",
+  "attrs": {
+   "aero": 88,
+   "mech": 81,
+   "innovation": 79,
+   "leadership": 84,
+   "strategy": 53,
+   "communication": 56,
+   "negotiation": 60,
+   "scouting": 48,
+   "reliability": 59
+  },
+  "salaryM": 4.3
+ },
+ {
+  "id": "aldo-costa",
+  "name": "Aldo Costa",
+  "nat": "IT",
+  "birth": "1961-06-05",
+  "role": "technicalDirector",
+  "attrs": {
+   "aero": 82,
+   "mech": 91,
+   "innovation": 85,
+   "leadership": 80,
+   "strategy": 63,
+   "communication": 54,
+   "negotiation": 50,
+   "scouting": 61,
+   "reliability": 61
+  },
+  "salaryM": 4.65
+ },
+ {
+  "id": "paddy-lowe",
+  "name": "Paddy Lowe",
+  "nat": "GB",
+  "birth": "1962-04-08",
+  "role": "technicalDirector",
+  "attrs": {
+   "aero": 83,
+   "mech": 80,
+   "innovation": 82,
+   "leadership": 74,
+   "strategy": 55,
+   "communication": 60,
+   "negotiation": 62,
+   "scouting": 64,
+   "reliability": 65
+  },
+  "salaryM": 3.57
+ },
+ {
+  "id": "eric-blandin",
+  "name": "Eric Blandin",
+  "nat": "FR",
+  "role": "headAero",
+  "attrs": {
+   "aero": 85,
+   "mech": 57,
+   "innovation": 77,
+   "leadership": 85,
+   "strategy": 37,
+   "communication": 66,
+   "negotiation": 58,
+   "scouting": 51,
+   "reliability": 55
+  },
+  "salaryM": 1.43
+ },
+ {
+  "id": "dirk-de-beer",
+  "name": "Dirk de Beer",
+  "nat": "ZA",
+  "birth": "1963-06-02",
+  "role": "headAero",
+  "attrs": {
+   "aero": 77,
+   "mech": 54,
+   "innovation": 80,
+   "leadership": 77,
+   "strategy": 60,
+   "communication": 56,
+   "negotiation": 45,
+   "scouting": 59,
+   "reliability": 60
+  },
+  "salaryM": 1.03
+ },
+ {
+  "id": "luca-furbatto",
+  "name": "Luca Furbatto",
+  "nat": "IT",
+  "birth": "1972-05-11",
+  "role": "chiefDesigner",
+  "attrs": {
+   "aero": 83,
+   "mech": 79,
+   "innovation": 78,
+   "leadership": 67,
+   "strategy": 50,
+   "communication": 62,
+   "negotiation": 47,
+   "scouting": 43,
+   "reliability": 78
+  },
+  "salaryM": 0.95
+ },
+ {
+  "id": "rob-smedley",
+  "name": "Rob Smedley",
+  "nat": "GB",
+  "birth": "1973-11-28",
+  "role": "headPerformance",
+  "attrs": {
+   "aero": 79,
+   "mech": 83,
+   "innovation": 67,
+   "leadership": 56,
+   "strategy": 79,
+   "communication": 88,
+   "negotiation": 47,
+   "scouting": 67,
+   "reliability": 77
+  },
+  "salaryM": 0.76
+ },
+ {
+  "id": "xevi-pujolar",
+  "name": "Xevi Pujolar",
+  "nat": "ES",
+  "birth": "1973-01-03",
+  "role": "raceEngineer",
+  "attrs": {
+   "aero": 60,
+   "mech": 80,
+   "innovation": 65,
+   "leadership": 59,
+   "strategy": 79,
+   "communication": 79,
+   "negotiation": 56,
+   "scouting": 63,
+   "reliability": 67
+  },
+  "salaryM": 0.28
+ },
+ {
+  "id": "bernadette-collins",
+  "name": "Bernadette Collins",
+  "nat": "GB",
+  "role": "headStrategy",
+  "attrs": {
+   "aero": 49,
+   "mech": 64,
+   "innovation": 63,
+   "leadership": 88,
+   "strategy": 81,
+   "communication": 88,
+   "negotiation": 49,
+   "scouting": 57,
+   "reliability": 59
+  },
+  "salaryM": 0.46,
+  "traits": [
+   "iceCold"
+  ]
+ },
+ {
+  "id": "ruth-buscombe",
+  "name": "Ruth Buscombe",
+  "nat": "GB",
+  "role": "headStrategy",
+  "attrs": {
+   "aero": 47,
+   "mech": 50,
+   "innovation": 52,
+   "leadership": 83,
+   "strategy": 80,
+   "communication": 89,
+   "negotiation": 47,
+   "scouting": 42,
+   "reliability": 53
+  },
+  "salaryM": 0.43
+ },
+ {
+  "id": "beat-zehnder",
+  "name": "Beat Zehnder",
+  "nat": "CH",
+  "role": "sportingDirector",
+  "attrs": {
+   "aero": 45,
+   "mech": 59,
+   "innovation": 49,
+   "leadership": 80,
+   "strategy": 86,
+   "communication": 84,
+   "negotiation": 83,
+   "scouting": 55,
+   "reliability": 47
+  },
+  "salaryM": 0.81,
+  "traits": [
+   "loyal"
+  ]
+ },
+ {
+  "id": "bruno-famin",
+  "name": "Bruno Famin",
+  "nat": "FR",
+  "role": "sportingDirector",
+  "attrs": {
+   "aero": 50,
+   "mech": 58,
+   "innovation": 53,
+   "leadership": 74,
+   "strategy": 75,
+   "communication": 74,
+   "negotiation": 74,
+   "scouting": 55,
+   "reliability": 47
+  },
+  "salaryM": 0.47
+ },
+ {
+  "id": "remi-taffin",
+  "name": "Rémi Taffin",
+  "nat": "FR",
+  "role": "headPU",
+  "attrs": {
+   "aero": 61,
+   "mech": 80,
+   "innovation": 79,
+   "leadership": 51,
+   "strategy": 52,
+   "communication": 54,
+   "negotiation": 55,
+   "scouting": 66,
+   "reliability": 78
+  },
+  "salaryM": 0.95
+ },
+ {
+  "id": "x-priya-raghunathan",
+  "name": "Priya Raghunathan",
+  "nat": "IN",
+  "birth": "1988-08-18",
+  "role": "headAero",
+  "attrs": {
+   "aero": 80,
+   "mech": 51,
+   "innovation": 82,
+   "leadership": 83,
+   "strategy": 60,
+   "communication": 54,
+   "negotiation": 56,
+   "scouting": 49,
+   "reliability": 62
+  },
+  "salaryM": 1.25
+ },
+ {
+  "id": "x-hugo-lindqvist",
+  "name": "Hugo Lindqvist",
+  "nat": "SE",
+  "birth": "1971-11-03",
+  "role": "headAero",
+  "attrs": {
+   "aero": 76,
+   "mech": 63,
+   "innovation": 77,
+   "leadership": 73,
+   "strategy": 52,
+   "communication": 62,
+   "negotiation": 49,
+   "scouting": 52,
+   "reliability": 57
+  },
+  "salaryM": 0.91
+ },
+ {
+  "id": "x-tomas-echeverri",
+  "name": "Tomás Echeverri",
+  "nat": "CO",
+  "birth": "1976-06-28",
+  "role": "headAero",
+  "attrs": {
+   "aero": 73,
+   "mech": 65,
+   "innovation": 69,
+   "leadership": 73,
+   "strategy": 68,
+   "communication": 40,
+   "negotiation": 58,
+   "scouting": 59,
+   "reliability": 52
+  },
+  "salaryM": 0.7
+ },
+ {
+  "id": "x-katarzyna-wolniak",
+  "name": "Katarzyna Wolniak",
+  "nat": "PL",
+  "birth": "1989-03-12",
+  "role": "chiefDesigner",
+  "attrs": {
+   "aero": 77,
+   "mech": 77,
+   "innovation": 78,
+   "leadership": 62,
+   "strategy": 51,
+   "communication": 52,
+   "negotiation": 41,
+   "scouting": 52,
+   "reliability": 80
+  },
+  "salaryM": 0.89
+ },
+ {
+  "id": "x-ryo-hasebe",
+  "name": "Ryo Hasebe",
+  "nat": "JP",
+  "birth": "1990-11-07",
+  "role": "chiefDesigner",
+  "attrs": {
+   "aero": 77,
+   "mech": 71,
+   "innovation": 76,
+   "leadership": 54,
+   "strategy": 53,
+   "communication": 64,
+   "negotiation": 48,
+   "scouting": 43,
+   "reliability": 70
+  },
+  "salaryM": 0.63
+ },
+ {
+  "id": "x-mateus-carvalhosa",
+  "name": "Mateus Carvalhosa",
+  "nat": "BR",
+  "birth": "1985-09-01",
+  "role": "headPerformance",
+  "attrs": {
+   "aero": 84,
+   "mech": 72,
+   "innovation": 61,
+   "leadership": 57,
+   "strategy": 75,
+   "communication": 60,
+   "negotiation": 61,
+   "scouting": 51,
+   "reliability": 76
+  },
+  "salaryM": 0.59
+ },
+ {
+  "id": "x-ingrid-solheim",
+  "name": "Ingrid Solheim",
+  "nat": "NO",
+  "birth": "1974-10-25",
+  "role": "headPerformance",
+  "attrs": {
+   "aero": 75,
+   "mech": 72,
+   "innovation": 56,
+   "leadership": 48,
+   "strategy": 69,
+   "communication": 49,
+   "negotiation": 57,
+   "scouting": 49,
+   "reliability": 72
+  },
+  "salaryM": 0.45
+ },
+ {
+  "id": "x-santiago-iturralde",
+  "name": "Santiago Iturralde",
+  "nat": "AR",
+  "birth": "1980-01-10",
+  "role": "headStrategy",
+  "attrs": {
+   "aero": 51,
+   "mech": 55,
+   "innovation": 54,
+   "leadership": 78,
+   "strategy": 77,
+   "communication": 77,
+   "negotiation": 44,
+   "scouting": 47,
+   "reliability": 58
+  },
+  "salaryM": 0.32
+ },
+ {
+  "id": "x-mei-ling-khoo",
+  "name": "Mei-Ling Khoo",
+  "nat": "SG",
+  "birth": "1970-01-04",
+  "role": "headStrategy",
+  "attrs": {
+   "aero": 56,
+   "mech": 66,
+   "innovation": 65,
+   "leadership": 71,
+   "strategy": 72,
+   "communication": 78,
+   "negotiation": 65,
+   "scouting": 66,
+   "reliability": 57
+  },
+  "salaryM": 0.24
+ },
+ {
+  "id": "x-pascal-vandermeer",
+  "name": "Pascal Vandermeer",
+  "nat": "BE",
+  "birth": "1984-09-14",
+  "role": "sportingDirector",
+  "attrs": {
+   "aero": 49,
+   "mech": 62,
+   "innovation": 52,
+   "leadership": 75,
+   "strategy": 71,
+   "communication": 76,
+   "negotiation": 73,
+   "scouting": 55,
+   "reliability": 52
+  },
+  "salaryM": 0.45
+ },
+ {
+  "id": "x-agustin-barrenechea",
+  "name": "Agustín Barrenechea",
+  "nat": "AR",
+  "birth": "1976-04-12",
+  "role": "raceEngineer",
+  "attrs": {
+   "aero": 66,
+   "mech": 73,
+   "innovation": 60,
+   "leadership": 44,
+   "strategy": 77,
+   "communication": 77,
+   "negotiation": 57,
+   "scouting": 54,
+   "reliability": 60
+  },
+  "salaryM": 0.23
+ },
+ {
+  "id": "x-freya-donnelly",
+  "name": "Freya Donnelly",
+  "nat": "IE",
+  "birth": "1984-09-17",
+  "role": "raceEngineer",
+  "attrs": {
+   "aero": 60,
+   "mech": 77,
+   "innovation": 54,
+   "leadership": 51,
+   "strategy": 70,
+   "communication": 74,
+   "negotiation": 58,
+   "scouting": 52,
+   "reliability": 64
+  },
+  "salaryM": 0.2
+ },
+ {
+  "id": "x-luca-zanforlin",
+  "name": "Luca Zanforlin",
+  "nat": "IT",
+  "birth": "1975-04-18",
+  "role": "raceEngineer",
+  "attrs": {
+   "aero": 62,
+   "mech": 70,
+   "innovation": 57,
+   "leadership": 48,
+   "strategy": 69,
+   "communication": 75,
+   "negotiation": 59,
+   "scouting": 46,
+   "reliability": 68
+  },
+  "salaryM": 0.18
+ },
+ {
+  "id": "x-kaito-sugimori",
+  "name": "Kaito Sugimori",
+  "nat": "JP",
+  "birth": "1974-07-13",
+  "role": "raceEngineer",
+  "attrs": {
+   "aero": 55,
+   "mech": 75,
+   "innovation": 73,
+   "leadership": 53,
+   "strategy": 67,
+   "communication": 69,
+   "negotiation": 47,
+   "scouting": 41,
+   "reliability": 58
+  },
+  "salaryM": 0.16
+ },
+ {
+  "id": "x-bjarne-holdt",
+  "name": "Bjarne Holdt",
+  "nat": "DK",
+  "birth": "1984-06-02",
+  "role": "pitCrewChief",
+  "attrs": {
+   "aero": 39,
+   "mech": 52,
+   "innovation": 47,
+   "leadership": 82,
+   "strategy": 53,
+   "communication": 84,
+   "negotiation": 48,
+   "scouting": 36,
+   "reliability": 79
+  },
+  "salaryM": 0.16
+ },
+ {
+  "id": "x-ezequiel-montarce",
+  "name": "Ezequiel Montarcé",
+  "nat": "AR",
+  "birth": "1989-04-10",
+  "role": "pitCrewChief",
+  "attrs": {
+   "aero": 44,
+   "mech": 66,
+   "innovation": 51,
+   "leadership": 73,
+   "strategy": 39,
+   "communication": 76,
+   "negotiation": 44,
+   "scouting": 52,
+   "reliability": 74
+  },
+  "salaryM": 0.1
+ },
+ {
+  "id": "x-craig-pettifer",
+  "name": "Craig Pettifer",
+  "nat": "GB",
+  "birth": "1980-10-04",
+  "role": "pitCrewChief",
+  "attrs": {
+   "aero": 59,
+   "mech": 41,
+   "innovation": 47,
+   "leadership": 67,
+   "strategy": 50,
+   "communication": 70,
+   "negotiation": 57,
+   "scouting": 43,
+   "reliability": 70
+  },
+  "salaryM": 0.07
+ },
+ {
+  "id": "x-valentina-sarmiento",
+  "name": "Valentina Sarmiento",
+  "nat": "CO",
+  "birth": "1972-07-05",
+  "role": "commercialDirector",
+  "attrs": {
+   "aero": 60,
+   "mech": 52,
+   "innovation": 52,
+   "leadership": 62,
+   "strategy": 60,
+   "communication": 83,
+   "negotiation": 81,
+   "scouting": 58,
+   "reliability": 46
+  },
+  "salaryM": 0.85
+ },
+ {
+  "id": "x-omar-al-harthi",
+  "name": "Omar Al Harthi",
+  "nat": "AE",
+  "birth": "1977-04-17",
+  "role": "commercialDirector",
+  "attrs": {
+   "aero": 51,
+   "mech": 64,
+   "innovation": 60,
+   "leadership": 54,
+   "strategy": 59,
+   "communication": 83,
+   "negotiation": 76,
+   "scouting": 52,
+   "reliability": 50
+  },
+  "salaryM": 0.71
+ },
+ {
+  "id": "x-georgina-ashdown",
+  "name": "Georgina Ashdown",
+  "nat": "GB",
+  "birth": "1970-11-22",
+  "role": "commercialDirector",
+  "attrs": {
+   "aero": 52,
+   "mech": 60,
+   "innovation": 49,
+   "leadership": 59,
+   "strategy": 47,
+   "communication": 73,
+   "negotiation": 73,
+   "scouting": 55,
+   "reliability": 54
+  },
+  "salaryM": 0.48
+ },
+ {
+  "id": "x-renata-figueiroa",
+  "name": "Renata Figueirôa",
+  "nat": "BR",
+  "birth": "1974-07-21",
+  "role": "academyDirector",
+  "attrs": {
+   "aero": 60,
+   "mech": 48,
+   "innovation": 55,
+   "leadership": 74,
+   "strategy": 56,
+   "communication": 77,
+   "negotiation": 54,
+   "scouting": 78,
+   "reliability": 49
+  },
+  "salaryM": 0.24
+ },
+ {
+  "id": "x-marek-dvorsky",
+  "name": "Marek Dvorsky",
+  "nat": "CZ",
+  "birth": "1982-06-22",
+  "role": "academyDirector",
+  "attrs": {
+   "aero": 60,
+   "mech": 60,
+   "innovation": 56,
+   "leadership": 75,
+   "strategy": 54,
+   "communication": 70,
+   "negotiation": 54,
+   "scouting": 69,
+   "reliability": 51
+  },
+  "salaryM": 0.16
+ },
+ {
+  "id": "x-facundo-lavalleja",
+  "name": "Facundo Lavalleja",
+  "nat": "UY",
+  "birth": "1966-02-08",
+  "role": "scout",
+  "attrs": {
+   "aero": 51,
+   "mech": 58,
+   "innovation": 55,
+   "leadership": 53,
+   "strategy": 48,
+   "communication": 88,
+   "negotiation": 54,
+   "scouting": 83,
+   "reliability": 46
+  },
+  "salaryM": 0.14
+ },
+ {
+  "id": "x-aino-peltomaa",
+  "name": "Aino Peltomaa",
+  "nat": "FI",
+  "birth": "1988-10-25",
+  "role": "scout",
+  "attrs": {
+   "aero": 54,
+   "mech": 53,
+   "innovation": 62,
+   "leadership": 54,
+   "strategy": 54,
+   "communication": 79,
+   "negotiation": 51,
+   "scouting": 80,
+   "reliability": 55
+  },
+  "salaryM": 0.1
+ },
+ {
+  "id": "x-yannick-delcour",
+  "name": "Yannick Delcour",
+  "nat": "BE",
+  "birth": "1979-07-05",
+  "role": "scout",
+  "attrs": {
+   "aero": 53,
+   "mech": 57,
+   "innovation": 48,
+   "leadership": 53,
+   "strategy": 51,
+   "communication": 71,
+   "negotiation": 57,
+   "scouting": 76,
+   "reliability": 43
+  },
+  "salaryM": 0.08
+ },
+ {
+  "id": "x-hendrik-vosloo",
+  "name": "Hendrik Vosloo",
+  "nat": "ZA",
+  "birth": "1977-03-15",
+  "role": "scout",
+  "attrs": {
+   "aero": 62,
+   "mech": 47,
+   "innovation": 45,
+   "leadership": 51,
+   "strategy": 58,
+   "communication": 66,
+   "negotiation": 46,
+   "scouting": 70,
+   "reliability": 43
+  },
+  "salaryM": 0.06
+ },
+ {
+  "id": "x-sabine-althaus",
+  "name": "Sabine Althaus",
+  "nat": "DE",
+  "birth": "1967-09-04",
+  "role": "headPU",
+  "attrs": {
+   "aero": 37,
+   "mech": 80,
+   "innovation": 80,
+   "leadership": 55,
+   "strategy": 53,
+   "communication": 51,
+   "negotiation": 48,
+   "scouting": 53,
+   "reliability": 86
+  },
+  "salaryM": 1.18
+ },
+ {
+  "id": "x-daichi-noguera",
+  "name": "Daichi Noguera",
+  "nat": "JP",
+  "birth": "1990-03-07",
+  "role": "headPU",
+  "attrs": {
+   "aero": 55,
+   "mech": 72,
+   "innovation": 78,
+   "leadership": 58,
+   "strategy": 57,
+   "communication": 64,
+   "negotiation": 47,
+   "scouting": 56,
+   "reliability": 79
+  },
+  "salaryM": 0.83
+ },
+ {
+  "id": "x-emmanuel-castelain",
+  "name": "Emmanuel Castelain",
+  "nat": "FR",
+  "birth": "1976-07-27",
+  "role": "headPU",
+  "attrs": {
+   "aero": 57,
+   "mech": 73,
+   "innovation": 73,
+   "leadership": 47,
+   "strategy": 55,
+   "communication": 60,
+   "negotiation": 52,
+   "scouting": 59,
+   "reliability": 74
+  },
+  "salaryM": 0.66
+ }
+]

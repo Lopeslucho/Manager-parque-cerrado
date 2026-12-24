@@ -49,6 +49,59 @@ def tum_track(name, ref):
     return P + N * ((wl - wr) / 2)[:, None] * .7, wr + wl
 
 
+def osm_lines(cid, pr):
+    """Tramos highway=raceway de OSM en metros locales: (lista de polilíneas de pista, de boxes)."""
+    fn = f'{CACHE}/osm/{cid}-race.json'
+    trk, pit = [], []
+    if not os.path.exists(fn):
+        return trk, pit
+    for e in json.load(open(fn))['elements']:
+        if e['type'] != 'way' or len(e.get('geometry', [])) < 2:
+            continue
+        t = e.get('tags', {})
+        nm = (t.get('name', '') + ' ' + t.get('raceway', '') + ' ' + t.get('service', '')).lower()
+        g = np.array([(p['lon'], p['lat']) for p in e['geometry']])
+        P = np.c_[pr.fwd(g[:, 0], g[:, 1])]
+        if any(q in nm for q in ('pit', 'stand', 'box', 'boks')) and 'recta' not in nm and 'ligne droite' not in nm:
+            pit.append(P)
+        elif not any(q in nm for q in ('kart', 'flat', 'long lap', 'rallycross')):
+            trk.append(P)
+    return trk, pit
+
+
+def osm_data(cid, pr, Bd, tol):
+    """Nodos OSM próximos y paralelos a la referencia: puntos, pesos, tramo cubierto de Bd."""
+    trk, _ = osm_lines(cid, pr)
+    tr = cKDTree(Bd)
+    nb = len(Bd)
+    tg = np.roll(Bd, -2, 0) - np.roll(Bd, 2, 0)
+    tg /= np.hypot(*tg.T)[:, None]
+    pts, ws, cov = [], [], np.zeros(nb, bool)
+    for P in trk:
+        seg = np.diff(P, axis=0)
+        L = np.hypot(*seg.T)
+        for i in range(len(seg)):
+            if L[i] < .3:
+                continue
+            m = max(2, int(L[i] / 4) + 1)
+            u = np.linspace(0, 1, m)[:, None]
+            q = P[i] + u * seg[i]
+            d, j = tr.query(q)
+            par = np.abs(tg[j] @ (seg[i] / L[i]))
+            ok = (d < tol) & (par > .9)
+            if ok.mean() < .7:
+                continue
+            for jj in j[ok]:
+                cov[np.arange(jj - 3, jj + 4) % nb] = True
+            pts.append(P[i:i + 2]); ws.append([.5, .5])
+            if L[i] > 30:                                  # relleno débil en rectas
+                f = np.arange(12, L[i] - 11, 10)[:, None] / L[i]
+                pts.append(P[i] + f * seg[i]); ws.append(np.full(len(f), .15))
+    if not pts:
+        return np.zeros((0, 2)), np.zeros(0), cov
+    return np.vstack(pts), np.concatenate(ws), cov
+
+
 def build(cfg, pr, tol=6.0):
     """Curva cerrada fina (3 m) en metros de `pr` + ancho TUMFTM (o None) por punto + procedencia."""
     c = bacinger(cfg['b'])
@@ -60,6 +113,18 @@ def build(cfg, pr, tol=6.0):
     Bd = geom.resample_poly(B, 2)
     data, w, src = [], [], []
     tw = None
+    osmc = 0.0
+    if cfg.get('id') and not cfg.get('noosm'):
+        od, ow, cov = osm_data(cfg['id'], pr, Bd, cfg.get('otol', 14.0))
+        osmc = float(cov.mean())
+        if osmc > .4:                                    # referencia nueva: OSM + bacinger donde falte
+            cov = np.convolve(np.tile(cov, 3).astype(float), np.ones(9), 'same')[len(cov):2 * len(cov)] > 8.5
+            sB = geom.arclen(B)
+            kv = ~cov[np.minimum((sB[:-1] / sB[-1] * len(Bd)).astype(int), len(Bd) - 1)]
+            B = geom.fair(np.vstack([od, B[kv]]), np.r_[ow, np.full(kv.sum(), .6)], B, cfg.get('lam', 6000.), h=3.0)
+            Bd = geom.resample_poly(B, 2)
+            od, ow, cov = osm_data(cfg['id'], pr, Bd, 5.0)
+            cov = np.convolve(np.tile(cov, 3).astype(float), np.ones(9), 'same')[len(cov):2 * len(cov)] > 8.5
     use = np.zeros(len(Bd), bool)
     if cfg.get('tum'):
         T, wt = tum_track(cfg['tum'], Bd)
@@ -79,6 +144,11 @@ def build(cfg, pr, tol=6.0):
     iv = np.minimum((s[:-1] / s[-1] * len(Bd)).astype(int), len(Bd) - 1)
     keep = ~use[iv]
     wb = cfg.get('wvert', 1.6)
+    if osmc > .4:
+        jo = cKDTree(Bd).query(od)[1]
+        ko = ~use[jo]
+        data.append(od[ko]); w.append(ow[ko]); src.append(np.full(ko.sum(), 2.))
+        keep = keep & ~cov[iv]
     data.append(B[keep]); w.append(np.full(keep.sum(), wb)); src.append(np.zeros(keep.sum()))
     # relleno en tramos largos sin vértices (rectas)
     L = np.diff(s)
@@ -89,8 +159,8 @@ def build(cfg, pr, tol=6.0):
             data.append(Bc[i] + f[:, None] * (Bc[i + 1] - Bc[i])); w.append(np.full(len(f), .12)); src.append(np.zeros(len(f)))
     data, w = np.vstack(data), np.concatenate(w)
     P = geom.fair(data, w, B, cfg.get('lam', 9000.), h=3.0)
-    d, _ = cKDTree(geom.resample_poly(P, .5)).query(np.vstack([B[keep], data[:0]]) if keep.any() else data)
-    return P, tw, dict(resid=float(np.sqrt(np.mean(d ** 2))), rmax=float(d.max()), tumfrac=float(use.mean()))
+    d, _ = cKDTree(geom.resample_poly(P, .5)).query(data[w > .3] if (w > .3).any() else data)
+    return P, tw, dict(resid=float(np.sqrt(np.mean(d ** 2))), rmax=float(d.max()), tum=float(use.mean()), osm=osmc)
 
 
 def contain(A, Ln, w, sharp=1 / 160., iters=12):

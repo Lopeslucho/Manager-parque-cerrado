@@ -1,0 +1,3 @@
+import { finde } from './f1.mjs';
+export default async (x) => { const { p, log } = x; await finde(x, 'Q'); await p.evaluate(() => { location.hash = '#carrera/Q'; }); await p.waitForSelector('.car-antes .btn-primary', { timeout: 60000 }); await p.click('.car-antes .btn-primary');
+  log(await p.evaluate(async () => { await vivo.loop.jump((ev, x) => x.timeLeft < 200, 'x'); vivo.loop.pause(); const r = vivo.sim.result().classification.slice(0, 3); return JSON.stringify([vivo.cuadro.segment, vivo.loop.ui.getState().rev, vivo.seg.rev, vivo.seg.t.slice(0, 4), r.map((c) => [c.bestLap, c.segmentTimes, c.lapTimes.length]), vivo.cuadro.cars.slice(0, 3).map((c) => [c.lastLap, c.bestLap, c.lap])]); })); };

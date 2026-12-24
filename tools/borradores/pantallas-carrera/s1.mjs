@@ -1,0 +1,5 @@
+export default async ({ p, shot, log, abrir, est }) => {
+  await abrir(); await p.evaluate(() => { location.hash = '#carrera/simulacro'; }); await p.waitForSelector('.car-antes .btn-primary', { timeout: 60000 }); await p.waitForTimeout(500); await shot('s-0'); await p.click('.car-antes .btn-primary'); await p.waitForTimeout(3000); log(JSON.stringify(await est())); await shot('s-1');
+  let n = 0; const fin = Date.now() + 75000; while (Date.now() < fin) { const u = await est(); if (u.fin) break; if (u.dec) { log('decide', u.dec, u.lap); if (!n++) await shot('s-dec'); await p.keyboard.press(n % 2 ? 'Enter' : 'q'); } else if (!u.juega) await p.click('.car-play').catch(() => {}); else if (u.vel < 32 && u.fase === 'running') await p.keyboard.press('6'); await p.waitForTimeout(400); }
+  log(JSON.stringify(await est())); await p.waitForSelector('.car-final', { timeout: 20000 }); await p.waitForTimeout(500); await shot('s-fin'); await p.click('.car-final .btn-primary'); await p.waitForTimeout(500); log(await p.evaluate(() => location.hash + ' ' + pc.useApp.getState().game.flags['core:drills']));
+};

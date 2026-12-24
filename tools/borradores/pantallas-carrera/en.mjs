@@ -1,0 +1,4 @@
+import { finde } from './f1.mjs';
+export default async (x) => { const { p, log, shot, est } = x; await finde(x, 'RACE'); await p.evaluate(() => { location.hash = '#carrera/RACE'; }); await p.waitForSelector('.car-antes .btn-primary', { timeout: 60000 });
+  await p.evaluate(async () => { for (let k = 0; k < 90 && vivo.cuadro.lap < 13; k++) { const d = vivo.loop.ui.getState().decision; if (d) vivo.loop.decide(d.id, d.recommended ?? d.options[0].id); await vivo.loop.jumpLaps(1); } const d = vivo.loop.ui.getState().decision; if (d) vivo.loop.decide(d.id, d.recommended ?? d.options[0].id); vivo.loop.pause(); });
+  await p.click('.car-t-cab button >> nth=4'); await p.click('.car-lado .solapas >> text=Estrategia'); await p.waitForTimeout(1500); log(await p.evaluate(() => [...document.querySelectorAll('.car-vec')].map((e) => e.textContent + ' [' + (e.querySelector('.car-carga-r')?.title ?? '') + ']').join('\n'))); await shot('en'); };

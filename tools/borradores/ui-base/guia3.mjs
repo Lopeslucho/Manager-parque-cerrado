@@ -1,0 +1,4 @@
+import { abrir } from './lib.mjs';
+const { p, ir, fin } = await abrir('pc', { perfil: 'desafio-pc' }); await ir('#titulo', 1000); await p.click('.tit-seguir'); await p.waitForSelector('.avz-btn'); await p.waitForTimeout(600);
+console.log(await p.evaluate(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/src/app/store.ts')); const m = await import(url[0] ?? '/src/app/store.ts'); window.pc.useApp.getState().game.settings.rookieHelp = true; const r = []; for (let i = 0; i < 2; i++) { m.run(() => ({ ok: false, reason: 'No hay caja para eso.' })); await new Promise((f) => setTimeout(f, 300)); r.push(JSON.stringify(window.pc.useApp.getState().fail), document.querySelectorAll('.guia').length); } return JSON.stringify([url, m.useApp === window.pc.useApp, r]); }));
+await fin();

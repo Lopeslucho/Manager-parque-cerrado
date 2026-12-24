@@ -1,10 +1,11 @@
 # Progreso
 Una nota por área: qué está hecho, perillas, mediciones y qué falta en orden. Los encargos originales están en `docs/encargos/`. Lo que un área le pide a otra está en [PENDIENTES.md](PENDIENTES.md). El estado general, en `docs/TRASPASO.md`.
 
-## Estado al 24-12-2026, 11:57 hora argentina
-- **Terminados:** datos-temporada, datos-juveniles, circuitos (datos), datos-historia, disenador-juego.
-- **Completos, con balance o pruebas pendientes:** nucleo, tecnica, personas, negocio, mundo, motor-fisica, motor-estrategia.
-- **A medias:** interfaz, pantallas-auto, pantallas-gente, pantallas-carrera, guion-historias, render-autos, auto3d, geodatos, herramientas.
+## Estado al 24-12-2026, 17:50 hora argentina
+- **Terminados:** datos (temporada, juveniles, circuitos, historia), disenador-juego.
+- **Completos, con balance pendiente:** motor (`motor.md`), gestión (`gestion.md`, que junta nucleo, tecnica, personas, negocio y mundo).
+- **Jugables, con cosas por probar:** interfaz, pantallas-carrera.
+- **A medias:** pantallas-auto, pantallas-gente, guion-historias, render-autos, auto3d, geodatos, herramientas.
 - **Sin empezar o casi:** guion-prensa, render-circuito, audio, arte-fabrica, arte-pista, pantallas-negocio, pantallas-temporada, pruebas en celular y publicación.
 
 ## Forma de trabajo (pedido del usuario: eficiencia)

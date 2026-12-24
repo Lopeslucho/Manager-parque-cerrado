@@ -3,7 +3,6 @@
 - **guion-historias:** faltan 76+ sucesos; `maqueta-dedo` y `estacionamiento` no citan un hecho; falla de tipografía en `correlacion/finSuerte`; sacar `juvenil-tentado` de `PENDIENTES` (mundo ya agregó `promise:<tipo>`).
 - **guion-prensa:** sin empezar. **Hoy el juego no tiene ruedas de prensa ni notas largas.** Cambiaron nombre y género de tres voces fijas: ver `src/content/voices.ts`.
 - **render (circuito y autos):** seguir con `WebGLRenderer`; cielo y nubes con `@takram/three-atmosphere`, `three-clouds` y `three-geospatial` (MIT), resolver sol bajo y noche. Sonido y voces: sin investigar.
-- **nucleo:** `houseRules` ya llega y el motor la cumple; sobra la ampliación de `SessionConfig` en `mgmt/augment.ts`.
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
 - **pantallas-gente:** `mercado` completa; `pilotos`, `personal`, `academia` y `boxes` siguen con el cartel (plan en su nota). Sin probar: rechazo y contraoferta, echarse atrás, mandar un ojeador, listas vacías, 1920.
 - **guion-prensa:** debe los textos `neg.*`, `mkt.*`, `src.*`, `rum.*`, `sco.*` y `people.*`; hoy salen de un respaldo.
@@ -19,7 +18,8 @@
 
 ## De pantallas-carrera (24/12/2026)
 - **motor (`insight.ts`, pronóstico de llegada):** `expectedFinish` y `whatIf` erran más que suponer que nadie se mueve. Medido el 24/12 en 22 carreras (Baréin 8, Mónaco 6, Monza 8; 6 autos por carrera, sólo los que terminan; `strategy.ts` cambió ese mismo rato, conviene repetirlo). Error medio en puestos de `expectedFinish` contra el puesto actual, al 15, 35, 55 y 75 % de carrera: Baréin 3,3/2,7/2,8/2,0 contra 2,7/2,4/1,9/1,4; Mónaco 3,3/3,3/2,9/2,5 contra 4,0/3,7/2,1/1,6; Monza 4,3/3,6/2,8/1,8 contra 1,9/1,7/2,6/1,0. El rango de `whatIf` (misma orden de ritmo) contiene el puesto final 24 a 50 % de las veces, con 1,4 a 4,2 puestos de ancho. Ese rango es el «Termina 13.º a 16.º» de las tarjetas y de «¿Y si…?», así que hoy promete más de lo que sabe. No mostramos `expectedFinish`.
-- **pantallas-carrera (simulacro):** el motor ya lee `drill.forceScLap` (relativo o absoluto), entiende `laps` como vueltas que se corren, carga la nafta justa y termina aunque abandonen los 22. Se pueden borrar `ensayo` y `conSafety` de `carrera/index.tsx`; también vuelve a ser confiable `fuelDelta` (sobran 1 a 4 kg al llegar) y `SessionFrame.order` con la bandera a cuadros.
+- **motor (`undercutGain`):** promete de más. Medido el 24/12 en 24 carreras (Baréin, Monza, Barcelona; 82 casos en los que el de adelante contestó 1 a 3 vueltas después): con margen anunciado de 0,7 a 2 s se gana el puesto 50 % de las veces (n=16), de 0 a 0,7 s 19 % (n=16), de −0,7 a 0 s 36 % (n=14), menos de −0,7 s 13 a 19 % (n=36). Los rivales deciden con esta misma cuenta. La pantalla no muestra los segundos.
+- **motor (bandera roja con lluvia):** Mónaco, `weatherSeed` 41×7717, partida de muestra. Colapinto tenía ordenada una parada, salió la roja, pasó a intermedios en la calle, corrió una vuelta y volvió a entrar solo a poner DUROS con la pista en 0,48; a la vuelta siguiente el muro pidió intermedios otra vez. Sospecha sin comprobar: la orden de parar sobrevive a la bandera roja y se cumple con la goma del plan de seco. Además `strategies()` sólo da planes de seco con la pista mojada (la pantalla los esconde desde 0,1 de agua).
 - **interfaz (`Shell.tsx`):** con el fin de semana abierto, el botón celeste de arriba sigue diciendo «Ir al circuito». Convendría que diga la sesión que sigue («Ir a la práctica 1») y lleve a `carrera/<sesión>`.
 
 
@@ -39,4 +39,4 @@
 - **interfaz / calendario:** usar `techApi.estimateError(s)` (`area` en puntos, `weightKg`) en vez de los ±1,5 y ±1,6 fijos.
 - **interfaz (opciones):** `consultame` sigue sin efecto propio; el juego ya no lo pone por defecto salvo en `staff`.
 - **guion:** faltan textos de `dec.swap` y la noticia `fin.sponsor.renewed` (renovación; antes usaba `fin.sponsor.new`).
-- **tipos (de motor, `session.ts`):** pasar ahí lo que queda en `mgmt/augment.ts` (`PuElementState.km/since` y `SessionConfig.houseRules`) y borrar ese archivo.
+- **tipos (de motor, `session.ts`):** pasar ahí lo que queda en `mgmt/augment.ts` (`PuElementState.km/since`) y borrar ese archivo.

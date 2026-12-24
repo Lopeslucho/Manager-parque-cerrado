@@ -1,0 +1,11 @@
+import { abrir } from './lib.mjs';
+const z = process.argv[2] ?? 'pc';
+const { p, ir, foto, ancho, fin } = await abrir(z); await ir('#titulo', 900); await p.evaluate(() => { location.hash = '#desafios/recien-llegado'; }); await p.waitForTimeout(900);
+await p.click('button:has-text("Jugarlo con un equipo propio")'); await p.waitForSelector('.nue'); await p.waitForTimeout(700);
+await p.fill('input[placeholder="Escudería Pampa"]', 'Escudería Sur'); await foto('prop-1', z === 'm'); console.log(await ancho()); await p.click('.nue-pie .btn'); await p.waitForTimeout(500);
+await p.fill('.nue-form input', 'Vera Lamas'); await foto('prop-2', z === 'm'); console.log(await ancho()); await p.click('.nue-pie .btn'); await p.waitForTimeout(500); await foto('prop-3'); await p.click('.nue-pie .btn');
+await p.waitForSelector('.hoja', { timeout: 30000 }); await p.waitForTimeout(700); await foto('prop-4', z === 'm'); console.log(await ancho());
+const b = p.locator('.precinto-via'); await b.scrollIntoViewIfNeeded(); const q = await b.boundingBox(); console.log('globos pegados', await p.locator('.ayudita:popover-open').count()); await p.mouse.move(q.x + 60, q.y + q.height / 2); await p.mouse.down(); await p.waitForTimeout(2600); await p.mouse.up();
+await p.waitForSelector('dialog[open]', { timeout: 8000 }); console.log('después de firmar:', (await p.innerText('dialog[open]')).replace(/\n+/g, ' | ').slice(0, 200)); await p.click('dialog[open] >> text=Ir a la fábrica'); await p.waitForSelector('.esc', { timeout: 15000 }); await p.waitForTimeout(1200); await foto('prop-5'); console.log(await ancho());
+console.log(await p.evaluate(() => { const s = window.pc.useApp.getState().game, t = s.teams[s.playerTeam]; return JSON.stringify([s.mode, s.scenario?.id, t.name, t.custom, t.drivers, s.teamOrder.length, t.finance.cashM]); }));
+await fin();

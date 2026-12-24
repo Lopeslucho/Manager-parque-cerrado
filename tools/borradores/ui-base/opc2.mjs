@@ -1,0 +1,13 @@
+import { abrir } from './lib.mjs';
+const { p, ir, foto, ancho, fin } = await abrir('pc', { perfil: 'williams' }); await ir('#titulo', 1200); await p.click('.tit-seguir'); await p.waitForSelector('.avz-btn');
+await p.evaluate(() => { location.hash = '#opciones/delegate'; }); await p.waitForSelector('.opn-area');
+const area = (t) => p.locator('.opn-area', { has: p.locator(`h3:text-is("${t}")`) });
+await area('Patrocinadores').locator('text=Hasta un límite').click(); await area('Patrocinadores').locator('[aria-label=Más]').click(); await area('Patrocinadores').locator('[aria-label=Más]').click(); await area('Prensa').locator('text=Resuelven').click();
+await p.click('.solapas >> text=Qué frena el calendario'); await p.click('.llave:has-text("Prensa")'); await p.click('.solapas >> text=Partida'); await p.click('.opn-niveles >> text=Leyenda');
+await p.click('.solapas >> text=Accesibilidad'); await p.click('.seg >> text=Seguros'); await p.click('.seg >> text=Enorme'); await p.waitForTimeout(3500); await foto('opc-enorme'); console.log(await ancho());
+await p.evaluate(() => { location.hash = '#escritorio'; }); await p.waitForTimeout(900); await foto('esc-enorme'); console.log(await ancho());
+await ir('#titulo', 1000); await p.click('.tit-seguir'); await p.waitForSelector('.avz-btn');
+console.log(await p.evaluate(() => { const s = window.pc.useApp.getState().game.settings; return JSON.stringify([s.difficulty, s.delegate.sponsors, s.delegate.press, s.stopOn.press, document.documentElement.dataset.letra, 'daltonico' in document.documentElement.dataset]); }));
+await p.evaluate(() => { location.hash = '#opciones/acceso'; }); await p.waitForSelector('.opn-linea'); await p.click('.seg >> text=Normales'); await p.click('[aria-label="Tamaño del texto"] >> text=Normal'); await p.waitForTimeout(300);
+await p.click('text=Salir al menú'); await p.click('dialog[open] .btn-primary'); await p.waitForSelector('.tit-menu'); console.log('menú', p.url());
+await fin();

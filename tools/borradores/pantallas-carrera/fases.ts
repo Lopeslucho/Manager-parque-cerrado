@@ -1,0 +1,4 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { createSession } from '/home/user/manager-parque-cerrado/src/core/engine/index.ts';
+const cfg = raceConfig(process.argv[2] ?? 'bahrain', { seed: 1, player: 'alpine' } as any); const t0 = performance.now(); const s = createSession(cfg); console.log('crear', (performance.now() - t0).toFixed(0), 'ms'); let ph = '';
+while (s.time < 700 && !s.finished) { s.step(0.5); const f = s.frame(); const k = f.phase + ' ' + f.flag + (f.lights ? ' L' : ''); if (k !== ph) { console.log(s.time.toFixed(1), k, 'lap', f.lap); ph = k; } for (const e of s.drainEvents()) if (e.weight >= 4 || e.type === 'message' || e.type === 'lightsOut') console.log('   ', e.t.toFixed(1), e.type, e.weight, e.car, JSON.stringify(e.data ?? {}).slice(0, 120)); if (f.lap >= 3) break; }

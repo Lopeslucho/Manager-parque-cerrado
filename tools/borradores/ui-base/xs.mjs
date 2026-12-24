@@ -1,0 +1,3 @@
+import { abrir } from './lib.mjs';
+{ const { p, ir, ancho, foto, fin } = await abrir('xs'); await ir('?muestra=mercedes#escritorio', 900);
+  for (const h of ['escritorio', 'correo', 'calendario', 'calendario/spa', 'opciones/partida', 'opciones/delegar', 'opciones/avisos', 'opciones/imagen', 'opciones/acceso', 'opciones/datos', 'cargar', 'desafios', 'desafios/dos-novatos', 'creditos']) { await p.evaluate((x) => { location.hash = '#' + x; }, h); await p.waitForTimeout(650); const a = await ancho(); if (a !== 'ancho ok') console.log(h, a); if (h === 'opciones/datos') await foto('xs-datos', true); if (h === 'calendario/spa') await foto('xs-spa'); } console.log('360 recorrido'); await fin(); }

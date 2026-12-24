@@ -6,7 +6,7 @@ Leé primero `AGENTS.md` (reglas) y después esto.
 ## 1. Qué es y en qué punto está
 «Parque Cerrado» es un simulador de jefe de equipo de F1 para navegador: gestión completa (fábrica, plata, gente, política, prensa, academia) y carreras en 3D con mapa táctico, a distancia completa y acelerables. Arranca en 2026 con datos reales.
 
-**Ya anda un ciclo completo en PC con el motor real:** nueva partida → firmar → escritorio → decidir → avanzar días → fin de semana corrido por tu gente → informe con causas → siguiente fecha. **Todavía no se puede dirigir una carrera en vivo:** esa pantalla es un cartel, aunque el motor corre y el mapa 2D está escrito. Faltan pantallas, todo el sonido, el circuito en 3D, textos de prensa y equilibrar.
+**Ya se juega un fin de semana entero en PC con el motor real:** nueva partida → firmar → escritorio y correo → decidir → avanzar días → práctica, clasificación y carrera en vivo con mapa 2D (o que la corra tu gente) → informe con causas → siguiente fecha. Se guarda y se sigue, también a mitad de carrera. **Faltan** varias pantallas de gestión, todo el sonido, la pista en 3D, los textos de prensa y terminar de equilibrar.
 
 ## 2. Estado por parte
 La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el encargo completo está en `docs/encargos/`.
@@ -15,16 +15,16 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 |---|---|---|
 | Datos 2026, historia, circuitos, F2/F3 | `src/core/data/json` | **Terminado** y validado |
 | Diseño de juego | `docs/DISENO-JUEGO.md` | **Terminado** |
-| Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo y conectado; 7 temporadas seguidas sin errores. Falta correr todas las pruebas tras el último cambio, el balance a 10 años y `bots.ts` |
+| Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo; `tests/mgmt` pasa 147 de 147. Falta `season-report` a 10 años con 3 semillas y ejecutar `bots.ts` (ver `gestion.md`) |
 | Técnica y fábrica | `src/core/mgmt/tech` | Completo, 30 pruebas pasan. Falta: Mercedes sale campeón 8 de 8 en 2026, concepto audaz algo favorecido, unas 75 claves sin texto |
-| Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Completo, 25 pruebas pasan; 20 años sin butacas vacías. Falta: firmas del 1/1 por encima de `salaryBudget`, juveniles reales que crecen de más, repetir los 20 años tras el último cambio |
-| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo, 33 pruebas pasan. **Balance sin cumplir:** un equipo chico bien manejado no crece (Haas quiebra en 2030); primero arreglar en `people` que el 1/1 firma pilotos por encima de `salaryBudget` |
+| Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Completo; ya firma dentro del presupuesto. Falta: F2 y F3 crecen de más hasta 2029 |
+| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo; Haas bien manejado ya no quiebra. Falta: el equipo chico mejora sólo a medias y los medianos dejan 45-60 M del tope sin usar; repetir la medición |
 | Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
 | Motor de carrera completo (física, clima, estrategia, dirección, prácticas, clasificación) | `src/core/engine` | Calibrado contra 2026 y con 32 pruebas (nota única: `docs/progreso/motor.md`). Falta: victorias desde la pole, frecuencia de rojas, pases por pista |
 | Textos: historias y personajes | `src/content` | 32 historias, 54 de 130 sucesos, ocho voces. Faltan sucesos, correos, cuaderno, compromisos, documental |
 | Textos: prensa y radio | `src/content/press`, `news`, `race` | **Sin empezar:** hoy el juego no tiene conferencias |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
-| Pantallas | `src/ui/screens` | Hechas: `titulo`, `nueva`, `escritorio`, `correo`, `cargar`, `opciones`, `calendario`, `desafios`, `creditos`; primera versión: `auto`, `desarrollo`, `mercado`. En curso: `carrera` y `finde` (ver su nota). El resto es un cartel |
+| Pantallas | `src/ui/screens` | Jugables: `titulo`, `nueva`, `escritorio`, `correo`, `cargar`, `opciones`, `calendario`, `desafios`, `creditos`, `finde`, `carrera`; primera versión: `auto`, `desarrollo`, `mercado`. El resto es un cartel |
 | Trazados | `public/tracks` | Los 24 circuitos de 2026 más Imola, con trazado, altura, sectores y boxes. Faltan escenas 3D (terreno, edificios, árboles) y los circuitos extra. En 7 la calle de boxes se encima con la pista (ver su nota) |
 | Auto 3D | `tools/blender`, `public/models/car.glb` | Modelo provisorio usable; falta la pasada de calidad, renders y safety car |
 | Render de autos | `src/render/cars` | Carga, decoración por equipo e instancias funcionan; faltan animación fina, cámaras y efectos |
@@ -39,9 +39,9 @@ Motor de carrera, 176 carreras en seco (22 pistas × 8 semillas) contra 2026 rea
 La fuente de comparación es `src/core/data/json/calib2026.json`.
 
 ## 4. Orden recomendado para seguir
-1. **Completar el ciclo jugable:** `correo`, `opciones` y `cargar`; después `finde` y `carrera` en vivo con mapa 2D (`docs/progreso/pantallas-carrera.md` tiene el plan). Es lo que más valor da.
+1. **Pulir la carrera en vivo:** el pronóstico del motor erra más que suponer que nadie se mueve (acierta 24-50 %), duros en pista mojada después de una roja, y probar sprint, lluvia completa y celular (`docs/progreso/pantallas-carrera.md` y `PENDIENTES.md`).
 2. **Calibrar el motor** con §3 y resolver `docs/progreso/PENDIENTES.md`, que junta lo que cada parte le pide a las otras.
-3. **Completar las pantallas** por área: `docs/encargos/pantallas-{auto,gente,negocio,temporada,carrera}.md` y `pantallas-comun.md`.
+3. **Completar las pantallas** que son un cartel: fábrica, motor, pilotos, personal, academia, boxes, negocio y temporada: `docs/encargos/pantallas-{auto,gente,negocio,temporada}.md` y `pantallas-comun.md`.
 4. **Textos:** sucesos, correos, prensa y radio (`docs/encargos/guion-*.md`).
 5. **3D:** `corridor` y `cameraSpots`, circuito, cámaras, clima; escenas de cada pista.
 6. **Audio:** motores, ambiente, música y voces (`docs/encargos/audio.md`).

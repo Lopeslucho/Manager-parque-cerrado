@@ -1,0 +1,4 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { fuelPerLap } from '/home/user/manager-parque-cerrado/src/core/engine/pace.ts';
+import { createSession } from '/home/user/manager-parque-cerrado/src/core/engine/index.ts';
+for (const id of ['bahrain', 'monaco']) { const cfg = raceConfig(id, { seed: 2, player: 'alpine' } as any), s = createSession(cfg), L = cfg.geom.lengthM; let a: any = null; while (!s.finished) { s.step(5); s.drainEvents(); const f = s.frame(); if (!a && f.cars[0].dist / L > 38) a = f.cars.map((c) => [c.fuelKg, c.dist]); if (a && f.cars[0].dist / L > 50) { const g = f.cars.map((c, i) => (a[i][0] - c.fuelKg) / ((c.dist - a[i][1]) / L)).filter((x) => x > 0).sort((x, y) => x - y); console.log(id, 'fuelLap', fuelPerLap(cfg).toFixed(2), 'real mediana', g[g.length >> 1].toFixed(2), 'min', g[0].toFixed(2), 'max', g.at(-1).toFixed(2), 'tope', cfg.rules.fuelMaxKg); break; } } }

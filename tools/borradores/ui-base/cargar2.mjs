@@ -1,0 +1,10 @@
+import { abrir } from './lib.mjs';
+const { p, ir, foto, ancho, fin } = await abrir('pc', { perfil: 'williams' });
+const est = () => p.evaluate(() => { const g = window.pc.useApp.getState().game; return g ? g.date + ' ' + g.id : 'sin partida'; });
+await ir('#cargar', 1500); await foto('crg-0');
+await p.click('.crg-carrera button:has-text("Abrir") >> nth=0'); await p.waitForSelector('.avz-btn');
+await p.evaluate(() => { location.hash = '#cargar'; }); await p.waitForSelector('.crg-copia'); await p.waitForTimeout(800); console.log((await p.innerText('.crg-zona')).replace(/\n+/g, ' | ').slice(0, 700)); await foto('crg-3');
+const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.crg-cab [aria-label="Exportar a un archivo"]')]); const f = '/tmp/claude-0/s/446207330628/scratchpad/interfaz/' + dl.suggestedFilename(); await dl.saveAs(f); console.log('archivo', dl.suggestedFilename());
+await p.locator('.crg-copia', { hasText: 'Prueba uno' }).locator('[aria-label=Borrar]').click(); await p.waitForTimeout(300); await p.click('dialog[open] button.btn-danger'); await p.waitForTimeout(700); console.log('copias', await p.locator('.crg-copia').count());
+await p.setInputFiles('input[type=file]', f); await p.waitForSelector('dialog[open]'); await foto('crg-4'); await p.click('dialog[open] button.btn-primary'); await p.waitForTimeout(1500); console.log('importada', await est()); await p.waitForTimeout(1500); await p.evaluate(() => { location.hash = '#cargar'; }); await p.waitForTimeout(1200); console.log((await p.innerText('.crg-zona')).replace(/\n+/g, ' | ').slice(0, 500));
+await fin();

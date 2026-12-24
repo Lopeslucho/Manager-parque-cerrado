@@ -1,0 +1,8 @@
+import { finde } from './f1.mjs';
+const ancho = (p) => p.evaluate(() => { const w = innerWidth, l = []; for (const e of document.querySelectorAll('main *, .car *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > w + 2 && !e.closest('.fin-hora, .fin-grilla, .solapas, svg, canvas') && getComputedStyle(e).position !== 'fixed') l.push(e.className?.toString?.().slice(0, 40) || e.tagName); } return document.documentElement.scrollWidth + ' ' + [...new Set(l)].slice(0, 8).join('|'); });
+export default async (x) => {
+  const { p, shot, log, est } = x; log(await finde(x, 'RACE')); log('previa', await ancho(p)); await shot('c-previa'); for (const n of ['plan', 'puesta', 'jefe', 'parrilla']) { await p.evaluate((n) => { location.hash = '#finde/' + n; }, n); await p.waitForTimeout(n === 'plan' ? 3000 : 500); log(n, await ancho(p)); await shot('c-' + n); }
+  await p.evaluate(() => { location.hash = '#carrera/RACE'; }); await p.waitForSelector('.car-antes .btn-primary', { timeout: 60000 }); await p.click('.car-antes .btn-primary'); await p.waitForFunction(() => vivo.cuadro.phase === 'running', null, { timeout: 30000 }); await p.waitForTimeout(1500); await shot('c-pista'); await p.click('.car-vel button >> nth=5');
+  for (const [k, n] of [[1, 'torre'], [2, 'autos'], [3, 'muro']]) { const u = await est(); if (u.dec) { await shot('c-dec'); await p.click('.car-dec li button >> nth=0'); } await p.click(`.car-solapas button >> nth=${k}`); await p.waitForTimeout(900); log(n, await ancho(p)); await shot('c-' + n); }
+  await p.evaluate(async () => { for (let k = 0; k < 30 && !vivo.loop.ui.getState().decision; k++) await vivo.loop.jumpLaps(3); }); await p.waitForTimeout(500); await shot('c-dec'); log(JSON.stringify(await est()));
+};

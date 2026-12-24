@@ -1,0 +1,78 @@
+/** El muro: arma barra, torre, pista, tus autos y el lado derecho. Acá viven las teclas. */
+import { useState } from 'react';
+import { useHotkeys } from '@app/hotkeys';
+import type { Speed } from '@app/raceLoop';
+import { Button, cx, Icono, Tabs, useMobile } from '@ui/kit';
+import { Barra } from './Barra';
+import { Torre } from './Torre';
+import { PanelAuto } from './Auto';
+import { Parar } from './Parar';
+import { Tarjeta } from './Decision';
+import { Radio } from './Radio';
+import { Final } from './Final';
+import { MapaVivo, SelectorVista, type VistaPista } from './Mapa';
+import { usePulso, useUi, useVivo } from './sesion';
+import { linea, SESION, vueltas } from './textos';
+
+type Lado = 'radio';
+type Solapa = 'pista' | 'torre' | 'autos' | 'muro';
+const VEL: Exclude<Speed, 0>[] = [1, 2, 4, 8, 16, 32];
+
+export function Muro() {
+  const v = useVivo(), movil = useMobile(), [vista, setVista] = useState<VistaPista>('circuito'), [lado, setLado] = useState<Lado>('radio'), [parar, setParar] = useState<number | null>(null), [solapa, setSolapa] = useState<Solapa>('pista'), fin = useUi((u) => u.finished), dec = useUi((u) => !!u.decision);
+  const cambiaAuto = (d: number): void => { const k = v.mios.indexOf(v.foco.getState().car), n = v.mios[(k + d + v.mios.length) % v.mios.length]; if (n !== undefined) v.foco.setState({ car: n }); };
+  useHotkeys([
+    { k: 'espacio', label: 'Pausa o seguir', group: 'Tiempo', run: () => v.loop.toggle() }, ...VEL.map((x, i) => ({ k: String(i + 1), label: `Velocidad ${x}×`, group: 'Tiempo' as const, run: () => (v.loop.ui.getState().auto ? v.loop.setBase(x) : v.loop.setSpeed(x)) })),
+    { k: 'a', label: 'Dirección automática', group: 'Tiempo', run: () => v.loop.setAuto(!v.loop.ui.getState().auto) }, { k: 'n', label: 'Ir al próximo suceso', group: 'Tiempo', run: () => void v.loop.jumpToEvent() },
+    { k: 'm', label: 'Cambiar la vista de la pista', group: 'Pantalla', run: () => setVista(vista === 'circuito' ? 'reloj' : 'circuito') }, { k: 'z', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(1) }, { k: 'x', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(-1) },
+    ...(v.esCarrera ? [{ k: 'b', label: 'A boxes', group: 'Pantalla' as const, run: () => { const i = v.foco.getState().car, c = v.auto(i); if (!fin && v.cuadro.phase === 'running' && c.status === 'track') setParar(i); } }] : []),
+  ]);
+  return (
+    <div className={cx('car', movil && 'es-movil', dec && 'con-dec')} data-solapa={solapa}>
+      <Barra />
+      <Torre />
+      <main className="car-pista">
+        <MapaVivo modo={vista === 'reloj' ? 'reloj' : 'circuito'} />
+        {v.esCarrera && <div className="car-vista"><SelectorVista value={vista} onChange={setVista} con3d={false} /></div>}
+        <Repeticion /><Salto /><Antes />
+      </main>
+      <div className="car-autos">{v.mios.map((i) => <PanelAuto key={i} i={i} parar={setParar} />)}</div>
+      <aside className="car-lado">
+        <Tarjeta />
+        <Tabs label="El muro" value={lado} onChange={setLado} options={[{ value: 'radio', label: 'Radio' }]} />
+        <div className="car-lado-cuerpo" key={lado}>{lado === 'radio' && <Radio />}</div>
+      </aside>
+      {movil && <nav className="car-solapas">{([['pista', 'Pista'], ['torre', 'Tiempos'], ['autos', 'Tus autos'], ['muro', 'Muro']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={solapa === k} onClick={() => setSolapa(k)}>{t}</button>)}</nav>}
+      {parar !== null && <Parar i={parar} cerrar={() => setParar(null)} />}
+      {fin && <Final />}
+    </div>
+  );
+}
+/** Antes de la primera luz: con qué se larga y el botón que arranca */
+function Antes() {
+  const v = useVivo(), f = usePulso(500), corre = useUi((u) => u.playing || !!u.jumping), t = v.sim.time; if (corre || t > 0.5 || f.phase === 'running' && t > 1) return null;
+  const n = v.mios.map((i) => ({ i, c: f.cars[i]! }));
+  return (
+    <div className="car-antes">
+      <h2>{SESION[v.clave]} en {v.cfg.circuit.name}</h2>
+      <p>{v.esCarrera ? `${vueltas(f.totalLaps)}. ${n.map(({ i, c }) => `${v.apellido(i)} larga ${c.pos}.º`).join(' y ')}.` : v.esClasi ? 'Tenés a los dos autos en el garaje.' : 'Una hora para aprender del auto y de la goma.'}</p>
+      <Button kind="primary" size="l" icon="semaforo" onClick={() => v.loop.play()}>{v.esCarrera ? 'Que se apaguen las luces' : 'Abrir la calle de boxes'}</Button>
+    </div>
+  );
+}
+function Salto() {
+  const v = useVivo(), j = useUi((u) => u.jumping); if (!j) return null;
+  return <div className="car-saltando" role="status"><b>{j.label}</b><i><i style={{ scale: `${j.progress} 1` }} /></i><Button size="s" onClick={() => v.loop.cancelJump()}>Parar acá</Button></div>;
+}
+function Repeticion() {
+  const v = useVivo(), r = v.rep((x) => x); if (!r.m) return null; const fin = r.m.t0 + (r.m.n - 1) * r.m.paso;
+  return (
+    <div className="car-rep">
+      <span className="car-rep-tit"><i />Repetición · vuelta {r.m.lap}</span><b className="u-corta">{linea(v, r.m.ev)?.texto ?? 'Momento de la carrera'}</b>
+      <button type="button" aria-label={r.corre ? 'Pausa' : 'Correr'} onClick={() => v.rep.setState(r.corre ? { corre: false } : { corre: true, ...(r.t >= fin ? { t: r.m!.t0 } : {}) })}><Icono n={r.corre ? 'pausa' : 'play'} size={18} /></button>
+      <input type="range" aria-label="Momento de la repetición" min={r.m.t0} max={fin} step={0.05} value={r.t} onChange={(e) => v.rep.setState({ t: Number(e.target.value), corre: false })} />
+      <button type="button" onClick={() => v.rep.setState({ vel: r.vel === 0.5 ? 1 : r.vel === 1 ? 0.25 : 0.5 })}>{r.vel === 1 ? '1×' : r.vel === 0.5 ? '½×' : '¼×'}</button>
+      <Button size="s" kind="primary" onClick={() => v.cerrarRepeticion()}>Volver a la carrera</Button>
+    </div>
+  );
+}

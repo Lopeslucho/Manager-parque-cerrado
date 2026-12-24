@@ -31,6 +31,7 @@ export interface TrackTables {
   readonly toBrake: Float64Array; // m hasta el próximo punto de frenada
   readonly prio: Float64Array;    // ganancia marginal por energía desplegada en el tramo
   readonly sideL: Float64Array; readonly sideR: Float64Array; // factor de velocidad si el auto va pegado a la izquierda/derecha
+  readonly ovC: Int16Array;       // curva donde se puede intentar el pase desde este tramo de recta, -1 si ninguna
   corners: TrackCorner[];
   setLapRef(t: number): void;
 }
@@ -95,7 +96,7 @@ export function buildTrack(geom: TrackGeom): TrackTables {
   const t: TrackTables = {
     L, ds, n, geom, sector1: geom.sectors[0], sector2: geom.sectors[1], pitEntryS: mod(geom.pit.entryS, L), pitExitS: mod(geom.pit.exitS, L),
     kr, kc, rl, wl, wr, slope, bank, kv, stretch, open, sector, corner, vref, tref,
-    toBrake: new Float64Array(n), prio: new Float64Array(n), sideL: new Float64Array(n).fill(1), sideR: new Float64Array(n).fill(1), corners,
+    toBrake: new Float64Array(n), prio: new Float64Array(n), sideL: new Float64Array(n).fill(1), sideR: new Float64Array(n).fill(1), ovC: new Int16Array(n).fill(-1), corners,
     get lapRef() { return lapRef; },
     setLapRef(v: number) { lapRef = v; },
     sectorOf(s) { return sector[Math.min(n - 1, Math.floor(mod(s, L) / ds))] as 0 | 1 | 2; },

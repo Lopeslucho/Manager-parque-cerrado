@@ -209,12 +209,16 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   for (const c of t.corners) {
     const i0 = Math.floor(c.s0 / t.ds) % n; const len = Math.max(1, Math.round((((c.s1 - c.s0) % t.L) + t.L) % t.L / t.ds));
     let vm = 1e9; let im = i0; for (let q = 0; q <= len; q++) { const i = (i0 + q) % n; if (t.vref[i]! < vm) { vm = t.vref[i]!; im = i; } }
-    c.vApex = vm; let j = im; let q = 0; while (q < n && t.vref[(j - 1 + n) % n]! > t.vref[j]! + 0.02) { j = (j - 1 + n) % n; q++; }
-    c.brakeS = j * t.ds; c.brakeLen = q * t.ds; c.vEntry = t.vref[j]!;
-    // cuánto se viene acelerando antes de frenar: recta larga + frenada fuerte = lugar para pasar
-    let a = j; let run = 0; while (run < n && t.vref[(a - 1 + n) % n]! < t.vref[a]! + 0.02) { a = (a - 1 + n) % n; run++; }
+    // frenada: desde el vértice hacia atrás mientras se frena de verdad (el auto ya venía perdiendo velocidad por superclipping)
+    c.vApex = vm; const V = t.vref; const dec = (j: number): number => { const u = V[(j - 1 + n) % n]!; return (u * u - V[j]! * V[j]!) / (2 * t.ds); }; let j = im; let q = 0; const skip = Math.round(110 / t.ds);
+    while (q < skip && dec(j) <= 7 && V[(j - 1 + n) % n]! > V[j]! - 0.4) { j = (j - 1 + n) % n; q++; } if (dec(j) <= 7) { j = im; q = 0; }
+    while (q < n && (dec(j) > 7 || dec((j - 1 + n) % n) > 7)) { j = (j - 1 + n) % n; q++; }
+    c.brakeS = j * t.ds; c.brakeLen = q * t.ds; c.vEntry = V[j]!;
+    // cuánto hay desde la curva anterior: recta larga + frenada fuerte = lugar para pasar
+    let a = j; let run = 0; let mn = c.vEntry; while (run < n) { const u = V[(a - 1 + n) % n]!; if (u < mn) mn = u; else if (u > mn + 2 && mn < c.vEntry - 4) break; if (dec(a) > 12) break; a = (a - 1 + n) % n; run++; }
     const drop = Math.max(0, Math.min(1, (c.vEntry - c.vApex - 6) / 42)); c.opp = drop * Math.min(1, (run * t.ds) / 650); c.run = run * t.ds;
   }
+  t.ovC.fill(-1); for (const c of t.corners) if (c.opp > 0.015) { const b = Math.round(c.brakeS / t.ds); const m = Math.round((c.run * 0.94) / t.ds); for (let q = 3; q < m; q++) t.ovC[(b - q + 2 * n) % n] = c.i; }
   return { grip: g, sens, perKg: (heavy - light) / 100, thetas, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
 }
 

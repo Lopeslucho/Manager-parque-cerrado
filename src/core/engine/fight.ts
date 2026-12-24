@@ -26,19 +26,21 @@ export function startAttack(S: Sim, c: Car, a: Car, win: number, side: number, l
   a.defBy = c.idx; a.yielded = yields ? 1 : 0; c.battleWith = S.isRace ? a.idx : -1; if (a.defSide) { a.offT = 0; a.defSide = 0; }
 }
 
+/** maniobra en curso: se sostiene hasta sacarle un auto de ventaja, quedarse sin espacio o equivocarse */
+export function attackStep(S: Sim, c: Car, i: number, noOv: boolean): void {
+  const T = S.track; const a = S.cars[c.atk]!; let gap = a.s - c.s; if (gap > T.L / 2) gap -= T.L; else if (gap < -T.L / 2) gap += T.L; c.atkLeft -= c.v * DT;
+  if (noOv || c.errKind || a.zone !== Z.track || gap < -(CAR_LEN + 2.4) || gap > 90 || (c.atkLeft < 0 && (c.atkWin !== 1 || gap > 2 || c.atkLeft < -350))) { endAttack(S, c); return; }
+  if (gap < -(CAR_LEN + 0.8)) { c.offT = 0; return; }
+  // carril del ataque: al costado del rival; si no entra por ahí y todavía está atrás, cambia de lado
+  const wl = T.wl[i]! - 1.15; const wr = -(T.wr[i]! - 1.15); let tgt = a.d + c.atkSide * LANE;
+  if (tgt > wl || tgt < wr) { if (gap > 9 && c.atkLeft > c.clearT) { c.atkSide = -c.atkSide; tgt = a.d + c.atkSide * LANE; } tgt = tgt > wl ? wl : tgt < wr ? wr : tgt; }
+  // intento fallido: en la segunda mitad afloja y vuelve a la fila si ya no está a la par
+  c.offT = (gap > 32 && (a.yielded === 2 || c.atkWin !== 0)) || (c.atkWin !== 1 && c.atkLeft < c.clearT && gap > CAR_LEN + 0.8) ? 0 : tgt - T.rl[i]!;
+}
+
 /** se llama cada tick con el auto inmediato de adelante a tiro */
 export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: boolean): void {
   const T = S.track; const L = T.L; const r = S.streams.fight;
-  if (c.atk >= 0) {
-    c.atkLeft -= c.v * DT;
-    if (c.atk !== a.idx || noOv || c.atkLeft < 0 || c.errKind) { endAttack(S, c); return; }
-    // carril del ataque: al costado del rival; si no entra por ahí y todavía está atrás, cambia de lado
-    const wl = T.wl[i]! - 1.15; const wr = -(T.wr[i]! - 1.15); let tgt = a.d + c.atkSide * LANE;
-    if (tgt > wl || tgt < wr) { if (gap > 9 && c.atkLeft > c.clearT) { c.atkSide = -c.atkSide; tgt = a.d + c.atkSide * LANE; } tgt = tgt > wl ? wl : tgt < wr ? wr : tgt; }
-    // intento fallido: en la segunda mitad afloja y vuelve a la fila si ya no está a la par
-    c.offT = (gap > 32 && a.yielded === 2) || c.atkWin !== 1 && c.atkLeft < c.clearT && gap > CAR_LEN + 0.8 ? 0 : tgt - T.rl[i]!;
-    return;
-  }
   if (noOv || c.zone !== Z.track || a.zone !== Z.track || c.errKind) return;
   c.battleWith = gap < c.v * 1.05 && S.isRace && a.dist > c.dist && a.dist - c.dist < L * 0.5 ? a.idx : -1;
   // auto muy lento adelante (avería, trompo, vuelta de calentamiento, orden de equipo): esquivar donde haya lugar
@@ -48,8 +50,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable
   if (lapped) { const k = T.corner[i]!; if (gap < 12 + c.v * 0.85 && c.atkCorner !== k && Math.abs(T.kr[i]!) < 0.006) { c.atkCorner = k; if (r.chance(0.8)) { startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420 + gap * 4, true); a.yielded = 2; } } return; }
   // una decisión por curva, desde que empieza la recta que lleva a la frenada: tiene que dar el tiempo para ponerse a la par
-  const co = T.corners[T.corner[i]!]; if (!co || c.atkCorner === co.i) return;
-  let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db < 12 || db > Math.max(60, co.run * 0.9)) return;
+  const ci = T.ovC[i]!; if (ci < 0 || c.atkCorner === ci) return; const co = T.corners[ci]!; let db = co.brakeS - c.s; if (db < -L * 0.5) db += L;
   const tg = timeGap(gap, c.v, a.v); if (tg > TUNE.reachT) return; let tb = T.tRef(co.brakeS) - T.tRef(c.s); if (tb < 0) tb += T.lapRef; tb += co.brakeLen / Math.max(20, (co.vEntry + co.vApex) / 2) * 0.6;
   const acc = (2.2 * (Math.max(0, tg) * co.vEntry + CAR_LEN + 1)) / (tb * tb); if (acc > TUNE.passAcc) return;
   if (tb > 6.5) return; c.atkCorner = co.i;
@@ -70,8 +71,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
 export function markLogic(S: Sim, c: Car): void {
   const L = S.track.L;
   if (c.defSide && (S.t > c.clearT || c.defBy >= 0)) { c.defSide = 0; c.offT = 0; }
-  if (c.atk >= 0) { const a = S.cars[c.atk]!; let g = c.s - a.s; if (g < -L / 2) g += L; if (g > 7.5 && g < L / 2) endAttack(S, c); }
-  else if (!c.defSide && c.errKind === 0 && c.failing !== 1 && c.rejoin < S.t) c.offT = 0;
+  if (c.atk < 0 && !c.defSide && c.errKind === 0 && c.failing !== 1 && c.rejoin < S.t) c.offT = 0;
   if (!S.isRace) return;
   let g = c.s - S.track.geom.overtakeDetect; if (g < 0) g += L; const key = c.lap * 2 + 1;
   if (g < S.markLen * 5.5 && c.decided !== key) {

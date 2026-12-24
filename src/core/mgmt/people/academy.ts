@@ -123,8 +123,8 @@ export function academiesMonth(s: GameState): void {
     const own = t.academy.map(x => s.drivers[x]).filter((d): d is Driver => !!d);
     if (t.isPlayer) { if (m === 10) reviewMail(s, t, own); if (delegated(s, 'scouting') && m === 11) autoPlace(s, t, own); continue; }
     for (const d of own) if (rnTest(s, t) && chance(s, 0.35)) tpcTest(s, d.id, t.id); const target = Math.round(academySlots(t) * (0.45 + t.aiProfile.youth * 0.5)); if (![1, 7, 8, 12].includes(m)) continue;
-    for (const d of own) { const a = ageOf(s, d); if (!d.nextContract && (a >= 24 || (a >= 20 && guess(s, t, d) < 72 && chance(s, 0.5)))) leaveAcademy(s, t, d); }
-    for (let n = t.academy.length; n < target && chance(s, 0.75); n++) { const c = prospects(s).map(d => ({ d, v: guess(s, t, d) + (academyInterest(s, d, t) - 60) * 0.05 + (d.nat === t.nat ? 1.2 : 0) + normal(s, 0, 0.6) })).filter(x => academyInterest(s, x.d, t) > 38).sort((a, b) => b.v - a.v)[0]; if (!c || c.v < 73) break; joinAcademy(s, t, c.d, academyCost(s, c.d)); }
+    for (const d of own) { const a = ageOf(s, d); if (!d.nextContract && (a >= 24 || (a >= 20 && guess(s, t, d) < 71 && chance(s, 0.5)))) leaveAcademy(s, t, d); }
+    for (let n = t.academy.length; n < target && chance(s, 0.9); n++) { const c = prospects(s).map(d => ({ d, v: guess(s, t, d) + (academyInterest(s, d, t) - 60) * 0.05 + (d.nat === t.nat ? 1.2 : 0) + normal(s, 0, 0.6) })).filter(x => academyInterest(s, x.d, t) > 38).sort((a, b) => b.v - a.v)[0]; if (!c || c.v < 70) break; joinAcademy(s, t, c.d, academyCost(s, c.d)); }
   }
 }
 const rnTest = (s: GameState, t: Team): boolean => numFlag(s, `people:tpcDays:${t.id}`) < 10 && monthOf(s.date) > 2;

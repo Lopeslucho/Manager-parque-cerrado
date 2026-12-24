@@ -22,7 +22,7 @@ const LEAVE: Record<StaffRole, [number, number]> = { teamPrincipal: [6, 12], tec
 const TOP: ReadonlySet<StaffRole> = new Set<StaffRole>(['teamPrincipal', 'technicalDirector', 'headAero', 'chiefDesigner', 'headPU', 'headPerformance']);
 
 export const roleStaff = (s: GameState, team: TeamId, role: StaffRole): Staff[] => s.teams[team]!.staff.map(id => s.staff[id]).filter((p): p is Staff => !!p && p.role === role);
-export const homegrown = (t: Team): number => 40 + t.reputation * 0.24 + t.facilities.hq.level * 0.8;
+export const homegrown = (t: Team): number => 50 + t.reputation * 0.28 + t.facilities.hq.level * 0.9;
 
 // ───────────── Efecto ─────────────
 /** Rendimiento de una persona hoy: capacidad del puesto, ánimo y adaptación de los primeros meses. */
@@ -34,7 +34,7 @@ export function personEffect(s: GameState, p: Staff, role: StaffRole = p.role): 
 export function staffEffect(s: GameState, team: TeamId, role: StaffRole): number {
   const t = s.teams[team]; if (!t) return 45;
   if (role === 'teamPrincipal' && t.isPlayer) { const k = s.manager.skills; return clamp(avg([k.negotiation, k.motivation, k.strategy, k.media, k.politics]), 0, 100); }
-  const l = roleStaff(s, team, role); if (!l.length) return role === 'headPU' ? 55 : clamp(homegrown(t) - 14, 25, 60);
+  const l = roleStaff(s, team, role); if (!l.length) return role === 'headPU' ? 55 : clamp(homegrown(t) - 24, 25, 60);
   const v = l.map(p => personEffect(s, p)); return role === 'scout' ? Math.max(...v) : avg(v);
 }
 
@@ -121,7 +121,7 @@ export function releaseStaff(s: GameState, id: StaffId): ActionResult<{ costM: n
 }
 /** Formación interna: siempre hay alguien en la casa listo para subir, con nivel acorde al equipo. */
 export function promoteInternal(s: GameState, team: TeamId, role: StaffRole): Staff {
-  const t = s.teams[team]!, r = clamp(homegrown(t) + normal(s, 0, 5), 32, 82), p = createStaff(s, role, r, { team, age: rndRange(s, 32, 47) }); p.contract = { salaryM: Math.round(staffSalary(role, r, priceIndex(s.year)) * 85) / 100 || 0.06, until: s.year + rndInt(s, 2, 3), from: s.year }; p.morale = 78; p.traits = ['loyal']; t.staff.push(p.id);
+  const t = s.teams[team]!, r = clamp(homegrown(t) - 6 + normal(s, 0, 6), 32, 87), p = createStaff(s, role, r, { team, age: rndRange(s, 32, 47) }); p.contract = { salaryM: Math.round(staffSalary(role, r, priceIndex(s.year)) * 85) / 100 || 0.06, until: s.year + rndInt(s, 2, 3), from: s.year }; p.morale = 78; p.traits = ['loyal']; t.staff.push(p.id);
   flag(s, `people:since:${p.id}`, addDays(s.date, -40)); unflag(s, `people:vac:${team}:${role}`); if (role === 'raceEngineer') pairEngineers(s, team); return p;
 }
 
@@ -179,13 +179,13 @@ export function staffWeek(s: GameState): void {
   }
 }
 function fillVacancy(s: GameState, team: TeamId, role: StaffRole): void {
-  const t = s.teams[team]!, need = homegrown(t), free = Object.values(s.staff).filter(p => !p.team && !p.next && p.role === role && (!p.gardeningUntil || p.gardeningUntil < addDays(s.date, 60)) && roleRating(p, role) > need - 4 && staffInterest(s, p, team) > 42).sort((a, b) => roleRating(b, role) - roleRating(a, role))[0];
+  const t = s.teams[team]!, need = homegrown(t), free = Object.values(s.staff).filter(p => !p.team && !p.next && p.role === role && (!p.gardeningUntil || p.gardeningUntil < addDays(s.date, 60)) && roleRating(p, role) > need - 6 && staffInterest(s, p, team) > 42).sort((a, b) => roleRating(b, role) - roleRating(a, role))[0];
   if (free && chance(s, 0.6)) hireStaff(s, free, team, { salaryM: staffAsk(s, free, team), years: rndInt(s, 2, 3), role }); else promoteInternal(s, team, role);
 }
 export function staffMonth(s: GameState): void {
   poachMonth(s);
   for (const t of allTeams(s)) for (const id of t.staff) { // formación y oficio
-    const p = s.staff[id]; if (!p) continue; const age = ageAt(p.birth, s.date), hq = t.facilities.hq.level, g = age < 40 ? 0.05 : age < 50 ? 0.025 : age < 58 ? 0 : -0.05; for (const k in p.attrs) { const a = p.attrs as unknown as Record<string, number>; a[k] = clamp(a[k]! + g * (0.6 + hq * 0.08) + normal(s, 0, 0.03), 10, 98); }
+    const p = s.staff[id]; if (!p) continue; const age = ageAt(p.birth, s.date), hq = t.facilities.hq.level, g = age < 40 ? 0.08 : age < 50 ? 0.04 : age < 58 ? 0.005 : -0.05; for (const k in p.attrs) { const a = p.attrs as unknown as Record<string, number>; a[k] = clamp(a[k]! + g * (0.6 + hq * 0.08) + normal(s, 0, 0.03), 10, 98); }
   }
   if (monthOf(s.date) === 9) {
     const l = player(s).staff.map(id => s.staff[id]!).filter(p => p?.contract && p.contract.until <= s.year); if (l.length && !delegated(s, 'staff')) addInbox(s, { kind: 'staff', from: 'Recursos humanos', fromRole: 'Personal', subject: `${l.length === 1 ? 'Vence un contrato' : `Vencen ${l.length} contratos`} a fin de año`, link: { screen: 'staff' }, body: `Si no renovás antes del 31 de diciembre, quedan libres y no hay receso que los frene:\n\n${l.map(p => `· ${p.name}, ${ROLE_ES[p.role]}: gana ${dinero(p.contract!.salaryM)}`).join('\n')}` });
@@ -208,15 +208,15 @@ export function staffYearEnd(s: GameState): void {
 export function refreshPool(s: GameState): void {
   for (const [role] of [...PLANT, ['headPU', 1] as [StaffRole, number]]) {
     const free = Object.values(s.staff).filter(p => !p.team && !p.next && p.role === role); for (const p of free) if (p.fictional && free.length > 5 && roleRating(p, role) < 60) delete s.staff[p.id];
-    for (let i = free.length; i < 3; i++) createStaff(s, role, clamp(normal(s, 58, 9), 38, 84), { age: rndRange(s, 34, 56) });
+    for (let i = free.length; i < 3; i++) createStaff(s, role, clamp(normal(s, 65, 9), 42, 88), { age: rndRange(s, 34, 56) });
   }
 }
 /** Partida nueva: puestos sin nombre real, parejas ingeniero-piloto y mercado libre. */
 export function staffInit(s: GameState): void {
   for (const t of allTeams(s)) {
     if (t.isPlayer) { const b = staffOf(s, t.id, 'teamPrincipal'); if (b) { t.staff = t.staff.filter(x => x !== b.id); delete b.team; delete b.contract; b.gardeningUntil = addDays(s.date, 180); } }
-    for (const [role, n] of PLANT) { if (role === 'teamPrincipal' && t.isPlayer) continue; for (let i = roleStaff(s, t.id, role).length; i < n; i++) { const p = createStaff(s, role, clamp(homegrown(t) + normal(s, 3, 4), 40, 86), { team: t.id }); p.contract = { salaryM: staffSalary(role, roleRating(p, role)), until: s.year + rndInt(s, 0, 3), from: s.year - 1 }; t.staff.push(p.id); } }
-    if (t.pu.works && !roleStaff(s, t.id, 'headPU').length) { const p = createStaff(s, 'headPU', clamp(homegrown(t) + normal(s, 4, 4), 45, 88), { team: t.id }); p.contract = { salaryM: staffSalary('headPU', roleRating(p, 'headPU')), until: s.year + rndInt(s, 1, 3), from: s.year - 1 }; t.staff.push(p.id); }
+    for (const [role, n] of PLANT) { if (role === 'teamPrincipal' && t.isPlayer) continue; for (let i = roleStaff(s, t.id, role).length; i < n; i++) { const p = createStaff(s, role, clamp(homegrown(t) + normal(s, -1, 4), 40, 88), { team: t.id }); p.contract = { salaryM: staffSalary(role, roleRating(p, role)), until: s.year + rndInt(s, 0, 3), from: s.year - 1 }; t.staff.push(p.id); } }
+    if (t.pu.works && !roleStaff(s, t.id, 'headPU').length) { const p = createStaff(s, 'headPU', clamp(homegrown(t) + normal(s, 0, 4), 45, 90), { team: t.id }); p.contract = { salaryM: staffSalary('headPU', roleRating(p, 'headPU')), until: s.year + rndInt(s, 1, 3), from: s.year - 1 }; t.staff.push(p.id); }
     pairEngineers(s, t.id); for (const d of t.drivers) { const e = d ? engineerFor(s, t.id, d) : null; if (d && e) flag(s, CHEM(d, e.id), Math.round(e.fictional ? 34 + affinity(s, d, e.id) * 14 : 48 + affinity(s, d, e.id) * 40)); }
     for (const id of t.staff) { const p = s.staff[id]!; p.morale = clamp(normal(s, 64, 6), 40, 85); p.scouted = t.isPlayer ? 1 : p.fictional ? 0.4 : 0.7; }
   }

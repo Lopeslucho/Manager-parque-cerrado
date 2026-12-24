@@ -345,6 +345,10 @@ export class Control implements RaceControl {
       case 'pitSpeeding': return this.punish(p.car, p.sev > 15 ? 'stopGo' : p.sev >= 6 ? 'driveThrough' : '5s', p.offence, 0);
       case 'scOvertake': case 'vscOvertake': case 'yellowOvertake': return f < 0.5 ? none('positionReturned') : this.punish(p.car, '10s', p.offence, 2, p.other);
       case 'blueFlags': return c.retired || f < 0.7 ? none('noted') : this.punish(p.car, '5s', p.offence, 1);
+      case 'impeding': { // B2.4.3a: 3 puestos de grilla; 5 si fue peligroso
+        if (f < 0.55) return none('noImpediment'); const places = p.sev > 0.8 ? 5 : 3; if (p.sev > 0.8) this.st.points[p.car]! += 1;
+        this.ctx.emit('penalty', { car: p.car, ...(o ? { other: p.other } : {}), weight: this.weightOf(p.car, 4), data: { kind: 'grid', places, offence: p.offence, points: p.sev > 0.8 ? 1 : 0 } }); return;
+      }
       default: return none('noted');
     }
   }
@@ -373,6 +377,8 @@ export class Control implements RaceControl {
     else this.ctx.emit('penalty', { car, weight: 1, data: { kind: 'fine', offence: 'pitSpeeding', euros: Math.min(1000, Math.ceil(kmhOver) * 100), points: 0 } });
   }
   onJumpStart(car: number, metres: number): void { this.note(car, -1, 'jumpStart', 1, metres, true); this.ctx.emit('jumpStart', { car, weight: this.weightOf(car, 3), data: { metres } }); }
+  /** clasificación: `car` le arruinó la vuelta a `other` (s perdidos) */
+  onImpeding(car: number, other: number, lost: number): void { const r = this.r(); this.note(car, other, 'impeding', clamp(0.35 + lost * 0.22 + r.normal(0, 0.12), 0, 1), clamp(lost / 4 + r.normal(0, 0.1), 0, 1)); }
   onUnsafeRelease(car: number, other: number): void {
     if (this.ctx.isRace) this.note(car, other, 'unsafeRelease', this.r().range(0.25, 1), this.r().float(), true);
     else this.ctx.emit('penalty', { car, other, weight: 1, data: { kind: 'fine', offence: 'unsafeRelease', euros: 5000, points: 0 } });

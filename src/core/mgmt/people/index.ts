@@ -36,10 +36,12 @@ function init(s: GameState, ctx: InitContext): void {
 function fillFree(s: GameState): void {
   const l = Object.values(s.drivers).filter(d => (d.series === 'FREE' || d.series === 'OTHER') && !d.contract && overall(d) > 74 && superLicenceOk(d, s.year).ok && ageOf(s, d) < 40); for (let i = l.length; i < 5; i++) { const d = createDriver(s, { series: 'OTHER', age: rndRange(s, 23, 31), overall: clamp(normal(s, 76.5, 1.2), 74.5, 79), potential: 79 }); d.superLicence.push({ year: s.year - 1, points: 40 }); }
 }
+/** Cierre deportivo del año. Si el calendario termina muy tarde, el 31 de diciembre lo asegura. */
+function seasonEnd(s: GameState): void { driversSeasonEnd(s); juniorsSeasonEnd(s); }
 function onDay(s: GameState): void {
   driversDay(s); staffDay(s); negotiationsDay(s); juniorsDay(s);
   if (!s.manager.unemployed && s.commitments.some(c => c.status === 'open' && c.due <= s.date && c.metric.startsWith('people:'))) commitmentsWeek(s);
-  if (s.date.endsWith('-12-20')) closeMarket(s); if (s.date.endsWith('-12-31')) { settleRetirements(s); staffYearEnd(s); }
+  if (s.date.endsWith('-12-20')) closeMarket(s); if (s.date.endsWith('-12-31')) { if (!s.flags[`people:champ:F2:${s.year}`]) seasonEnd(s); settleRetirements(s); staffYearEnd(s); }
 }
 function onWeek(s: GameState): void {
   driversWeek(s); marketWeek(s); staffWeek(s); pitWeek(s); scoutingWeek(s); wallWeek(s);
@@ -72,7 +74,7 @@ export const subsystem: Subsystem = {
   init, onDay, onWeek, onSessionDone, onSeasonStart, onPlayerTeamChange,
   onMonth(s) { driversMonth(s); staffMonth(s); academiesMonth(s); readyMail(s); checkExitClauses(s); if (monthOf(s.date) >= 6 && monthOf(s.date) <= 11) comebacks(s); },
   onRoundDone(s) { driversRound(s); pitRound(s); chemistryRound(s); },
-  onSeasonEnd(s) { driversSeasonEnd(s); juniorsSeasonEnd(s); },
+  onSeasonEnd: seasonEnd,
   onEvent(s, e) { if (e.type === 'people:bid' && typeof e.data?.driver === 'string') resolveBid(s, e.data.driver); },
   onSeatChange(s, team) { pairEngineers(s, team); },
 };

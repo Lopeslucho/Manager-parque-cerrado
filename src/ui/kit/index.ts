@@ -12,6 +12,7 @@ export * from './meters';
 export { LineChart, type LineChartProps, type Series } from './chart';
 export * from './f1';
 export * from './text';
+export { Car3D, type Car3DProps } from './car3d';
 export { Causes, ChoiceList, LinkRow } from './story';
 export { EntityLink, EntityCard, EntityLayer, DriverCell, TeamCell, driverName, openEntity, type EntityKind } from './entity';
 export { sfx, music } from '@app/audio';

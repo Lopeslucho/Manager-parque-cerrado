@@ -134,7 +134,7 @@ export function circuitNow(s: GameState, id: string): (typeof CIRCUIT_BY_ID)[str
 export function buildSession(s: GameState, kind: SessionKey, geom: TrackGeom, round?: number): SessionConfig {
   const w = round === undefined || s.weekend?.round === round ? s.weekend : null, r = s.season.rounds.find(x => x.round === (round ?? w?.round)) ?? upcomingRound(s); if (!r) throw new Error('No hay fecha en curso');
   const c = circuitNow(s, r.circuit), isRace = kind === 'RACE' || kind === 'SPRINT', boosts = raceBoosts(s), entries: SessionEntry[] = [];
-  const grid = kind === 'RACE' ? r.grid ?? makeGrid(s, r, 'RACE') : kind === 'SPRINT' ? r.sprintGrid ?? makeGrid(s, r, 'SPRINT') : [];
+  const mk = w ? makeGrid : gridFor, grid = kind === 'RACE' ? r.grid ?? mk(s, r, 'RACE') : kind === 'SPRINT' ? r.sprintGrid ?? mk(s, r, 'SPRINT') : [];
   s.teamOrder.forEach((id, ti) => {
     const t = s.teams[id]!, mods = climateMods(s, id), strat = staffEffect(s, id, 'headStrategy'), crew = crewFor(s, id), mine = t.isPlayer;
     for (const car of [0, 1] as const) {
@@ -164,11 +164,13 @@ export function buildSession(s: GameState, kind: SessionKey, geom: TrackGeom, ro
 }
 
 /** Grilla de carrera (Q + sanciones) o de sprint (SQ). La guarda en la fecha. */
-export function makeGrid(s: GameState, r: RoundState, kind: 'RACE' | 'SPRINT'): DriverId[] {
+export function makeGrid(s: GameState, r: RoundState, kind: 'RACE' | 'SPRINT'): DriverId[] { const g = gridFor(s, r, kind); if (kind === 'SPRINT') r.sprintGrid = g; else r.grid = g; return g; }
+/** Lo mismo sin guardar nada (simulacro, previsiones). */
+export function gridFor(s: GameState, r: RoundState, kind: 'RACE' | 'SPRINT'): DriverId[] {
   const q = kind === 'RACE' ? r.results.Q : r.results.SQ, cur = allTeams(s).flatMap(t => t.cars.map(c => c.driverId)).filter((d): d is DriverId => !!d);
   // sin clasificación: orden del campeonato (B2.5.4a)
   const base = q ? q.classification.map(c => c.driverId) : s.season.drivers.map(d => d.id), order = [...base.filter(d => cur.includes(d)), ...cur.filter(d => !base.includes(d))];
-  if (kind === 'SPRINT') return (r.sprintGrid = order); return (r.grid = buildGrid(order, d => gridDropOf(s, d)));
+  return kind === 'SPRINT' ? order : buildGrid(order, d => gridDropOf(s, d));
 }
 
 // ───────────── Aplicación de resultados ─────────────

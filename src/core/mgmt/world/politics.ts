@@ -57,8 +57,8 @@ export function weeklyPolitics(s: GameState): void {
 // ───────────── Apertura ─────────────
 export function stancesFor(s: GameState, def: ProposalDef): Record<TeamId, number> {
   const o: Record<string, number> = {};
-  for (const t of allTeams(s)) o[t.id] = Math.round(clamp(def.interest(s, t) + (t.isPlayer ? 0 : normal(s, 0, 13)), -100, 100));
-  o.fia = Math.round(clamp(def.fia + normal(s, 0, 14), -100, 100)); o.fom = Math.round(clamp(def.fom + normal(s, 0, 14), -100, 100));
+  for (const t of allTeams(s)) o[t.id] = Math.round(clamp(def.interest(s, t) + (t.isPlayer ? 0 : normal(s, 0, 13)), -100, 100)) + 0;
+  o.fia = Math.round(clamp(def.fia + normal(s, 0, 14), -100, 100)) + 0; o.fom = Math.round(clamp(def.fom + normal(s, 0, 14), -100, 100)) + 0; // + 0 evita el -0, que no sobrevive al guardado
   return o;
 }
 const effYear = (s: GameState, def: ProposalDef): number => (def.key === 'pu.v8' ? 2030 : s.year + def.lead);

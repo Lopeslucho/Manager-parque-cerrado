@@ -27,7 +27,7 @@ const freeSeat = (s: GameState): void => { const t = player(s); for (const id of
 describe('arranque', () => {
   it('ningún equipo queda sin gente ni sin pilotos, y las categorías menores están completas', () => {
     const s = game(); for (const t of allTeams(s)) {
-      expect(new Set(t.drivers).size).toBe(2); expect(t.drivers).not.toContain(null); expect(roleStaff(s, t.id, 'raceEngineer').every(p => p.engineerOf)).toBe(true);
+      expect(new Set(t.drivers).size).toBe(2); expect(t.drivers).not.toContain(null); for (const d of t.drivers) expect(roleStaff(s, t.id, 'raceEngineer').filter(p => p.engineerOf === d)).toHaveLength(1);
       for (const role of ['technicalDirector', 'headStrategy', 'pitCrewChief', 'sportingDirector'] as const) expect(roleStaff(s, t.id, role).length).toBeGreaterThan(0);
     }
     expect(s.juniors.f2.teams.flatMap(t => t.drivers)).toHaveLength(22); expect(s.juniors.f3.teams.flatMap(t => t.drivers)).toHaveLength(30); for (const id of seats(s)) expect(superLicenceOk(s.drivers[id]!, 2026).ok).toBe(true);

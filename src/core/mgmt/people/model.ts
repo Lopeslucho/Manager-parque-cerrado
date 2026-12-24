@@ -125,6 +125,8 @@ export function interestIn(s: GameState, d: Driver, team: Team, offer: InterestI
   if (mates.some(m => overall(m) > o + 4) && (has(d, 'egoist') || w.roleFirst)) v -= 7;
   if (!hasSeat(s, d.id)) v += role === 'reserve' || role === 'academy' ? 10 : 22; // sin butaca se acepta casi todo
   v -= numFlag(s, grudgeKey(d.id, team.id));
+  // nadie firma por migajas: por debajo de dos tercios de lo que vale, el orgullo pesa más que el proyecto
+  if (offer.salaryM !== undefined && role !== 'reserve' && role !== 'academy') v -= Math.max(0, 0.66 - offer.salaryM / ask) * (hasSeat(s, d.id) ? 75 : 34) * (o > 80 ? 1 : 0.6);
   if (team.isPlayer) v += (s.manager.reputation - 50) * 0.12; else v += 1;
   if (numFlag(s, `biz.unpaid.${team.id}`) >= 1) v -= 15;
   v = clamp(v, 0, 100);

@@ -248,14 +248,14 @@ const enCasa: StorylineDef = historia({
       delayDays: [0, 2], kind: 'decision', ...voz('cabinet'), subject: ['{pilotoApellido} corre en casa y pidió ochenta entradas', 'La semana de {pilotoApellido} en {proximoLugar}'],
       body: ['9:20. Se viene el {gp}, la carrera de {pilotoApellido}. Pidió ochenta entradas. Tenemos veinte. También tiene pedidos: dos patrocinadores, un acto con el alcalde, un helado con su cara, su escuela primaria y un canal que lo quiere filmar desayunando.\n\nSi dice que sí a todo, el viernes no se acuerda de cómo se frena. Si decís que no vos, el malo sos vos, que para eso estás.'],
       choices: [
-        op('burbuja', 'Armarle una burbuja: sólo la escuela, y a dormir', 'Gana el descanso. Pierden Comercial y ochenta parientes.', [fat(-8, D), spon(-4), fans(-0.5), conf(3, D)], 'viernes'),
+        op('burbuja', 'Armarle una burbuja: sólo la escuela, y a dormir', 'Gana el descanso. Pierden Comercial y ochenta invitados.', [fat(-8, D), spon(-4), fans(-0.5), conf(3, D)], 'viernes'),
         op('todo', 'Que lo disfrute: se corre en casa una vez por año', 'Ganan todos los que quieren verlo. El que tiene que manejar es uno.', [fat(12, D), fans(3), spon(6), mor(6, D)], 'viernes'),
-        op('elija', 'Que elija tres cosas', 'Va a elegir a la familia. No siempre descansa.', [relD(4), mor(3, D), fat(3, D)], 'viernes'),
+        op('elija', 'Que elija tres cosas', 'Va a elegir a los que quiere. No siempre se descansa.', [relD(4), mor(3, D), fat(3, D)], 'viernes'),
       ],
     },
     viernes: {
-      delayDays: [6, 11], kind: 'staff', ...voz('cook'), when: s => s.season.rounds.some(r => r.status !== 'done'), subject: ['Vino la abuela'],
-      body: ['La abuela de {pilotoApellido} entró a mi cocina, probó la salsa y le agregó algo. No me lo consultó. Está mejor.\n\n{pilotoApellido} no la vio hasta que terminó de comer. Se le fue el color de la cara y le volvió todo junto. Yo creo que hoy sale rápido.'],
+      delayDays: [6, 11], kind: 'staff', ...voz('cook'), when: s => s.season.rounds.some(r => r.status !== 'done'), subject: ['Una visita en la cocina'],
+      body: ['Se apareció el mecánico que le armaba el karting a {pilotoApellido}, un señor con las manos como palas. Entró a mi cocina, probó la salsa y le agregó algo. No me lo consultó. Está mejor.\n\n{pilotoApellido} no lo vio hasta que terminó de comer. Se le fue el color de la cara y le volvió todo junto. Yo creo que hoy sale rápido.'],
       effects: [mor(4, D)], next: 'cierre',
     },
     cierre: {
@@ -344,7 +344,7 @@ const rachaNegra: StorylineDef = {
     },
     finSigue: {
       delayDays: [2, 6], kind: 'decision', ...PIL, end: true, outcome: 'la racha siguió, pero dejaron de hablar de la silla', subject: ['No es la suerte'],
-      body: ['Van {puntos} {puntos#punto|puntos} en el año. Saqué la estampita. Me la había dado mi hermana y no quiero que tenga la culpa.\n\nNecesito escuchar que hay un plan, aunque sea malo. Con un plan malo me puedo enojar. Con la mala suerte no.'],
+      body: ['Van {puntos} {puntos#punto|puntos} en el año. Saqué la estampita. Me la había dado un mecánico de mi primer equipo y no quiero que tenga la culpa.\n\nNecesito escuchar que hay un plan, aunque sea malo. Con un plan malo me puedo enojar. Con la mala suerte no.'],
       choices: [
         op('plan', 'Contarle el plan real, con fechas y con dudas', 'Gana {pilotoApellido}. Lo que le digas te lo va a recordar.', [relD(8), conf(5, D), mor(3, D)]),
         op('animo', 'Decirle que ya va a cambiar', 'Es lo que se dice.', [mor(-4, D), relD(-3)]),
@@ -358,30 +358,30 @@ const juvenilTentado: StorylineDef = historia({
   weight: s => si(academia(s).some(d => d.potential >= 74), entreAnio(s) ? 1.8 : 0.7), actors: junto(juvenil(d => d.potential >= 74), rival()),
   stages: {
     padre: {
-      delayDays: [1, 5], kind: 'academy', ...ACAD, subject: ['El padre de {pilotoApellido} pidió una reunión', '{rival} anda cerca de {pilotoApellido}'],
-      body: ['Vino el padre de {pilotoApellido} con una carpeta. En la carpeta hay una propuesta de {rival}: presupuesto completo, simulador, y la promesa de un asiento «en un horizonte razonable». Preguntó cuál es nuestro horizonte.\n\nLe dije que se lo ibas a contestar vos. Hipotecaron la casa para que corriera en karting, así que cuando pregunta por el horizonte, pregunta en serio.'],
+      delayDays: [1, 5], kind: 'academy', ...ACAD, subject: ['El representante de {pilotoApellido} pidió una reunión', '{rival} anda cerca de {pilotoApellido}'],
+      body: ['Vino el representante de {pilotoApellido} con una carpeta. En la carpeta hay una propuesta de {rival}: presupuesto completo, simulador, y la promesa de un asiento «en un horizonte razonable». Preguntó cuál es nuestro horizonte.\n\nLe dije que se lo ibas a contestar vos. Lleva diez años buscando presupuesto temporada por temporada, así que cuando pregunta por el horizonte, pregunta en serio.'],
       choices: [
         op('fp1', 'Ofrecerle una práctica libre este año', 'Concreto y con fecha. Alguno de tus titulares pierde una hora.', [cash(-0.15, 'academy'), relD(8)], 'debut', { action: 'rookieFP1' }),
-        op('honesto', 'Decirle la verdad: hoy no hay lugar y no sabés cuándo', 'Gana la confianza del padre. Con la confianza no se pagan ruedas.', [relD(4), rep(0.5)], az('seQueda', 5, 'seVa', 5)),
+        op('honesto', 'Decirle la verdad: hoy no hay lugar y no sabés cuándo', 'Ganás la confianza de los dos. Con la confianza no se pagan ruedas.', [relD(4), rep(0.5)], az('seQueda', 5, 'seVa', 5)),
         op('promesa', 'Prometerle un asiento de aquí a dos años', 'Hoy gana todo el mundo. La cuenta te llega dentro de dos años.', [relD(10), mor(8, D)], 'debut', { action: 'promise:seat' }),
       ],
     },
     debut: {
       delayDays: [20, 34], kind: 'driver', ...PIL, subject: ['La hoja'],
-      body: ['Me mandaron la planilla de lo que tengo que aprender para subirme al auto. Son once páginas y el volante tiene más botones que mi primer karting piezas.\n\n{rival} me volvió a escribir. Les dije que estoy ocupad{g:piloto|o|a}. Mi viejo me preguntó tres veces si estaba segur{g:piloto|o|a}. Decime que hago bien.'],
+      body: ['Me mandaron la planilla de lo que tengo que aprender para subirme al auto. Son once páginas y el volante tiene más botones que mi primer karting piezas.\n\n{rival} me volvió a escribir. Les dije que estoy ocupad{g:piloto|o|a}. En mi entorno me preguntaron tres veces si estaba segur{g:piloto|o|a}. Decime que hago bien.'],
       choices: [
-        op('bien', 'Decirle que hace bien', 'Lo va a repetir en la mesa familiar. Queda a tu nombre.', [relD(6), mor(6, D)], 'finDebut'),
+        op('bien', 'Decirle que hace bien', 'Lo va a repetir en cada entrevista. Queda a tu nombre.', [relD(6), mor(6, D)], 'finDebut'),
         op('suya', 'Decirle que esa decisión es suya y no tuya', 'Es la respuesta justa. A los veinte años suena a frialdad.', [relD(-1), conf(4, D)], 'finDebut'),
       ],
     },
     seQueda: {
       delayDays: [5, 10], kind: 'academy', ...ACAD, end: true, outcome: 'se quedó porque fueron los únicos que no prometieron nada', subject: ['Se queda'],
-      body: ['Me llamó el padre. Dijo que en catorce años de karting, F4 y F3 fuiste la primera persona que le contestó «no sé».\n\nPidió una copia de la planilla de entrenamiento y una bolsa de gomas usadas para el hermano menor.'],
+      body: ['Me llamó el representante. Dijo que en catorce años de golpear puertas fuiste la primera persona que le contestó «no sé».\n\nPidió una copia de la planilla de entrenamiento y una bolsa de gomas usadas para una escuela de karting.'],
       effects: [relD(10), mor(6, D), rep(1)],
     },
     seVa: {
       delayDays: [5, 10], kind: 'driver', ...PIL, end: true, outcome: 'el juvenil se fue con otra campera', subject: ['Me voy con {rival}'],
-      body: ['Quería decírselo yo antes de que salga la foto. Con {rival} tengo dos años pagos y acá tengo a la gente que me enseñó a frenar.\n\nMi papá todavía le debe plata al banco. Espero que lo entienda. La campera se la dejé lavada a la recepcionista.'],
+      body: ['Quería decírselo yo antes de que salga la foto. Con {rival} tengo dos años pagos y acá tengo a la gente que me enseñó a frenar.\n\nUn año más buscando plata no lo aguantaba nadie de los míos. Espero que lo entienda. La campera se la dejé lavada a la recepcionista.'],
       action: 'juniorLeaves', effects: [fab(-2), relT(-3)],
     },
     finDebut: {

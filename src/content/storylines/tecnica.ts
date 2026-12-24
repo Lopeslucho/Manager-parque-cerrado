@@ -35,7 +35,7 @@ const tentado: StorylineDef = historia({
     },
     seCayo: {
       delayDays: [14, 24], kind: 'staff', ...STF, end: true, outcome: 'la oferta se enfrió y la conversación nunca ocurrió', subject: ['Ya que nadie preguntó'],
-      body: ['Hace unas semanas tuve una oferta de {rival}. Dije que no. Mi hija empezó el colegio en {sede} y me pareció una razón mejor que un organigrama.\n\nMe llamó la atención que no me preguntaras. Se notó que lo sabías.'],
+      body: ['Hace unas semanas tuve una oferta de {rival}. Dije que no. Tengo el auto {anioProx} a medio dibujar en {sede} y me pareció una razón mejor que un organigrama.\n\nMe llamó la atención que no me preguntaras. Se notó que lo sabías.'],
       effects: [fab(-6, S), leak(2)],
     },
     seQueda: {

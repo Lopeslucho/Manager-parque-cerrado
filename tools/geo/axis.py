@@ -148,6 +148,8 @@ def build(cfg, pr, tol=6.0):
         od, ow, cov = osm_data(cid, pr, Bd, cfg.get('otol', 14.0), G, gt)
         cov = np.convolve(np.tile(cov, 3).astype(float), np.ones(9), 'same')[len(cov):2 * len(cov)] > 8.5
         osmc = float(cov.mean())
+        if osmc < .4:                                    # sólo retazos: mejor no mezclar
+            od, ow, cov[:] = od[:0], ow[:0], False
     s = geom.arclen(B)
     iv = np.minimum((s[:-1] / s[-1] * len(Bd)).astype(int), len(Bd) - 1)
     # TUMFTM donde coincide el trazado
@@ -176,7 +178,7 @@ def build(cfg, pr, tol=6.0):
         half = cfg.get('w', 12) / 2
         tg = cKDTree(G)
         dB = tg.query(Bd)[0]
-        far = np.convolve(np.tile(dB > half + .3, 3).astype(float), np.ones(13), 'same')[len(Bd):2 * len(Bd)] > 0
+        far = np.convolve(np.tile(dB > half + 2.5, 3).astype(float), np.ones(13), 'same')[len(Bd):2 * len(Bd)] > 0
         keep &= ~far[iv]
         jg = cKDTree(Bd).query(G)[1]
         mg = far[jg] & ~use[jg] & ~cov[jg]
@@ -190,7 +192,7 @@ def build(cfg, pr, tol=6.0):
             f = np.arange(15, L[i] - 14, 10) / L[i]
             q = Bc[i] + f[:, None] * (Bc[i + 1] - Bc[i])
             if G is not None:
-                q = q[tg.query(q)[0] < half + .3]
+                q = q[tg.query(q)[0] < half + 2.5]
             data.append(q); w.append(np.full(len(q), .12))
     data, w = np.vstack(data), np.concatenate(w)
     P = geom.fair(data, w, B, lam, h=3.0, iters=12)

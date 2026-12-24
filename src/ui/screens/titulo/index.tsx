@@ -31,8 +31,7 @@ export default function Titulo() {
       <div ref={scene} className={cx('tit-escena', last !== undefined && 'es-lista', car && 'con-auto')}>
         <div className="tit-luz" aria-hidden /><div className="tit-piso" aria-hidden><i /><i /><i /></div>
         <h1 aria-label="Parque Cerrado"><span aria-hidden><i>Parque</i></span><span aria-hidden><i>Cerrado</i></span></h1>
-        {last !== undefined && <div className="tit-auto" aria-hidden><Car3D team={team} livery={last && TEAM_BY_ID[last.team] ? 'real' : 'flecha'} custom={!last} number={26} code="PC" orbit={[Math.PI / 2 - 0.5, 0.075, 8.1]} still onReady={() => setCar(true)} /></div>}
-        <div className="tit-precinto" aria-hidden><i /><span><b>Precintado</b>Nº {serial}</span></div>
+        {last !== undefined && <div className="tit-auto" aria-hidden><div className="tit-caja"><Car3D team={team} livery={last && TEAM_BY_ID[last.team] ? 'real' : 'flecha'} custom={!last} number={26} code="PC" orbit={[Math.PI / 2 - 0.5, 0.075, 8.1]} still onReady={() => setCar(true)} /><div className="tit-precinto"><i /><span><b>Precintado</b>Nº {serial}</span></div></div></div>}
       </div>
       <nav className="tit-menu" aria-label="Menú principal">
         {last && <button type="button" className="tit-seguir" onClick={() => void go()} disabled={busy}><span><b>{busy ? 'Abriendo el garaje' : 'Continuar'}</b><small>{last.teamName}, {fechaLarga(last.date).replace(/^\S+ /, '')}{last.pos ? `. Vas ${last.pos}.º` : ''}</small></span><Icono n="avanzar" size={26} /></button>}

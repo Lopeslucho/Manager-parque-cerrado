@@ -41,7 +41,7 @@ export function play(s: GameState, until: number, onRound?: (s: GameState, i: nu
   let guard = 0, seen = s.season.current, y = s.year;
   while (s.year < until) {
     if (++guard > 20000) throw new Error(`trabado en ${s.date}`); const x = advance(s, 7); if (x.reason === 'weekend') simulateWeekend(s, runner);
-    if (s.year !== y) { y = s.year; seen = 0; } while (seen < s.season.current) onRound?.(s, seen++);
+    if (s.year !== y) { y = s.year; seen = 0; } while (seen < s.season.current) { onRound?.(s, seen); seen++; }
     if (s.manager.unemployed && s.manager.jobOffers.length) acceptJob(s, [...s.manager.jobOffers].sort((a, b) => b.salaryM - a.salaryM)[0]!.team);
   }
 }

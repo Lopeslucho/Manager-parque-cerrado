@@ -110,6 +110,8 @@ export class Registro {
   }
   /** cambio de la brecha por vuelta, promediado en las últimas `n`; negativo = se acerca */
   tendencia(delante: number, atras: number, n = 3): number | null {
+    // una parada en el medio no es ritmo: se mide desde que los dos salieron de boxes
+    const act = this.uD[atras]! / this.largo, par = Math.max(0, ...this.paradas.filter((p) => p.car === delante || p.car === atras).map((p) => p.lap)); if (par) n = Math.min(n, Math.floor(act - par - 0.3)); if (n < 1) return null;
     const now = this.brecha(delante, atras); if (now === null) return null;
     for (let k = n; k >= 1; k--) { const b = this.brecha(delante, atras, k); if (b !== null) return (now - b) / k; }
     return null;

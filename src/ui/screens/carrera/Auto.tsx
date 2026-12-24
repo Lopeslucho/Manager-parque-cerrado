@@ -8,7 +8,7 @@ import { afuera, dif, enBoxes } from './Torre';
 
 /** cuánto cambia la diferencia por vuelta, en palabras */
 function Tendencia({ v, delante, atras, soyAtras }: { v: Vivo; delante: number; atras: number; soyAtras: boolean }) {
-  const t = v.reg.tendencia(delante, atras); if (t === null || Math.abs(t) > 9) return <small className="u-3">sin dato</small>;
+  const t = v.reg.tendencia(delante, atras); if (t === null || Math.abs(t) > 9) return <small className="u-3">midiendo</small>;
   if (Math.abs(t) < 0.05) return <small>estable</small>;
   const acerca = t < 0; return <small className={cx(soyAtras === acerca ? 'u-bien' : 'u-ojo')}>{soyAtras ? (acerca ? 'lo alcanzás' : 'se te va') : acerca ? 'te alcanza' : 'lo dejás'} {n1(Math.abs(t), t > -1 && t < 1 ? 2 : 1)} por v.</small>;
 }

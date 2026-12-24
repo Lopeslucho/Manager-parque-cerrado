@@ -71,9 +71,12 @@ export class Vivo {
       this.garaje.setState((g) => { for (const i of this.mios) { const e = cfg.entries[i]!; g.cola[i] = this.esPractica ? [...(o.programa?.[(i % 2) as 0 | 1] ?? [])] : []; g.hechas[i] = []; g.puesta[i] = { ...e.setup }; g.saber[i] = { setup: e.setupKnowledge, nivel: 0, gomas: 0, aero: 0 }; g.dijo[i] = []; g.listo[i] = this.sim.time + 20 + 70 * (i % 2); if (!this.restaurada) continue; this.aprender(i, g.saber); const s = o.saved?.garaje; if (s) { g.cola[i] = s.cola[i] ?? []; g.hechas[i] = s.hechas[i] ?? []; g.puesta[i] = s.puesta[i] ?? g.puesta[i]!; g.tocada[i] = s.tocada[i] ?? false; g.dijo[i] = s.dijo[i] ?? []; } } return { ...g }; });
       return;
     }
-    for (const i of this.mios) this.calcular(i);
-    this.reloj = window.setInterval(() => { if (!this.sim.finished && this.mios.length && !this.loop.ui.getState().jumping) this.calcular(this.mios[this.turno++ % this.mios.length]!); }, 900);
+    const todos = (): void => { for (const i of this.mios) this.calcular(i); this.avisar(); }; todos();
+    this.loop.ui.subscribe((a, b) => { if (b.jumping && !a.jumping && !this.sim.finished) todos(); });
+    this.reloj = window.setInterval(() => { if (!this.sim.finished && this.mios.length && !this.loop.ui.getState().jumping) { this.calcular(this.mios[this.turno++ % this.mios.length]!); this.avisar(); } }, 900);
   }
+  /** en pausa el bucle no publica: sin esto, los paneles quedan con lo que el muro creía antes */
+  private avisar(): void { const u = this.loop.ui.getState(); if (!u.playing) this.loop.ui.setState({ rev: u.rev + 1 }); }
   private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') this.muro.set(i, { ...this.sim.insight(i) }); } catch (e) { console.error('muro:', e); } }
   private alSuceder = (ev: SimEvent[]): void => {
     for (const e of ev) {

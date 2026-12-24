@@ -8,12 +8,12 @@ import { initAudio } from '@app/audio';
 import { loadApi } from '@app/api';
 import { initPrefs } from '@app/prefs';
 import { initRouter, initialRoute, navigate } from '@app/router';
-import { initSaving, openGame, useApp, watchMedals, watchTeam } from '@app/store';
+import { initSaving, openGame, useApp, watchTeam } from '@app/store';
 import { applyTheme } from '@ui/kit/color';
 import { screenDef } from '@ui/screens/registry';
 import { App } from '@ui/App';
 
-initPrefs(); applyTheme(null); initAudio(); initSaving(); watchTeam(); watchMedals();
+initPrefs(); applyTheme(null); initAudio(); initSaving(); watchTeam();
 const start = initialRoute(), q = new URLSearchParams(location.search);
 const boot = async (): Promise<void> => {
   void loadApi();

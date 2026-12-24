@@ -2,7 +2,6 @@ import { Component, Suspense, type ReactNode } from 'react';
 import { useApp } from '@app/store';
 import { navigate, useRouter } from '@app/router';
 import { screenComponent, screenDef } from './screens/registry';
-import { Outside } from './shell/Outside';
 import { Shell } from './shell/Shell';
 import { Button, EmptyState, EntityLayer, OverlayHost, Screen } from './kit';
 
@@ -22,6 +21,5 @@ export function App() {
   const { screen, param } = useRouter(), playing = useApp((s) => !!s.game), def = screenDef(screen);
   const C = screenComponent(def && (def.outside || playing) ? screen : playing ? 'escritorio' : 'titulo');
   const body = <Net id={screen}><Suspense fallback={<Wait />}>{C && <C param={param} />}</Suspense></Net>;
-  const bare = !def?.outside || def.id === 'titulo' || def.id === 'nueva';
-  return <>{playing && def?.frame !== 'full' ? <Shell>{body}</Shell> : bare ? body : <Outside playing={playing}>{body}</Outside>}<EntityLayer /><OverlayHost /></>;
+  return <>{playing && def?.frame !== 'full' ? <Shell>{body}</Shell> : body}<EntityLayer /><OverlayHost /></>;
 }

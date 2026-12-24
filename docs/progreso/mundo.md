@@ -6,8 +6,8 @@ Pruebas: `npx vitest run tests/mgmt/world` (world, world-season, world-texts; es
 Medido (2 años, 3 equipos, 54 sucesos y 32 historias reales): 1,2-1,3 decisiones por semana (máx. 6, una semana de 312 con más de 5), 30 sucesos por año sin repetir, 21-23 historias, 5-8 propuestas aprobadas de 16-18. Con el banco de prueba había 10 ruedas de prensa por año sin preguntas repetidas.
 Falta o es de otros:
 - UI: mostrar lo que exporta index.ts y no está en WorldApi (`proposalCatalog`, `readings`, `suggest`, `documentary`, `bossMemory`, `commitText`, `memoryText`, `INTEL`, `PERKS`); pantallas enlazadas: documentary, voices, commitments, achievements, politics, agenda. El texto de los huecos del finde viene en `slots[].outcomeKey`.
-- negocio: leer `politics.concorde.shares` y `world:concorde.bonusM`. personas: respetar `pactUntil` (flag `world:pact.<equipo>`) al robar personal.
-- tecnica: el parte semanal dice «proyecto de el alerón»; falta contraer. núcleo: quickResult.ts guarda -0 en racePaceEst/qualiEst (inofensivo).
+- Resuelto por `gestion` el 24-12: premios leen `politics.concorde.shares` y `world:concorde.bonusM` (más `world:concorde.bonusTeam`); personas respeta `world:pact.<equipo>`; `checkPacts` miraba los pases viejos y no veía la ruptura; el patrocinador principal lo anuncia sólo negocio.
+- tecnica: el parte semanal dice «proyecto de el alerón»; falta contraer.
 - guion: textos de motivos `mor.backed/notBacked/promiseKept/promiseBroken`, `press.*`, `agenda.*`, `board.promise*/scandal`, `led.*`.
 - Sin disparador todavía: frases `teamOrder` de las voces (falta saber en el resultado si hubo orden de equipo).
 Decisiones:

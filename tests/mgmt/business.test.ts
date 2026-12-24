@@ -47,7 +47,7 @@ describe('arranque', () => {
 describe('premios', () => {
   it('la columna por posición reparte todo y premia al primero más del doble que al último', () => { for (const n of [10, 11, 12]) { const a = Array.from({ length: n }, (_, i) => positionShare(i + 1, n)); expect(a.reduce((x, y) => x + y, 0)).toBeCloseTo(1, 6); expect(a[0]! / a[n - 1]!).toBeCloseTo(14 / 6, 3); } });
   it('se cobra en diez cuotas que suman el total', () => { const s = fresh(), p0 = biz(s).prizes.haas!.totalM; let got = 0; for (let m = 1; m <= 12; m++) { const c = cash(s); payInstalments(s, m); got += cash(s) - c; } expect(got).toBeCloseTo(p0, 4); });
-  it('el reparto total coincide con el fondo salvo la parte de los nuevos', () => { const s = fresh(); bookPrizes(s, 2027, s.teamOrder); const tot = s.teamOrder.reduce((a, id) => a + biz(s).prizes[id]!.totalM, 0); expect(tot).toBeGreaterThan(1480 * 1.03); expect(tot).toBeLessThan(1480 * 1.04); });
+  it('el reparto total coincide con el fondo salvo la parte de los nuevos', () => { const s = fresh(); bookPrizes(s, 2027, s.teamOrder); const tot = s.teamOrder.reduce((a, id) => a + biz(s).prizes[id]!.totalM, 0); expect(tot).toBeGreaterThan(poolM(2027) * 0.99); expect(tot).toBeLessThan(poolM(2027) * 1.005); expect(poolM(2027) / poolM(2026)).toBeCloseTo(1.06, 6); });
   it('la inscripción sigue la tabla de la FIA', () => { expect(entryFeeM(2027, 100, false)).toBeCloseTo(0.730060 + 0.73, 4); expect(entryFeeM(2027, 800, true)).toBeCloseTo(0.730060 + 800 * 8760 / 1e6, 4); });
 });
 

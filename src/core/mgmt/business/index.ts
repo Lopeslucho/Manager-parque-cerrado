@@ -90,7 +90,7 @@ export const subsystem: Subsystem = {
   },
   onPlayerTeamChange(s, from, to) {
     // el cargo que dejás y el que tomás no pueden quedar duplicados
-    if (from && from !== to) { replaceBoss(s, from); newBoss(s, from); setGoals(s, from); } const tp = staffOf(s, to, 'teamPrincipal'); if (tp) { s.teams[to]!.staff = s.teams[to]!.staff.filter(x => x !== tp.id); delete tp.team; delete tp.contract; } settleIn(s, to);
+    if (from && from !== to) { if (!staffOf(s, from, 'teamPrincipal')) replaceBoss(s, from); newBoss(s, from); setGoals(s, from); } const tp = staffOf(s, to, 'teamPrincipal'); if (tp) { s.teams[to]!.staff = s.teams[to]!.staff.filter(x => x !== tp.id); delete tp.team; delete tp.contract; } settleIn(s, to);
   },
 };
 

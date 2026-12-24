@@ -71,7 +71,7 @@ export default function Auto({ param }: { param?: string }) {
               {rank.length > 0 && <FieldStrip lowIsGood points={rank.map((r) => ({ id: r.team, v: r.paceGapS, color: s.teams[r.team]!.colors.primary, name: s.teams[r.team]!.name, mine: r.team === s.playerTeam }))} format={(v) => (v < 0.005 ? 'el más rápido' : `a ${seg(v)}`)} right={`${myPos}.º en ritmo`} />}
             </div>
             <Gap s={s} rows={rows} rival={rival} open={area} onOpen={setArea} />
-          </> : <EmptyState icon="tendencia" title="Falta el análisis de ritmo">El departamento de rendimiento todavía no tiene datos para comparar.</EmptyState>}
+          </> : <EmptyState icon="medidor" title="Falta el análisis de ritmo">El departamento de rendimiento todavía no tiene datos para comparar.</EmptyState>}
         </Panel>
         {zone === 'motor' ? <EnginePeek s={s} /> : <PartPanel s={s} type={zone} focusUnit={unit?.id} />}
       </Columns>

@@ -140,3 +140,9 @@ export const leerFoto = (m: Momento, q: number, car: number): [s: number, d: num
   const w = m.datos.length / m.n, o = Math.max(0, Math.min(m.n - 1, q)) * w + car * CAMPOS, x = m.datos;
   return [x[o]!, x[o + 1]!, x[o + 2]!, x[o + 3]!, x[o + 4]!];
 };
+/** Distancia de carrera en la que estaba el auto hace `seg` segundos: donde quedaría hoy si perdiera ese tiempo */
+export const distHace = (r: Registro, i: number, dist: number, seg: number, ahora: number): number | null => {
+  let lo = Math.max(0, dist - r.largo * 1.6), hi = dist; if (Number.isNaN(r.paso(i, lo))) return null;
+  for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2, t = r.paso(i, m); if (Number.isNaN(t)) return null; if (ahora - t > seg) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+};

@@ -30,15 +30,18 @@ export function eventWeight(s: GameState, e: EventDef): number {
 }
 export function fireEvent(s: GameState, e: EventDef, forced?: Actors): boolean {
   let a: Actors | null = forced ?? {}; if (!forced && e.actors) { try { a = e.actors(s, () => rnd(s)); } catch { a = null; } } if (!a) return false;
+  // el mismo protagonista no ocupa dos semanas seguidas
+  const who = a.driver ?? a.staff ?? a.sponsor; if (!forced && who && daysSince(s, s.flags[`world:hero.${who}`]) < 9 && chance(s, 0.75)) return false;
   let v = {}; try { v = e.vars?.(s, a) ?? {}; } catch { return false; }
   if (!sendDef(s, e, { src: `ev:${e.id}`, actors: a, vars: v })) return false;
+  if (who) s.flags[`world:hero.${who}`] = s.date;
   s.flags[`world:ev.${e.id}`] = s.date; s.flags[`world:evn.${s.year}.${e.id}`] = numFlag(s, `world:evn.${s.year}.${e.id}`) + 1; s.flags[`world:evt.${e.id}`] = numFlag(s, `world:evt.${e.id}`) + 1;
   s.flags['world:lastKinds'] = [e.kind, ...String(s.flags['world:lastKinds'] ?? '').split(',').filter(Boolean)].slice(0, 3).join(','); if (!e.choices?.length) countInfo(s);
   log(s, 'world', `suceso ${e.id}`); return true;
 }
 function draw(s: GameState, pool: EventDef[]): boolean {
   const l = pool.map(e => ({ e, w: eventWeight(s, e) })).filter(x => x.w > 0);
-  for (let i = 0; i < 5 && l.length; i++) { const x = weighted(s, l, y => y.w); if (fireEvent(s, x.e)) return true; l.splice(l.indexOf(x), 1); } return false;
+  for (let i = 0; i < 5 && l.length; i++) { const x = weighted(s, l, y => y.w ** 1.4); if (fireEvent(s, x.e)) return true; l.splice(l.indexOf(x), 1); } return false;
 }
 /** Una vez por día. Los domingos y sábados sólo pasan cosas si hay carrera. */
 export function dailyEvents(s: GameState): void {
@@ -56,4 +59,4 @@ onChoice.done = (s, it, c) => {
   if (String(it.vars?._src ?? '').startsWith('st:')) storyChoice.done?.(s, it, c);
 };
 /** Al cambiar de año se olvidan los contadores viejos. */
-export function pruneEventFlags(s: GameState): void { for (const k of Object.keys(s.flags)) { const m = /^world:evn\.(\d+)\./.exec(k); if (m && Number(m[1]) < s.year) delete s.flags[k]; } }
+export function pruneEventFlags(s: GameState): void { for (const k of Object.keys(s.flags)) { const m = /^world:evn\.(\d+)\./.exec(k); if ((m && Number(m[1]) < s.year) || (k.startsWith('world:hero.') && daysSince(s, s.flags[k]) > 30)) delete s.flags[k]; } }

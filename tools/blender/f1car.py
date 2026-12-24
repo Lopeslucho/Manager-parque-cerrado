@@ -371,7 +371,7 @@ RW_F2 = [[0, -2.224, .820, .112, 30, .085, .070], [.25, -2.222, .822, .110, 30, 
 RW_PIV = (-2.268, .842)
 
 def rwep_y(z):
-    return Curve([.24, .30, .40, .46, .60, .67, .74, .90], [.360, .362, .374, .406, .505, .543, .562, .566], .022)(z)
+    return Curve([.24, .36, .44, .62, .71, .80, .92], [.362, .364, .392, .522, .560, .566, .566], .035)(z)
 
 def build_rear_wing(m):
     L = m.L; n = 'rear_wing'
@@ -380,11 +380,11 @@ def build_rear_wing(m):
     wing(m, RW_F2, 0, .532, 'rw_flap', 'livery', 'rw_flap2', L(36, 8, 4), L(22, 6, 4), full=True, gurney=.008 if m.lod == 0 else 0)
     left = Mesh(m.lod)
     # deriva trasera: contorno segun RS-RWEP
-    sf = Curve([.30, .31, .50, .68, .72, .80, .85, .882], [-2.072, -2.070, -1.965, -1.868, -1.858, -1.858, -1.885, -1.950], .012)
+    sf = Curve([.28, .34, .50, .64, .74, .81, .862, .884], [-2.085, -2.058, -1.960, -1.876, -1.850, -1.852, -1.880, -1.935], .014)
     sr = Curve([.30, .31, .60, .87, .882], [-2.318, -2.328, -2.388, -2.446, -2.446], .012)
     zs = np.linspace(.302, .882, 90); vs = np.linspace(0, 1, 36)
     mid = np.array([[[sf(z) + (sr(z) - sf(z)) * v, rwep_y(z), z] for z in zs] for v in vs])
-    plate(left, mid, .0058, n, 'livery', 'rw_deriva_L', L(14, 3, 1), L(26, 7, 4))
+    plate(left, mid, .0058, n, 'livery', 'rw_deriva_L', L(12, 3, 1), L(34, 8, 4))
     if m.lod < 2:
         # luz de borde de fuga
         zz = np.linspace(.640, .845, 12)
@@ -638,16 +638,18 @@ def build_top(m):
         e, _ = fillet_poly([[.034 * k, .026 * k], [-.034 * k, .026 * k], [-.034 * k, -.07], [.034 * k, -.07]], [.022 * k, .022 * k, .004, .004], 6, 3, closed=True)
         R.append(q[i] + e[:, :1] * W[i] + e[:, 1:] * U[i])
     tube(m, np.array(R), n, 'carbon', 'apoyacabezas', L(40, 12, 5), L(18, 7, 4))
-    # camara sobre la toma (T-cam)
-    rbox(m, [-.335, 0, .998], [.150, .034, .030], .012, n, 'carbon', 'tcam_cuerpo', nu=L(8, 3, 3), nv=L(16, 6, 4))
+    # camara sobre la toma (T-cam) con sus brazos y antenas
+    rbox(m, [-.325, 0, 1.030], [.165, .040, .036], .015, n, 'carbon', 'tcam_cuerpo', nu=L(10, 3, 3), nv=L(18, 6, 4))
     if m.lod < 2:
-        strut(m, [-.350, 0, .955], [-.350, 0, .995], n, .10, .020, 1, L(12, 5), chart='tcam_pie')
-        for k, sg in enumerate((1, -1)):
-            rbox(m, [-.300, sg * .060, 1.002], [.045, .070, .022], .008, n, 'carbon', 'tcam_brazo', nu=L(8, 3), nv=L(14, 6))
+        strut(m, [-.350, 0, .950], [-.345, 0, 1.026], n, .115, .024, L(2, 1), L(14, 5), chart='tcam_pie')
+        for sg in (1, -1):
+            strut(m, [-.330, sg * .010, 1.030], [-.345, sg * .118, 1.034], n, .062, .020, L(3, 1), L(14, 5), chart='tcam_brazo')
             if m.lod == 0:
-                rod(m, [[-.355, sg * .012, 1.010], [-.380, sg * .012, 1.050]], .0045, n, 'carbon', 'tcam_ant', 1, 8)
+                rbox(m, [-.345, sg * .118, 1.036], [.078, .018, .028], .008, n, 'carbon', 'tcam_punta', nu=7, nv=14)
+                rod(m, [[-.340, sg * .070, 1.036], [-.362, sg * .070, 1.078]], lambda t: .0055 - .002 * t, n, 'carbon', 'tcam_ant', 1, 8)
+        if m.lod == 0: rod(m, [[-.365, 0, 1.040], [-.392, 0, 1.090]], lambda t: .0060 - .002 * t, n, 'carbon', 'tcam_ant', 1, 8)
     if m.lod == 0:
-        lathe(m, resample_poly([(-.2585, .0), (-.2585, .008), (-.262, .009)], 12), n, 'glass', 'camara_lente', 3, 14, axis='s', center=(0, 0, .998))
+        lathe(m, resample_poly([(-.2412, .0), (-.2412, .009), (-.245, .010)], 12), n, 'glass', 'camara_lente', 3, 14, axis='s', center=(0, 0, 1.030))
         # antenas y pitot
         rod(m, [[1.46, 0, .595], [1.445, 0, .720]], .0028, n, 'carbon', 'pitot', 2, 8)
         rod(m, [[1.443, 0, .718], [1.515, 0, .722]], .0032, n, 'metal', 'pitot2', 2, 8)

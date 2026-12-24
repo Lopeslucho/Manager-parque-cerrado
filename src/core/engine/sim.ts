@@ -264,11 +264,15 @@ export class Sim implements EngineCtx {
     let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s); else if (c.blue) cap = 0.985;
     if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
     // ── autos adelante ──
-    let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const toSlot = formation && c.gridDist - c.dist < 160; const calm = !toSlot && (noOv || formation || c.finished); let first = -1; let gap1 = 1e9; const nr = this.nRing;
+    let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const toSlot = formation && c.gridDist - c.dist < 160; const calm = !toSlot && (noOv || formation || c.finished); let first = -1; let gap1 = 1e9; const nr = this.nRing; const opening = race && this.t - this.raceStart < 18;
     for (let e = 1; e < nr; e++) {
       const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - c.s; if (gp < 0) gp += L; if (gp > 45 + v * 1.3 || gp > L * 0.6) break; if (first < 0) { first = o.idx; gap1 = gp; }
-      const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const clear = dd >= 2.02; if (clear && !(calm && gp > CAR_LEN)) continue; if (o.errKind >= ERR.wide && dd > 1.6) continue;
-      const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028); const vv = o.v + (gp - CAR_LEN - g0) / (calm ? 0.8 : 0.55); if (vv < vf) vf = vv; if (!clear) break;
+      // lado a lado cuenta la posición real; más atrás, el carril respecto de la línea (la línea cambia de lado con la distancia)
+      const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const clear = gp < 9 ? dd >= 2.02 : (o.off > c.off ? o.off - c.off : c.off - o.off) >= 1.6;
+      if (clear && calm && gp <= CAR_LEN) continue; if (clear && !calm && (c.atk === o.idx || opening || o.errKind >= ERR.wide || o.slow > 0 || o.failing > 0)) continue; if (o.errKind >= ERR.wide && dd > 1.6) continue;
+      const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028);
+      // al lado pero sin maniobra ganada: levanta un poco y vuelve a la fila
+      const vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55); if (vv < vf) vf = vv; break;
     }
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 160) { const vv = sc.v + (gs - 14) / 1.1; if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }

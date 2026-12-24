@@ -95,7 +95,7 @@ const tope: StorylineDef = {
   weight: s => si(entre(s, 5, 10) && hechas(s) >= 5, topeLibre(s) < player(s).finance.capLimitM * 0.12 ? 2.5 : topeLibre(s) < player(s).finance.capLimitM * 0.3 ? 0.9 : 0.2), actors: nadie,
   stages: {
     planilla: {
-      delayDays: [1, 4], kind: 'finance', ...de('finanzas'), subject: ['Una factura que puede ir en dos columnas', 'El simulador del museo'],
+      delayDays: [1, 4], kind: 'decision', ...de('finanzas'), subject: ['Una factura que puede ir en dos columnas', 'El simulador del museo'],
       body: ['En marzo compramos horas de cálculo por 1,4 millones. Las cargué como «actividades de patrimonio», porque el pedido decía que eran para el auto histórico que mostramos en eventos. Lo de patrimonio queda afuera del tope.\n\nAyer pedí el detalle. Una parte fue para el auto histórico. La otra, bastante más grande, fue para el auto {anio}. No me mintió nadie: preguntaron si había presupuesto y yo dije que sí.\n\nSi la muevo de columna, el margen del tope casi desaparece. Si la dejo, está mal.'],
       choices: [
         op('mover', 'Moverla adentro del tope hoy mismo', 'La planilla queda limpia y el resto del año, flaco.', [dev(-5), fab(-2), fia(1)], 'recorte'),
@@ -125,7 +125,7 @@ const tope: StorylineDef = {
       ],
     },
     nadaPasa: {
-      delayDays: [40, 60], kind: 'finance', ...de('finanzas'), end: true, outcome: 'nadie preguntó por la factura, y Finanzas dejó de dormir', subject: ['Cerró sin preguntas'],
+      delayDays: [40, 60], kind: 'report', ...de('finanzas'), end: true, outcome: 'nadie preguntó por la factura, y Finanzas dejó de dormir', subject: ['Cerró sin preguntas'],
       body: ['La revisión pasó por arriba del rubro y siguió de largo. Ganamos.\n\nEstuve treinta años sin mover una columna que supiera mal puesta. Te aviso que fue la última. Si me traen otra, la pongo donde va y te enterás después.'],
       effects: [pres(-3), leak(3)],
     },
@@ -272,7 +272,7 @@ const puerto: StorylineDef = {
       ],
     },
     llegada: {
-      delayDays: [5, 9], kind: 'finance', ...de('finanzas'), end: true, outcome: 'las paredes del garaje volaron en primera', subject: ['Paredes con millas'],
+      delayDays: [5, 9], kind: 'report', ...de('finanzas'), end: true, outcome: 'las paredes del garaje volaron en primera', subject: ['Paredes con millas'],
       body: ['El flete aéreo de las paredes costó 1,1 millones. Las paredes cuestan 400.000. Hice la cuenta en el ascensor y me bajé en el piso equivocado.\n\nLos contenedores siguen en el puerto. Cuando salgan van a ir directo a la carrera de dentro de seis semanas, sin pasar por casa. Es lo único bueno que encontré.'],
       effects: [fab(1)],
     },
@@ -425,7 +425,7 @@ const canilla: StorylineDef = historia({
       body: ['Ahora publicaron el orden de las mejoras hasta {proximoLugar}. Está bien, salvo que pusieron una de más. Eso me hace pensar que la fuente no entiende de aerodinámica o que nos está ayudando.\n\nPuedo hablar con el periodista. No me va a dar el nombre. Me puede decir, por la cara, si estamos cerca.'],
       choices: [
         op('periodista', 'Que hable con el periodista', 'Le vas a tener que dar algo a cambio.', [leak(-8), pres(1)], 'finTres'),
-        op('mentir', 'Filtrar vos algo falso para desorientar', 'Confunde a los rivales. La próxima verdad tampoco te la creen.', [leak(-3), rep(-1), relT(-2, 'closest')], 'finTres'),
+        op('mentir', 'Filtrar vos algo falso para desorientar', 'Confunde a los rivales. La próxima verdad tampoco te la creen.', [leak(-3), rep(-1), pol(-2)], 'finTres'),
       ],
     },
     finEchado: {
@@ -470,7 +470,7 @@ const planillas: StorylineDef = {
       effects: [dev(4), board(3), fab(1)], next: 'propuesta',
     },
     lunes: {
-      delayDays: [12, 20], kind: 'finance', ...de('finanzas'), subject: ['Tres personas llenan la planilla de Achterberg'],
+      delayDays: [12, 20], kind: 'report', ...de('finanzas'), subject: ['Tres personas llenan la planilla de Achterberg'],
       body: ['Tengo tres personas full time contestando indicadores. Una de ellas calculó el costo de calcular los indicadores y lo agregó como indicador.\n\nEl hombre no es tonto. Encontró que pagamos dos veces el mismo depósito en Róterdam desde 2023. Me dolió, porque lo firmo yo.'],
       effects: [cash(0.3, 'other_in')], next: 'propuesta',
     },

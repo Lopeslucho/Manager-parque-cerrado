@@ -1,6 +1,7 @@
 /** Módulo mundo: agenda, sucesos, historias, prensa, noticias, política, legales, inteligencia, clima, voces, compromisos, logros y documental. */
 import './wire';
 import type { GameState, ScheduledEvent, SessionResult, WorldApi } from '../../types';
+import { weekday } from '../../util/dates';
 import { sum } from '../../util/math';
 import type { Subsystem } from '../hooks';
 import { addInbox, addMoment, driverName, numFlag, player, teammate } from '../common';
@@ -20,6 +21,7 @@ import { grantInitialPerks } from './manager';
 import { dailyNews, emitNews, practiceNews, qualiNews, raceNews, seasonNews, sprintNews, weeklyRumors } from './news';
 import { applyPassedProposals, dailyPolitics, initPolitics, lobby, propose, vote, weeklyPolitics } from './politics';
 import { answerPress, dailyPress, newSeasonPress, seatContradiction, sessionPress, skipPress } from './press';
+import { checkPacts, rivalMoves } from './rivalMoves';
 import { activeStories, dailyStories, weeklyStories } from './storylines';
 import { dailyVoices, initVoices, raceVoices, replaceVoice, voicesPush, weeklyVoices } from './voices';
 
@@ -31,6 +33,7 @@ export { lobbyCost, nextMeeting, PROPOSE_COST, proposalCatalog, readings } from 
 export { INTEL, intelOn } from './intel';
 export { DEPOSIT, evidenceOn, protestWindow, subjectText } from './legal';
 export { bossMemory, favor } from './rivals';
+export { pactUntil } from './rivalMoves';
 export { addCommitment, commitText } from './commitments';
 export { documentary, type Documentary } from './documentary';
 export { managerLevel, PERKS, SKILL_LABEL } from './manager';
@@ -58,7 +61,7 @@ export const subsystem: Subsystem = {
   init(s) { initPolitics(s); grantInitialPerks(s); s.flags['world:perks0'] = s.manager.perks.length; settleIn(s); weeklyRumors(s); },
   onDay(s) {
     if (idle(s)) { if (!s.flags['world:idle']) { s.flags['world:idle'] = true; releaseDocumentary(s, 'fired'); for (const x of activeStories(s)) x.done = true; } dailyPolitics(s); dailyLegal(s); dailyNews(s); return; }
-    expireInbox(s); dailyVoices(s); dailyPolitics(s); dailyLegal(s); dailyIntel(s); dailyCommitments(s); dailyAgenda(s); dailyStories(s); dailyEvents(s); dailyPress(s); dailyNews(s);
+    expireInbox(s); dailyVoices(s); dailyPolitics(s); dailyLegal(s); dailyIntel(s); dailyCommitments(s); dailyAgenda(s); dailyStories(s); dailyEvents(s); dailyPress(s); dailyNews(s); checkPacts(s); if (weekday(s.date) === 2) rivalMoves(s);
     for (const m of s.moments) if (m.date === s.date && m.key === 'moment.upgradeHit') count(s, 'upgradeHit');
   },
   onWeek(s) {
@@ -87,7 +90,7 @@ export const subsystem: Subsystem = {
   onPlayerTeamChange(s) {
     delete s.flags['world:idle']; for (const x of activeStories(s)) x.done = true; for (const c of s.commitments) if (c.status === 'open' && c.metric.startsWith('world.')) c.status = 'void';
     for (const o of s.politics.intel) if (o.status === 'running') o.status = 'failed'; for (const m of s.inbox) if (m.choices?.length && !m.chosen && (m.vars?._src || m.choices.some(c => c.action?.startsWith('w:')))) m.chosen = m.defaultChoice ?? m.choices[0]!.id;
-    for (const k of Object.keys(s.flags)) if (/^(said|saidd|saidq)\.|^world:(favor|mem|boost|standIn|rookieFP1|skips|seed)/.test(k)) delete s.flags[k]; settleIn(s);
+    for (const k of Object.keys(s.flags)) if (/^(said|saidd|saidq)\.|^world:(favor|mem|pact|jab|against|boost|standIn|rookieFP1|skips|seed)/.test(k)) delete s.flags[k]; settleIn(s);
   },
   onSeatChange(s, team, _car, out) { if (!idle(s)) seatContradiction(s, team, out); },
 };

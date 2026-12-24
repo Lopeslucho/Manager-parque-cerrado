@@ -4,12 +4,13 @@ import { fill, pickVariant, varsIn } from '../../../content/text';
 import type { ActionResult, GameState, Id, InboxItem } from '../../types';
 import { addDays, mondayOf } from '../../util/dates';
 import { rnd } from '../../util/rng';
-import { addInbox, addMoment, addNews, fail, isPending, log, ok, player, schedule } from '../common';
+import { addInbox, addMoment, addNews, fail, isPending, log, logDecision, ok, player, schedule } from '../common';
 import { applyEffects, summarize } from './effects';
 import { runHook } from './hooks';
 import { appeal, defend, directiveChoice, isPart } from './legal';
 import { concordeChoice, favorChoice, vote } from './politics';
 import { biz, ppl, reasonOf, succeeded } from './neighbors';
+import { rivalChoice } from './rivalMoves';
 import { voiceChoice } from './voices';
 import { actorVars } from './vars';
 
@@ -58,6 +59,7 @@ function internal(s: GameState, action: string): ActionResult {
   else if (what === 'concorde') msg = concordeChoice(s, a);
   else if (what === 'defend') msg = defend(s, a, b);
   else if (what === 'appeal') msg = appeal(s, a);
+  else if (what === 'rival') msg = rivalChoice(s, a, b);
   else if (what === 'voice') msg = voiceChoice(s, a, b);
   else if (what === 'directive' && isPart(a)) msg = directiveChoice(s, a, b);
   return ok(undefined, msg);
@@ -77,8 +79,14 @@ export function chooseInbox(s: GameState, itemId: Id, choiceId: string, expired 
   if (prefix && !['biz', 'people', 'w'].includes(prefix)) msg = runHook(s, ch.action, actors, String(it.vars?._src ?? ''));
   const def = onChoice.def?.(s, it, choiceId) ?? null, weight = done.reduce((a, x) => a + (x.type === 'cash' ? Math.abs(x.delta) * 1.5 : Math.abs(x.delta) / 4), 0) + (ch.action ? 2 : 0);
   if (weight >= 4 && it.vars?._src) addMoment(s, Math.min(6, Math.round(weight / 1.8)), 'mom.choice', { asunto: it.subject, opcion: ch.label });
+  if (weight >= 5 && it.vars?._src && !expired) notebook(s, it, ch.label, ch.effects ?? []);
   onChoice.done?.(s, it, def);
   return ok(undefined, [msg, summarize(done)].filter(Boolean).join(' '));
+}
+/** I1: una decisión de peso vuelve seis semanas después. Se mide lo que la opción prometía mover, contra cómo estaba ese día. */
+function notebook(s: GameState, it: InboxItem, label: string, fx: readonly { type: string; target?: string; value: number }[]): void {
+  const main = [...fx].sort((a, b) => Math.abs(b.value) - Math.abs(a.value))[0], t = player(s); const m: [string, number] | null = main?.type === 'board' ? ['board', t.board.confidence] : main?.type === 'staffMorale' || main?.target === 'climate.factoryMorale' ? ['factoryMorale', s.climate.factoryMorale] : main?.type === 'pitSkill' ? ['pitSkill', t.pit.skill] : null; if (!m) return;
+  logDecision(s, { kind: 'story', summaryKey: 'dec.story', vars: { texto: `${it.subject}: ${label}` }, expected: { metric: m[0], value: Math.round(m[1]), lo: Math.round(m[1]) - 5, hi: Math.round(m[1]) + 5 }, reviewOn: addDays(s.date, 42), alternatives: (it.choices ?? []).filter(c => c.label !== label).map(c => c.label) });
 }
 /** Vence lo que no se contestó: rige la opción por defecto. */
 export function expireInbox(s: GameState): void {

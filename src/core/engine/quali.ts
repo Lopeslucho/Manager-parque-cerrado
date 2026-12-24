@@ -111,7 +111,7 @@ export class Quali implements RunPlanner {
     const cs = this.ctx.cars, L = this.ctx.track.L; for (const c of cars(cs)) {
       if (c.lapType !== 'push' || c.status === 'garage') continue; const s = this.st.cars[c.idx]!; if (!(c.gapAhead > 0 && c.gapAhead < 0.55)) { s.slow = 0; continue; }
       let b = -1, d = 40; for (const o of cs) { if (o === c || o.pitS >= 0 || o.status === 'garage' || o.lapType === 'push' || o.retired || Math.abs(o.d - c.d) > 1.7) continue; const g = (((o.s - c.s) % L) + L) % L; if (g < d) { d = g; b = o.idx; } } if (b < 0 || cs[b]!.team === c.team) { if (b < 0) s.slow = 0; continue; }
-      s.slow++; s.slowBy = b; if (s.slow === 2 && this.r().chance(0.3)) { (this.ctx.control as Partial<Control> & typeof this.ctx.control).onImpeding?.(b, c.idx, 1.2 + this.r().range(0, 2)); }
+      s.slow++; s.slowBy = b; if (s.slow === 2 && this.r().chance(0.07)) { (this.ctx.control as Partial<Control> & typeof this.ctx.control).onImpeding?.(b, c.idx, 1.2 + this.r().range(0, 2)); }
     }
   }
 

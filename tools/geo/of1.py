@@ -55,6 +55,19 @@ def sessions(cid, cache, name):
     return sorted([x for x in r if ts(x['date_end']) < now], key=lambda x: x['date_start'], reverse=True)
 
 
+def clean(A):
+    """Quita la posición fija 'sin dato' que algunas sesiones repiten (lejos de la pista)."""
+    if len(A) < 30:
+        return A
+    u, i, c = np.unique(A[:, 1:3], axis=0, return_inverse=True, return_counts=True)
+    m = int(np.argmax(c))
+    if c[m] > 8 and len(u) > 5:
+        o = np.delete(u, m, 0)
+        if np.hypot(*(o - u[m]).T).min() > 60:
+            return A[i.ravel() != m]
+    return A
+
+
 def loc(sk, drv, cache, a=None, b=None):
     q = f'location?session_key={sk}&driver_number={drv}' + (f'&date>={iso(a)}&date<={iso(b)}' if a else '')
     r = [p for p in get(q, cache) if p['x'] or p['y'] or p['z']]
@@ -62,7 +75,7 @@ def loc(sk, drv, cache, a=None, b=None):
         return np.zeros((0, 4))
     A = np.array([(ts(p['date']), p['x'], p['y'], p['z']) for p in r])
     A[:, 1:] /= 10.0
-    return A[np.argsort(A[:, 0])]
+    return clean(A[np.argsort(A[:, 0])])
 
 
 def race(r, cache):
@@ -73,6 +86,12 @@ def race(r, cache):
     t2 = [ts(l['date_start']) for l in laps if l['lap_number'] == 1 and l.get('date_start')]
     t0 = min(t2) if t2 else (min(l1) - 95 if l1 else ts(r['date_start']) + 200)
     G = get(f"location?session_key={r['session_key']}&date>={iso(t0 - 45)}&date<={iso(t0 + 20)}", cache)
+    if G:
+        xy = [(p['x'], p['y']) for p in G]
+        md = max(set(xy), key=xy.count)
+        o = np.array([q for q in set(xy) if q != md and (q[0] or q[1])])
+        if len(o) and np.hypot(*(o - np.array(md)).T).min() > 600:
+            G = [p for p in G if (p['x'], p['y']) != md]
     out['grid'] = {'t0': t0, 'rows': [(ts(p['date']), p['driver_number'], p['x'] / 10, p['y'] / 10, p['z'] / 10) for p in G if p['x'] or p['y']],
                    'pos': {x['driver_number']: x['position'] for x in g}, 'year': r['year']}
     dur = lambda p: p.get('pit_duration') or p.get('lane_duration') or 99

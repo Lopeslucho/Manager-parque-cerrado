@@ -13,7 +13,7 @@ import { toast } from '@ui/kit/overlay';
 import { api } from './api';
 import { sfx, type UiSound } from './audio';
 import { navigate } from './router';
-import { askPersistence, autosave, SaveError, type SaveMeta } from './saves';
+import { askPersistence, autosave, keepLatest, loadSave, SaveError, type SaveMeta } from './saves';
 
 interface AppState { game: GameState | null; rev: number; saving: boolean; lastSaved: SaveMeta | null; saveError: boolean; /** partida de muestra: no se guarda */ dev: boolean }
 export const useApp = create<AppState>()(() => ({ game: null, rev: 0, saving: false, lastSaved: null, saveError: false, dev: false }));
@@ -91,6 +91,13 @@ export const openGame = (g: GameState, o: { dev?: boolean; go?: string; param?: 
   applyTheme(g.teams[g.playerTeam]!.colors);
   if (!o.dev) { askPersistence(); saveSoon(400); }
   navigate(o.go ?? 'escritorio', o.param, { force: true });
+};
+/** Abre un guardado. Si es una copia, el autoguardado más nuevo de esa carrera queda como «semana anterior» y no se pierde. */
+export const openSaved = async (m: SaveMeta): Promise<void> => {
+  await saveNow();
+  const g = await loadSave(m), kept = await keepLatest(g.id, m.cloud ? undefined : m);
+  openGame(g);
+  if (kept) toast('Abriste una copia. Lo último que habías jugado quedó guardado aparte, en Partidas guardadas.', { ms: 8000 });
 };
 export const closeGame = async (): Promise<void> => { await saveNow(); navigate('titulo', undefined, { force: true }); useApp.setState((s) => ({ game: null, rev: s.rev + 1, dev: false })); applyTheme(null); };
 /** Si el jugador cambia de equipo a mitad de la partida, la interfaz cambia de color. */

@@ -45,7 +45,7 @@ export function attackStep(S: Sim, c: Car, i: number, noOv: boolean): void {
   const wl = T.wl[i]! - 1.15; const wr = -(T.wr[i]! - 1.15); let tgt = a.d + c.atkSide * LANE;
   if (tgt > wl || tgt < wr) { if (gap > 9 && c.atkLeft > c.clearT) { c.atkSide = -c.atkSide; tgt = a.d + c.atkSide * LANE; } tgt = tgt > wl ? wl : tgt < wr ? wr : tgt; }
   // intento fallido: en la segunda mitad afloja y vuelve a la fila si ya no está a la par
-  c.offT = (gap > 32 && (a.yielded === 2 || c.atkWin !== 0)) || (c.atkWin !== 1 && c.atkLeft < c.clearT && gap > CAR_LEN + 0.8) ? 0 : tgt - T.rl[i]!;
+  c.offT = gap > 14 + Math.max(0, c.v - a.v) * 3.2 || (c.atkWin !== 1 && c.atkLeft < c.clearT && gap > CAR_LEN + 0.8) ? 0 : tgt - T.rl[i]!;
 }
 
 /** se llama cada tick con el auto inmediato de adelante a tiro */
@@ -54,7 +54,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   if (noOv || c.zone !== Z.track || a.zone !== Z.track || c.errKind) return;
   c.battleWith = gap < c.v * 1.05 && S.isRace && a.dist > c.dist && a.dist - c.dist < L * 0.5 ? a.idx : -1;
   // auto muy lento adelante (avería, trompo, vuelta de calentamiento, orden de equipo): esquivar donde haya lugar
-  const slowA = a.slow > 0 || a.errKind >= ERR.wide || a.failing > 0 || (S.t - S.phaseT < 18 ? a.v < c.v - 8 : a.v < 0.6 * a.cap * T.vRef(a.s)) || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
+  const slowA = a.slow > 0 || (a.errKind >= ERR.wide && a.errT > 0) || a.failing > 0 || (S.t - S.phaseT < 18 ? a.v < c.v - 8 : a.v < 0.6 * a.cap * T.vRef(a.s)) || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
   if (slowA) { if (gap < 16 + (c.v - a.v) * 2.2 + c.v * 0.25) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); return; }
   const lapped = S.isRace && a.dist < c.dist - L * 0.4;
   // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable

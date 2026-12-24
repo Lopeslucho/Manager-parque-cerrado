@@ -5,8 +5,8 @@ import { fechaLarga } from '@core/util/dates';
 import { music } from '@app/audio';
 import { prefersLessMotion } from '@app/prefs';
 import { navigate } from '@app/router';
-import { listSaves, loadSave, type SaveMeta } from '@app/saves';
-import { errorText, openGame } from '@app/store';
+import { listSaves, type SaveMeta } from '@app/saves';
+import { errorText, openSaved } from '@app/store';
 import { Button, Car3D, cx, Icono, sealSerial, themeVars, toast, type IconName } from '@ui/kit';
 import { warmScreen } from '../registry';
 import './titulo.css';
@@ -24,7 +24,7 @@ export default function Titulo() {
     const f = (e: PointerEvent): void => { scene.current?.style.setProperty('--mx', String(e.clientX / innerWidth - 0.5)); scene.current?.style.setProperty('--my', String(e.clientY / innerHeight - 0.5)); };
     addEventListener('pointermove', f, { passive: true }); return () => removeEventListener('pointermove', f);
   }, []);
-  const go = async (): Promise<void> => { if (!last) return; setBusy(true); try { openGame(await loadSave(last)); } catch (e) { toast(errorText(e), { tone: 'bad' }); setBusy(false); } };
+  const go = async (): Promise<void> => { if (!last) return; setBusy(true); try { await openSaved(last); } catch (e) { toast(errorText(e), { tone: 'bad' }); setBusy(false); } };
   const team = last ? { id: last.team, name: last.teamName, shortCode: last.shortCode, colors: last.colors } : PROPIO, serial = sealSerial(last?.gameId ?? 'parque', 26);
   return (
     <main className="tit" style={(last ? themeVars(last.colors) : undefined) as CSSProperties}>

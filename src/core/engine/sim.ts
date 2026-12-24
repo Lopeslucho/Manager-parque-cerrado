@@ -260,7 +260,7 @@ export class Sim implements EngineCtx {
     const us = (c.s + (v * DT) / st) / T.ds; let j = us | 0; const jf = us - j; if (j >= n) j -= n; const j1 = j + 1 === n ? 0 : j + 1; const tab = c.tab; const b0 = gi * n; const b1 = b0 + G_N * n; const e0 = 1 - jf;
     const lo = (tab[b0 + j]! * e0 + tab[b0 + j1]! * jf) * (1 - gf) + (tab[b0 + n + j]! * e0 + tab[b0 + n + j1]! * jf) * gf; const hi = (tab[b1 + j]! * e0 + tab[b1 + j1]! * jf) * (1 - gf) + (tab[b1 + n + j]! * e0 + tab[b1 + n + j1]! * jf) * gf;
     let vmax = lo + ((hi - lo) * c.fuelKg) / M_HI; const ao = c.off < 0 ? -c.off : c.off;
-    if (ao > 0.7) { const w = ao > 3.4 ? 1 : (ao - 0.7) / 2.7; vmax *= 1 - (1 - (c.off > 0 ? T.sideL[j]! : T.sideR[j]!)) * w * 0.8 - 0.006 * w; }
+    if (ao > 0.7) { const w = ao > 3.4 ? 1 : (ao - 0.7) / 2.7; vmax *= 1 - (1 - (c.off > 0 ? T.sideL[j]! : T.sideR[j]!)) * w * (c.atk >= 0 && c.atkWin === 1 ? 0.2 : 0.8) - 0.006 * w; }
     let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s); else if (c.blue) cap = 0.985;
     if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
     // ── autos adelante ──
@@ -268,15 +268,15 @@ export class Sim implements EngineCtx {
     for (let e = 1; e < nr; e++) {
       const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - c.s; if (gp < 0) gp += L; if (gp > 45 + v * 1.3 || gp > L * 0.6) break; if (first < 0) { first = o.idx; gap1 = gp; }
       // lado a lado cuenta la posición real; más atrás, el carril respecto de la línea (la línea cambia de lado con la distancia)
-      const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const clear = gp < 9 ? dd >= 2.02 : (o.off > c.off ? o.off - c.off : c.off - o.off) >= 1.6;
-      if (clear && calm && gp <= CAR_LEN) continue; if (clear && !calm && (c.atk === o.idx || opening || o.errKind >= ERR.wide || o.slow > 0 || o.failing > 0)) continue; if (o.errKind >= ERR.wide && dd > 1.6) continue;
+      const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const oErr = o.errKind >= ERR.wide && o.errT > 0; const clear = gp < 9 ? dd >= (c.atk === o.idx ? 1.94 : 2.02) : (o.off > c.off ? o.off - c.off : c.off - o.off) >= 1.6;
+      if (clear && calm && gp <= CAR_LEN) continue; if (clear && !calm && (c.atk === o.idx || opening || oErr || o.slow > 0 || o.failing > 0)) continue; if (oErr && dd > 1.6) continue;
       const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028);
       // al lado pero sin maniobra ganada: levanta un poco y vuelve a la fila
       let vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55);
       // el de adelante está mucho más lento: hay que poder frenar en el espacio que queda
       if (v > o.v + 8) { const fr = gp - CAR_LEN - g0 * 0.6; const vb = Math.max(o.v + 8 * (fr > 3 ? 1 : 0), Math.sqrt(o.v * o.v + (calm ? 24 : 44) * (fr > 0 ? fr : 0))); if (vb < vv) vv = vb; }
       // en fila y sin atacar: mismo ritmo que el de adelante, desfasado unas décimas (no pegado a su alerón)
-      if (race && !calm && !opening && c.atk !== o.idx && o.errKind < ERR.wide && !o.slow && !o.failing) { const tg = timeGap(gp, v, o.v); const h = c.atk >= 0 ? 0.12 : c.head; if (tg < h + 0.3) { const va = T.vRef(c.s) * (o.v / T.vRef(o.s)) * (1 + (tg - h) * 0.35); if (va < vv) vv = va; } }
+      if (race && !calm && !opening && c.atk !== o.idx && !oErr && !o.slow && !o.failing) { const tg = timeGap(gp, v, o.v); const h = c.atk >= 0 ? 0.12 : c.head; if (tg < h + 0.3) { const va = T.vRef(c.s) * (o.v / T.vRef(o.s)) * (1 + (tg - h) * 0.35); if (va < vv) vv = va; } }
       if (vv < vf) vf = vv; break;
     }
     // a la par y sin maniobra en curso: cede el que está detrás en la clasificación, si no se alternarían sin fin
@@ -289,7 +289,7 @@ export class Sim implements EngineCtx {
     if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
     if (c.atk >= 0) { if (c.finished || formation) endAttack(this, c); else attackStep(this, c, i, noOv); } else if (first >= 0 && gap1 < 14 + v * 0.9 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv);
     if (c.atk >= 0) vmax *= c.atkWin === 1 ? (c.dist > c.atkD && c.atkD > 0 ? 1.045 : 1.03) : c.atkLeft < c.clearT ? 0.955 : 1.008;
-    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) { if (c.yielded) vmax *= c.yielded === 2 ? 0.84 : 0.93; else { let g = c.s - o.s; if (g < -L / 2) g += L; if (g < 8) vmax *= 0.958; } } }
+    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) { if (c.yielded) vmax *= c.yielded === 2 ? 0.84 : 0.93; else { let g = c.s - o.s; if (g < -L / 2) g += L; if (g < 8) { vmax *= 0.958; if (o.atkD > 0 && o.dist > o.atkD && g > -CAR_LEN && o.v - 1.2 < vf) vf = o.v - 1.2; } } } }
     // ── fuerzas ──
     const m = p.m0 + c.fuelKg; const open = T.open[i] === 1 && cap >= 0.99 && c.errKind === 0 && this.control.straightModeEnabled; c.straight = open && v > 45;
     const cla = v <= V_LOW ? p.claL : v < V_MID ? p.claL + ((p.claM - p.claL) * (v - V_LOW)) / (V_MID - V_LOW) : v < V_HIGH ? p.claM + ((p.claH - p.claM) * (v - V_MID)) / (V_HIGH - V_MID) : p.claH;
@@ -336,7 +336,7 @@ export class Sim implements EngineCtx {
       for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q - e + nr) % nr]!]!; let gp = s - o.s; if (gp < -L * 0.5) gp += L; if (gp > 7.2) break; if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
       if (lo > hi) { lo = (lo + hi) / 2; hi = lo; }
     }
-    if (dT < lo) dT = lo; else if (dT > hi) dT = hi; const w = c.errKind ? 2.6 : 1.9; let a = w * w * (dT - rl - c.off) - 2 * w * c.offV; const am = 4 + v * 0.12; if (a > am) a = am; else if (a < -am) a = -am;
+    if (dT < lo) dT = lo; else if (dT > hi) dT = hi; const w = c.errKind ? 2.6 : c.atk >= 0 || c.defBy >= 0 ? 3.2 : 1.9; let a = w * w * (dT - rl - c.off) - 2 * w * c.offV; const am = 4 + v * 0.12; if (a > am) a = am; else if (a < -am) a = -am;
     let ov = c.offV + a * DT; const vm = Math.min(6.5, 0.12 * v); if (ov > vm) ov = vm; else if (ov < -vm) ov = -vm; c.offV = ov; c.off += ov * DT; const nd = rl + c.off; const dv = (nd - c.d) / DT; c.d = nd;
     const kr = T.kr[i]!; const sT = Math.max(-1, Math.min(1, kr * 9 + a * 0.02 + c.slide * 1.5)); c.steer += (sT - c.steer) * 0.45;
     if (!(c.errKind >= ERR.spin && c.errV0 > 0)) { const y = v > 4 ? Math.max(-0.12, Math.min(0.12, (dv / v) * 0.9)) - kr * v * 0.012 + c.slide : 0; c.yaw += (y - c.yaw) * 0.4; } if (c.slide !== 0) { c.slide *= 0.86; if (Math.abs(c.slide) < 0.002) c.slide = 0; }

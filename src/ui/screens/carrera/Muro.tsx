@@ -56,7 +56,8 @@ function Antes() {
     <div className="car-antes">
       <div><h2>{SESION[v.clave]} en {v.cfg.circuit.name}</h2>
       <p>{v.esCarrera ? `${vueltas(f.totalLaps)}. ${n.map(({ i, c }) => `${v.apellido(i)} larga ${c.pos}.º`).join(' y ')}.` : v.esClasi ? 'Tenés a los dos autos en el garaje.' : 'Una hora para aprender del auto y de la goma.'}</p></div>
-      <Button kind="primary" size="l" icon="semaforo" onClick={() => v.loop.play()}>{v.esCarrera ? 'Que se apaguen las luces' : 'Abrir la calle de boxes'}</Button>
+      {v.esCarrera && <Button kind="ghost" onClick={() => v.loop.play()}>Ver la vuelta de formación</Button>}
+      <Button kind="primary" size="l" icon="semaforo" onClick={() => { if (v.esCarrera) void v.loop.jump((ev, x) => x.phase === 'lights' || x.phase === 'running' || ev.some((e) => !!e.decision), 'Vuelta de formación').then(() => v.loop.play()); else v.loop.play(); }}>{v.esCarrera ? 'Ir a la largada' : 'Abrir la calle de boxes'}</Button>
     </div>
   );
 }

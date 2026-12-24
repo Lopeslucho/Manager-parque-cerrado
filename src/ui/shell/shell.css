@@ -51,4 +51,7 @@
     .dias { inset: auto 0 var(--nav); width: auto; max-height: 72dvh; animation-name: k-sube; } .dias-num { font-size: 46px; } .dias > header { padding: 12px 8px 10px 16px; } .dias-por { padding: 12px 16px 4px; } .dias footer { padding: 10px 16px 14px; } .dias footer .btn { flex: 1; } .dias ul { padding: 4px; }
     .mapa { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; } .mapa h3 { color: var(--txt-3); font-weight: 560; padding: 0 4px 4px; border-bottom: 1px solid var(--linea); } .mapa button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 0 4px; font-weight: 580; } .mapa button > span:not(.globo) { flex: 1; } .buscador { margin: 0; width: 100vw; border-radius: 0; top: 0; bottom: auto; } .buscador footer { display: none; }
   }
+  /* Pantallas sin partida */
+  .fuera { min-height: 100dvh; } .fuera > header { position: sticky; top: 0; z-index: var(--z-barra); display: flex; align-items: center; justify-content: space-between; height: var(--barra); padding: 0 var(--margen); background: var(--asf-0); border-bottom: 1px solid var(--linea-2); } .fuera > header button { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 620; color: var(--txt-2); } .fuera > header button:hover { color: var(--txt); } .fuera > header b { font-weight: 800; font-stretch: var(--exp); letter-spacing: -.02em; }
+  .fuera .pant { max-width: 1240px; padding-top: 40px; } @media (max-width: 759px) { .fuera .pant { padding-top: 24px; } }
 }

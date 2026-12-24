@@ -70,6 +70,12 @@ export const autosave = async (s: GameState): Promise<SaveMeta> => {
   if (usePrefs.getState().cloud && Date.now() - lastCloud > 90_000) { lastCloud = Date.now(); void cloudSave(m, bytes); }
   return m;
 };
+/** Antes de abrir una copia vieja: el autoguardado más adelantado pasa a «previo», así no se pisa con lo que se juegue ahora. Devuelve si había algo que cuidar. */
+export const keepLatest = async (gameId: string, opening?: SaveMeta): Promise<boolean> => {
+  const id = `auto:${gameId}`, d = await db(), m = d ? await d.get('meta', id) : memory.meta.get(id), b = d ? await d.get('data', id) : memory.data.get(id);
+  if (!m || !b || opening?.id === id || (opening && opening.savedAt === m.savedAt)) return false;
+  await put({ ...m, id: `previo:${gameId}`, kind: 'previo' }, b); return true;
+};
 export const saveManual = async (s: GameState, name: string, overwrite?: string): Promise<SaveMeta> => {
   const bytes = await pack(JSON.stringify(s)), m = describe(s, overwrite ?? `manual:${s.id}:${Date.now().toString(36)}`, 'manual', name.trim() || s.name, bytes.length);
   await put(m, bytes);

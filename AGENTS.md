@@ -33,3 +33,5 @@ Simulador de mánager / jefe de equipo de Fórmula 1 para navegador. Temporada 2
 - Interfaz: sólo tokens y piezas de `src/ui/kit`. Sin neón, sin tarjetas genéricas, sin emojis. Los colores de tiempos (violeta, verde, amarillo) no se usan de adorno.
 - Sin apuro: primero una versión completa, después una pasada de mejora contra la mejor referencia real. Verificá de verdad (tipos, pruebas, capturas miradas) antes de decir que algo está listo.
 - Guardá en GitHub seguido, en la rama `main`.
+
+Lo que cada área le pide a otra, y las fallas conocidas, están en `docs/progreso/PENDIENTES.md`: leelo antes de tocar un área y borrá la línea cuando la resuelvas.

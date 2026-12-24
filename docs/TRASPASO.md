@@ -26,7 +26,7 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Textos: prensa y radio | `src/content/press`, `news`, `race` | **Sin empezar:** hoy el juego no tiene conferencias |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
 | Pantallas | `src/ui/screens` | Hechas: `titulo`, `nueva`, `escritorio`, `auto`, `desarrollo` y `mercado` (primera versión). A medias: `carrera` (mapa y conexión, sin `index.tsx`). El resto es un cartel o está en blanco; lo más urgente es `correo` |
-| Trazados | `public/tracks` | Los 24 circuitos de 2026 con trazado, altura, sectores y boxes; faltan escenas 3D (terreno, edificios, árboles) |
+| Trazados | `public/tracks` | Los 24 circuitos de 2026 más Imola, con trazado, altura, sectores y boxes. Faltan escenas 3D (terreno, edificios, árboles) y los circuitos extra. En 7 la calle de boxes se encima con la pista (ver su nota) |
 | Auto 3D | `tools/blender`, `public/models/car.glb` | Modelo provisorio usable; falta la pasada de calidad, renders y safety car |
 | Render de autos | `src/render/cars` | Carga, decoración por equipo e instancias funcionan; faltan animación fina, cámaras y efectos |
 | Render del circuito | `src/render/world` | Sólo contratos; faltan `corridor` y `cameraSpots` (son los 2 únicos errores de `tsc`) |
@@ -57,7 +57,7 @@ Conviene trabajar **de a pocos agentes y sin pausas**: cada uno que retoma relee
 - **Los datos se generan:** no edites a mano los JSON si existe su generador en `tools/season`, `tools/history` o `tools/borradores/datos-circuitos` y `datos-juveniles`. Algunos generadores tienen rutas fijas de aquel equipo: hay que ajustarlas.
 - **Calendario:** el juego usa el de 24 fechas planificado para 2026, porque la carrera empieza en enero de 2026.
 - **Estimado, no real:** atributos, sueldos, varios cargos de staff, reglamento 2027-2030. Está anotado en `src/core/data/json/research/`.
-- **Licencias:** revisá `docs/creditos/` antes de publicar. Algunos datos de OpenF1 son de uso no comercial.
+- **Licencias, por decidir:** los trazados de `public/tracks` salen de OpenF1 (CC BY-NC-SA, no comercial) y la numeración de curvas de MultiViewer (sin licencia conocida), y el repo es público. Revisá `docs/creditos/` antes de publicar.
 - **El repositorio es público.** No subas claves ni datos personales.
 - **Guardado en la nube** (`src/app/cloud.ts`): pensado para publicar en claude.ai. En otro sitio no hace nada y el juego guarda en el navegador.
 

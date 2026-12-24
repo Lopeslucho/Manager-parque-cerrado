@@ -12,7 +12,7 @@ import { crisisWeek, planOptions } from '../../src/core/mgmt/business/crisis';
 import { entryFeeM } from '../../src/core/mgmt/business/config';
 import { conflict, counter, makeOffer, sign } from '../../src/core/mgmt/business/sponsors';
 import { bills, payroll, sponsorQuarter } from '../../src/core/mgmt/business/money';
-import { bookPrizes, payInstalments, positionShare } from '../../src/core/mgmt/business/prizes';
+import { bookPrizes, payInstalments, poolM, positionShare } from '../../src/core/mgmt/business/prizes';
 import { projectedCapM } from '../../src/core/mgmt/business/flows';
 import { salesWeek } from '../../src/core/mgmt/business/sale';
 import { biz } from '../../src/core/mgmt/business/state';

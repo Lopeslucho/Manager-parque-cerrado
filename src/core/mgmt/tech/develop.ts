@@ -18,7 +18,7 @@ import { orderUnits, unitCostM, unitDays } from './factory';
 import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { believed, bestDesign, specLevel } from './level';
-import { mail, PART_NAME, PART_SHORT } from './mails';
+import { con, mail, PART_NAME, PART_SHORT } from './mails';
 import { addStats, AREAS, canBeTrackPart, CFD_PER_RUN, CONCEPT_CEILING, FOCUS, GAIN, PARTS, roundStats, SHARE, STAGE_FRAC, STAGES, TRACK_KIT, WEIGHT_CUT, type Area } from './parts';
 
 export type ProjectInput = Parameters<TechApi['previewProject']>[1];
@@ -146,7 +146,7 @@ export function startFor(s: GameState, team: TeamId, raw: ProjectInput, o: { qty
   if (!PARTS[p.type]) return fail('No existe ese tipo de pieza.');
   if (biz.frozen(s, team)) return fail('El equipo está en administración: no se pueden abrir proyectos.');
   if (p.forYear !== s.year && p.forYear !== s.year + 1) return fail('Sólo se puede desarrollar para este año o el próximo.');
-  if (p.trackType && !canBeTrackPart(p.type)) return fail(`No tiene sentido hacer una versión de circuito de ${PART_NAME[p.type]}.`);
+  if (p.trackType && !canBeTrackPart(p.type)) return fail(`No tiene sentido hacer una versión de circuito ${con('de', PART_NAME[p.type])}.`);
   const act = inDesign(t);
   if (act.length >= MAX_PROJECTS) return fail('La oficina técnica no puede llevar más proyectos a la vez.');
   if (act.some(x => x.type === p.type && x.forYear === p.forYear && x.trackType === p.trackType)) return fail(`Ya hay un proyecto en marcha para ${PART_NAME[p.type]}. Terminalo o cancelalo primero.`);

@@ -14,7 +14,7 @@ import { restock, unitCostM, unitDays } from './factory';
 import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { specLevel } from './level';
-import { PART_NAME, segundos } from './mails';
+import { con, PART_NAME, segundos } from './mails';
 import { setFocusFor } from './nextcar';
 import { canBeTrackPart, PARTS, PART_TYPES, SHARE, type Ambition } from './parts';
 
@@ -120,7 +120,7 @@ export function aiWeek(s: GameState): void {
       const days = diffDays(s.date, r.dates[0]); if (days <= 98 && days >= 30) launchPackage(s, t, pk);
     }
     fillers(s, t); trackKits(s, t); balance(s, t); if (!t.isPlayer || delegated(s, 'manufacture')) restock(s, t);
-    if (t.isPlayer) for (const p of t.projects) if (!before.has(p.id)) reportDelegated(s, 'parts', `Arrancó el proyecto de ${PART_NAME[p.type]} (${segundos(lapValue(p.expected, { race: true }))} por vuelta previstos, US$ ${p.costM.toFixed(1).replace('.', ',')} M).`);
+    if (t.isPlayer) for (const p of t.projects) if (!before.has(p.id)) reportDelegated(s, 'parts', `Arrancó el proyecto ${con('de', PART_NAME[p.type])} (${segundos(lapValue(p.expected, { race: true }))} por vuelta previstos, US$ ${p.costM.toFixed(1).replace('.', ',')} M).`);
   }
 }
 /** Mejoras chicas entre paquetes, si sobran gente y plata. */

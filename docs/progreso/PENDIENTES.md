@@ -3,9 +3,8 @@
 - **UI:** mostrar lo que `world/index.ts` exporta fuera de `WorldApi`.
 - **negocio:** leer `politics.concorde.shares`.
 - **personas:** respetar `pactUntil`.
-- **tecnica:** corregir «proyecto de el alerón» en el parte semanal.
-- **nucleo:** `-0` en `quickResult.ts` (inofensivo); ids reales en `link.screen` de las causas; exponer `breakParcFerme`, `finalizeResult`, `countDrill` y guardar `liveSave` si no se hizo.
-- **motor:** agua por sector y plan vigente en `SessionFrame`; el resultado de carrera no trae órdenes de equipo, por eso las voces no las comentan.
+- **nucleo:** `-0` en `quickResult.ts` (inofensivo).
+- **motor:** el resultado de carrera no trae órdenes de equipo, por eso las voces no las comentan.
 - **guion-historias:** faltan 76+ sucesos; `maqueta-dedo` y `estacionamiento` no citan un hecho; falla de tipografía en `correlacion/finSuerte`; sacar `juvenil-tentado` de `PENDIENTES` (mundo ya agregó `promise:<tipo>`).
 - **guion-prensa:** sin empezar. **Hoy el juego no tiene ruedas de prensa ni notas largas.** Cambiaron nombre y género de tres voces fijas: ver `src/content/voices.ts`.
 - **render (circuito y autos):** seguir con `WebGLRenderer`; cielo y nubes con `@takram/three-atmosphere`, `three-clouds` y `three-geospatial` (MIT), resolver sol bajo y noche. Sonido y voces: sin investigar.
@@ -19,5 +18,22 @@
 - **pantallas-gente:** `mercado` completa; `pilotos`, `personal`, `academia` y `boxes` siguen con el cartel (plan en su nota). Sin probar: rechazo y contraoferta, echarse atrás, mandar un ojeador, listas vacías, 1920.
 - **guion-prensa:** debe los textos `neg.*`, `mkt.*`, `src.*`, `rum.*`, `sco.*` y `people.*`; hoy salen de un respaldo.
 - **personas:** exponer costo y duración de los viajes de ojeadores (la pantalla los tiene copiados a mano).
-- **Textos de técnica:** las claves `fac.*`, `dev.*`, `warn.*` y `concept.*` no tienen texto en `src/content`.
+- **Textos de técnica:** las claves `fac.*`, `dev.*`, `warn.*`, `concept.*`, `led.*`, `upd.*`, `dec.*` y `moment.*` (unas 75; cómo listarlas, en `tecnica.md`) no tienen texto en `src/content`.
 - **pantallas-auto:** `fabrica` y `motor` siguen con el cartel (plan en su nota). Sin probar con clics: montar, reparar, emparejar autos, liberar corridas, precintar el concepto.
+- **personas (de negocio, traba el balance):** el 1 de enero el relleno de butacas firma pilotos por encima de `salaryBudget(s, equipo).driversM` (Haas: Sainz 20 M con techo 17,1; Bearman 26 M con techo 14,3). Hunde al equipo chico.
+- **tecnica (de negocio):** nadie lee `biz.fp1Sold.<equipo>` (práctica 1 vendida a un piloto pago).
+- **tipos (de negocio):** `biz?` debería ser campo oficial de `GameState`; hoy es una ampliación en `business/state.ts`.
+- **guion (de negocio):** revisar que tengan texto `dec.*`, `mom.*`, `com.*`, `board.longTerm*`, `board.demand*`, `board.promise*`, `board.moneyAsked`, `boss.left`, `led.*`, `mor.lostFp1`.
+- **mundo / negocio:** posible noticia doble al firmar un patrocinador principal (`fin.sponsor.new` y la de negocio).
+- **negocio:** en la semilla 7, Aston Martin (IA) cerró 2026 en 223 M con tope de 215, con un gasto técnico parecido al de Mercedes (64 contra 57 M): mirar qué otra partida lo pasa.
+- **tecnica:** la filosofía audaz del auto nuevo parece algo favorecida; medir con 25 partidas antes de tocarla.
+- **guion-prensa (textos de personas):** sin texto en `src/content` ni `src/ui`: `dec.` asExpected, houseRules, rulesBroken, rulesHeld, scoutHigh, scoutLow, signing, staffSigning, release; `led.` academySign, buyout, buyoutIn, juniorSeat, scoutTrip, signOn, tpc; `mom.podiumGuest`; `people.` placedNow, placedNext.
+- **motor (para personas):** emitir `type:'decision'` con `{choice, recommended, right?, by?}` y `data.podiumGuest`; no volver a sumar rasgos ni moral, ya vienen en `sessionDriver`. Sin eso, la confianza del muro (I3) no se mueve.
+- **main (tipos):** pasar `src/core/mgmt/people/augment.ts` a `types/api.ts`.
+- **personas:** F2/F3 suben de más en 2028-29; repetir el balance de 20 años. Detalle en `personas.md`.
+
+## De geodatos (24/12/2026)
+- **Usuario/main:** decidir si se acepta OpenF1 (CC BY-NC-SA, no comercial) y MultiViewer (sin licencia conocida) como base de `public/tracks/*/track.json` en un repo público.
+- **motor-fisica:** en `track.json`, s=0 es la línea de cronometraje y la largada está `startOffset` m adelante, así que `grid.slot0` puede ser > 0. `pit.limitS0/limitS1/boxS` van en metros sobre la calle de boxes, no en s de pista.
+- **motor-fisica / tipos (`src/core/types/session.ts`):** sumar los campos extra `startOffset, clockwise, geo, street?, tunnels?, runoff.dl/dr, pit.width`.
+- **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).

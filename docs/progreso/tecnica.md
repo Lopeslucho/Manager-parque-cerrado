@@ -11,11 +11,12 @@ Todo conectado en `index.ts` (`subsystem`, `techApi`). Typecheck limpio en la ca
 - 2026, 8 partidas: error medio de cierre 0,16 puntos de brecha contra la realidad. Peores: Haas 2,02 (real 1,68; es el equipo del jugador, sin jugar), Racing Bulls 1,32 (1,01), Red Bull 0,50 (0,25). Mercedes campeón 8 de 8.
 - Piezas: 81 % cumplen, 13 % a medias, 6 % fracasan. Mejora por año de los rivales: 0,3 a 1,2 s. Desarrollo 30 a 46 M, piezas 17 a 45 M, choques 1 a 8 M.
 - Distancia del último rival: 3,2 % en 2026 y 2,0 % en 2029; el reglamento de 2030 vuelve a barajar (sorpresas de hasta 1,3 s).
-- Concepto (Alpine, 14 partidas, antes de conectar business): audaz arranca -0,18 y cierra -0,05 ± 0,28 s contra el promedio; equilibrado -0,17 / -0,16 ± 0,22; conservador -0,11 / -0,24 ± 0,10.
+- Concepto (Alpine, 8 partidas, con business real, s/vuelta contra el promedio): audaz arranca -0,08 y cierra -0,17 ± 0,31; equilibrado -0,17 / -0,33 ± 0,26; conservador -0,13 / -0,34 ± 0,25. Muestra chica: en 14 partidas previas a business el conservador arrancaba mejor (-0,11) y cerraba peor (-0,24).
 **Pendiente**:
 1. Textos: ninguna clave `dev.* fac.* warn.* led.* upd.* concept.* dec.* moment.*` de tech está en src/content (unas 75). Listarlas: `grep -oh "'\(led\|upd\|concept\|warn\|dec\|moment\|fac\|dev\)\.[a-zA-Z.]*'" -r src/core/mgmt/tech | sort -u`.
 2. Tope de la IA: en la semilla 7 Aston Martin cerró 2026 en 223 de 215 M gastando en técnica lo mismo que Mercedes (64 contra 57 M). El exceso está en gastos de business; revisarlo ahí.
 3. Un equipo del jugador sin atender (sin patrocinios) se queda sin caja y deja de desarrollar desde 2028: es lo esperable, pero conviene avisarlo en pantalla.
 4. Novedades por año: 15 a 26 por equipo; los documentos reales de la FIA cuentan 32 a 61 porque separan subpiezas.
-5. No probado: programa de motor propio hasta el debut, sanciones de la FIA por falta de motorista, partida con equipo propio (12.º).
+5. Concepto: el audaz sale algo favorecido; repetir con 25 partidas (`concepto 25 alpine`) y, si se confirma, subir FLOP_POINTS o bajar su `ceiling`.
+6. Comprobado con guiones sueltos, sin prueba automática: motor propio hasta el debut (460 M, entra en 2030), equipo 12.º con los tres presupuestos (brecha 3,6 a 4,8 %) y motor asignado por la FIA el 1 de junio.
 Arnés propio: /tmp/claude-0/s/446207330628/scratchpad/tecnica/sim2 (sync.sh copia el repo; r2.ts busca equipos que validan mejoras y no ganan ritmo).

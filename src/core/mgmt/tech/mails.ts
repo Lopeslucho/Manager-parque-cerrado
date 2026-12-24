@@ -21,6 +21,8 @@ const AREA: Record<keyof CarRatings, string> = {
   aeroLow: 'carga en curva lenta', aeroMid: 'carga en curva media', aeroHigh: 'carga en curva rápida', dragEff: 'velocidad en recta', mech: 'agarre mecánico', brakes: 'frenada',
   tyreDeg: 'cuidado de gomas', tyreWarm: 'calentamiento de gomas', cooling: 'refrigeración', following: 'ritmo en aire sucio', reliability: 'confiabilidad', weightOver: 'peso',
 };
+/** Une preposición y artículo: con('de', 'el piso') → «del piso». */
+export const con = (prep: 'de' | 'a', s: string): string => (s.startsWith('el ') ? `${prep}l ${s.slice(3)}` : `${prep} ${s}`);
 export const segundos = (x: number): string => Math.abs(x).toFixed(Math.abs(x) < 0.1 ? 3 : 2).replace('.', ',');
 export const lugar = (circuit: string | undefined): string => (circuit ? CIRCUIT_BY_ID[circuit]?.shortName ?? circuit : 'la próxima fecha');
 /** Dos áreas que más cambian, en palabras. */
@@ -43,7 +45,7 @@ export const mail = {
   designDone(s: GameState, d: PartDesign, qty: number, readyOn: string, gainS: number, conf: number): void {
     addInbox(s, {
       kind: 'report', ...from(s, 'technicalDirector', 'Dirección técnica'), subject: `${d.name}: diseño terminado`,
-      body: `Cerramos los planos de ${PART_NAME[d.type]} y ya ${qty === 1 ? 'entró una unidad' : `entraron ${qty} unidades`} a fabricación. ${qty === 1 ? 'La primera está' : 'Las primeras están'} para el ${fecha(readyOn)}.\n\nSegún el túnel ${v(d.type, 'vale', 'valen')} ${segundos(gainS)} s por vuelta, sobre todo en ${topAreas(d.expected && diffOf(s, d))}. ${conf >= 0.8 ? 'Los números cierran entre túnel y CFD.' : conf >= 0.65 ? 'Hay alguna diferencia entre túnel y CFD: hasta no verlo en pista no lo daría por hecho.' : 'Te soy franco: túnel y CFD no dicen lo mismo. Conviene darle vueltas en prácticas antes de confiarse.'}`,
+      body: `Cerramos los planos ${con('de', PART_NAME[d.type])} y ya ${qty === 1 ? 'entró una unidad' : `entraron ${qty} unidades`} a fabricación. ${qty === 1 ? 'La primera está' : 'Las primeras están'} para el ${fecha(readyOn)}.\n\nSegún el túnel ${v(d.type, 'vale', 'valen')} ${segundos(gainS)} s por vuelta, sobre todo en ${topAreas(d.expected && diffOf(s, d))}. ${conf >= 0.8 ? 'Los números cierran entre túnel y CFD.' : conf >= 0.65 ? 'Hay alguna diferencia entre túnel y CFD: hasta no verlo en pista no lo daría por hecho.' : 'Te soy franco: túnel y CFD no dicen lo mismo. Conviene darle vueltas en prácticas antes de confiarse.'}`,
       link: { screen: 'development', id: d.id }, vars: { ganancia: Math.round(gainS * 1000) / 1000 },
     });
   },

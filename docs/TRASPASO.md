@@ -16,9 +16,9 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Datos 2026, historia, circuitos, F2/F3 | `src/core/data/json` | **Terminado** y validado |
 | Diseño de juego | `docs/DISENO-JUEGO.md` | **Terminado** |
 | Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo y conectado; 7 temporadas seguidas sin errores. Falta correr todas las pruebas tras el último cambio, el balance a 10 años y `bots.ts` |
-| Técnica y fábrica | `src/core/mgmt/tech` | Funciona; en balance |
-| Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Funciona; en balance |
-| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Funciona; en balance |
+| Técnica y fábrica | `src/core/mgmt/tech` | Completo, 30 pruebas pasan. Falta: Mercedes sale campeón 8 de 8 en 2026, concepto audaz algo favorecido, unas 75 claves sin texto |
+| Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Completo, 25 pruebas pasan; 20 años sin butacas vacías. Falta: firmas del 1/1 por encima de `salaryBudget`, juveniles reales que crecen de más, repetir los 20 años tras el último cambio |
+| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo, 33 pruebas pasan. **Balance sin cumplir:** un equipo chico bien manejado no crece (Haas quiebra en 2030); primero arreglar en `people` que el 1/1 firma pilotos por encima de `salaryBudget` |
 | Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
 | Motor de carrera: física | `src/core/engine` | Corre carrera y clasificación completas; guardar y restaurar da idéntico (Monza, 14 vueltas). Falta calibrar y no tiene tests. Sin probar: sprint, lluvia completa, simulacro, `whatIf` |
 | Motor de carrera: clima, estrategia, dirección, prácticas y clasificación | `src/core/engine` | Escrito y conectado. Paradas altas; varias funciones para el jugador nunca probadas (ver `PENDIENTES.md`) |
@@ -55,7 +55,6 @@ Conviene trabajar **de a pocos agentes y sin pausas**: cada uno que retoma relee
 ## 5. Cosas que conviene saber
 - **Rutas `/tmp/claude-0/...` en las notas:** eran carpetas de trabajo temporales y **no existen fuera de aquel equipo**. Los guiones propios que había ahí quedaron copiados en `tools/borradores/<área>/` tal cual, sin ordenar. Lo descargado (telemetría, mapas, fotos de referencia) no se guardó; los guiones de `tools/history`, `tools/geo` y `tools/season` indican de dónde se baja.
 - **Los datos se generan:** no edites a mano los JSON si existe su generador en `tools/season`, `tools/history` o `tools/borradores/datos-circuitos` y `datos-juveniles`. Algunos generadores tienen rutas fijas de aquel equipo: hay que ajustarlas.
-- **Ids de agentes** en `docs/progreso/README.md`: sólo sirven dentro de la sesión original de Claude.
 - **Calendario:** el juego usa el de 24 fechas planificado para 2026, porque la carrera empieza en enero de 2026.
 - **Estimado, no real:** atributos, sueldos, varios cargos de staff, reglamento 2027-2030. Está anotado en `src/core/data/json/research/`.
 - **Licencias:** revisá `docs/creditos/` antes de publicar. Algunos datos de OpenF1 son de uso no comercial.

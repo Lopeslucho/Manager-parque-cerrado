@@ -10,7 +10,7 @@ import { facLevel, factoryCapacity } from './facilities';
 import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { believed, bestDesign, designOf, unitOf, usable } from './level';
-import { mail, PART_NAME, PART_SHORT } from './mails';
+import { con, mail, PART_NAME, PART_SHORT } from './mails';
 import { addStats, PARTS, PART_TYPES } from './parts';
 import { repairQuote } from './views';
 
@@ -148,7 +148,7 @@ export function restock(s: GameState, t: Team): void {
   for (const type of PART_TYPES) {
     const best = bestDesign(t, type); if (!best) continue;
     const target = 2 + PARTS[type].spares, mine = t.units.filter(u => u.designId === best.id);
-    for (const u of mine) if (u.broken && u.condition >= 12 && !(u.readyOn && u.readyOn > s.date) && allow(s, t, best.unitCostM * 0.4) && repairFor(s, t.id, u.id).ok) done.push(`reparación de ${PART_NAME[type]}`);
+    for (const u of mine) if (u.broken && u.condition >= 12 && !(u.readyOn && u.readyOn > s.date) && allow(s, t, best.unitCostM * 0.4) && repairFor(s, t.id, u.id).ok) done.push(`reparación ${con('de', PART_NAME[type])}`);
     const good = mine.filter(u => !u.broken && (u.condition > 42 || (u.readyOn && u.readyOn > s.date))).length;
     // a fin de año ya no se repone de más
     const need = Math.min(target, up ? target : 0) - good;

@@ -52,7 +52,7 @@ function options(s: GameState, t: Team, ambition: Ambition): Pick[] {
     else if (p.risk > 0.65 && type === 'floor') focus = 'peak';
     const amb: Ambition = ambition === 'major' && p.risk > 0.55 && type !== 'chassis' && roomLeft(t, lvl, type) < 5 ? 'concept' : ambition;
     const gain = lapValue(theoreticalGain(s, t, { type, ambition: amb, focus, legalityRisk: p.risk * 0.45 }), { race: true }) + bonus;
-    const cost = projectCostM(t, { type, ambition: amb, rush: false }) + 4 * unitCostM(t, type, false);
+    const cost = projectCostM(t, { type, ambition: amb, rush: false }) + 4 * unitCostM(s, t, type, false);
     out.push({ type, ambition: amb, focus, gain: gain * (1 + normal(s, 0, noise)), cost });
   }
   // valor por millón, con peso extra a la ganancia bruta: el túnel también es escaso
@@ -63,7 +63,7 @@ const roomLeft = (t: Team, lvl: Record<string, number | undefined>, type: PartTy
 const yearLeft = (s: GameState): number => clamp(diffDays(s.date, `${s.year}-12-31`) / 365, 0.02, 1);
 /** Plata para proyectos nuevos, después de reservar repuestos, choques y el auto que viene. */
 export function devMoney(s: GameState, t: Team): number {
-  const b = biz.techBudget(s, t.id), left = yearLeft(s), committed = activeProjects(t).reduce((a, p) => a + (p.costM - p.spentM) + (p.stage === 'manufacture' ? 0 : 3 * unitCostM(t, p.type, false)), 0);
+  const b = biz.techBudget(s, t.id), left = yearLeft(s), committed = activeProjects(t).reduce((a, p) => a + (p.costM - p.spentM) + (p.stage === 'manufacture' ? 0 : 3 * unitCostM(s, t, p.type, false)), 0);
   // con presupuesto chico la reserva se achica en proporción: un equipo pobre estira los repuestos, no deja de desarrollar
   const total = Math.min(b.capRoomM, b.cashRoomM, b.planM); return total - committed - Math.min(17 * left + 5 * Math.min(1, 4 * left), Math.max(0, total) * 0.5);
 }

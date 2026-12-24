@@ -29,8 +29,12 @@ import { chance } from '../../util/rng';
 
 // ───────────── Partida nueva ─────────────
 /** Piezas que un equipo le compra a otro en 2026 (cajas y suspensiones). Montos estimados. */
+/**
+ * Compras de caja y suspensión trasera. El reglamento las computa a lo que costaría hacerlas en casa (componentes transferibles): son un reemplazo, no un
+ * recargo. Montos EST; lo que cubre el contrato no se vuelve a pagar en fábrica (tech/factory.ts).
+ */
 const PARTS: { seller: TeamId; buyer: TeamId; annualM: number; until: number }[] = [
-  { seller: 'mercedes', buyer: 'williams', annualM: 12, until: 2030 }, { seller: 'mercedes', buyer: 'alpine', annualM: 9, until: 2028 }, { seller: 'ferrari', buyer: 'haas', annualM: 16, until: 2028 }, { seller: 'ferrari', buyer: 'cadillac', annualM: 9, until: 2028 }, { seller: 'redbull', buyer: 'racingbulls', annualM: 15, until: 2030 },
+  { seller: 'mercedes', buyer: 'williams', annualM: 7, until: 2030 }, { seller: 'mercedes', buyer: 'alpine', annualM: 6, until: 2028 }, { seller: 'ferrari', buyer: 'haas', annualM: 8, until: 2028 }, { seller: 'ferrari', buyer: 'cadillac', annualM: 6, until: 2028 }, { seller: 'redbull', buyer: 'racingbulls', annualM: 8, until: 2030 },
 ];
 function init(s: GameState, ctx: InitContext): void {
   const b = s.biz = emptyBiz(); initHeritage(s); for (const x of SPONSORS) s.flags[`biz.sponsorName.${x.id}`] = x.name;

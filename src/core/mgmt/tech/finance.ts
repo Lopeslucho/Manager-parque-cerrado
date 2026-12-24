@@ -31,6 +31,8 @@ export const biz = {
     const f = b(s).canSpend;
     return f ? f(s, team, amountM, inCap) : s.teams[team]!.finance.cashM - amountM > -5;
   },
+  /** ¿Compra caja y suspensión a otro equipo? */
+  buysParts: (s: GameState, team: TeamId): boolean => !!s.biz?.parts.some(p => p.buyer === team && p.until >= s.year),
   /** Lo mismo, guardando un resto para choques y cierre de año. Los rivales no se comen el tope a propósito; el jugador decide solo. */
   spare(s: GameState, team: TeamId, amountM: number): boolean {
     const t = s.teams[team]!; if (t.isPlayer && !s.manager.unemployed) return biz.canSpend(s, team, amountM, true);

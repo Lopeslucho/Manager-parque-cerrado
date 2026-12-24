@@ -140,7 +140,7 @@ export function installCar(s: GameState, t: Team, real: PartStats, promised: Par
     for (const a in SHARE[type]) { const x = a as Area, k = SHARE[type][x]!; st[x] = k * ((real[x] ?? 0) - (fixed[x] ?? 0)); ex[x] = k * ((promised[x] ?? 0) - (fixed[x] ?? 0)); }
     const d: PartDesign = {
       id: newId(s, 'd'), type, year: s.year, version: 1, name: `${PART_SHORT[type]} ${s.year}`, stats: st, expected: ex, correlated: true, verified: o.verified ? 1 : 0,
-      weightKg: Math.round((PARTS[type].weightKg + Math.max(0, st.weightOver ?? 0)) * 10) / 10, reliability: 80, unitCostM: Math.round(unitCostM(t, type, false) * 1000) / 1000, buildDays: PARTS[type].buildDays,
+      weightKg: Math.round((PARTS[type].weightKg + Math.max(0, st.weightOver ?? 0)) * 10) / 10, reliability: 80, unitCostM: Math.round(unitCostM(s, t, type, false) * 1000) / 1000, buildDays: PARTS[type].buildDays,
       createdOn: s.date, legality: Math.round(clamp(normal(s, 90 - 14 * t.aiProfile.risk, 5), 45, 100)), focus: 'balanced', ambition: 'major', homologatedOn: s.date, introducedRound: 1, ...(o.verified ? { verdict: 'ok' as const, measured: { ...st } } : {}),
     };
     t.designs.push(d);

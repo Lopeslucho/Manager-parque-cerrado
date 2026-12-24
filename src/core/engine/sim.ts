@@ -350,7 +350,8 @@ export class Sim implements EngineCtx {
   /** últimas correcciones si dos autos quedaron superpuestos (el de atrás afloja y se abren); al rozarse pueden tocarse */
   private separate(): void {
     const nr = this.nRing; if (nr < 2) return; const cars = this.cars; const L = this.track.L;
-    for (let q = 0; q < nr; q++) {
+    for (let q = nr - 1; q >= 0; q--) { // de adelante hacia atrás: lo que cede uno lo acomoda el siguiente
+     
       const b = cars[this.ring[q]!]!; if (b.zone !== Z.track) continue;
       for (let e = 1; e < nr && e < 6; e++) {
         const a = cars[this.ring[(q + e) % nr]!]!; let gp = a.s - b.s; if (gp < 0) gp += L; if (gp > CAR_LEN + 0.3) break; if (a.zone !== Z.track) continue;

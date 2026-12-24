@@ -32,7 +32,7 @@ const LIST: Kind[] = [
   { key: 'cut', mail: 'dCut', accept: 'Aceptar el recorte', hint: () => 'Se mide con el presupuesto por áreas en Finanzas', weight: (s, t) => (monthOf(s.date) >= 3 && monthOf(s.date) <= 9 ? o(s, t).frugality / 45 : 0), build: (s, team) => { const m = round(annualCostsM(s, team) * rndRange(s, 0.015, 0.035)); return { monto: dinero(m), m, base: round(annualCostsM(s, team), 2), anio: s.year }; } },
   {
     key: 'sellParts', mail: 'dSellParts', accept: 'Vender las piezas', hint: v => `Entran ${v.neto} por año después de costos`, weight: (s, t) => (T(s, t).pu.works ? 0.5 + o(s, t).frugality / 80 : 0),
-    build(s, team) { const c = s.teamOrder.filter(x => x !== team && T(s, x).pu.pu === T(s, team).pu.pu && !biz(s).parts.some(p => p.buyer === x && p.until >= s.year)); if (!c.length) return null; const r = pick(s, c), m = round(rndRange(s, 9, 15) * infl(s.year), 1); return { rival: T(s, r).name, rivalId: r, m, monto: dinero(m), neto: dinero(m * 0.4), hasta: s.year + 2 }; },
+    build(s, team) { const c = s.teamOrder.filter(x => x !== team && T(s, x).pu.pu === T(s, team).pu.pu && !biz(s).parts.some(p => p.buyer === x && p.until >= s.year)); if (!c.length) return null; const r = pick(s, c), m = round(rndRange(s, 5, 9) * infl(s.year), 1); return { rival: T(s, r).name, rivalId: r, m, monto: dinero(m), neto: dinero(m * 0.4), hasta: s.year + 2 }; },
   },
   {
     key: 'ownSponsor', mail: 'dOwnSponsor', accept: 'Darles el lugar', hint: () => 'Ocupa un espacio que podrías vender mejor', weight: (s, t) => o(s, t).interference / 70,

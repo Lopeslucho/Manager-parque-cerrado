@@ -130,7 +130,7 @@ export function previewFor(s: GameState, team: TeamId, raw: ProjectInput): Retur
   const k = clamp(r.normal(1.04, sd), 0.5, 1.6), expected: PartStats = {};
   for (const a in theo) expected[a as Area] = theo[a as Area]! * (theo[a as Area]! > 0 ? k : 1);
   const costM = projectCostM(t, p), days = Math.ceil(designDays(s, t, p) + (next ? 0 : unitDays(t, p.type, p.rush)) + (needsCrash(p) ? 9 : 0));
-  const build = next ? 0 : DEFAULT_QTY * unitCostM(t, p.type, p.rush), confidence = clamp(1 - failProb(s, t, p), 0.2, 0.97);
+  const build = next ? 0 : DEFAULT_QTY * unitCostM(s, t, p.type, p.rush), confidence = clamp(1 - failProb(s, t, p), 0.2, 0.97);
   const free = freeEngineers(t), wk = atrWeekly(s, team);
   if (p.engineers < 4) warnings.push('warn.noEngineers'); else if (p.engineers > free) warnings.push('warn.engineersOver');
   if (p.engineers > PARTS[p.type].optEng[p.ambition] * 1.6) warnings.push('warn.tooManyCooks');
@@ -342,7 +342,7 @@ function buildDesign(s: GameState, t: Team, p: DevProject): PartDesign {
     stats: roundStats(addStats(base?.stats ?? {}, real)), expected: roundStats(addStats(base ? believed(base) : {}, prom)), correlated: h.corr === 'ok', verified: 0,
     weightKg: Math.round((PARTS[p.type].weightKg + (real.weightOver ?? 0)) * 10) / 10,
     reliability: Math.round(clamp((p.rush ? 70 : 80) + (p.focus === 'reliability' ? 8 : p.focus === 'peak' ? -5 : 0) + normal(s, 0, 3) + (facLevel(t, 'factory') - 6), 35, 98)),
-    unitCostM: Math.round(unitCostM(t, p.type, false) * (p.ambition === 'concept' ? 1.2 : 1) * (p.focus === 'weight' ? 1.25 : 1) * 1000) / 1000, buildDays: PARTS[p.type].buildDays, createdOn: s.date,
+    unitCostM: Math.round(unitCostM(s, t, p.type, false) * (p.ambition === 'concept' ? 1.2 : 1) * (p.focus === 'weight' ? 1.25 : 1) * 1000) / 1000, buildDays: PARTS[p.type].buildDays, createdOn: s.date,
     legality: Math.round(clamp(97 - 62 * (p.legalityRisk ?? 0) + normal(s, 0, 3), 5, 100)), ...(p.trackType ? { trackType: p.trackType } : {}), focus: p.focus, ambition: p.ambition,
     ...(base ? { baseId: base.id } : {}), ...(p.rush ? { rushed: true } : {}), ...(needsCrash(p) ? { homologatedOn: s.date } : {}),
   };

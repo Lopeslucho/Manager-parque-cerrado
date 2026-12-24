@@ -6,6 +6,7 @@ import { Button, cx, Icono, Tabs, useMobile } from '@ui/kit';
 import { Barra } from './Barra';
 import { Torre } from './Torre';
 import { PanelAuto } from './Auto';
+import { PanelGaraje, SolapaPuesta } from './Garaje';
 import { Parar } from './Parar';
 import { Tarjeta } from './Decision';
 import { Radio } from './Radio';
@@ -18,12 +19,12 @@ import { MapaVivo, SelectorVista, type VistaPista } from './Mapa';
 import { usePulso, useUi, useVivo } from './sesion';
 import { linea, SESION, vueltas } from './textos';
 
-type Lado = 'radio' | 'estrategia' | 'diferencias' | 'vueltas' | 'clima';
+type Lado = 'radio' | 'puesta' | 'estrategia' | 'diferencias' | 'vueltas' | 'clima';
 type Solapa = 'pista' | 'torre' | 'autos' | 'muro';
 const VEL: Exclude<Speed, 0>[] = [1, 2, 4, 8, 16, 32];
 
 export function Muro() {
-  const v = useVivo(), movil = useMobile(), [vista, setVista] = useState<VistaPista>('circuito'), [lado, setLado] = useState<Lado>('radio'), [parar, setParar] = useState<number | null>(null), [solapa, setSolapa] = useState<Solapa>('pista'), fin = useUi((u) => u.finished), dec = useUi((u) => !!u.decision);
+  const v = useVivo(), movil = useMobile(), [vista, setVista] = useState<VistaPista>('circuito'), [lado, setLado] = useState<Lado>(v.esPractica ? 'puesta' : 'radio'), [parar, setParar] = useState<number | null>(null), [solapa, setSolapa] = useState<Solapa>('pista'), fin = useUi((u) => u.finished), dec = useUi((u) => !!u.decision);
   const cambiaAuto = (d: number): void => { const k = v.mios.indexOf(v.foco.getState().car), n = v.mios[(k + d + v.mios.length) % v.mios.length]; if (n !== undefined) v.foco.setState({ car: n }); };
   useHotkeys([
     { k: 'espacio', label: 'Pausa o seguir', group: 'Tiempo', run: () => v.loop.toggle() }, ...VEL.map((x, i) => ({ k: String(i + 1), label: `Velocidad ${x}×`, group: 'Tiempo' as const, run: () => { const u = v.loop.ui.getState(); if (u.auto && (!u.playing || Math.round(u.speed) === u.base)) v.loop.setBase(x); else v.loop.setSpeed(x); } })),
@@ -41,11 +42,11 @@ export function Muro() {
         {v.esCarrera && <div className="car-vista"><SelectorVista value={vista} onChange={setVista} con3d={false} /></div>}
         <Repeticion /><Salto /><Antes />
       </main>
-      <div className="car-autos">{v.mios.map((i) => <PanelAuto key={i} i={i} parar={setParar} />)}</div>
+      <div className="car-autos">{v.mios.map((i) => (v.esCarrera ? <PanelAuto key={i} i={i} parar={setParar} /> : <PanelGaraje key={i} i={i} />))}</div>
       <aside className="car-lado">
         <Tarjeta />
-        <Tabs label="El muro" value={lado} onChange={setLado} options={[{ value: 'radio', label: 'Radio' }, ...(v.esCarrera ? [{ value: 'estrategia' as const, label: 'Estrategia' }, { value: 'diferencias' as const, label: 'Ritmo' }] : []), { value: 'vueltas', label: 'Vueltas' }, { value: 'clima', label: 'Clima' }]} />
-        <div className="car-lado-cuerpo" key={lado}>{lado === 'radio' ? <Radio /> : lado === 'estrategia' ? <Estrategia /> : lado === 'diferencias' ? <Diferencias /> : lado === 'vueltas' ? <Vueltas /> : <Clima />}</div>
+        <Tabs label="El muro" value={lado} onChange={setLado} options={[{ value: 'radio', label: 'Radio' }, ...(v.esCarrera ? [{ value: 'estrategia' as const, label: 'Estrategia' }, { value: 'diferencias' as const, label: 'Ritmo' }] : v.esPractica ? [{ value: 'puesta' as const, label: 'Puesta a punto' }] : []), { value: 'vueltas', label: 'Vueltas' }, { value: 'clima', label: 'Clima' }]} />
+        <div className="car-lado-cuerpo" key={lado}>{lado === 'radio' ? <Radio /> : lado === 'puesta' ? <SolapaPuesta /> : lado === 'estrategia' ? <Estrategia /> : lado === 'diferencias' ? <Diferencias /> : lado === 'vueltas' ? <Vueltas /> : <Clima />}</div>
       </aside>
       {movil && <nav className="car-solapas">{([['pista', 'Pista'], ['torre', 'Tiempos'], ['autos', 'Tus autos'], ['muro', 'Muro']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={solapa === k} onClick={() => setSolapa(k)}>{t}</button>)}</nav>}
       {parar !== null && <Parar i={parar} cerrar={() => setParar(null)} />}

@@ -1,5 +1,4 @@
 # Pendientes cruzados (de los informes de cierre)
-- **ui-base / kit:** en celular se parte el título de las pantallas con botón: `.u-crece` (capa `utiles`) pisa el `min-width` de `.pant-cab .u-crece`. Salvado sólo en `desarrollo.css`.
 - **UI:** mostrar lo que `world/index.ts` exporta fuera de `WorldApi`.
 - **negocio:** leer `politics.concorde.shares`.
 - **personas:** respetar `pactUntil`.
@@ -11,7 +10,7 @@
 - **nucleo → motor:** pasar `houseRules` (ya está en `SessionConfig`) desde `weekend.ts`; usar `initialKnowledge` y `suggestSetup` de `engine/setup.ts` (si no, los autos fallan el control de plancha).
 - **motor-estrategia:** paradas 2,19 contra 1,60 (entran ~16 autos por SC; `tyreWear` desparejo: Miami alto, Suzuka y Shanghái bajos); cesiones entre compañeros 2,65 por carrera (meta 0,3-0,5); intermedios en COTA con carrera configurada en seco. **Nunca probado:** decisiones con auto del jugador, cambio de goma en grilla, `whatIf`, simulacro, autopsia, bandera roja, guardar y restaurar. Falta `EVENTOS.md`, tests `strat-*` y créditos.
 - **nucleo / causas:** en el informe de Baréin el texto dice «la estrategia perdió 6 puestos» y el valor al lado dice −4; las tres causas suman −5 y los dos autos ganaron 2 puestos desde la largada. Las causas tienen que cerrar con el resultado (contra lo esperado o contra la largada, y decir cuál).
-- **ui-base:** faltan `correo` (urgente), `opciones`, `cargar`, `calendario`, `desafios`, `creditos`; ayuda de la jefa de gabinete; simulacro («Al muro» lleva a un cartel).
+- **interfaz:** ayuda de la jefa de gabinete; el simulacro («Al muro») lleva a un cartel hasta que exista `carrera/simulacro`.
 - **nucleo:** correr las 12 pruebas y `season-report` a 10 años con 3 semillas; `bots.ts` nunca se ejecutó; recalibrar `quickResult`; dificultad: ancho de los informes y paciencia del directorio.
 - **motor-fisica:** primero, los autos que quedan a la par (inflan pases y contactos); después, tests. Barcelona da la pole a +0,9/+1,1 s sin explicar. Sin probar: sprint, prácticas, lluvia completa, `drill`, `whatIf`, que dos autos no se superpongan. Ya están `SessionFrame.sectorWet` y `CarFrame.plan`.
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
@@ -42,3 +41,11 @@
 - **motor-fisica:** todos los autos largan con 6,7 a 6,9 vueltas menos de nafta de la que necesitan (Baréin y Mónaco, `fuelDelta` en la grilla): el tope `fuelMaxKg` corta. Por eso la IA y el ingeniero levantan al máximo casi toda la carrera. Revisar `fuelLap` contra los 70-75 kg reales.
 - **motor-fisica:** con la bandera a cuadros, `SessionFrame.order` y `pos` ordenan por hora de cruce: un rezagado que cruza antes aparece adelante de autos con más vueltas (Baréin semilla 2: PER 2.º en el cuadro, 17.º en el resultado). El resultado está bien; la pantalla lo corrige por su cuenta.
 - **nucleo / causas:** el abandono muestra la causa sin traducir («rotura en la vuelta 13: engine»).
+
+
+## De interfaz (24/12/2026)
+- **pantallas-auto:** el título partido en celular ya está resuelto en el kit (`.pant-tit`): se puede borrar el parche `.des .pant-cab > .u-crece` de `desarrollo.css` (hoy no hace nada).
+- **nucleo / gestion:** `settings.delegate[area].mode = 'consultame'` no tiene efecto propio (en `pu` resuelve, en el resto espera al jugador). La pantalla ofrece «Decido yo / Hasta un límite / Resuelven»; el límite (`maxM`, `notIf`) sólo lo leen `manufacture`, `sponsors` y `staff`.
+- **render / pantallas-carrera:** nadie lee `prefs.fpsCap`, `showFps`, `cameraShake`, `motionBlur` ni `subtitles`: por eso no se muestran en Opciones. Avisar cuando se usen.
+- **negocio (texto):** «cae cerca de Gran Premio de Japón» debería decir «del Gran Premio de Japón».
+- **guion / nucleo:** el primer correo dice «Bienvenido a Haas»: el juego no sabe el género del jugador. Alternativa: «Desde hoy, Haas es tuyo» o «Tu primer día en Haas».

@@ -17,3 +17,8 @@ Al reanudar: avisarles que lean docs/DISENO-JUEGO.md y los tipos ampliados (game
 ## Retomado (23-12-2026, 23:52 hora argentina)
 En marcha: nucleo, motor-fisica, motor-estrategia, ui-base, tecnica, personas, negocio, mundo, datos-temporada, datos-juveniles, datos-circuitos, geodatos, blender-auto, herramientas.
 En espera de docs/HERRAMIENTAS.md: audio, render-circuito, render-autos, arte-fabrica, arte-pista. En espera de cupo: guion-historias, guion-prensa.
+
+## Pausa pedida por el usuario (24-12-2026, 00:00 hora argentina)
+Terminado en esta tanda: datos-temporada. Frenados a medias (se reanudan por id): nucleo, motor-fisica, motor-estrategia, ui-base, tecnica, personas, negocio, mundo, datos-juveniles, datos-circuitos, geodatos, blender-auto, herramientas, guion-historias, render-autos.
+Detalle al reanudar: ui-base reescribía src/app (no llegó a guardarse); negocio escribía board.ts; nucleo rehacía su última llamada; geodatos y herramientas tenían procesos en segundo plano que murieron; ya hay un GLB provisorio del auto.
+El reinicio automático de las 4:55 quedó desactivado: se retoma cuando el usuario avise.

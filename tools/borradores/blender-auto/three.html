@@ -1,0 +1,29 @@
+<!doctype html><body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;
+const s=new THREE.Scene();s.background=new THREE.Color(0x6f757c);
+const pm=new THREE.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.8;
+const d=new THREE.DirectionalLight(0xffffff,2.5);d.position.set(6,9,5);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-9,right:9,top:9,bottom:-9});d.shadow.bias=-.0004;s.add(d);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x3a3b3d,roughness:.9}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const f=await L.loadAsync(q.get('glb')||'/public/models/car.glb');window.gltf=f;
+const tl=new THREE.TextureLoader();
+const ao=q.get('ao')?await tl.loadAsync(q.get('ao')):null;if(ao){ao.flipY=false;ao.channel=1;}
+const lv=q.get('map')?await tl.loadAsync(q.get('map')):null;if(lv){lv.flipY=false;lv.colorSpace='srgb';lv.anisotropy=8;}
+const nm=q.get('nm')?await tl.loadAsync(q.get('nm')):null;if(nm){nm.flipY=false;nm.anisotropy=8;}
+f.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(ao){o.material.aoMap=ao;}if(lv&&o.material.name==='livery'){o.material.map=lv;o.material.color.set(0xffffff);}if(nm&&o.material.name==='livery')o.material.normalMap=nm;}});
+const info={};
+const sep=+(q.get('sep')||0);
+['LOD0','LOD1','LOD2'].forEach((n,i)=>{const o=f.scene.getObjectByName(n);if(!o)return;if(q.get('lod')&&q.get('lod')!=i)o.visible=false;o.position.x=-i*sep;const sf=['','_1','_2'][i];let t=0;o.traverse(m=>{if(m.isMesh)t+=m.geometry.index.count/3});info[n]=t;
+if(q.get('anim')){const A=x=>f.scene.getObjectByName(x+sf);const D=Math.PI/180;for(const h of['FL','FR']){const H=A('hub_'+h);if(H)H.rotation.y=18*D;}for(const w of['wheel_FL','wheel_FR','wheel_RL','wheel_RR'])if(A(w))A(w).rotation.x=.6;for(const w of['fw_flap','rw_flap']){const a=A(w);if(a)a.rotation.x=(f.scene.getObjectByName(w).userData.straightDeg||0)*D;}if(A('steering'))A('steering').rotation.z=-60*D;}});
+s.add(f.scene);window.info=info;
+const c=new THREE.PerspectiveCamera(+(q.get('fov')||28),innerWidth/innerHeight,.05,200);
+c.position.set(...(q.get('p')||'4.2,1.9,5.6').split(',').map(Number));c.lookAt(...(q.get('t')||'0,.42,.25').split(',').map(Number));
+r.render(s,c);r.render(s,c);window.ready=true;
+</script>

@@ -12,13 +12,12 @@ import { addLedger, addMoment, aiTeams, boardEvent, moraleEvent, newId, player, 
 import { startIntel } from './intel';
 import { issueDirective, makeLegal, openInvestigation, protest, riskiest, selfReport } from './legal';
 import { biz, ppl, reasonOf, succeeded } from './neighbors';
+import { late } from './late';
 import { addRumor, teamVars } from './news';
 import { driverVars, ROLE } from './vars';
 
 export interface HookCtx { actors: Actors; arg: string; /** la historia o suceso que la llama */ source?: string }
 type Hook = (s: GameState, c: HookCtx) => string;
-/** Se completan desde storylines.ts y press.ts para no crear ciclos. */
-export const late: { startStory: ((s: GameState, id: string, a?: Actors) => boolean) | null; endStory: ((s: GameState, id: string) => void) | null; openPress: ((s: GameState, ctx: 'crisis') => boolean) | null } = { startStory: null, endStory: null, openPress: null };
 
 const drv = (s: GameState, c: HookCtx): Driver | null => (c.actors.driver ? s.drivers[c.actors.driver] ?? null : null);
 const stf = (s: GameState, c: HookCtx): Staff | null => (c.actors.staff ? s.staff[c.actors.staff] ?? null : null);

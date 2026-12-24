@@ -1,0 +1,5 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { Session } from '/home/user/manager-parque-cerrado/src/core/engine/session.ts';
+const s = new Session(raceConfig(process.argv[2]!, { seed: +(process.argv[3] ?? 1), dry: true, weatherSeed: +(process.argv[3] ?? 1) } as any)); const S = s.sim; let n = 0;
+const oe = S.emit.bind(S); S.emit = ((t: any, o: any) => { if (t === 'overtake' && S.control.sc.active && n < 14) { n++; const b = S.cars[o.car]!, a = S.cars[o.other]!; const f = (c: any) => `${c.idx} s${c.s.toFixed(0)} dist${c.dist.toFixed(0)} v${c.v.toFixed(0)} d${c.d.toFixed(1)} off${c.off.toFixed(1)} cap${c.cap.toFixed(2)} atk${c.atk} w${c.atkWin} n${c.lapTimes.length} rej${(c.rejoin - S.t).toFixed(0)} swap${c.swapTo}`; const sc = S.control.sc; console.log(S.t.toFixed(1), S.control.flag, 'sc', sc.active, sc.s.toFixed(0), sc.v.toFixed(0), 'unlap', [...sc.mayUnlap].join(','), '| B', f(b), '| A', f(a)); } return oe(t, o); }) as any;
+s.runToEnd();

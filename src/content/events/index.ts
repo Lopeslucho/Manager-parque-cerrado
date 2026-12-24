@@ -1,2 +1,5 @@
+/** Sucesos sueltos. Los lee src/core/mgmt/world/events.ts a través de wire.ts. */
 import type { EventDef } from '../types';
-export const EVENTS: EventDef[] = [];
+import { FABRICA } from './fabrica';
+
+export const EVENTS: EventDef[] = [...FABRICA];

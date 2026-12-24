@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');
+(async()=>{for(const [n,args] of [['gl',['--use-angle=swiftshader','--enable-unsafe-swiftshader']],['gpu',['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-angle=swiftshader','--enable-unsafe-swiftshader']]]){
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args});const p=await b.newPage();await p.goto('http://127.0.0.1:5291/blank.html');
+console.log(n,await p.evaluate(async()=>{const g=c.getContext('webgl2');const e=g&&g.getExtension('WEBGL_debug_renderer_info');let w='no navigator.gpu';if(navigator.gpu){const a=await navigator.gpu.requestAdapter();w=a?JSON.stringify({v:a.info.vendor,arch:a.info.architecture,d:a.info.description}):'sin adaptador'};return {gl:g?g.getParameter(e.UNMASKED_RENDERER_WEBGL):null,ext:g&&g.getSupportedExtensions().filter(x=>/astc|s3tc|etc|bptc|float|timer|parallel/i.test(x)),w}}));await b.close()}})()

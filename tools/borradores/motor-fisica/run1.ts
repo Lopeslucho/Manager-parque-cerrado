@@ -1,0 +1,10 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { Session } from '/home/user/manager-parque-cerrado/src/core/engine/session.ts';
+const id = process.argv[2] ?? 'monza'; const seed = +(process.argv[3] ?? 1);
+const cfg = raceConfig(id, { seed, dry: true, weatherSeed: seed } as any);
+console.log('gen', cfg.laps, cfg.circuit.laps, cfg.entries.length);
+const t0 = performance.now(); const s = new Session(cfg); const t1 = performance.now(); s.runToEnd(); const t2 = performance.now(); const r = s.result(); 
+console.log('init', (t1 - t0).toFixed(0), 'run', (t2 - t1).toFixed(0), 'ms', 'T', s.sim.t.toFixed(0), 'phase', s.sim.phase, 'lap', s.sim.lap, '/', s.sim.totalLaps, 'sc', r.sc, r.vsc, r.red, 'fl', r.fastest);
+for (const c of r.classification) console.log(String(c.pos).padStart(2), c.driverId.padEnd(20), c.status.padEnd(9), c.laps, c.time.toFixed(1).padStart(7), c.gap.toFixed(1).padStart(6), 'd', c.lapsDown, 'bl', c.bestLap.toFixed(2), 'g', c.gridPos, 'st', c.stops, c.stints.map(x => x.kind + x.from + '-' + x.to).join(' '), 'ov', c.overtakes, c.overtaken, c.dnfCause ?? '', 'fuel', c.fuelLeft, 'rt', c.rating);
+const cnt: Record<string, number> = {}; for (const e of r.events) cnt[e.type] = (cnt[e.type] ?? 0) + 1; console.log(JSON.stringify(cnt));
+const w = r.classification[0]!; console.log(w.lapTimes.map(x => x.toFixed(1)).join(' ')); console.log(w.causes);

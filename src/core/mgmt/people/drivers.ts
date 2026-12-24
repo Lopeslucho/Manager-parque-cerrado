@@ -228,7 +228,7 @@ function retirementMonth(s: GameState): void {
     const seat = hasSeat(s, id), over = Math.max(0, ageExact(s, d) - (d.peakAge + 4.5)), o = overall(d);
     d.retireIntent = clamp(d.retireIntent + (age - 34) * 0.42 + over * 0.5 + (60 - d.morale) * 0.05 + (seat ? 0 : 3.2) - (seat && teamOutlook(s, d.contract?.team ?? '') > 80 ? 1.4 : 0) - (o > 90 ? 0.8 : 0) + normal(s, 0, 1.2), 0, 100);
     if (m < 7 || m > 11 || !seat || isRetiring(s, id)) continue;
-    const locked = !!contractIn(d, s.year + 1), p = clamp((d.retireIntent - 58) / 120, 0, 0.4) * (locked ? 0.35 : 1) * (d.nextContract ? 0.1 : 1);
+    const locked = !!contractIn(d, s.year + 1), old = clamp((age - 42) * 0.09, 0, 0.45), p = Math.max(clamp((d.retireIntent - 58) / 120, 0, 0.4) * (locked ? 0.35 : 1) * (d.nextContract ? 0.1 : 1), old * (locked ? 0.4 : 1)); // después de los 43 casi nadie sigue
     if (chance(s, p)) announceRetirement(s, d);
   }
 }

@@ -1,0 +1,11 @@
+import { newGame } from '/home/user/manager-parque-cerrado/src/core/mgmt/newgame';
+import { options } from '/home/user/manager-parque-cerrado/tools/balance/season-report';
+import { startWeekend, buildSession, applySession, finishWeekend } from '/home/user/manager-parque-cerrado/src/core/mgmt/weekend';
+import { advance } from '/home/user/manager-parque-cerrado/src/core/mgmt/advance';
+import { quickSession } from '/home/user/manager-parque-cerrado/src/core/mgmt/quickResult';
+const n=Number(process.argv[2]??4); const a={r:0,st:0,m:0,c:0,ov:0,pole:0,sc:0,vsc:0,red:0,stops:0,fin:0,wet:0,p1keep:0,front:0,top5:0}; const pts:Record<string,number>={}, wins:Record<string,number>={}; const ch:string[]=[]; const gl:number[]=[];
+for(let k=1;k<=n;k++){const s=newGame(options(k*7,'williams'));let g=0;while(s.year<2027&&g++<900){const x=advance(s,60);if(x.reason!=='weekend')continue;startWeekend(s);for(const q of s.weekend!.sessions){const r=quickSession(buildSession(s,q,null as never));applySession(s,r);if(q==='RACE'){a.r++;a.sc+=r.sc?1:0;a.vsc+=r.vsc?1:0;a.red+=r.red?1:0;a.wet+=r.weatherSummary.rainShare>.1?1:0;const w=r.classification[0]!;if(w.gridPos===1)a.pole++;if(w.gridPos<=2)a.front++;if(w.gridPos<=5)a.top5++;const pp=r.classification.find(c=>c.gridPos===1);if(pp?.positions[0]===1)a.p1keep++;wins[w.driverId]=(wins[w.driverId]??0)+1/n;for(const c of r.classification){a.st++;if(c.status==='dnf')c.dnfKind==='mechanical'?a.m++:a.c++;else{a.fin++;a.stops+=c.stops}a.ov+=c.overtakes}}}finishWeekend(s);}
+ for(const t of s.archive[0]!.teams)pts[t.id]=(pts[t.id]??0)+t.points/n;ch.push(s.archive[0]!.drivers[0]!.id)}
+const p=(x:number,y:number)=>(100*x/y).toFixed(1);
+console.log(`mec ${p(a.m,a.st)} acc ${p(a.c,a.st)} · paradas ${(a.stops/a.fin).toFixed(2)} · adel ${(a.ov/a.r).toFixed(0)} · pole ${p(a.pole,a.r)} 1ª fila ${p(a.front,a.r)} top5 ${p(a.top5,a.r)} · mantiene pole V1 ${p(a.p1keep,a.r)} · SC ${p(a.sc,a.r)} VSC ${p(a.vsc,a.r)} roja ${p(a.red,a.r)} mojadas ${p(a.wet,a.r)}`);
+console.log(Object.entries(pts).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+' '+v.toFixed(0)).join(' · '));console.log(Object.entries(wins).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+' '+v.toFixed(1)).join(' · '),'|',ch.join(', '));

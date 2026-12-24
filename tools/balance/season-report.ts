@@ -1,6 +1,7 @@
 /**
  * Juega N temporadas seguidas y reporta campeones, puntos, dinero, tope, mercado, edades y despidos.
- * Uso: npx tsx tools/balance/season-report.ts [--years 10] [--seed 1] [--seeds 1] [--team williams] [--verbose]
+ * Uso: npx tsx tools/balance/season-report.ts [--years 10] [--seed 1] [--seeds 1] [--team williams] [--engine] [--verbose]
+ * Con --engine las carreras y los sprints se corren con el motor completo (1-2 s cada una); las prácticas y la clasificación, con el modelo rápido.
  */
 import { performance } from 'node:perf_hooks';
 import type { GameState, NewGameOptions } from '../../src/core/types';
@@ -12,10 +13,19 @@ import { newGame } from '../../src/core/mgmt/newgame';
 import { isClassified } from '../../src/core/mgmt/standings';
 import { ageAt } from '../../src/core/util/dates';
 import { packSave } from '../../src/core/mgmt/save';
-import { simulateWeekend } from '../../src/core/mgmt/weekend';
+import { simulateWeekend, type SessionRunner } from '../../src/core/mgmt/weekend';
+import { quickSession } from '../../src/core/mgmt/quickResult';
+import { Session } from '../../src/core/engine/session';
+import { geom } from './common';
 
 const arg = (k: string, d: string): string => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] ?? d : d; };
 const years = Number(arg('years', '10')), seeds = Number(arg('seeds', '1')), seed0 = Number(arg('seed', '1')), team = arg('team', 'williams'), verbose = process.argv.includes('--verbose');
+
+/** Corre la sesión con el motor real si hay trazado; si no, con el modelo rápido. */
+export const engineRunner: SessionRunner = cfg => {
+  const g = cfg.kind === 'RACE' || cfg.kind === 'SPRINT' ? geom(cfg.circuit.id) : null; if (!g) return quickSession(cfg); const x = new Session({ ...cfg, geom: g }); x.runToEnd(); return x.result();
+};
+const runner: SessionRunner = process.argv.includes('--engine') ? engineRunner : quickSession;
 
 export const options = (seed: number, t: string, over: Partial<NewGameOptions> = {}): NewGameOptions => {
   const settings = defaultSettings(); for (const a of Object.values(settings.delegate)) { a.mode = 'resolve'; delete a.maxM; delete a.notIf; }
@@ -30,7 +40,7 @@ export function findNaN(o: unknown, path = 's', out: string[] = [], seen = new S
 export function play(s: GameState, until: number, onRound?: (s: GameState, i: number) => void): void {
   let guard = 0, seen = s.season.current, y = s.year;
   while (s.year < until) {
-    if (++guard > 20000) throw new Error(`trabado en ${s.date}`); const x = advance(s, 7); if (x.reason === 'weekend') simulateWeekend(s);
+    if (++guard > 20000) throw new Error(`trabado en ${s.date}`); const x = advance(s, 7); if (x.reason === 'weekend') simulateWeekend(s, runner);
     if (s.year !== y) { y = s.year; seen = 0; } while (seen < s.season.current) onRound?.(s, seen++);
     if (s.manager.unemployed && s.manager.jobOffers.length) acceptJob(s, [...s.manager.jobOffers].sort((a, b) => b.salaryM - a.salaryM)[0]!.team);
   }

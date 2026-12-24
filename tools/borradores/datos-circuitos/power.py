@@ -1,0 +1,8 @@
+import json,subprocess,time,os
+D='/tmp/claude-0/s/446207330628/scratchpad/circuitos/inv/power/'
+P={'albert-park':(-37.8497,144.968),'shanghai':(31.3389,121.22),'suzuka':(34.8431,136.541),'bahrain':(26.0325,50.5106),'jeddah':(21.6319,39.1044),'miami':(25.9581,-80.2389),'montreal':(45.5,-73.5228),'monaco':(43.7347,7.42056),'barcelona':(41.57,2.26111),'red-bull-ring':(47.2197,14.7647),'silverstone':(52.0786,-1.01694),'spa':(50.4372,5.97139),'hungaroring':(47.5789,19.2486),'zandvoort':(52.3888,4.54092),'monza':(45.6156,9.28111),'madring':(40.4653,-3.6150),'baku':(40.3725,49.8533),'singapore':(1.2914,103.864),'cota':(30.1328,-97.6411),'mexico':(19.4042,-99.0907),'interlagos':(-23.7036,-46.6997),'las-vegas':(36.1147,-115.173),'lusail':(25.49,51.4542),'yas-marina':(24.4672,54.6031),'portimao':(37.227,-8.6267),'istanbul':(40.9517,29.405),'imola':(44.3439,11.7167),'paul-ricard':(43.2506,5.79167),'hockenheim':(49.3278,8.56583),'nurburgring':(50.3356,6.9475),'sepang':(2.76083,101.738),'buenos-aires':(-34.6943,-58.4593),'kyalami':(-25.9894,28.0767),'estoril':(38.7506,-9.39417),'mugello':(43.9975,11.3719),'magny-cours':(46.8642,3.16361),'indianapolis':(39.795,-86.2347)}
+for c,(la,lo) in P.items():
+    f=D+c+'.json'
+    if os.path.exists(f) and os.path.getsize(f)>1e5: continue
+    r=subprocess.run(['curl','-s','-m','90','-w','%{http_code}','-o',f,f"https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,WS10M&community=RE&longitude={lo}&latitude={la}&start=20060101&end=20251231&format=JSON"],capture_output=True,text=True)
+    print(c,r.stdout,os.path.getsize(f)); time.sleep(1.5)

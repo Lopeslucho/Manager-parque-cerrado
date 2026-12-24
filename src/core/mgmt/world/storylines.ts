@@ -8,7 +8,7 @@ import { addMoment, log, newId, numFlag } from '../common';
 import { content } from './content';
 import { daysSince, weekKind } from './ctx';
 import { decisionBudget, storyChoice } from './events';
-import { late } from './hooks';
+import { late } from './late';
 import { actorsValid, packActors, sendDef, unpackActors, weekDecisions } from './mail';
 
 export const MAX_STORIES = 3;

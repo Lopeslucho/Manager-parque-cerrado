@@ -13,7 +13,7 @@ import { addCommitment, seasonDue } from './commitments';
 import { content, type PressContext, type PressPick } from './content';
 import { daysSince, doneRounds, flying, hasPerk, inCrisis, managerSkill, roundsLeft, titleAlive } from './ctx';
 import { applyEffects, summarize, type Applied } from './effects';
-import { late } from './hooks';
+import { late } from './late';
 import { practice } from './manager';
 import { emitNews, teamVars } from './news';
 import { remember } from './rivals';

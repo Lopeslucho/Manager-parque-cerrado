@@ -1,0 +1,7 @@
+import { newGame } from '/home/user/manager-parque-cerrado/src/core/mgmt/newgame';
+import { options, engineRunner, findNaN } from '/home/user/manager-parque-cerrado/tools/balance/season-report';
+import { advance } from '/home/user/manager-parque-cerrado/src/core/mgmt/advance';
+import { startWeekend, buildSession, applySession, finishWeekend } from '/home/user/manager-parque-cerrado/src/core/mgmt/weekend';
+import { api } from '/home/user/manager-parque-cerrado/src/core/mgmt/api';
+const s=newGame(options(3,'williams'));
+for(let i=0;i<Number(process.argv[2]??2);i++){ while(advance(s,60).reason!=='weekend'); startWeekend(s); for(const k of s.weekend!.sessions){const t=performance.now(); const r=engineRunner(buildSession(s,k,null as never)); const dt=performance.now()-t; const nan=findNaN(r); applySession(s,r); if(k==='RACE'||k==='SPRINT'){console.log(s.season.rounds[s.season.current]!.gpName,k,dt.toFixed(0)+'ms',nan,r.classification.map(c=>`${c.pos}.${c.driverId.split('-').pop()}(${c.gridPos}${c.status==='dnf'?' '+c.dnfKind:''} ${c.stops}p)`).join(' ')); console.log('keys',Object.keys(r.classification[0]!).filter(k=>['plank','fuelLeft','causes','wear','partsBroken'].includes(k)),'wear',r.classification[0]!.wear,'plank',r.classification.map(c=>c.plank?.toFixed(2)).join(' '),'fuel',r.classification.map(c=>c.fuelLeft?.toFixed(1)).join(' '));}} console.log(api.explainRound(s,s.weekend!.round)); console.log(s.weekend!.provisional!.docs.map(d=>d.no+' '+d.time+' '+d.key+' '+JSON.stringify(d.vars))); finishWeekend(s);} console.log(findNaN(s));

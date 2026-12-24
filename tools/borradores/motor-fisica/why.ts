@@ -1,0 +1,8 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { Session } from '/home/user/manager-parque-cerrado/src/core/engine/session.ts';
+const id = process.argv[2] ?? 'monza'; const seed = +(process.argv[3] ?? 1);
+const s = new Session(raceConfig(id, { seed, dry: true, weatherSeed: seed } as any)); const S = s.sim; const cnt: Record<string, number> = {}; const att: Record<string, number> = {};
+const last: any[] = S.cars.map(() => ({})); const oe = S.emit.bind(S);
+S.emit = ((t: any, o: any) => { if (t === 'overtake' && S.t - S.raceStart > 25) { const b = S.cars[o.car]!, a = S.cars[o.other]!; const L = last[b.idx]; const q = b.atk === a.idx ? 'atk' + b.atkWin + (a.yielded ? 'y' : '') : L.a === a.idx && S.t - L.t < 6 ? 'rec' + L.w + (L.y ? 'y' : '') : 'otro'; const k = q + (S.busy ? '|flag' : '') + (a.errKind ? '|err' + a.errKind : '') + (a.swapTo >= 0 ? '|swap' : '') + (a.pitPlanned ? '|plan' : '') + (S.lap <= 3 ? '|ini' : ''); cnt[k] = (cnt[k] ?? 0) + 1; if (k === 'otro' && (cnt[k] ?? 0) < 6) console.log(S.t.toFixed(1), b.idx, a.idx, 'v', b.v.toFixed(0), a.v.toFixed(0), 'd', b.d.toFixed(1), a.d.toFixed(1), 'slow', a.slow, 'cap', a.cap, b.cap, 's', a.s.toFixed(0), 'atk', b.atk, 'tyre', a.tyre.wear.toFixed(2), a.tyre.cliff.toFixed(2), a.pitRequest !== null, a.wantIn); } return oe(t, o); }) as any;
+while (!S.done && S.t < 12000) { S.step(); for (const c of S.cars) if (c.atk >= 0) { const L = last[c.idx]; if (L.a !== c.atk || S.t - L.t > .15) { const k = 'inicio' + c.atkWin + (S.cars[c.atk]!.yielded ? 'y' : ''); att[k] = (att[k] ?? 0) + 1; } L.a = c.atk; L.w = c.atkWin; L.t = S.t; L.y = S.cars[c.atk]!.yielded; } }
+console.log(id, JSON.stringify(cnt)); console.log(JSON.stringify(att));

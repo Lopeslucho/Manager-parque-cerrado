@@ -24,6 +24,7 @@ function Vecino({ v, c, lado }: { v: Vivo; c: CarFrame; lado: 'adelante' | 'atra
   );
 }
 export const aire = (v: Vivo, c: CarFrame): string => (c.inBattle ? 'Peleando' : c.gapAhead >= 0 && c.gapAhead < 1.6 && c.pos > 1 ? 'En aire sucio' : c.gapAhead >= 0 && c.gapAhead < 3.5 && c.pos > 1 ? 'Algo de aire sucio' : 'Aire limpio');
+const lugar = (v: Vivo, i: number): string => { const l = v.reg.vueltas[i]!, p = l[l.length - 1]?.pos ?? v.reg.largada[i]; return p ? `${p}.º` : 'en carrera'; };
 export function textoPlan(v: Vivo, i: number): string {
   const c = v.auto(i), p = v.plan(i), x = v.proxima(i), w = v.muro.get(i)?.pitWindow, faltan = p ? Math.max(0, p.stints.length - 1 - v.tramo(i)) : 0; if (!p) return 'Sin plan';
   if (c.pitPlanned) return 'Entra a boxes en esta vuelta'; if (!x) return 'Hasta el final sin parar';
@@ -43,6 +44,7 @@ export function PanelAuto({ i, parar }: { i: number; parar: (i: number) => void 
         <div className="car-auto-q"><b className="u-corta">{q}</b>{al && !fuera ? <small className="car-alerta" data-tono={al.tono}><Icono n={al.tono === 'bien' ? 'rayo' : 'alerta'} size={14} /><span className="u-corta">{al.texto}</span></small> : <small className="u-corta">{fuera ? 'Abandonó' : f.phase === 'finished' || c.status === 'finished' ? 'Terminó' : `${pos < v.reg.largada[i]! ? `Ganó ${v.reg.largada[i]! - pos}` : pos > v.reg.largada[i]! ? `Perdió ${pos - v.reg.largada[i]!}` : 'Igual'} desde la largada · ${aire(v, c)}`}</small>}</div>
         {!fuera && (c.pitPlanned ? <Button size="s" className="car-box es-si" onClick={() => m({ type: 'cancelPit', car: i }, `${q} sigue en pista`)}>Cancelar la parada</Button> : <Button size="s" kind="primary" className="car-box" disabled={enBoxes(c) || f.phase !== 'running' || c.status === 'finished'} onClick={() => parar(i)}>A boxes</Button>)}
       </header>
+      {fuera ? <div className="car-fuera"><b>Se terminó en la vuelta {Math.max(1, c.lap)}</b><span>Iba {lugar(v, i)}. {v.mios.some((x) => x !== i && !afuera(f.cars[x]!)) ? 'El otro auto tiene todo el muro para él.' : 'No queda ningún auto tuyo en pista.'}</span></div> : <>
       <div className="car-vecs"><Vecino v={v} c={c} lado="adelante" /><Vecino v={v} c={c} lado="atras" /></div>
       <div className="car-inst">
         <div className="car-goma"><TyreBadge kind={c.tyre.kind} size={34} wear={vida} /><div><b className="u-dato">{vueltas(c.tyre.age)}</b><small>{cae ? (cae[0] <= c.lap ? 'puede caer ya' : cae[0] > f.totalLaps ? 'llega al final' : `cae entre la ${cae[0]} y la ${cae[1]}`) : e.tyreSets.length ? 'sin medir' : ''}</small></div></div>
@@ -50,7 +52,7 @@ export function PanelAuto({ i, parar }: { i: number; parar: (i: number) => void 
         <Barrita titulo="Nafta" texto={`${n1(c.fuelKg)} kg`} mal={nafta < -1.5 && c.lap > 6} nota={c.lap <= 6 ? 'midiendo' : nafta < -0.4 ? `falta ${n1(-nafta)} v` : nafta > 0.8 ? `sobra ${n1(nafta)} v` : 'llega justo'} />
         <Barrita titulo="Motor" texto={`${Math.round(c.engineTemp)}°`} mal={c.engineTemp > 124} nota={c.engineTemp > 124 ? 'recalienta' : c.engineTemp > 116 ? 'caliente' : 'bien'} />
       </div>
-      <p className="car-plan"><Icono n="lista" size={16} /><span className="u-corta">{textoPlan(v, i)}</span></p>
+      <p className="car-plan"><Icono n="lista" size={16} /><span className="u-corta">{textoPlan(v, i)}</span></p></>}
       {!fuera && <div className={cx('car-ords', auto && 'es-auto')}>
         <Orden titulo="Ritmo" valor={c.paceMode} lista={RITMOS} poner={(x, n) => m({ type: 'pace', car: i, mode: x }, `${q}: ritmo ${n.toLowerCase()}`)} />
         <Orden titulo="Batería" valor={c.ersMode} lista={BATERIAS} poner={(x, n) => m({ type: 'ers', car: i, mode: x }, `${q}: batería en ${n.toLowerCase()}`)} />

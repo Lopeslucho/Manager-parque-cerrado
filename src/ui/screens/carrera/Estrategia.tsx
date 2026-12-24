@@ -41,13 +41,14 @@ function Tira({ v, i, plan, chica }: { v: Vivo; i: number; plan: StrategyPlan; c
 /** Quién queda adelante y atrás si entra ahora: una regla en segundos, con vos en el medio */
 function Regreso({ v, i }: { v: Vivo; i: number }) {
   const f = v.cuadro, m = fantasmaDe(v, i), c = f.cars[i]!; if (!m) return <p className="u-2 car-nota">{enBoxes(c) ? 'Está en boxes.' : 'Se calcula con el auto en pista y la carrera en marcha.'}</p>;
-  const yo = c.gapLeader < 0 ? null : c.gapLeader + m.perdida, R = 12;
-  const cerca = yo === null ? [] : f.cars.filter((o) => o.idx !== i && !afuera(o) && !enBoxes(o)).map((o) => ({ o, d: (o.pos === 1 ? 0 : o.gapLeader < 0 ? NaN : o.gapLeader) - yo })).filter((x) => Math.abs(x.d) <= R).sort((a, b) => a.d - b.d);
+  const R = 12, lug = v.orden.indexOf(i);
+  // medido con el paso de cada auto por el mismo punto: sirve también entre rezagados
+  const cerca = f.cars.filter((o) => o.idx !== i && !afuera(o) && !enBoxes(o)).map((o) => { const g = v.orden.indexOf(o.idx) > lug ? v.reg.brecha(i, o.idx) : ((x) => (x === null ? null : -x))(v.reg.brecha(o.idx, i)); return { o, d: g === null ? NaN : g - m.perdida }; }).filter((x) => Math.abs(x.d) <= R).sort((a, b) => a.d - b.d);
   return (
     <div className="car-regreso">
       <p>Vuelve <b>{m.pos}.º</b>{m.ahead !== null && <>, {n1(m.gapA)} s detrás de {v.apellido(m.ahead)}</>}{m.behind !== null && <> y {n1(m.gapB)} s delante de {v.apellido(m.behind)}</>}. La parada cuesta {n1(m.perdida)} s.</p>
       <div className="car-regla">{[-10, -5, 0, 5, 10].map((s) => <span key={s} style={{ left: `${50 + (s / R) * 50}%` }}>{s === 0 ? '' : `${Math.abs(s)} s`}</span>)}
-        {cerca.map(({ o, d }, k) => <i key={o.idx} style={{ left: `${50 + (d / R) * 50}%`, '--k': k % 2 } as React.CSSProperties}><u style={{ background: colorDe(v, o.idx) }} />{v.codigo(o.idx)}</i>)}<b style={{ left: '50%' }}>{v.codigo(i)}</b></div>
+        {cerca.slice(0, 8).map(({ o, d }, k) => <i key={o.idx} style={{ left: `${50 + (d / R) * 50}%`, '--k': k % 2 } as React.CSSProperties}><u style={{ background: colorDe(v, o.idx) }} />{v.codigo(o.idx)}</i>)}<b style={{ left: '50%' }}>{v.codigo(i)}</b></div>
       <div className="car-regla-pie"><span>Adelante</span><span>Atrás</span></div>
     </div>
   );

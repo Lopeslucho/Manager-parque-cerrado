@@ -110,7 +110,7 @@ export default function Calendario({ param }: { param?: string }) {
   return (
     <Screen flush className="cal">
       <div className="cal-lista">
-        <header><h1>Temporada {s.year}</h1><p>{left.length ? <>{left.length === 1 ? 'Queda una fecha' : `Quedan ${left.length} fechas`}.{good.length > 0 && <> A tu auto le caen mejor {good.slice(0, 3).map((r) => lugar(r.gpName)).join(', ').replace(/, ([^,]*)$/, ' y $1')}.</>}</> : 'La temporada ya se corrió entera.'}</p></header>
+        <header><h1>Temporada {s.year}</h1><p>{left.length ? <>{left.length === 1 ? 'Queda una fecha' : `Quedan ${left.length} fechas`}.{good.length > 0 && <> A tu auto le {good.length === 1 ? 'cae' : 'caen'} mejor {good.slice(0, 3).map((r) => lugar(r.gpName)).join(', ').replace(/, ([^,]*)$/, ' y $1')}.</>}</> : 'La temporada ya se corrió entera.'}</p></header>
         <ol className="cal-filas">{rounds.map((r, i) => { const b = rounds[i - 1], g = b ? gapWeeks(b, r) : 0; return <li key={r.round} className={cx(g === 1 && 'es-seguida')}>{g >= 3 && <p className="cal-receso">{monthOf(b!.dates[1]) === 7 && monthOf(r.dates[1]) === 8 ? 'Receso de verano' : 'Descanso'}, {g - 1} fines de semana sin carrera</p>}<Row s={s} r={r} on={r === cur} now={r === next} fit={r.status === 'future' || r.status === 'live' ? fit(r.circuit) : null} /></li>; })}</ol>
       </div>
       <div className="cal-panel">{cur && <Detail key={cur.circuit} s={s} r={cur} fit={fit(cur.circuit)} />}</div>

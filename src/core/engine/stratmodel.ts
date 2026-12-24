@@ -79,6 +79,8 @@ export interface OptInput {
   /** valor de seguir con una parada pendiente (chance de parar barato bajo SC), s por vuelta */
   option?: number;
   startOnly?: Slick;
+  /** 'now' = la primera parada es esta vuelta sí o sí; 'later' = esta vuelta no se para */
+  first?: 'now' | 'later';
   /** s extra por cada parada (riesgo de una mala parada) */
   stopRisk?: number;
 }
@@ -108,7 +110,7 @@ export function optimise(m: StratModel, q: OptInput, cache = new TableCache(m, q
   const tabCur = q.cur ? stintTable(m, q.entry, q.cur, c, q.lap, R, q.belief) : null, option = q.option ?? 0, extra = q.stopRisk ?? 0, out: OptPlan[] = [];
   const minLen = R < 14 ? 1 : Math.max(4, Math.round(m.N * 0.09));
   const solve = (kinds: TyreSet[]): void => {
-    const J = kinds.length; if (J - 1 < minStops) return;
+    const J = kinds.length; if (J - 1 < minStops || (J === 1 && q.first === 'now')) return;
     const comps = new Set(q.usedCompounds); for (const k of kinds) { const x = compoundOf(m.cfg, k); if (x) comps.add(x); }
     if (comps.size < need) return;
     const sets: string[] = [], tabs: Float64Array[][] = [], seen: Record<string, number> = {};
@@ -118,10 +120,10 @@ export function optimise(m: StratModel, q: OptInput, cache = new TableCache(m, q
       const t = tyreOf(m.cfg, s), ts: Float64Array[] = []; for (let b = 0; b < BUCKETS; b++) ts.push(cache.get(t, c, q.belief, b)); tabs.push(ts);
     }
     // f[j][l]: costo mínimo de haber cerrado el stint j a las l vueltas
-    let prev = new Float64Array(0); const from: Int16Array[] = [], first = q.cur ? 1 : minLen;
+    let prev = new Float64Array(0); const from: Int16Array[] = [], first = q.cur ? (q.first === 'later' ? 2 : 1) : minLen, lastFirst = q.first === 'now' ? 1 : R - 1;
     for (let j = 0; j < J; j++) {
       const f = new Float64Array(R + 1).fill(INF), bk = new Int16Array(R + 1), last = j === J - 1;
-      if (j === 0) { const T = tabCur ?? tabs[0]![0]!; for (let l = last ? R : first; l <= (last ? R : R - 1); l++) f[l] = T[l]! - (last ? 0 : option * l); }
+      if (j === 0) { const T = tabCur ?? tabs[0]![0]!; for (let l = last ? R : first; l <= (last ? R : lastFirst); l++) f[l] = T[l]! - (last ? 0 : option * l); }
       else for (let l0 = 1; l0 < R; l0++) {
         const p = prev[l0]!; if (p >= INF) continue;
         const lap = q.lap + l0, tab = tabs[j]![Math.min(BUCKETS - 1, Math.round(((lap - 1) * BUCKETS) / m.N))]!, k = kinds[j] as Slick;

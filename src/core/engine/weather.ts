@@ -358,7 +358,7 @@ export function projectLine(fc: WeatherForecast, w: number, l: number, evap: num
     const mid = p > 0.5 ? mix('rain') : p > 0.35 ? mix('rain') * 0.35 : 0; // debajo del 35 % el escenario central es que no llueve
     const rain = bias < 0 ? lerp(mid, mix('rainLo'), -bias) : lerp(mid, mix('rainHi'), bias);
     for (let k = 0; k < 4; k++) [w, l] = filmStep(w, l, rain, evap, passes, 15);
-    out.push(l);
+    out.push(effWater(w, w > 1e-4 ? 1 - l / w : 1));
   }
   return out;
 }

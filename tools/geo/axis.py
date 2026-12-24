@@ -4,7 +4,7 @@ import json, math, os
 import numpy as np
 from pyproj import Transformer
 from scipy.spatial import cKDTree
-import geom
+import geom, of1, ref
 
 CACHE = os.environ.get('GEO_CACHE', '/tmp/claude-0/s/446207330628/scratchpad/circuitos/cache')
 SRC = os.environ.get('GEO_SRC', '/tmp/claude-0/s/446207330628/scratchpad/circuitos/dl')
@@ -69,34 +69,47 @@ def osm_lines(cid, pr):
     return trk, pit
 
 
-def osm_data(cid, pr, Bd, tol):
-    """Nodos OSM próximos y paralelos a la referencia: puntos, pesos, tramo cubierto de Bd."""
+def osm_data(cid, pr, Bd, tol, G=None, gtol=7.5):
+    """Nodos OSM próximos y paralelos a la referencia Bd (y a la línea real G si hay): puntos, pesos, cobertura de Bd.
+    Donde hay varias calzadas paralelas queda sólo la más próxima a la guía."""
     trk, _ = osm_lines(cid, pr)
+    ref_ = Bd if G is None else G
     tr = cKDTree(Bd)
+    tg_ = cKDTree(ref_)
     nb = len(Bd)
-    tg = np.roll(Bd, -2, 0) - np.roll(Bd, 2, 0)
+    m_ = len(ref_)
+    tg = np.roll(ref_, -2, 0) - np.roll(ref_, 2, 0)
     tg /= np.hypot(*tg.T)[:, None]
-    pts, ws, cov = [], [], np.zeros(nb, bool)
+    lim = tol if G is None else gtol
+    best = np.full(m_, 1e9)
+    segs = []
     for P in trk:
         seg = np.diff(P, axis=0)
         L = np.hypot(*seg.T)
         for i in range(len(seg)):
             if L[i] < .3:
                 continue
-            m = max(2, int(L[i] / 4) + 1)
-            u = np.linspace(0, 1, m)[:, None]
+            u = np.linspace(0, 1, max(2, int(L[i] / 3) + 1))[:, None]
             q = P[i] + u * seg[i]
-            d, j = tr.query(q)
-            par = np.abs(tg[j] @ (seg[i] / L[i]))
-            ok = (d < tol) & (par > .9)
+            d, j = tg_.query(q)
+            ok = (d < lim) & (np.abs(tg[j] @ (seg[i] / L[i])) > .88)
             if ok.mean() < .7:
                 continue
-            for jj in j[ok]:
-                cov[np.arange(jj - 3, jj + 4) % nb] = True
-            pts.append(P[i:i + 2]); ws.append([.5, .5])
-            if L[i] > 30:                                  # relleno débil en rectas
-                f = np.arange(12, L[i] - 11, 10)[:, None] / L[i]
-                pts.append(P[i] + f * seg[i]); ws.append(np.full(len(f), .15))
+            for q_ in range(-3, 4):
+                np.minimum.at(best, (j[ok] + q_) % m_, d[ok])
+            segs.append((P[i], seg[i], L[i], j[ok], d[ok]))
+    pts, ws, cov = [], [], np.zeros(nb, bool)
+    for p, sg, L, j, d in segs:
+        if np.median(d - best[j]) > 1.2:
+            continue
+        pts.append(np.array([p, p + sg])); ws.append([.5, .5])
+        if L > 30:
+            f = np.arange(12, L - 11, 10)[:, None] / L
+            pts.append(p + f * sg); ws.append(np.full(len(f), .15))
+        u = np.linspace(0, 1, max(2, int(L / 3) + 1))[:, None]
+        jj = tr.query(p + u * sg)[1]
+        for q_ in range(-3, 4):
+            cov[(jj + q_) % nb] = True
     if not pts:
         return np.zeros((0, 2)), np.zeros(0), cov
     return np.vstack(pts), np.concatenate(ws), cov
@@ -104,63 +117,83 @@ def osm_data(cid, pr, Bd, tol):
 
 def build(cfg, pr, tol=6.0):
     """Curva cerrada fina (3 m) en metros de `pr` + ancho TUMFTM (o None) por punto + procedencia."""
+    cid = cfg['id']
     c = bacinger(cfg['b'])
-    for a, b, pts in cfg.get('patch', []):       # reemplazo manual de vértices [a:b] por pts lon/lat
-        c = np.vstack([c[:a], np.array(pts), c[b:]]) if a <= b else c
     B = np.c_[pr.fwd(c[:, 0], c[:, 1])]
     if cfg.get('rev'):
         B = B[::-1]
+    lam = cfg.get('lam', 9000.)
+    info = {}
     Bd = geom.resample_poly(B, 2)
-    data, w, src = [], [], []
-    tw = None
+    # guía: línea real medida, registrada sobre bacinger (y TUMFTM)
+    G = None
+    if cid in of1.KEY and not cfg.get('noref'):
+        P0 = B
+        if cfg.get('tum'):
+            T, _ = tum_track(cfg['tum'], Bd)
+            d, _ = cKDTree(geom.resample_poly(T, 1)).query(Bd)
+            jj = cKDTree(Bd).query(T)[1]
+            u = d < tol
+            iv = np.minimum((geom.arclen(B)[:-1] / geom.arclen(B)[-1] * len(Bd)).astype(int), len(Bd) - 1)
+            P0 = geom.fair(np.vstack([T[u[jj]], B[~u[iv]]]), np.ones(u[jj].sum() + (~u[iv]).sum()), B, lam)
+        R = ref.Ref(cid, CACHE, P0)
+        G = geom.resample_poly(R.line(P0, 2500.), 1.0)
+        info['guia'] = R.err
+    gt = cfg.get('w', 12) / 2 + cfg.get('gtol', 1.5)
     osmc = 0.0
-    if cfg.get('id') and not cfg.get('noosm'):
-        od, ow, cov = osm_data(cfg['id'], pr, Bd, cfg.get('otol', 14.0))
+    od = np.zeros((0, 2)); ow = np.zeros(0); cov = np.zeros(len(Bd), bool)
+    if not cfg.get('noosm'):
+        od, ow, cov = osm_data(cid, pr, Bd, cfg.get('otol', 14.0), G, gt)
+        cov = np.convolve(np.tile(cov, 3).astype(float), np.ones(9), 'same')[len(cov):2 * len(cov)] > 8.5
         osmc = float(cov.mean())
-        if osmc > .4:                                    # referencia nueva: OSM + bacinger donde falte
-            cov = np.convolve(np.tile(cov, 3).astype(float), np.ones(9), 'same')[len(cov):2 * len(cov)] > 8.5
-            sB = geom.arclen(B)
-            kv = ~cov[np.minimum((sB[:-1] / sB[-1] * len(Bd)).astype(int), len(Bd) - 1)]
-            B = geom.fair(np.vstack([od, B[kv]]), np.r_[ow, np.full(kv.sum(), .6)], B, cfg.get('lam', 6000.), h=3.0)
-            Bd = geom.resample_poly(B, 2)
-            od, ow, cov = osm_data(cfg['id'], pr, Bd, 5.0)
-            cov = np.convolve(np.tile(cov, 3).astype(float), np.ones(9), 'same')[len(cov):2 * len(cov)] > 8.5
+    s = geom.arclen(B)
+    iv = np.minimum((s[:-1] / s[-1] * len(Bd)).astype(int), len(Bd) - 1)
+    # TUMFTM donde coincide el trazado
     use = np.zeros(len(Bd), bool)
+    data, w = [], []
+    tw = None
     if cfg.get('tum'):
         T, wt = tum_track(cfg['tum'], Bd)
         Td = geom.resample_poly(T, 1)
         d, j = cKDTree(Td).query(Bd)
         use = d < tol
-        # quitar zonas usables de menos de 60 m y dejar 20 m de transición
-        bad = np.convolve(np.tile(~use, 3).astype(float), np.ones(41), 'same')[len(use):2 * len(use)] > 0
-        use = ~bad
-        tr = cKDTree(Bd)
-        dd, jj = tr.query(T)
+        if G is not None:                                # y donde contiene a la línea real
+            dg, jg = cKDTree(Td).query(G)
+            bad = np.zeros(len(Bd), bool); bad[cKDTree(Bd).query(G[dg > gt + 1.5])[1]] = True
+            use &= ~bad
+        use = np.convolve(np.tile(~use, 3).astype(float), np.ones(31), 'same')[len(use):2 * len(use)] < .5
+        dd, jj = cKDTree(Bd).query(T)
         ok = use[jj] & (dd < tol)
-        data.append(T[ok]); w.append(np.full(ok.sum(), 1.0)); src.append(np.ones(ok.sum()))
+        data.append(T[ok]); w.append(np.full(ok.sum(), 1.0))
         tw = (T[ok], wt[ok])
-    # vértices de bacinger fuera de la zona TUMFTM
-    s = geom.arclen(B)
-    iv = np.minimum((s[:-1] / s[-1] * len(Bd)).astype(int), len(Bd) - 1)
-    keep = ~use[iv]
-    wb = cfg.get('wvert', 1.6)
-    if osmc > .4:
-        jo = cKDTree(Bd).query(od)[1]
-        ko = ~use[jo]
-        data.append(od[ko]); w.append(ow[ko]); src.append(np.full(ko.sum(), 2.))
-        keep = keep & ~cov[iv]
-    data.append(B[keep]); w.append(np.full(keep.sum(), wb)); src.append(np.zeros(keep.sum()))
-    # relleno en tramos largos sin vértices (rectas)
+    if len(od):
+        ko = ~use[cKDTree(Bd).query(od)[1]]
+        data.append(od[ko]); w.append(ow[ko])
+    keep = ~use[iv] & ~cov[iv]
+    data.append(B[keep]); w.append(np.full(keep.sum(), cfg.get('wvert', 1.2)))
     L = np.diff(s)
     Bc = np.vstack([B, B[:1]])
-    for i in range(len(B)):
+    for i in range(len(B)):                              # relleno en rectas sin vértices
         if L[i] > 45 and keep[i]:
             f = np.arange(15, L[i] - 14, 10) / L[i]
-            data.append(Bc[i] + f[:, None] * (Bc[i + 1] - Bc[i])); w.append(np.full(len(f), .12)); src.append(np.zeros(len(f)))
+            data.append(Bc[i] + f[:, None] * (Bc[i + 1] - Bc[i])); w.append(np.full(len(f), .12))
     data, w = np.vstack(data), np.concatenate(w)
-    P = geom.fair(data, w, B, cfg.get('lam', 9000.), h=3.0)
-    d, _ = cKDTree(geom.resample_poly(P, .5)).query(data[w > .3] if (w > .3).any() else data)
-    return P, tw, dict(resid=float(np.sqrt(np.mean(d ** 2))), rmax=float(d.max()), tum=float(use.mean()), osm=osmc)
+    P = geom.fair(data, w, B, lam, h=3.0, iters=12)
+    d, _ = cKDTree(geom.resample_poly(P, .5)).query(data[w > .3])
+    info.update(resid=float(np.sqrt(np.mean(d ** 2))), rmax=float(d.max()), tum=float(use.mean()), osm=osmc)
+    # georreferencia fina contra OSM (edificios y calles vienen de ahí)
+    if osmc > .5 and cfg.get('tum'):
+        dd, jj = cKDTree(geom.resample_poly(P, .5)).query(od)
+        m = dd < 5
+        if m.sum() > 60:
+            R_, t_ = ref.rigid(geom.resample_poly(P, .5)[jj[m]], od[m])
+            sh = P @ R_.T + t_ - P
+            info['georef'] = float(np.abs(sh).max())
+            if np.abs(sh).max() < 6:
+                P = P + sh
+                if tw:
+                    tw = (tw[0] @ R_.T + t_, tw[1])
+    return P, tw, info
 
 
 def contain(A, Ln, w, sharp=1 / 160., iters=12):
@@ -191,18 +224,19 @@ def contain(A, Ln, w, sharp=1 / 160., iters=12):
     return A, float(np.abs(sh).max())
 
 
-def from_line(Ln, w, n, iters=14):
-    """Eje tal que su línea de mínima curvatura (dentro de w) pase por la línea real."""
-    A, _ = geom.resample_spline(Ln, n)
+def from_line(A, Ln, w, n, iters=2):
+    """Eje corregido para que su línea óptima pase por la línea real (para fuentes imprecisas).
+    Pocas iteraciones y corrección suave: si se itera de más aparecen ondas."""
+    A, _ = geom.resample_spline(A, n)
     fine = geom.resample_poly(Ln, .5)
     tr = cKDTree(fine)
     for _ in range(iters):
         _, N, _ = geom.frame(A)
         h = np.full(n, w / 2)
-        e = geom.raceline(A, h, h, margin=.9, iters=6)
-        Q = A + N * e[:, None]
-        dn = geom.smooth(((fine[tr.query(Q)[1]] - Q) * N).sum(1), 2.0)
-        A = geom.fair(A + N * (dn * .6)[:, None], np.full(n, .6), A, 6000., h=3.0, iters=2)
+        e = geom.raceline(A, h, h, margin=1.0, iters=8, short=1e-6)
+        off = ((fine[tr.query(A)[1]] - A) * N).sum(1)
+        sh = geom.smooth(off - e, 5.0)
+        A = geom.fair(A + N * sh[:, None], np.full(n, .4), A, 12000., h=3.0, iters=2)
         A, _ = geom.resample_spline(A, n)
     return A
 

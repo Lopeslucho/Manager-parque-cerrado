@@ -191,6 +191,6 @@ export function prepareRound(s: GameState, r: RoundState): void {
   }
 }
 export function markDebuts(s: GameState, t: Team, round: number): void {
-  for (const c of t.cars) for (const type of PART_TYPES) { const d = designOf(t, unitOf(t, c.fitted[type])?.designId); if (d && d.introducedRound === undefined) d.introducedRound = round; }
+  for (const c of t.cars) for (const type of PART_TYPES) { const d = designOf(t, unitOf(t, c.fitted[type])?.designId); if (d && d.introducedRound === undefined) { d.introducedRound = round; if (d.baseId && t.tech) t.tech.introduced = { year: s.year, n: (t.tech.introduced?.year === s.year ? t.tech.introduced.n : 0) + 1 }; } }
 }
 export { PART_SHORT };

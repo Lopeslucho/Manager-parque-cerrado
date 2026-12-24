@@ -10,6 +10,7 @@ import { hasPerk, managerSkill } from './ctx';
 import { fittedDesigns } from './effects';
 import { emitNews, teamVars } from './news';
 import { practice } from './manager';
+import { factContradicts } from './press';
 import { remember } from './rivals';
 import { PART } from './vars';
 
@@ -92,6 +93,7 @@ function resolve(s: GameState, v: Investigation): void {
       body: guilty ? `Los comisarios encontraron una infracción. Sanción: ${sanction}.${part ? ' Podés apelar: tarda unas cinco semanas y la sanción queda firme mientras tanto. Si no contestás en cuatro días, se da por aceptada.' : ''}` : `Los comisarios no encontraron infracción. ${by ? `${by.name} pierde el depósito, que además le cuenta en el tope de gastos.` : 'El expediente queda archivado.'}`,
       ...(guilty && part ? { expires: addDays(s.date, 4), defaultChoice: 'accept', choices: [{ id: 'appeal', label: 'Apelar ante el Tribunal Internacional', hint: 'Cuesta plata y capital político. Se gana pocas veces.', action: `w:appeal:${v.id}` }, { id: 'accept', label: 'Aceptar y seguir', hint: 'El tema se muere acá.' }] } : {}),
     });
+    if (guilty && part) factContradicts(s, 'legal');
     if (!guilty) s.flags['world:n.cleared'] = numFlag(s, 'world:n.cleared') + 1;
   } else if (by?.isPlayer) {
     addInbox(s, { kind: 'fia', from: 'Comisarios deportivos', fromRole: 'FIA', subject: `Tu protesta contra ${t.name}: ${guilty ? 'aceptada' : 'rechazada'}`, link: { screen: 'politics', id: v.id }, body: guilty ? `Los comisarios te dieron la razón sobre ${what}. Sanción: ${sanction}. Te devuelven el depósito.` : `Los comisarios revisaron ${what} de ${t.name} y no vieron infracción. Perdés el depósito de ${dinero(DEPOSIT)}, que cuenta en el tope de gastos.` });

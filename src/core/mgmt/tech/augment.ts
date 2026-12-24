@@ -90,8 +90,8 @@ export interface TeamTech {
   asym?: UpgradeAsymmetry;
   /** piezas aprobadas o fallidas del año: { ok, partial, fail } */
   tally?: { year: number; ok: number; partial: number; fail: number };
-  /** correcciones de cupo aerodinámico que rigen (sanciones), en puntos porcentuales */
-  atrCut?: number;
+  /** piezas estrenadas en el año (los diseños viejos se descartan, esta cuenta no) */
+  introduced?: { year: number; n: number };
 }
 
 declare module '../../types/game' {

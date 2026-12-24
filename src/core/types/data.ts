@@ -112,7 +112,7 @@ export interface RawTeam {
   id: TeamId; name: string; fullName: string; shortCode: string; nat: string;
   base: { city: string; country: string; lat: number; lon: number };
   chassis: string; pu: PuId;
-  colors: { primary: string; secondary: string; accent: string; text: string };
+  colors: { primary: string; secondary: string; accent: string; text: string; /** color de cronometraje en tablas y mapa */ timing?: string };
   principal: string; owner: string; founded: number;
   /** ritmo real 2026: déficit medio de clasificación en % respecto del más rápido */
   pace2026: { startGapPct: number; endGapPct: number; notes: string };

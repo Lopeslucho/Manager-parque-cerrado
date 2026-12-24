@@ -14,7 +14,7 @@ import { remember } from './rivals';
 
 /** Texto propio de respaldo por clave; el guion puede pisarlo. */
 export const COMMIT_TEXT: Record<string, string> = {
-  'com.press.result': 'Terminar {n}.º o mejor en constructores ({anio})', 'com.press.title': 'Pelear el título hasta el final ({anio})', 'com.press.seat': 'Mantener a {piloto} hasta fin de {anio}',
+  'com.press.result': 'Terminar {n}.º o mejor en constructores ({anio})', 'com.press.title': 'Terminar a {n} puntos o menos del campeón ({anio})', 'com.press.seat': 'Mantener a {piloto} hasta fin de {anio}',
   'com.vote': 'Votar {voto} en «{tema}», como le dijiste a {equipo}',
 };
 export const commitText = (c: Commitment): string => (COMMIT_TEXT[c.textKey] ?? c.textKey).replace(/\{(\w+)\}/g, (_, k: string) => String(c.vars[k] ?? '—'));

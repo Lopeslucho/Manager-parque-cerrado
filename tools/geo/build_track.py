@@ -79,8 +79,7 @@ def build(cid, verbose=True):
         R = ref.Ref(cid, axis.CACHE, P)
         Ln = R.line(P, lam=2500.)
         if cfg.get('axis') == 'line':
-            X = axis.from_line(Ln, cfg.get('w', 12), n)
-            R = ref.Ref(cid, axis.CACHE, P)            # registro contra la fuente original
+            X = axis.from_line(X, Ln, cfg.get('w', 12), n)
         w0 = width_profile(cfg, n, Loff / n, Loff, X, tw)
         if not cfg.get('wseg'):
             pass
@@ -295,15 +294,30 @@ def mv_corners(cid, R, X, ds, sk):
     d = json.load(open(fn))
     tr = cKDTree(X)
     n = len(X)
-    out = []
-    for c in d['corners']:
-        if c.get('letter'):
-            continue
-        j = int(tr.query(R.to(np.array([[c['trackPosition']['x'] / 10, c['trackPosition']['y'] / 10]])))[1][0])
-        w = np.arange(j - 6, j + 7) % n
-        i = w[np.argmax(np.abs(sk[w]))]
-        out.append((c['number'], float(j * ds), 'L' if sk[i] > 0 else 'R'))
-    return out
+    L = n * ds
+    cs = [c for c in d['corners'] if not c.get('letter')]
+    sc = [float(tr.query(R.to(np.array([[c['trackPosition']['x'] / 10, c['trackPosition']['y'] / 10]])))[1][0] * ds) for c in cs]
+    # asignación ordenada (PD) de números a picos de curvatura
+    pk = [i for i in range(n) if abs(sk[i]) > 1 / 1800 and abs(sk[i]) >= np.abs(np.take(sk, range(i - 3, i + 4), mode='wrap')).max()]
+    pk = [i - n for i in pk if i * ds > L - 150] + pk + [i + n for i in pk if i * ds < 150]
+    sc = [q - L if i == 0 and q > L * .9 else q for i, q in enumerate(sc)]
+    INF = 1e9
+    m, q = len(sc), len(pk)
+    cost = lambda a, b: abs(sc[a] - pk[b] * ds) / 14 + 1.2 * max(0., math.log(1 / 90 / abs(sk[pk[b] % n])))
+    D = np.full((m + 1, q + 1), INF); D[0, :] = 0
+    B = np.zeros((m + 1, q + 1), int)
+    for a in range(1, m + 1):
+        for b in range(1, q + 1):
+            v = D[a - 1, b - 1] + cost(a - 1, b - 1)
+            D[a, b], B[a, b] = (v, 1) if v < D[a, b - 1] else (D[a, b - 1], 0)
+    out, a, b = [], m, q
+    while a > 0 and b > 0:
+        if B[a, b]:
+            i = pk[b - 1]
+            out.append((cs[a - 1]['number'], float((i * ds) % L), 'L' if sk[i % n] > 0 else 'R'))
+            a -= 1
+        b -= 1
+    return out[::-1]
 
 
 def build_pit(cfg, R, X, N, L, ds, w, sg, y, ybase, s, warn, k):

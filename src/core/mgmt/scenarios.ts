@@ -18,7 +18,7 @@ export interface ScenarioDef {
 function twoRookies(s: GameState): void {
   const t = player(s), busy = new Set(allTeams(s).flatMap(x => x.drivers)), l = Object.values(s.drivers).filter(d => !busy.has(d.id) && d.career.starts === 0 && ageAt(d.birth, s.date) >= 18 && d.series !== 'RETIRED').sort((a, b) => b.potential * 0.5 + b.attrs.racePace * 0.5 - a.potential * 0.5 - a.attrs.racePace * 0.5);
   for (const c of [0, 1] as const) {
-    const n = l[c]; if (!n) return; const old = t.drivers[c]; if (old) { const d = s.drivers[old]!; d.contract = null; d.series = 'FREE'; if (t.reserve === old) t.reserve = null; }
+    const n = l[c]; if (!n) return; const old = t.drivers[c]; if (old) { const d = s.drivers[old]!; delete d.contract; d.series = 'FREE'; if (t.reserve === old) t.reserve = null; }
     for (const x of allTeams(s)) { x.academy = x.academy.filter(y => y !== n.id); if (x.reserve === n.id) x.reserve = null; }
     n.series = 'F1'; delete n.seriesTeam; n.contract = { team: t.id, from: 2026, until: 2028, salaryM: 1.2, role: 'equal', signedOn: '2025-12-10' }; t.drivers[c] = n.id; t.cars[c].driverId = n.id;
     const eng = Object.values(s.staff).find(x => x.team === t.id && x.engineerOf === old); if (eng) eng.engineerOf = n.id;
@@ -60,7 +60,7 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'casa-dividida', title: 'Casa dividida', difficulty: 2, team: 'mclaren', deadline: '2026-12-31',
     brief: 'Es una situación hipotética: tus dos pilotos pueden ser campeones y ninguno piensa ceder. Ganá el campeonato de constructores sin que se te rompa el equipo.',
     goals: [{ key: 'teamTitles', target: 1, text: 'Ganar el campeonato de constructores 2026', atEnd: true }, { key: 'minMorale', target: 55, text: 'Terminar con los dos pilotos con la moral en 55 o más', atEnd: true }], medal: { by: 'value', key: 'minMorale', gold: 75, silver: 65 },
-    setup(s) { const [a, b] = teamDrivers(s, player(s)); if (a && b) { a.relations[b.id] = -35; b.relations[a.id] = -35; a.morale = 58; b.morale = 58; } s.climate.unity = 38; } },
+    setup(s) { const [a, b] = teamDrivers(s, player(s)); if (a && b) { a.relMate = -35; b.relMate = -35; a.morale = 58; b.morale = 58; } s.climate.unity = 38; } },
   { id: 'proyecto-fabrica', title: 'El plan de cinco años', difficulty: 2, team: 'audi', deadline: '2030-12-31',
     brief: 'Motor propio, chasis propio y una casa matriz que puso la fecha en una placa: pelear por el título en 2030. Empezás de abajo y con todo por construir.',
     goals: [{ key: 'podiums', target: 1, text: 'Subir al podio' }, { key: 'wins', target: 1, text: 'Ganar un gran premio' }, { key: 'anyTitle', target: 1, text: 'Ganar un campeonato de pilotos o de constructores' }], medal: { by: 'date', gold: '2028-12-31', silver: '2029-12-31' }, setup(s) { player(s).board.confidence = 70; } },

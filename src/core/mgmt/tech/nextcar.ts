@@ -28,7 +28,7 @@ interface ConceptSpec {
 export const CONCEPTS: Record<ConceptId, ConceptSpec> = {
   bold: { ceiling: 5.5, sd: 2.1, mean: 0.7, flop: 0.27, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
   balanced: { ceiling: 1, sd: 1.1, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
-  safe: { ceiling: -3.5, sd: 0.55, mean: 0.5, flop: 0.02, costM: 0.6, weeks: 3, bias: { reliability: 2.5, tyreDeg: 0.8, cooling: 1, aeroHigh: -0.8 }, noteKeys: ['concept.safe.ceiling', 'concept.safe.reliable', 'concept.safe.cheap'] },
+  safe: { ceiling: -2.5, sd: 0.55, mean: 0.5, flop: 0.02, costM: 0.6, weeks: 3, bias: { reliability: 2.5, tyreDeg: 0.8, cooling: 1, aeroHigh: -0.8 }, noteKeys: ['concept.safe.ceiling', 'concept.safe.reliable', 'concept.safe.cheap'] },
 };
 const FLOP_POINTS = 4.5;
 /** Riesgo de callejón sin salida según quién lo diseña y con qué herramientas. */
@@ -106,15 +106,16 @@ export function conceptMonth(s: GameState): void {
     } else if (m === 7 + (t.aiProfile.patience > 0.6 ? 2 : t.aiProfile.risk > 0.6 ? 0 : 1) || m >= 10) aiConcept(s, t);
   }
 }
+/** Lo que rinde en promedio una filosofía (puntos por área, contando el margen de crecimiento) y cuánto puede desviarse. */
+export function conceptOdds(s: GameState, t: Team, id: ConceptId): { mean: number; sd: number } {
+  const c = CONCEPTS[id], p = flopRisk(s, t, id), hit = FLOP_POINTS * (id === 'bold' ? 1 : 0.6);
+  return { mean: c.mean - p * hit + 0.3 * c.ceiling * (1 - 0.45 * p), sd: Math.sqrt(c.sd ** 2 + p * (1 - p) * hit ** 2) };
+}
 function aiConcept(s: GameState, t: Team): void {
   const pos = s.season.teams.find(r => r.id === t.id)?.pos || 6, reset = 1 - (s.nextRegs.reset.aeroMid ?? 1);
-  const score = (id: ConceptId): number => {
-    const c = CONCEPTS[id], up = c.mean + c.ceiling * 0.35 + c.sd * 0.5, down = flopRisk(s, t, id) * FLOP_POINTS * 2;
-    // el que ya gana cuida lo que tiene; el que está lejos o el que ve un reglamento nuevo se anima más
-    const appetite = 0.55 + 0.5 * t.aiProfile.risk + (pos >= 6 ? 0.12 : pos <= 2 ? -0.12 : 0) + reset * 0.5;
-    return up * appetite - down * (1.35 - appetite) + normal(s, 0, 0.9 * (1.3 - aiQuality(s)));
-  };
-  const best = (['bold', 'balanced', 'safe'] as ConceptId[]).map(id => ({ id, v: score(id) })).sort((a, b) => b.v - a.v)[0]!;
+  // el que ya gana cuida lo que tiene; el que está lejos, o el que ve un reglamento nuevo, se anima más
+  const fear = clamp(0.92 - 0.6 * t.aiProfile.risk + (pos <= 2 ? 0.14 : pos >= 7 ? -0.08 : 0) - reset * 0.4, 0.1, 1.2), noise = 0.45 * (1.4 - aiQuality(s));
+  const best = (['bold', 'balanced', 'safe'] as ConceptId[]).map(id => { const o = conceptOdds(s, t, id); return { id, v: o.mean - fear * o.sd + normal(s, 0, noise) }; }).sort((a, b) => b.v - a.v)[0]!;
   if (!chooseConceptFor(s, t, best.id).ok) chooseConceptFor(s, t, 'safe');
 }
 

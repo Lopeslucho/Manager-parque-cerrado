@@ -1,5 +1,5 @@
 /** I9 Libro de compromisos con pilotos y staff: condición medible, plazo, aviso tres semanas antes y renegociación si la causa fue ajena. */
-import type { ActionResult, Commitment, Driver, DriverId, GameState, StaffId, TeamId } from '../../types';
+import type { ActionResult, Commitment, DriverId, GameState, StaffId } from '../../types';
 import { addDays, diffDays, fechaLarga, yearOf } from '../../util/dates';
 import { clamp } from '../../util/math';
 import { chance } from '../../util/rng';
@@ -60,7 +60,8 @@ export function commitmentsWeek(s: GameState): void {
     else if (k === 'firstDriver') { c.progress = d!.contract!.role === 'first' ? 1 : 0; const n = contractIn(d!, s.year); if (n && n.role !== 'first' && diffDays(c.madeOn, s.date) > 45) { settle(s, c, false); continue; } }
     else if (k === 'seat') { const n = contractIn(d!, s.year + 1); if ((d!.contract && isRaceRole(d!.contract.role)) || (n && n.team === s.playerTeam && isRaceRole(n.role))) { c.progress = 1; settle(s, c, true); continue; } }
     if (c.due <= s.date) { const good = k === 'topCar' ? c.progress > 0 && c.progress <= c.target : k === 'equalParts' ? c.progress <= c.target : k === 'firstDriver' ? c.progress >= 1 : c.progress >= c.target; settle(s, c, good); continue; }
-    if (!c.warned && diffDays(s.date, c.due) <= 21 && !onTrack(c, k)) warn(s, c);
+    // se mira los lunes: con 27 días de margen el aviso siempre llega al menos tres semanas antes
+    if (!c.warned && diffDays(s.date, c.due) <= 27) { if (onTrack(c, k)) c.warned = true; else warn(s, c); }
   }
 }
 const onTrack = (c: Commitment, k: string): boolean => (k === 'topCar' ? c.progress > 0 && c.progress <= c.target : k === 'equalParts' ? c.progress <= c.target : c.progress >= c.target);
@@ -88,4 +89,3 @@ export function renegotiateCommitment(s: GameState, id: string): ActionResult {
 }
 /** Suma avance a un compromiso contado (FP1 corridas, fechas con piezas distintas). */
 export function bumpPromise(s: GameState, id: string, k: PromiseKind, n = 1): void { const c = find(s, id, k); if (!c) return; c.progress += n; if (k === 'fp1' && c.progress >= c.target) settle(s, c, true); else if (k === 'equalParts' && c.progress > c.target) settle(s, c, false); }
-export type { Driver, TeamId };

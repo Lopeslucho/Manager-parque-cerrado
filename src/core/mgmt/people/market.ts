@@ -5,9 +5,9 @@ import { dinero } from '../../util/format';
 import { clamp } from '../../util/math';
 import { chance, gauss, hashSeed, pick, Rng, rnd, rndInt, rndRange } from '../../util/rng';
 import * as business from '../business';
-import { addInbox, aiQuality, allTeams, flag, isShutdown, log, moraleEvent, newId, numFlag, requestStop, schedule, unflag } from '../common';
+import { addInbox, addLedger, aiQuality, allTeams, flag, isShutdown, log, moraleEvent, newId, numFlag, requestStop, schedule, unflag } from '../common';
 import {
-  JUNIOR, ageOf, buyoutPrice, contractIn, deserves, freeToLeave, has, hasSeat, interestIn, isRaceRole, marketSalary, overall, priceIndex, roundSalary, slTable, superLicenceOk, superPoints, teamOutlook, teamRank,
+  JUNIOR, ageOf, buyoutPrice, contractIn, deserves, freeToLeave, grudgeKey, has, hasSeat, interestIn, isRaceRole, lastF1Year, marketSalary, overall, priceIndex, roundSalary, slTable, superLicenceOk, superPoints, teamOutlook, teamRank,
 } from './model';
 import { evalOf, isRetiring } from './drivers';
 import { createDriver } from './gen';
@@ -37,6 +37,9 @@ export function teamScore(s: GameState, t: Team, d: Driver, year: number): numbe
   if (d.academy === t.id) v += 1.8 + p.youth * 2; if (d.career.starts < 5 && deserves(o) < 40) v -= (1 - p.youth) * 2.2 * (teamRank(s, t.id) <= 4 ? 1.5 : 0.7);
   v -= clamp(marketSalary(s, d) / Math.max(4, driverBudget(s, t.id)), 0, 1.5) * 3.2; if (!hasSeat(s, d.id) && d.career.starts > 20) v -= 1.5;
   const sp = numFlag(s, `people:backing:${d.id}`); if (sp) v += clamp(sp / Math.max(6, driverBudget(s, t.id)) * 6, 0, 3.5);
+  // brillar en Fórmula E, IndyCar o resistencia no alcanza: la F1 casi nunca toma a un debutante grande, ni a quien lleva años afuera
+  if (!d.career.starts && age >= 25 && d.series !== 'F2') v -= clamp(3 + (age - 25) * 0.9, 3, 9);
+  const last = lastF1Year(d); if (d.career.starts && !hasSeat(s, d.id) && last && year - last > 2) v -= clamp((year - last - 2) * 1.8, 0, 7);
   if (has(d, 'crasher')) v -= 0.8; return v;
 }
 /** Superlicencia proyectada: durante el año se cuenta lo que daría la posición actual en F2/F3. */
@@ -183,7 +186,11 @@ function reconsider(s: GameState, t: Team, year: number): void {
     addRumorOnce(s, 'rum.seatAtRisk', d, t);
     const inn = [t.reserve, ...t.academy].filter((x): x is DriverId => !!x && x !== d.id).map(x => s.drivers[x]!).filter(x => !x.injury && superLicenceOk(x, s.year, s.date).ok).sort((a, b) => teamScore(s, t, b, year) - teamScore(s, t, a, year))[0];
     if (inn && done >= 6 && s.season.rounds.length - done >= 4 && teamScore(s, t, inn, year) > teamScore(s, t, d, year) - 1 && chance(s, 0.035 * (1.4 - t.aiProfile.patience))) { releaseDriverCore(s, d.id, { cost }); return; }
-    if (d.contract.until >= year && done > 9 && chance(s, 0.045)) { const alt = pool(s, year).map(x => teamScore(s, t, x, year)).sort((a, b) => b - a)[0] ?? 0; if (alt > teamScore(s, t, d, year) + 2.5) { d.contract.until = s.year; flag(s, `people:payoff:${d.id}`, Math.round(cost * 50) / 100); log(s, 'people', `no sigue ${d.id}`); return; } }
+    if (d.contract.until >= year && done > 9 && chance(s, 0.045)) { const alt = pool(s, year).map(x => teamScore(s, t, x, year)).sort((a, b) => b - a)[0] ?? 0; if (alt > teamScore(s, t, d, year) + 2.5) {
+      // no sigue: cobra la mitad de lo que le quedaba firmado y termina la temporada sabiendo que se va
+      const pay = Math.round(d.contract.salaryM * 50 * (d.contract.until - s.year)) / 100; d.contract.until = s.year; if (pay) addLedger(s, t.id, 'salDrivers', -pay, { inCap: false, noteKey: 'led.release', vars: { piloto: fullName(d) } });
+      flag(s, grudgeKey(d.id, t.id), 25); moraleEvent(s, d.id, -10, 'mor.contractRejected'); log(s, 'people', `no sigue ${d.id}`); return;
+    } }
   }
 }
 const unavailableFor = (d: Driver): boolean => !!d.injury || !!d.nextContract;
@@ -210,4 +217,3 @@ export function reserveFor(s: GameState, t: Team, year: number): void {
   const sal = roundSalary(clamp(marketSalary(s, best) * 0.3, 0.2, 2.5));
   if (year > s.year) best.nextContract = { team: t.id, from: year, until: year, salaryM: sal, role: 'reserve', signedOn: s.date }; else { best.contract = { team: t.id, from: year, until: year, salaryM: sal, role: 'reserve', signedOn: s.date }; if (best.series === 'F2') { /* corre F2 y viaja como reserva */ } setSeat(s, t.id, 'reserve', best.id); }
 }
-export const payoffs = (s: GameState): void => { for (const k of Object.keys(s.flags)) if (k.startsWith('people:payoff:')) unflag(s, k); };

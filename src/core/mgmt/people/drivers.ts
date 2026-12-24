@@ -49,7 +49,8 @@ export function sessionDriver(s: GameState, id: DriverId, kind: SessionKey): { a
   const d = s.drivers[id]!, a: DriverAttrs = { ...d.attrs }, up = upcomingRound(s), c = up ? CIRCUIT_BY_ID[up.circuit] : undefined, race = kind === 'RACE' || kind === 'SPRINT', q = kind === 'Q' || kind === 'SQ';
   const add = (v: Partial<Record<AttrKey, number>>): void => { for (const k in v) a[k as AttrKey] += v[k as AttrKey]!; };
   const form = (d.form - 50) / 50, conf = (d.confidence - 58) / 42, mor = (d.morale - 62) / 38, tired = clamp((d.fatigue - 45) / 55, 0, 1);
-  const pace = form * 1.6 + conf * 1.1 + mor * 0.6 - tired * 0.9;
+  // 1 punto ≈ 0,065 s por vuelta. La confianza ya la suma el motor aparte: acá pesa poco. La moral sola no pasa de ±0,15 s (con lo que arrastra en confianza y ritmo).
+  const pace = form * 1.6 + conf * 0.5 + clamp(mor, -1.6, 1) * 1 - tired * 0.9;
   add({ pace, racePace: pace - tired * 0.6, overtaking: conf * 2, defending: conf * 1.2, consistency: form * 2 + mor * 2.2 - tired * 4, composure: conf * 2.5 + mor * 1.5 - tired * 2, fitness: -tired * 14, tyreMgmt: mor * 1, feedback: mor * 3 });
   for (const t of d.traits) {
     if (t === 'rainMaster') add({ wet: 5 }); else if (t === 'tyreWhisperer') add({ tyreMgmt: 4 }); else if (t === 'lateBraker') add({ overtaking: 4, consistency: -0.5 }); else if (t === 'crasher') add({ consistency: -5 });
@@ -215,7 +216,8 @@ function partsFairness(s: GameState, t: Team): void {
 
 // ───────────── Retiro y regreso ─────────────
 const RET = (id: DriverId): string => `people:retire:${id}`;
-export const isRetiring = (s: GameState, id: DriverId): boolean => numFlag(s, RET(id)) === s.year;
+/** También respeta el aviso que deja el guion (`people:retiring:`). */
+export const isRetiring = (s: GameState, id: DriverId): boolean => numFlag(s, RET(id)) === s.year || numFlag(s, `people:retiring:${id}`) === s.year;
 function retirementMonth(s: GameState): void {
   const m = monthOf(s.date);
   for (const id in s.drivers) {
@@ -240,7 +242,7 @@ export function settleRetirements(s: GameState): void {
   for (const id in s.drivers) {
     const d = s.drivers[id]!; if (d.series === 'RETIRED') continue; const age = ageOf(s, d), named = isRetiring(s, id), idle = !hasSeat(s, id) && !contractIn(d, s.year + 1) && d.series !== 'F2' && d.series !== 'F3';
     if (named || (idle && (age >= 40 || (age >= 35 && d.retireIntent > 45 && chance(s, 0.6))))) {
-      const was = d.contract?.team; d.series = 'RETIRED'; delete d.nextContract; flag(s, `people:retYear:${id}`, s.year); unflag(s, RET(id)); if (d.career.starts > 0) logMove(s, id, 'retire', was ? { from: was } : {});
+      const was = d.contract?.team; d.series = 'RETIRED'; delete d.nextContract; flag(s, `people:retYear:${id}`, s.year); unflag(s, RET(id)); unflag(s, `people:retiring:${id}`); if (d.career.starts > 0) logMove(s, id, 'retire', was ? { from: was } : {});
     }
   }
 }

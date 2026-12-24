@@ -4,7 +4,7 @@
  */
 import type { TrackGeom } from '../types/session';
 
-export interface TrackCorner { i: number; n: number; s: number; s0: number; s1: number; dir: 1 | -1; vApex: number; vEntry: number; brakeS: number; brakeLen: number; name?: string; opp: number }
+export interface TrackCorner { i: number; n: number; s: number; s0: number; s1: number; dir: 1 | -1; vApex: number; vEntry: number; brakeS: number; brakeLen: number; /** m de aceleración antes de frenar */ run: number; name?: string; opp: number }
 
 export interface TrackTables {
   readonly L: number; readonly ds: number; readonly n: number;
@@ -83,7 +83,7 @@ export function buildTrack(geom: TrackGeom): TrackTables {
     for (const z of geom.straightZones) if (inZone(s, mod(z.s0, L), mod(z.s1, L))) open[i] = 1;
     sector[i] = s < geom.sectors[0] ? 0 : s < geom.sectors[1] ? 1 : 2;
   }
-  const corners: TrackCorner[] = geom.corners.map((c, i) => ({ i, n: c.n, s: c.s, s0: c.s0, s1: c.s1, dir: (c.dir === 'L' ? 1 : -1) as 1 | -1, vApex: 0, vEntry: 0, brakeS: c.s0, brakeLen: 0, name: c.name, opp: 0 })).sort((a, b) => a.s - b.s);
+  const corners: TrackCorner[] = geom.corners.map((c, i) => ({ i, n: c.n, s: c.s, s0: c.s0, s1: c.s1, dir: (c.dir === 'L' ? 1 : -1) as 1 | -1, vApex: 0, vEntry: 0, brakeS: c.s0, brakeLen: 0, run: 0, name: c.name, opp: 0 })).sort((a, b) => a.s - b.s);
   corners.forEach((c, i) => { c.i = i; });
   const corner = new Int16Array(n);
   if (corners.length) {

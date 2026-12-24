@@ -12,10 +12,17 @@ export function endAttack(S: Sim, c: Car): void {
   if (c.atk >= 0) { const a = S.cars[c.atk]!; if (a.defBy === c.idx) a.defBy = -1; c.atk = -1; c.battleWith = -1; }
   c.atkWin = 0; c.offT = 0; c.push = 0;
 }
-/** win: 1 = la maniobra sale, 2 = queda en intento. len: metros que dura */
-export function startAttack(S: Sim, c: Car, a: Car, win: number, side: number, len: number, yields: boolean): void {
+/** distancia en tiempo (s) al paragolpes del de adelante, a la velocidad media de los dos */
+export const timeGap = (gap: number, v: number, va: number): number => (gap - CAR_LEN - 1.2) / (0.5 * (v + va) + 1);
+/** separación en segundos que busca quien va en fila sin atacar: en 2026 los trenes ruedan entre 0,4 y 0,8 s */
+export function headway(S: Sim, c: Car): number {
+  const h = 0.48 - (c.entry.aggression - 60) * 0.0015 + (c.fight === 'safe' ? 0.3 : c.fight === 'aggressive' ? -0.06 : 0) + Math.min(0.5, S.weather.wetness * 1.2);
+  return S.lap <= 1 ? h * 0.6 : S.lap === 2 || S.t - S.phaseT < 90 ? h * 0.8 : h;
+}
+/** win: 1 = la maniobra sale, 2 = queda en intento. len: metros que dura. acc: empuje extra (rebufo + energía) para ponerse a la par */
+export function startAttack(S: Sim, c: Car, a: Car, win: number, side: number, len: number, yields: boolean, acc = 1.6): void {
   if (c.atk >= 0) endAttack(S, c);
-  c.atk = a.idx; c.atkWin = win; c.atkSide = side || 1; c.atkLeft = len; c.clearT = len * 0.42; c.push = win === 1 ? 0.012 : 0;
+  c.atkA = acc; c.atk = a.idx; c.atkWin = win; c.atkSide = side || 1; c.atkLeft = len; c.clearT = len * 0.42; c.push = win === 1 ? 0.012 : 0;
   a.defBy = c.idx; a.yielded = yields ? 1 : 0; c.battleWith = S.isRace ? a.idx : -1; if (a.defSide) { a.offT = 0; a.defSide = 0; }
 }
 
@@ -40,20 +47,22 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   const lapped = S.isRace && a.dist < c.dist - L * 0.4;
   // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable
   if (lapped) { const k = T.corner[i]!; if (gap < 12 + c.v * 0.85 && c.atkCorner !== k && Math.abs(T.kr[i]!) < 0.006) { c.atkCorner = k; if (r.chance(0.8)) { startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420 + gap * 4, true); a.yielded = 2; } } return; }
-  // una decisión por curva
+  // una decisión por curva, desde que empieza la recta que lleva a la frenada: tiene que dar el tiempo para ponerse a la par
   const co = T.corners[T.corner[i]!]; if (!co || c.atkCorner === co.i) return;
-  let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db > Math.max(90, c.v * 2.3) || db < 12) return;
-  const reach = 9 + c.v * 0.42; if (gap > reach) return; c.atkCorner = co.i;
+  let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db < 12 || db > Math.max(60, co.run * 0.9)) return;
+  const tg = timeGap(gap, c.v, a.v); if (tg > TUNE.reachT) return; let tb = T.tRef(co.brakeS) - T.tRef(c.s); if (tb < 0) tb += T.lapRef; tb += co.brakeLen / Math.max(20, (co.vEntry + co.vApex) / 2) * 0.6;
+  const acc = (2.2 * (Math.max(0, tg) * co.vEntry + CAR_LEN + 1)) / (tb * tb); if (acc > TUNE.passAcc) return;
+  if (tb > 6.5) return; c.atkCorner = co.i;
   if (S.isRace && S.t - S.phaseT < 12) return;
   if (!S.isRace || (a.team === c.team && S.teamOrder === 'hold' && c.entry.isPlayer)) return;
   const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(4, a.estPace - c.estPace));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
   const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
-  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.25 - gap / reach) * energy * (S.lap <= 2 ? 1.8 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? 0.45 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
+  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 2 ? 1.8 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? 0.45 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
   const x = r.float();
-  if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false);
-  else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false);
+  if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false, Math.max(0.6, acc));
+  else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false, acc * 0.7);
   else if (gap < 5 + c.v * 0.25 && a.fight !== 'safe' && a.defBy < 0) { a.defSide = co.dir; a.offT = co.dir * 1.5; a.clearT = S.t + 1.6; } // tapa el interior
 }
 

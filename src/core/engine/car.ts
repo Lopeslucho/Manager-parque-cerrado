@@ -37,14 +37,14 @@ export class Car implements CarState {
   theta = 1; harvLap = 0; overLeft = 0; push = 0;
   eLat = 0; eLon = 0; eSide = 0; eT = 0; brkE = 0; flatT = 0;
   cornerI = -1; errT = 0; errKind = 0; errDur = 0; errSide = 0; errV0 = 0; stuck = 0;
-  atk = -1; atkSide = 0; atkLeft = 0; atkWin = 0; atkCorner = -1; defBy = -1; defSide = 0; clearT = 0;
+  atk = -1; atkSide = 0; atkLeft = 0; atkWin = 0; atkA = 0; atkCorner = -1; defBy = -1; defSide = 0; clearT = 0;
   mark = -1; decided = -1; lastDist = 0; secI = 0; secT = 0;
   react = 0; launch = 1; launchT = -1; gridDist = 0;
   failAt = 1e12; failKind = 0; failing = 0; slow = 0; puncAt = 1e12; inRing = 0; decLap = -1; gridD = 0; must = false; lostTo = -1; lostT = 0;
   boxT = 0; boxDur = 0; pitIn = 0; pitPhase = 0; pitErr = 0; wantIn = false; queue = 0; entryDist = 0; rejoin = 0;
   cTraffic = 0; cTyres = 0; cPit = 0; cErrors = 0; cDamage = 0; cSc = 0; cEnergy = 0; cStart = 0;
   plank = 0; brkT = new Float64Array(4).fill(350); iceT = 0; stints: { kind: TyreSet; compound?: Compound; from: number; to: number }[] = [];
-  segNo = 0; finishT = 0; finPos = 0; blue = false; swapTo = -1; lapTraffic = 0; lapOff = 0; yielded = 0; damageCost = 0; broken: string[] = []; pitLapT = 0; tyreLoss = 0; ghost = 0; noise = 0;
+  segNo = 0; finishT = 0; finPos = 0; blue = false; swapTo = -1; lapTraffic = 0; lapOff = 0; yielded = 0; damageCost = 0; broken: string[] = []; pitLapT = 0; tyreLoss = 0; ghost = 0; noise = 0; head = 0.45;
 
   constructor(e: SessionEntry, team: number) {
     this.idx = e.idx; this.entry = e; this.team = team; this.setup = { ...e.setup };

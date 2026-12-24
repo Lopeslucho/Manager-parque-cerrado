@@ -7,7 +7,7 @@ import type { CommandResult, SessionCommand, SessionConfig, SessionFrame, SimEve
 import { hashSeed, Rng } from '../util/rng';
 import { CAR_LEN, Car, ERR, Z } from './car';
 import { netTarget, thetaFor } from './energy';
-import { endAttack, fight, markLogic, modeOvertake } from './fight';
+import { endAttack, fight, headway, markLogic, modeOvertake, timeGap } from './fight';
 import { bestSet, checkFail, newCorner, rub, stepError, stopCar } from './incidents';
 import type { EmitOpts, EngineActions, EngineCtx, EngineModules, LapInfo, Phase, RaceControl, RngStream, RunOrder, RunPlanner, SetupModel, StrategyBrain, WeatherModel } from './internal';
 import { CLIP_BAND, FUEL_J, G_MIN, G_N, G_STEP, M_HI, QUALI_NET, RACE_G, buildSpeedTable, energyRules, forwardLap, type CircuitCal, type EnergyRules } from './laptime';
@@ -220,7 +220,7 @@ export class Sim implements EngineCtx {
     c.gSlow = this.cal.grip * mode * driverGrip(e, !quali, water) * tg * (1 - rubberLoss(w.rubber) / this.cal.sens) * (1 + c.lapForm) * Math.exp(-dmg / this.cal.sens);
     c.estPace = c.ghost * (1 - this.cal.sens * Math.log(c.gSlow / (this.cal.grip * RACE_G * (1 + c.lapForm)))) + (c.fuelKg - 50) * this.cal.perKg;
     // energía
-    const cap = this.cfg.rules.esUsableMJ; c.theta = thetaFor(this.cal, race ? netTarget(c.ersMode, c.soc, cap) : c.lapType === 'push' ? QUALI_NET * cap : -2.8); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
+    c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.theta = thetaFor(this.cal, race ? netTarget(c.ersMode, c.soc, cap) : c.lapType === 'push' ? QUALI_NET * cap : -2.8); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
     // temperaturas y potencia
     const tEng = 101 + (now.air - 25) * 0.45 - (e.car.cooling - 65) * 0.12 * c.setupFx.coolingMult + c.aeroLoss * 70 + (e.pu.mode - 1) * 1.2 + (c.v < 20 ? 6 : 0); c.engineTemp += (tEng - c.engineTemp) * 0.02;
     c.pwrMul = c.failing === 2 ? 0.55 : c.failing === 1 ? 0 : (1 - 0.1 * D.engine) * (c.engineTemp > 112 ? 1 - (c.engineTemp - 112) * 0.004 : 1);
@@ -275,12 +275,14 @@ export class Sim implements EngineCtx {
       let vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55);
       // el de adelante está mucho más lento: hay que poder frenar en el espacio que queda
       if (v > o.v + 8) { const fr = gp - CAR_LEN - g0 * 0.6; const vb = Math.max(o.v + 8 * (fr > 3 ? 1 : 0), Math.sqrt(o.v * o.v + (calm ? 24 : 44) * (fr > 0 ? fr : 0))); if (vb < vv) vv = vb; }
+      // en fila y sin atacar: mismo ritmo que el de adelante, desfasado unas décimas (no pegado a su alerón)
+      if (race && !calm && !opening && c.atk !== o.idx && o.errKind < ERR.wide && !o.slow && !o.failing) { const tg = timeGap(gp, v, o.v); const h = c.head; if (tg < h + 0.3) { const va = T.vRef(c.s) * (o.v / T.vRef(o.s)) * (1 + (tg - h) * 0.35); if (va < vv) vv = va; } }
       if (vv < vf) vf = vv; break;
     }
     // a la par y sin maniobra en curso: cede el que está detrás en la clasificación, si no se alternarían sin fin
     if (race && !opening && !formation && c.pos > 1 && nr > 1) for (let e = 0; e < 2; e++) {
       const o = cars[this.ring[e ? (q + nr - 1) % nr : (q + 1) % nr]!]!; if (o.pos !== c.pos - 1 || c.atk === o.idx || o.errKind || o.slow || o.failing) continue; const ds = o.dist - c.dist;
-      if (ds < CAR_LEN + 1 && ds > -CAR_LEN) { vmax *= 0.955; break; }
+      if (ds < CAR_LEN + 1 && ds > -CAR_LEN) { const vv = o.v - 2.2; if (vv < vf) vf = vv; break; }
     }
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 260) { const vv = Math.min(sc.v + (gs - 14) / 1.1, Math.sqrt(sc.v * sc.v + 24 * Math.max(0, gs - 14))); if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
@@ -303,7 +305,7 @@ export class Sim implements EngineCtx {
       } else if (pr < th * CLIP_BAND && v > 55 && c.soc < 0.985 && c.harvLap < this.er.harvestJ) kw = -this.clipW;
     }
     const aP = (pI + kw) / (m * (v > 9 ? v : 9)); const isTr = aP > tr; let a = (isTr ? tr : aP) - drag;
-    if (c.liftCoast > 0 && v > 50 && T.toBrake[i]! < 38 * c.liftCoast && !over) { a = -drag; kw = -0.4 * this.clipW; pI = p.pIce * 0.05; } if (c.failing === 1) a = -drag - 1.2; else if (c.atkWin === 1 && c.atk >= 0) a += 1.6;
+    if (c.liftCoast > 0 && v > 50 && T.toBrake[i]! < 38 * c.liftCoast && !over) { a = -drag; kw = -0.4 * this.clipW; pI = p.pIce * 0.05; } if (c.failing === 1) a = -drag - 1.2; else if (c.atk >= 0 && (c.atkWin === 1 || c.atkLeft > c.clearT)) a += c.atkA;
     let nv = v + a * DT; const tgt = vmax < vf ? vmax : vf; let used = kw; let burn = pI; let thr = pI > 0 ? 1 : 0; let brk = 0;
     if (nv > tgt) {
       const ab = (vf < vmax ? 0.95 : p.brk * 1.12) * capA * (ell > 0.3 ? ell : 0.3) + drag; const low = v - ab * DT; nv = tgt > low ? tgt : low; if (nv < 0) nv = 0; a = (nv - v) / DT; const need = (a + drag) * m * v;

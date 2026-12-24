@@ -113,7 +113,8 @@ export function committedCapM(s: GameState, team: TeamId): number {
     + (planM(s, team, 'facilities') * CAP_SHARE.facilities + partsBuyM(s, team) + depreciationM(s, team)) * bill
     + (needL > 0 ? planM(s, team, 'logistics') * CAP_SHARE.logistics * leftL / needL : 0) + planM(s, team, 'scouting') * bill;
 }
-export const techSpentM = (s: GameState, team: TeamId): number => -(ytdM(s, team, 'development') + ytdM(s, team, 'manufacture'));
+/** Gastado en desarrollo y piezas propias. Lo que se compra a otro equipo es un gasto fijo aparte: contarlo acá le sacaba 9 a 16 M de desarrollo a cada cliente. */
+export const techSpentM = (s: GameState, team: TeamId): number => Math.max(0, -(ytdM(s, team, 'development') + ytdM(s, team, 'manufacture')) - (biz(s).partsPaid?.[team] ?? 0));
 export const crashSpentM = (s: GameState, team: TeamId): number => -ytdM(s, team, 'crash');
 /** Choques que todavía cabe esperar: un equipo rompe 4-10 M por año. */
 export function crashLeftM(s: GameState, team: TeamId): number {

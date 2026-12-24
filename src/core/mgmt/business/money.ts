@@ -55,7 +55,7 @@ export function clearArrears(s: GameState, team: TeamId): void {
 export function bills(s: GameState): void {
   for (const t of allTeams(s)) {
     const id = t.id, must = (cat: LedgerCat, m: number, share: number, note: string): void => {
-      const p = clamp(roomM(s, id), 0, m); split(s, id, cat, p, share, note); owe(s, id, m - p);
+      const p = clamp(roomM(s, id), 0, m); split(s, id, cat, p, share, note); owe(s, id, m - p); if (note === 'led.partsBuy') { const pp = (biz(s).partsPaid ??= {}); pp[id] = (pp[id] ?? 0) + p; }
     };
     // D5.1.1.n: el motor queda fuera del tope hasta el precio máximo
     must('pu', t.pu.costM / 12, 0, 'led.puInvoice');

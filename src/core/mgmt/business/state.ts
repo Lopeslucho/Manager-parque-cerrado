@@ -46,7 +46,10 @@ export interface BizState {
   bossSince: Record<TeamId, ISODate>;
   books: Record<TeamId, YearBook[]>; openCash: Record<TeamId, number>;
   /** sumas del mes en curso y del año en curso por categoría */
-  ytd: Record<TeamId, Partial<Record<LedgerCat, number>>>; seen: Record<TeamId, number>; month: Record<TeamId, { inM: number; outM: number }>;
+  ytd: Record<TeamId, Partial<Record<LedgerCat, number>>>; seen: Record<TeamId, number>;
+  /** Piezas compradas a otro equipo ya facturadas este año: van en `manufacture`, pero son gasto fijo y no salen del presupuesto técnico. */
+  partsPaid?: Record<TeamId, number>;
+  month: Record<TeamId, { inM: number; outM: number }>;
   mailWeek: { week: ISODate; n: number };
   /** ciclo del mercado publicitario, ~0,85-1,15 */
   market: number;

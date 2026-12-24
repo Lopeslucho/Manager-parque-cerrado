@@ -10,9 +10,11 @@ Encargo: `docs/encargos/ui-base.md`. Kit y patrones: `docs/UI-GUIA.md`. Muestras
 
 **Límite de carpetas:** `src/main.tsx`, `src/ui/App.tsx` y `src/ui/screens/registry.ts` NO son de interfaz. Las pantallas sin partida se enmarcan solas con `outside(...)` de `shell/Outside.tsx`; las medallas se escuchan desde `watchTeam`; el contador del correo sale de `attentionCount`.
 
-**Sigue:** pasada de la regla 18 en todas las pantallas propias; `nueva` con equipo propio hasta la firma y con el desafío «recien-llegado».
+**Regla 18 (comparado con Football Manager 24/26, F1 Manager 24 y Motorsport Manager).** Las tres diferencias y su arreglo: (1) no había atajos a lo propio ni vuelta atrás → volver, adelante y hasta seis pantallas fijadas en el riel y en «Más» (`shell/Atajos.tsx`, `router.step`, tecla P); (2) no se podía comparar → comparar pilotos o equipos desde cualquier ficha, con márgenes de duda (`kit/compare.tsx`, `openCompare`); (3) el inicio no contaba qué había cambiado → «Desde el lunes…» en el escritorio y al frenar el calendario (`app/cambios.ts`, `shell/Cambios.tsx`).
 
-**Sin probar en vivo:** nube, `raceLoop`, equipo propio hasta la firma, auto 3D (`?3d`), fichas al pasar el mouse, 360 px.
+**Sigue:** cuando existan las pantallas ajenas que hoy tienen cartel, revisar que `cambios`, `consejos` y las fijadas lleven bien; sumar frases de `consejos.ts` para esas pantallas; `raceLoop` y nube.
+
+**Sin probar en vivo:** guardado en la nube y descargas dentro de un artifact; auto 3D (`?3d`); ganar o perder un desafío jugándolo entero (la medalla se probó forzando el estado); lector de pantalla.
 **Pruebas:** `/tmp/claude-0/s/446207330628/scratchpad/interfaz/lib.mjs` (`abrir('pc'|'m'|'hd'|'xs', {perfil})`; con `perfil` la partida persiste entre corridas), `nuevo.mjs <equipo>` crea una partida real, `seguir.mjs <equipo> <pasos>` la juega, `hoja.py` junta capturas.
 
 **Trampas**

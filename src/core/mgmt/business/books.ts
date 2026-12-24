@@ -51,7 +51,7 @@ export function closeYear(s: GameState): void {
 }
 /** 1 de enero: acumulados en cero. Lo del 31/12 ya quedó en el balance. */
 export function openYear(s: GameState): void {
-  const b = biz(s);
+  const b = biz(s); b.partsPaid = {};
   for (const t of allTeams(s)) {
     sync(s, t.id); b.ytd[t.id] = {}; b.openCash[t.id] = t.finance.cashM;
   }

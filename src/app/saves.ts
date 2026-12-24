@@ -74,6 +74,8 @@ export const autosave = async (s: GameState): Promise<SaveMeta> => {
 export const keepLatest = async (gameId: string, opening?: SaveMeta): Promise<boolean> => {
   const id = `auto:${gameId}`, d = await db(), m = d ? await d.get('meta', id) : memory.meta.get(id), b = d ? await d.get('data', id) : memory.data.get(id);
   if (!m || !b || opening?.id === id || (opening && opening.savedAt === m.savedAt)) return false;
+  const was = d ? await d.get('meta', `previo:${gameId}`) : memory.meta.get(`previo:${gameId}`);
+  if (was && was.date > m.date && was.id !== opening?.id) return false; // la copia que ya está llegó más lejos: se deja
   await put({ ...m, id: `previo:${gameId}`, kind: 'previo' }, b); return true;
 };
 export const saveManual = async (s: GameState, name: string, overwrite?: string): Promise<SaveMeta> => {

@@ -76,7 +76,7 @@ export function goalsMail(s: GameState, key: 'welcome' | 'goals' = 'goals'): voi
   const id = s.playerTeam, t = T(s, id), o = biz(s).owners[id]!, k = KINDS[o.kind];
   if (t.board.targetKey === 'goal.newTeam') {
     mail(s, 'goalsNew', { anio: s.year, fin: 7, rival: s.teams[String(s.flags[`biz.rival.${id}`])]?.name ?? '' }, { kind: 'board', from: k.from, urgent: true, expires: addDays(s.date, 14), defaultChoice: 'ok', link: { screen: 'board' },
-      choices: rivals(s, id).map((r, i) => ({ id: i === 0 ? 'ok' : `r${i}`, label: `Medirnos contra ${s.teams[r]!.name}`, hint: `Terminó ${ordinal(biz(s).lastPos[r] ?? s.teamOrder.length)} el año pasado`, action: `biz:goals:rival:${r}` })) }); return;
+      choices: rivals(s, id).map((r, i) => ({ id: i === 0 ? 'ok' : `r${i}`, label: `Medirnos contra ${s.teams[r]!.name}`, hint: s.teams[r]!.history.some(h => h.year === s.year - 1 && (h.points > 0 || h.year > 2025)) ? `Terminó ${ordinal(biz(s).lastPos[r] ?? s.teamOrder.length)} el año pasado` : 'No corrió el año pasado', action: `biz:goals:rival:${r}` })) }); return;
   }
   const extra = extraForHigher(s, id);
   mail(s, key, { equipo: t.name, anio: s.year, objetivo: goalText(s, id), largo: t.board.longTerm.map(longText).join('; '), aporte: contribution(s, id) }, {

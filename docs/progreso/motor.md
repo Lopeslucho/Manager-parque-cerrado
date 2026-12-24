@@ -1,8 +1,15 @@
-# motor (src/core/engine completo). Reemplaza a motor-fisica.md y motor-estrategia.md
-**En curso (24/12, noche):** punto 1 resuelto; 2 y 3 calibrando; después tests, lo que espera gestión y tabla final.
-**Causas encontradas (medidas, no perillas):**
-- Los de atrás rodaban pegados a 0,1-0,2 s en vez de 0,4-0,8 s: en cada frenada se encimaban y quedaban a la par (3447 s·par por carrera → 8). Arreglo: `headway()` en fight.ts + regla «en fila» en `drive()`.
-- Al lado de otro auto, el primero del anillo (el de mayor `s`) tomaba a todos los que venían detrás como si estuvieran a su costado (faltaba envolver la distancia en `lateral()`): se iba 6 m de la línea una vez por vuelta y en la largada. Por eso perdía la pole en la curva 1.
-- `brakeS/brakeLen/run` de cada curva salían de una frenada mal medida (el superclipping contaba como frenada): recalculado en laptime.ts; `ovC` dice desde qué tramo se puede intentar cada pase.
-- El ataque se cortaba al asomar la trompa: ahora `attackStep()` lo sostiene hasta sacar un auto.
-**Medir:** `engine-batch.ts salida.jsonl semillas circuitos` + `engine-sum.ts a.jsonl,b.jsonl --c` (en tools/balance).
+# motor (`src/core/engine` completo; reemplaza a motor-fisica.md y motor-estrategia.md)
+**Estado (24/12, noche):** completo, calibrado y con 32 tests propios. FP, Q, SQ, sprint, carrera, lluvia, SC, VSC, roja, simulacro, decisiones, guardar y restaurar: probados.
+**Módulos:** `sim` (bucle 0,1 s, puestos, largada, comandos) · `fight` (pases, fila, azules) · `incidents` · `pits` · `physics`/`laptime` (auto → vuelta, calibración por pista) · `tyres` · `energy` · `pace` · `racecontrol` · `weather` · `strategy` (IA) con `stratmodel`, `wall`, `lapsim` · `decisions`, `insight` (jugador) · `planner` → `quali`, `practice` · `setup` · `result` · `session` (fachada). Eventos y sus datos: `src/core/engine/EVENTOS.md`.
+**Medido: 176 carreras en seco, 22 pistas × 8 semillas, grilla de la clasificación simulada (real 2026 entre paréntesis):**
+pases netos 40,6 (47,2; 42 sin Las Vegas) · contactos 3,1 (~3, estimado) · abandonos 3,7 (4,1) · accidentes 0,9 (1,2) · paradas 1,63 (1,54) · SC 51 % (48) · VSC 60 % (70) · roja 6 % (17) · gana la pole 41 % (65; 53 en 2019-25) · grilla del ganador 2,6 (2,3) · |llegada−grilla| 2,77 (2,64) · pole lidera la vuelta 1: 44 % (52) · cambios de líder 3,2 (3,8) · ritmo limpio +6,3 % (6,25) · vuelta rápida +3,9 % (4,16) · orden de grilla conservado 83 % (81) · la pole llega antes que cada uno de los 9 siguientes 84 % (86) · cesiones 0,7 (meta 0,3-0,5) · superposición 2,8 s·par, casi toda en la curva 1 · 1,2 s de CPU por carrera.
+**Clasificación (10 pistas × 3):** pole a +0,02 % de la real (Barcelona +0,35 s, era +1,0; Spa −0,5 s). P2 +0,19 % (0,17), P5 0,84 (0,52), P10 1,86 (1,52), P15 2,44 (2,46), P20 3,23 (3,93).
+**Causas encontradas:**
+- Autos a la par: los de atrás rodaban a 0,1-0,3 s y se encimaban en cada frenada. Arreglo: `headway()` y fila por tiempo en `drive()`; el ataque se sostiene hasta sacar un auto (`attackStep`).
+- La pole perdía la curva 1 porque `lateral()` no envolvía la distancia: el primero veía a los de atrás a su costado y se iba 6 m de la línea.
+- Nafta: `laptime` contaba la térmica a fondo aun con tracción limitada; se cargaba 8-25 % de más y todos levantaban 20 vueltas. Ahora sobran 1-4 kg.
+- Barcelona, Lusail, Suzuka: la pole de referencia se hizo con un blando C3/C4 y el motor lo trataba como pista más lenta (`softShift`).
+- Paradas: abrasión por pista (`WEAR_FIT`, rehacer con `tools/balance/engine-wearfit.ts`) y parada extra con SC sobrevalorada (`evaluate`).
+**Perillas:** `tune.ts`; `EXPECTED_WEIGHT` en racecontrol (SC contra VSC); `RACE_G` en laptime (ritmo de carrera); `positional()`, `evaluate()`, `teamwork()` en strategy. Forma del fin de semana: `dayForm`, sale de `weatherSeed`, misma tirada que `mgmt/quickResult`.
+**Medir:** `npx tsx tools/balance/engine-batch.ts salida.jsonl 1-3 [pistas] [--q] [--wet]` y `engine-sum.ts a.jsonl,b.jsonl --c`. Un cambio chico no se ve con menos de 88 carreras (la pole tiene ±5 puntos de error).
+**Flojo / sigue:** 1) la pole gana poco, sobre todo con dos SC (17 %) y con roja (18 %): mirar quién para y quién no con SC. 2) Roja 6 % contra 17 %. 3) Mónaco 16 pases (5) y Lusail 55 (26); Las Vegas 45 (160), Monza 44 (77). 4) Los de adelante quedan separados de más en clasificación y los últimos, juntos: son los autos de `teams.json`, no la física. 5) Sin mirar en el 3D: cómo se ven los pases y la fila nueva.

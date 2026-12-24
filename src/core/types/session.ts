@@ -16,8 +16,8 @@ export interface TrackGeom {
   straightZones: { s0: number; s1: number }[];
   overtakeDetect: number; overtakeActivate: number;
   grid: { poleSide: 'L' | 'R'; slot0: number; spacing: number };
-  pit: { side: 'L' | 'R'; entryS: number; exitS: number; x: number[]; y: number[]; z: number[]; lengthM: number; limitS0: number; limitS1: number; boxS: number[]; garageSide: 'L' | 'R' };
-  runoff: { l: { s0: number; s1: number; type: string; dist: number }[]; r: { s0: number; s1: number; type: string; dist: number }[] };
+  pit: { side: 'L' | 'R'; entryS: number; exitS: number; x: number[]; y: number[]; z: number[]; lengthM: number; limitS0: number; limitS1: number; boxS: number[]; garageSide: 'L' | 'R'; /** m */ width?: number };
+  runoff: { l: { s0: number; s1: number; type: string; dist: number }[]; r: { s0: number; s1: number; type: string; dist: number }[]; /** m de escape por tramo de la pista, a cada lado */ dl?: number[]; dr?: number[] };
   kerbs: { s0: number; s1: number; side: 'L' | 'R' }[];
   start: { heading: number }; bbox: number[]; minY: number; maxY: number;
   /** s=0 es la línea de cronometraje; la largada está startOffset m más adelante (por eso grid.slot0 puede ser > 0) */ startOffset?: number;

@@ -32,7 +32,7 @@ function Start({ d }: { d: ScenarioDef }) {
     <form className="dsf-empezar" onSubmit={(e) => { e.preventDefault(); if (who.name.length > 1 && !busy) void go(); }}>
       <Field label="Tu nombre">{(id) => <div className="dsf-nombre"><PersonAvatar name={who.avatar} colors={t.colors} size={44} /><TextInput id={id} value={name} onChange={setName} maxLength={32} autoComplete="off" placeholder="Nombre y apellido" /></div>}</Field>
       <Field label="Rivales"><Segmented label="Dificultad de los rivales" value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l.id, label: l.name }))} /></Field>
-      <div className="dsf-ir"><Button kind="primary" size="l" onClick={() => void go()} disabled={busy || who.name.length < 2} why={who.name.length < 2 ? 'Escribí tu nombre: así te va a llamar la prensa' : undefined} iconEnd="adelante">{busy ? 'Armando la partida' : `Empezar con ${t.name}`}</Button>{d.newTeam && <Button size="l" onClick={() => navigate('nueva', d.id)}>Jugarlo con un equipo propio</Button>}</div>
+      <div className="dsf-ir"><Button kind="primary" size="l" submit busy={busy} disabled={who.name.length < 2} why={who.name.length < 2 ? 'Escribí tu nombre: así te va a llamar la prensa' : undefined} iconEnd="adelante">{busy ? 'Armando la partida' : `Empezar con ${t.name}`}</Button>{d.newTeam && <Button size="l" onClick={() => navigate('nueva', d.id)}>Jugarlo con un equipo propio</Button>}</div>
       <p className="u-3">{playing ? `Tu partida con ${playing.teams[playing.playerTeam]!.name} queda guardada. ` : ''}La medalla no depende de la dificultad.</p>
       {error && <Notice tone="bad">{error}</Notice>}
     </form>

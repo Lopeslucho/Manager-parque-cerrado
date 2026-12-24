@@ -59,7 +59,7 @@ export default function Nueva({ param }: { param?: string }) {
   };
   return (
     <main className="nue">
-      <header className="nue-cab"><IconButton icon="atras" label={step ? 'Volver al paso anterior' : 'Volver al menú'} onClick={back} sound={null} /><ol aria-label="Pasos">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? 'step' : undefined} className={cx(i < step && 'es-hecho')}><button type="button" disabled={i >= step} onClick={() => { sfx('tab'); setStep(i); }}>{t}</button></li>)}</ol></header>
+      <header className="nue-cab"><IconButton icon="atras" label={step ? 'Volver al paso anterior' : 'Volver al menú'} onClick={back} sound={null} /><ol aria-label="Pasos">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? 'step' : undefined} className={cx(i < step && 'es-hecho')}><button type="button" disabled={i >= step} onClick={() => { sfx('tab'); setStep(i); }}>{t}</button></li>)}</ol>{duel && mine && <p className="nue-duelo">Desafío: {duel.title}</p>}</header>
       <div className={cx('nue-cuerpo', `nue-${step}`)}>
         {step === 0 && <TeamStep team={team} onPick={(id) => { sfx('tab'); setTeam(id); }}>{mine && <OwnTeam own={own} onChange={setOwn} />}</TeamStep>}
         {step === 1 && (

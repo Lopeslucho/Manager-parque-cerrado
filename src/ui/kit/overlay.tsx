@@ -78,14 +78,17 @@ export const showTip = (el: Element, body: ReactNode, big = false, delay = 0): v
 export const hideTip = (): void => { clearTimeout(tipTimer); if (useTip.getState().at) useTip.setState({ at: null }); };
 /** Envuelve un solo elemento. Texto corto y útil: nunca repite lo que ya dice la pantalla. */
 export function Tip({ text, children, big }: { text: ReactNode; children: ReactElement; big?: boolean }) {
+  // si el texto cambia o el elemento se va con el globo abierto, el globo se cierra: nadie más lo haría
+  const mine = useRef(false), sig = typeof text === 'string' ? text : text == null ? '' : '·';
+  useEffect(() => () => { if (mine.current) { mine.current = false; hideTip(); } }, [sig]);
   if (!isValidElement(children) || text == null || text === '') return children;
   const p = children.props as Record<string, ((e: never) => void) | undefined>;
   return cloneElement(children as ReactElement<Record<string, unknown>>, {
-    onPointerEnter: (e: React.PointerEvent) => { p.onPointerEnter?.(e as never); if (e.pointerType === 'mouse') showTip(e.currentTarget, text, big, 320); },
-    onPointerLeave: (e: React.PointerEvent) => { p.onPointerLeave?.(e as never); hideTip(); },
+    onPointerEnter: (e: React.PointerEvent) => { p.onPointerEnter?.(e as never); if (e.pointerType === 'mouse') { mine.current = true; showTip(e.currentTarget, text, big, 320); } },
+    onPointerLeave: (e: React.PointerEvent) => { p.onPointerLeave?.(e as never); mine.current = false; hideTip(); },
     onPointerDown: (e: React.PointerEvent) => { p.onPointerDown?.(e as never); hideTip(); },
-    onFocus: (e: React.FocusEvent) => { p.onFocus?.(e as never); if (e.currentTarget.matches(':focus-visible')) showTip(e.currentTarget, text, big, 120); },
-    onBlur: (e: React.FocusEvent) => { p.onBlur?.(e as never); hideTip(); },
+    onFocus: (e: React.FocusEvent) => { p.onFocus?.(e as never); if (e.currentTarget.matches(':focus-visible')) { mine.current = true; showTip(e.currentTarget, text, big, 120); } },
+    onBlur: (e: React.FocusEvent) => { p.onBlur?.(e as never); mine.current = false; hideTip(); },
   });
 }
 function TipLayer() {

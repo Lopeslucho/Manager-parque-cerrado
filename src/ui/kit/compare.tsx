@@ -52,7 +52,7 @@ function Body({ s, kind, a, b }: { s: GameState; kind: Kind; a: string; b: strin
   // el color de tu equipo es siempre para lo tuyo
   const tone = B.mine && !A.mine ? ([2, 1] as const) : ([1, 2] as const);
   const pick = (side: 'a' | 'b', cur: string, other: string): ReactNode => { const ids = kind === 'driver' ? [...new Set([...s.teamOrder.flatMap((t) => s.teams[t]!.drivers), ...s.teams[s.playerTeam]!.academy, a, b])] : s.teamOrder; return <Select label={side === 'a' ? 'Primero' : 'Segundo'} block value={cur} onChange={(v) => useCompare.setState({ [side]: v } as Partial<CompareState>)} options={ids.filter((i): i is string => !!i && i !== other).map((i) => ({ value: i, label: kind === 'driver' ? `${s.drivers[i]?.first ?? ''} ${s.drivers[i]?.last ?? i}` : s.teams[i]!.name })).sort((p, q) => p.label.localeCompare(q.label, 'es'))} />; };
-  const Bar = ({ r, n }: { r: Range; n: 0 | 1 }) => <i className={cx('cmp-barra', n && 'es-abajo', `es-${tone[n]}`)} style={{ left: `${x(r[0])}%`, width: `${x(r[1]) - x(r[0])}%` }} />;
+  const Bar = ({ r, n }: { r: Range; n: 0 | 1 }) => <i className={cx('cmp-barra', n === 1 && 'es-abajo', `es-${tone[n]}`)} style={{ left: `${x(r[0])}%`, width: `${x(r[1]) - x(r[0])}%` }} />;
   return (
     <div className="cmp">
       <div className="cmp-cab">{([[A, 'a', a, b], [B, 'b', b, a]] as const).map(([S, side, id, other]) => <div key={side} className={`cmp-lado es-${tone[side === 'a' ? 0 : 1]}`}>{S.art}<div>{pick(side, id, other)}<small>{S.sub}</small></div></div>)}</div>

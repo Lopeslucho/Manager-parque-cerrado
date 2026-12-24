@@ -2,6 +2,7 @@
 import type { CarSetup, SetupKey, SetupKnowledge } from '@core/types';
 import { cx, Slider, Tip } from '@ui/kit';
 import { devolucion, MANDOS } from './textos';
+import './carrera.css';
 
 export const CLAVES = Object.keys(MANDOS) as SetupKey[];
 export const enZona = (s: CarSetup, k: SetupKnowledge): number => CLAVES.filter((x) => s[x] >= k[x].lo && s[x] <= k[x].hi).length;

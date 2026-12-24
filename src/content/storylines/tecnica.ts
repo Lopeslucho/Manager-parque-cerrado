@@ -98,7 +98,7 @@ const pieza: StorylineDef = {
       effects: [dev(5), fia(2)], next: 'finAclarada',
     },
     negada: {
-      delayDays: [9, 15], kind: 'fia', ...de('fiaTecnica'), subject: ['Respuesta a su consulta sobre el borde del piso'],
+      delayDays: [9, 15], kind: 'fia', ...de('fiaTecnica'), subject: ['Consulta 0417: borde del piso'],
       body: ['El diseño presentado no se considera conforme al espíritu ni a la letra del artículo. Agradecemos la consulta previa.\n\nLes informamos que otros dos competidores presentaron conceptos comparables. Los tres recibieron la misma respuesta.'],
       effects: [fia(4), fab(-2)], next: 'finPrudencia',
     },

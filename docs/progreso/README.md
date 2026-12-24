@@ -31,3 +31,7 @@ En marcha los 15 frenados a las 00:00. En espera: audio, render-circuito, arte-f
 
 ## Límite de uso
 Pedido del usuario: frenar solo cuando quede poco del límite de 5 h. Se mide con `list_events` de esta sesión, kind `rate_limit_event`, campo `five_hour.utilization`. Al llegar a ~0,90: frenar agentes, notas, guardar y avisar. El usuario pidió reanudar solo el 24-12 a las 11:40 (hay un aviso programado) y volver a frenar antes del tope.
+
+## Pausa por límite de uso (24-12-2026, 06:55 hora argentina; se retoma sola a las 11:40)
+Terminados: datos-historia, datos-temporada, datos-juveniles, disenador-juego.
+Frenados a medias: nucleo (temporada completa ya simula; hacía los bots tramposos I8), motor-fisica (carrera corre; corregía repases y banderas azules), motor-estrategia (revisaba el enganche con el bucle), ui-base (acento para equipos oscuros; después escritorio, título y nueva partida), tecnica (Red Bull 2028 pierde ritmo pese a 8 mejoras), personas, negocio (informes de balance), mundo, datos-circuitos (probabilidades oficiales de SC por GP), geodatos, blender-auto, herramientas, guion-historias, render-autos (auto con librea e instancias anda), pantallas-auto (auto: primera versión; sigue desarrollo), pantallas-gente y pantallas-carrera (por empezar a escribir).

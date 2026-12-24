@@ -5,10 +5,12 @@
 import { performance } from 'node:perf_hooks';
 import type { GameState, NewGameOptions } from '../../src/core/types';
 import { advance } from '../../src/core/mgmt/advance';
+import { acceptJob } from '../../src/core/mgmt/career';
 import { setLogSink } from '../../src/core/mgmt/common';
 import { defaultSettings } from '../../src/core/mgmt/defaults';
 import { newGame } from '../../src/core/mgmt/newgame';
 import { isClassified } from '../../src/core/mgmt/standings';
+import { ageAt } from '../../src/core/util/dates';
 import { packSave } from '../../src/core/mgmt/save';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
 
@@ -24,12 +26,13 @@ export function findNaN(o: unknown, path = 's', out: string[] = [], seen = new S
   if (out.length > 8) return out; if (typeof o === 'number') { if (!Number.isFinite(o)) out.push(path); return out; }
   if (o && typeof o === 'object' && !seen.has(o)) { seen.add(o); for (const [k, v] of Object.entries(o)) findNaN(v, `${path}.${k}`, out, seen); } return out;
 }
-/** Juega hasta el 6 de enero del año `until`. */
+/** Juega hasta el 1 de enero del año `until`. Si el jugador queda sin equipo, toma la mejor oferta que aparezca. `onRound` recibe cada fecha terminada. */
 export function play(s: GameState, until: number, onRound?: (s: GameState, i: number) => void): void {
-  let guard = 0;
+  let guard = 0, seen = s.season.current, y = s.year;
   while (s.year < until) {
-    if (++guard > 20000) throw new Error(`trabado en ${s.date}`); const x = advance(s, 60);
-    if (x.reason === 'weekend') { const i = s.season.current; simulateWeekend(s); onRound?.(s, i); }
+    if (++guard > 20000) throw new Error(`trabado en ${s.date}`); const x = advance(s, 7); if (x.reason === 'weekend') simulateWeekend(s);
+    if (s.year !== y) { y = s.year; seen = 0; } while (seen < s.season.current) onRound?.(s, seen++);
+    if (s.manager.unemployed && s.manager.jobOffers.length) acceptJob(s, [...s.manager.jobOffers].sort((a, b) => b.salaryM - a.salaryM)[0]!.team);
   }
 }
 const fmt = (n: number, d = 0): string => n.toFixed(d);
@@ -49,7 +52,7 @@ function report(seed: number): void {
     console.log('  equipos  ', a.teams.map(t => `${t.id} ${t.points}`).join(' · '));
     const med = (l: number[]): number => [...l].sort((x, z) => x - z)[Math.floor(l.length / 2)] ?? 0; console.log('  brecha Q ', [...qgap].map(([k, v]) => [k, med(v)] as const).sort((x, z) => x[1] - z[1]).map(([k, v]) => `${k} ${fmt(v, 2)}`).join(' · '));
     console.log(`  abandonos ${fmt((100 * (st.mech + st.crash)) / st.starts, 1)} % (${fmt((100 * st.mech) / st.starts, 1)} mec, ${fmt((100 * st.crash) / st.starts, 1)} acc) · paradas ${fmt(st.stops / Math.max(1, st.starts - st.mech - st.crash), 2)} · adelant. ${fmt(st.ov / n)} · pole gana ${fmt((100 * st.pole) / n)} % · SC ${fmt((100 * st.sc) / n)} VSC ${fmt((100 * st.vsc) / n)} roja ${fmt((100 * st.red) / n)} lluvia ${fmt((100 * st.wet) / n)}`);
-    const T = s.teamOrder.map(id => s.teams[id]!), nan = findNaN(s); console.log(`  caja      ${T.map(t => `${t.shortCode} ${fmt(t.finance.cashM)}`).join(' ')}`); console.log(`  fichajes ${s.market.transferLog.filter(l => l.date.startsWith(String(y))).length} · retirados ${Object.values(s.drivers).filter(d => d.series === 'RETIRED').length} · correo ${s.inbox.length} · guardado ${fmt(packSave(s).length / 1024)} KB${nan.length ? ` · NaN: ${nan.join(', ')}` : ''}`);
+    const T = s.teamOrder.map(id => s.teams[id]!), nan = findNaN(s); console.log(`  caja      ${T.map(t => `${t.shortCode} ${fmt(t.finance.cashM)}`).join(' ')}`); const cap = T.map(t => t.finance.capReports.find(c => c.year === y)).filter(c => c && c.verdict !== 'ok').length, ages = T.flatMap(t => t.drivers).filter(Boolean).map(d => ageAt(s.drivers[d!]!.birth, s.date)); console.log(`  jefe en ${s.manager.unemployed ? 'la calle' : s.playerTeam} · ${s.manager.career.filter(c => c.year === y).map(c => `${c.team} ${c.pos}.º${c.reason ? ` ${c.reason}` : ''}`).join(', ')} · pasados del tope ${cap} · edad media ${fmt(ages.reduce((q, w) => q + w, 0) / ages.length, 1)} (${Math.min(...ages)}-${Math.max(...ages)})`); console.log(`  fichajes ${s.market.transferLog.filter(l => l.date.startsWith(String(y))).length} · retirados ${Object.values(s.drivers).filter(d => d.series === 'RETIRED').length} · correo ${s.inbox.length} · guardado ${fmt(packSave(s).length / 1024)} KB${nan.length ? ` · NaN: ${nan.join(', ')}` : ''}`);
   }
   console.log(`\nsemilla ${seed}: pilotos ${new Set(champs).size} campeones (${champs.join(', ')}) · equipos ${new Set(tChamps).size} (${tChamps.join(', ')}) · ${fmt((performance.now() - t0) / 1000, 1)} s`); if (verbose) console.log(logs.slice(-200).join('\n'));
 }

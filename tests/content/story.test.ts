@@ -4,18 +4,20 @@ import { STORYLINES } from '../../src/content/storylines';
 import { EVENTS } from '../../src/content/events';
 import { fill, varsIn } from '../../src/content/text';
 import type { Actors, ChoiceDef, MessageDef } from '../../src/content/types';
-import { actorVars } from '../../src/content/vars';
+import { actorVars as rich } from '../../src/content/vars';
 import { player } from '../../src/core/mgmt/common';
 import { applyEffects } from '../../src/core/mgmt/world/effects';
 import { knownAction } from '../../src/core/mgmt/world/hooks';
 import { citesFact } from '../../src/core/mgmt/world/mail';
+import { setContent } from '../../src/core/mgmt/world/content';
+import { actorVars } from '../../src/core/mgmt/world/vars';
 import { addDays } from '../../src/core/util/dates';
 import type { EffectSpec, GameState } from '../../src/core/types/game';
 import { answerAll, game, play, testContent } from '../mgmt/world-fixture';
 
 let mid: GameState; const full: Actors = {};
 beforeAll(() => {
-  testContent(); mid = game(11, 'alpine'); play(mid, 110, answerAll); const t = player(mid), d = mid.drivers[t.drivers[0]!]!, up = mid.season.rounds.find(r => r.status === 'future');
+  testContent(); setContent({ actorVars: rich }); mid = game(11, 'alpine'); play(mid, 110, answerAll); const t = player(mid), d = mid.drivers[t.drivers[0]!]!, up = mid.season.rounds.find(r => r.status === 'future');
   // una partida cargada de situaciones, para que casi todo tenga de dónde agarrarse
   d.injury = { ...(d.injury ?? {}), until: addDays(mid.date, 30) } as NonNullable<typeof d.injury>; if (d.contract) d.contract.until = mid.year; delete d.nextContract; d.birth = `${mid.year - 38}-02-02`; if (up) d.nat = up.nat; mid.climate.leaks = 60;
   const j = Object.values(mid.drivers).filter(x => x.series === 'F2' || x.series === 'F3').slice(0, 3); for (const x of j) { x.potential = 85; x.academy = t.id; if (!t.academy.includes(x.id)) t.academy.push(x.id); }
@@ -55,11 +57,12 @@ describe('sucesos', () => {
 });
 
 describe('textos', () => {
+  // las etapas siguientes de una historia se apoyan en lo que se decidió antes; el comienzo y los sucesos, en un dato de la partida
   it('citan un hecho y no dejan variables sin completar ni llaves sueltas', () => {
     const bad: string[] = [];
     for (const x of sources()) {
-      if (!citesFact(x.m)) bad.push(`${x.at}: no cita ningún hecho`); const v = { ...actorVars(mid, x.actors), ...x.vars }, base = actorVars(mid, x.actors);
-      for (const t of texts(x.m)) { const miss = new Set<string>(), r = fill(t, v, miss); if (miss.size) bad.push(`${x.at}: falta ${[...miss].join(', ')}`); else if (/[{}]|undefined|NaN|—/.test(r)) bad.push(`${x.at}: ${r.slice(0, 90)}`); if (/ {2}|\bde el\b|\ba el\b|\.\.(?!\.)|«[^»]*$/.test(r.replace(/\n/g, ' '))) bad.push(`${x.at}: tipografía «${r.slice(0, 90)}»`); }
+      if (!x.at.includes('/') && !citesFact(x.m)) bad.push(`${x.at}: no cita ningún hecho`); const v = { ...actorVars(mid, x.actors), ...x.vars }, base = actorVars(mid, x.actors);
+      for (const t of texts(x.m)) { const miss = new Set<string>(), r = fill(t, v, miss); if (miss.size) bad.push(`${x.at}: falta ${[...miss].join(', ')}`); else if (/[{}]|undefined|NaN|—/.test(r)) bad.push(`${x.at}: ${r.slice(0, 90)}`); if (/ {2}|\bde el\b|\ba el\b|\.\.(?!\.)|«[^»]*$/.test(r.replace(/\n+/g, ' '))) bad.push(`${x.at}: tipografía «${r.slice(0, 90)}»`); }
       for (const c of x.m.choices ?? []) for (const r of c.reply ?? []) for (const k of varsIn(r)) if (!(k in base)) bad.push(`${x.at}/${c.id}: la respuesta usa {${k}}, que no está`);
     }
     expect([...new Set(bad)]).toEqual([]);

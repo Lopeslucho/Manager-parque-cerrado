@@ -106,7 +106,7 @@ export function conceptMonth(s: GameState): void {
         body: `Tenemos tres caminos sobre la mesa. Uno apunta alto, con una ventana de funcionamiento angosta: si sale, peleamos arriba; si no, el túnel nos va a mentir medio año. Otro evoluciona lo que ya entendemos. El tercero es barato y confiable, y tiene menos para crecer.\n\nLa puerta está abierta hasta fin de octubre. Cuanto antes lo definas, más semanas de trabajo útil. Hasta los tests no vamos a saber si acertamos.`,
         link: { screen: 'nextCar' },
       });
-      if (m === 11) { chooseConceptFor(s, t, 'balanced'); addInbox(s, { kind: 'staff', from: td?.name ?? 'Dirección técnica', fromRole: 'Dirección técnica', subject: `Definimos nosotros el concepto del auto ${s.year + 1}`, body: 'No podíamos esperar más: los moldes se encargan ahora. Fuimos por una evolución equilibrada de lo que tenemos.', link: { screen: 'nextCar' } }); }
+      if (m >= 11) { if (!chooseConceptFor(s, t, 'balanced').ok && !chooseConceptFor(s, t, 'safe').ok) inheritConcept(s, t); addInbox(s, { kind: 'staff', from: td?.name ?? 'Dirección técnica', fromRole: 'Dirección técnica', subject: `Definimos nosotros el concepto del auto ${s.year + 1}`, body: `No podíamos esperar más: los moldes se encargan ahora. ${t.nextCar.concept!.id === 'balanced' ? 'Fuimos por una evolución equilibrada de lo que tenemos.' : 'La caja no daba para más que un concepto conservador, sobre la base del auto actual.'}`, link: { screen: 'nextCar' } }); }
     } else if (m === 7 + ((t.tech?.style?.patience ?? t.aiProfile.patience) > 0.6 ? 2 : t.aiProfile.risk > 0.6 ? 0 : 1) || m >= 10) aiConcept(s, t);
   }
 }
@@ -115,12 +115,14 @@ export function conceptOdds(s: GameState, t: Team, id: ConceptId): { mean: numbe
   const c = CONCEPTS[id], p = flopRisk(s, t, id), hit = FLOP_POINTS * (id === 'bold' ? 1 : 0.6);
   return { mean: c.mean - p * hit + 0.3 * c.ceiling * (1 - 0.45 * p), sd: Math.sqrt(c.sd ** 2 + p * (1 - p) * hit ** 2) };
 }
+/** Sin un peso se hereda el concepto viejo. */
+const inheritConcept = (s: GameState, t: Team): void => { t.nextCar.concept = { id: 'safe', chosenOn: s.date, switched: 0 }; };
 function aiConcept(s: GameState, t: Team): void {
   const pos = s.season.teams.find(r => r.id === t.id)?.pos || 6, reset = 1 - (s.nextRegs.reset.aeroMid ?? 1);
   // el que ya gana cuida lo que tiene; el que está lejos, o el que ve un reglamento nuevo, se anima más
   const fear = clamp(1.04 - 0.6 * t.aiProfile.risk + (pos <= 2 ? 0.14 : pos >= 7 ? -0.08 : 0) - reset * 0.4, 0.1, 1.2), noise = 0.45 * (1.4 - aiQuality(s));
   const best = (['bold', 'balanced', 'safe'] as ConceptId[]).map(id => { const o = conceptOdds(s, t, id); return { id, v: o.mean - fear * o.sd + normal(s, 0, noise) }; }).sort((a, b) => b.v - a.v)[0]!;
-  if (!chooseConceptFor(s, t, best.id).ok && !chooseConceptFor(s, t, 'safe').ok) t.nextCar.concept = { id: 'safe', chosenOn: s.date, switched: 0 }; // sin un peso se hereda el concepto viejo
+  if (!chooseConceptFor(s, t, best.id).ok && !chooseConceptFor(s, t, 'safe').ok) inheritConcept(s, t);
 }
 
 // ───────────── Auto nuevo ─────────────

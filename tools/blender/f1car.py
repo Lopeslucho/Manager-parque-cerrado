@@ -65,8 +65,8 @@ _rear = [
 REAR = table(_rear, 0.10)
 #  parte delantera del ponton: c4 c5 c6 c7
 PODF = table([
-    [0.46, .650, .586, .060, .668, .462, .060, .246, .392, .070, .196, .056],
-    [0.20, .672, .587, .055, .690, .448, .068, .312, .310, .095, .258, .046],
+    [0.46, .646, .590, .085, .668, .458, .070, .246, .392, .070, .196, .056],
+    [0.20, .672, .587, .065, .690, .448, .068, .312, .310, .095, .258, .046],
     [0.02, .673, .583, .055, .693, .440, .075, .362, .246, .110, .315, .045],
     [-.17, .662, .574, .055, .688, .430, .080, .395, .195, .115, .352, .045],
     [-.30, .656, .560, .056, .681, .408, .085, .401, .175, .112, .356, .045]], 0.05)
@@ -75,7 +75,7 @@ SLIP = 0.42  # boca del ponton
 def lip_warp(y, z, s):
     """retrasa la boca hacia afuera y hacia abajo (labio superior adelantado)"""
     k = sm(s, -0.30, SLIP)
-    f = 0.060 * sm(z, .43, .60) - 0.120 * np.clip((y - .28) / .40, 0, 1.1) ** 2 - 0.050 * sm(-z, -.52, -.36) * sm(y, .24, .42)
+    f = 0.048 * sm(z, .42, .60) - 0.098 * np.clip((y - .28) / .40, 0, 1.1) ** 2 - 0.050 * sm(-z, -.52, -.36) * sm(y, .24, .42)
     return k * f
 
 def pod_corners(s):
@@ -140,7 +140,7 @@ def build_body(m):
     P = np.array(rows)
     sb = Surf(P, outward=lambda P: P - np.stack([P[..., 0], 0 * P[..., 0], 0 * P[..., 0] + .35], -1), jref=30)
     emit(left, sb, 'body', 'livery', 'borde_L', L(36, 11, 4), L(26, 7, 4))
-    edge = np.array(edge)
+    edge = np.array(edge); edge = edge[edge[:, 0] >= SC + .004]
     # labio acolchado y pared interior
     th = np.linspace(0, np.pi, 9)
     cols = [edge + [0, 0, 0]]

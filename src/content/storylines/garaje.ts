@@ -1,7 +1,7 @@
 /** Historias del box: pilotos que no se hablan, mecánicos al límite, herramientas que se heredan. */
 import { BOXES, DEPOR, PIL, PIL2, STF, de, voz } from '../cast';
 import { binomio, esNuestro, faltan, hechas, historia, nadie, pareja, paradaLenta, pilotos, player, relacion, si, siguenLosDos, temporada, titular } from '../cond';
-import { D2, S, az, cash, conf, fab, fat, leak, mates, mor, op, pit, pres, relD, rep, uni } from '../fx';
+import { D, D2, S, az, cash, conf, fab, fat, leak, mates, mor, op, pit, pres, relD, rep, uni } from '../fx';
 import type { StorylineDef } from '../types';
 
 const dosLados = historia({
@@ -102,7 +102,7 @@ const mudos: StorylineDef = historia({
       body: ['Hablé con los dos por mi lado. Los dos tienen razón y ninguno lo va a decir.\n\nPodemos cambiar a {staff} de auto, que es prolijo y humilla un poco. Podemos encerrarlos dos días en el simulador con la radio puesta hasta que se pongan de acuerdo en tres palabras. O podemos poner a un tercero que hable en carrera, y {staff} se queda con los datos.'],
       choices: [
         op('cambio', 'Intercambiar los ingenieros de los dos autos', 'Pierden los cuatro un par de carreras de costumbre. {companeroApellido} no pidió nada de esto.', [fab(-6, S), mor(-3, D2), conf(-4, 'both'), relD(4)], 'finCambio', { action: 'swapEngineers' }),
-        op('simulador', 'Dos días de simulador con la radio abierta', 'Es lo más caro en horas y lo único que ataca el problema.', [fat(6), fab(2, S)], az('finPalabras', 7, 'finRoto', 3)),
+        op('simulador', 'Dos días de simulador con la radio abierta', 'Es lo más caro en horas y lo único que ataca el problema.', [fat(6, D), fab(2, S)], az('finPalabras', 7, 'finRoto', 3)),
         op('tercero', 'Que en carrera le hable otra persona', 'Gana {pilotoApellido}. Pierde {staff}, delante de todo el muro.', [relD(6), conf(3), fab(-12, S), uni(-3)], 'finTercero'),
       ],
     },

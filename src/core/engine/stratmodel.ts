@@ -91,11 +91,11 @@ const BUCKETS = 5, INF = 1e9;
 const LAUNCH: Record<Slick, number> = { S: -1.1, M: 0, H: 1.3 };
 /** guarda tablas por auto y condiciones para no recalcular el modelo de goma en cada consulta */
 export class TableCache {
-  private readonly map = new Map<string, Float64Array>(); private key = '';
+  private readonly map = new Map<number, Float64Array>(); private key = '';
   constructor(private readonly m: StratModel, private readonly e: SessionEntry) {}
   get(t: TyreNow, c: Cond, b: Belief, bucket: number): Float64Array {
     const k = `${Math.round(c.track / 4)}|${b.S.toFixed(1)}|${b.M.toFixed(1)}|${b.H.toFixed(1)}`; if (k !== this.key) { this.map.clear(); this.key = k; }
-    const id = `${t.kind}|${Math.round(t.wear * 20)}|${bucket}`; let v = this.map.get(id);
+    const id = (t.kind === 'S' ? 0 : t.kind === 'M' ? 1 : 2) * 1000 + Math.round(t.wear * 20) * 10 + bucket; let v = this.map.get(id);
     if (!v) this.map.set(id, (v = stintTable(this.m, this.e, t, { ...c, water: 0 }, 1 + Math.round((bucket * this.m.N) / BUCKETS), this.m.N, b)));
     return v;
   }
@@ -110,36 +110,32 @@ export function optimise(m: StratModel, q: OptInput, cache = new TableCache(m, q
   const race = m.cfg.kind === 'RACE', need = race && !q.rainUsed && !(q.cur && !isSlick(q.cur.kind)) ? m.rules.mandatoryCompounds : 1, minStops = race ? Math.max(0, m.rules.minStops - q.stopsDone) : 0;
   const warm: Record<Slick, number> = { S: 0, M: 0, H: 0 }; for (const k of SLICKS) if (avail[k].length) warm[k] = m.warm(q.entry, k, compoundOf(m.cfg, k), c);
   const tabCur = q.cur ? stintTable(m, q.entry, q.cur, c, q.lap, R, q.belief) : null, option = q.option ?? 0, extra = q.stopRisk ?? 0, out: OptPlan[] = [];
-  const minLen = R < 14 ? 1 : Math.max(4, Math.round(m.N * 0.09));
-  const solve = (kinds: TyreSet[]): void => {
-    const J = kinds.length; if (J - 1 < minStops || (J === 1 && q.first === 'now')) return;
-    const comps = new Set(q.usedCompounds); for (const k of kinds) { const x = compoundOf(m.cfg, k); if (x) comps.add(x); }
-    if (comps.size < need) return;
-    const sets: string[] = [], tabs: Float64Array[][] = [], seen: Record<string, number> = {};
-    for (let j = 0; j < J; j++) {
-      if (j === 0 && q.cur) { sets.push(q.cur.set ?? ''); tabs.push([]); continue; }
-      const k = kinds[j] as Slick, n = seen[k] ?? 0, s = avail[k][n]; if (!s) return; seen[k] = n + 1; sets.push(s.id);
-      const t = tyreOf(m.cfg, s), ts: Float64Array[] = []; for (let b = 0; b < BUCKETS; b++) ts.push(cache.get(t, c, q.belief, b)); tabs.push(ts);
-    }
-    // f[j][l]: costo mínimo de haber cerrado el stint j a las l vueltas
-    let prev = new Float64Array(0); const from: Int16Array[] = [], first = q.cur ? (q.first === 'later' ? 2 : 1) : minLen, lastFirst = q.first === 'now' ? 1 : R - 1;
-    for (let j = 0; j < J; j++) {
-      const f = new Float64Array(R + 1).fill(INF), bk = new Int16Array(R + 1), last = j === J - 1;
-      if (j === 0) { const T = tabCur ?? tabs[0]![0]!; for (let l = last ? R : first; l <= (last ? R : lastFirst); l++) f[l] = T[l]! - (last ? 0 : option * l) + (q.cur ? 0 : LAUNCH[kinds[0] as Slick]); }
-      else for (let l0 = 1; l0 < R; l0++) {
-        const p = prev[l0]!; if (p >= INF) continue;
-        const lap = q.lap + l0, tab = tabs[j]![Math.min(BUCKETS - 1, Math.round(((lap - 1) * BUCKETS) / m.N))]!, k = kinds[j] as Slick;
-        const stop = p + (q.lossNow !== undefined && l0 === 1 ? q.lossNow : m.loss.green) + extra + warm[k] + (q.traffic ? q.traffic(lap) : 0);
-        for (let l = last ? R : l0 + minLen; l <= (last ? R : R - 1); l++) { const v = stop + tab[l - l0]! - (last ? 0 : option * (l - l0)); if (v < f[l]!) { f[l] = v; bk[l] = l0; } }
-      }
-      prev = f; from.push(bk);
-    }
-    const cost = prev[R]!; if (cost >= INF) return;
-    const ends = new Array<number>(J); let l = R; for (let j = J - 1; j >= 0; j--) { ends[j] = q.lap + l - 1; l = from[j]![l]!; }
-    out.push({ kinds, ends, sets, cost, stops: J - 1, margin: 0 });
+  const minLen = R < 14 ? 1 : Math.max(4, Math.round(m.N * 0.09)), maxJ = q.maxStops + 1;
+  // tablas por juego disponible, pedidas una sola vez
+  const memo: Record<Slick, (Float64Array[] | undefined)[]> = { S: [], M: [], H: [] };
+  const tabsOf = (k: Slick, n: number): Float64Array[] => { let v = memo[k][n]; if (!v) { const t = tyreOf(m.cfg, avail[k][n]!); v = []; for (let b = 0; b < BUCKETS; b++) v.push(cache.get(t, c, q.belief, b)); memo[k][n] = v; } return v; };
+  const bucket = (l0: number): number => Math.min(BUCKETS - 1, Math.round(((q.lap + l0 - 1) * BUCKETS) / m.N)), stopAt = new Float64Array(R + 1);
+  for (let l0 = 1; l0 < R; l0++) stopAt[l0] = (q.lossNow !== undefined && l0 === 1 ? q.lossNow : m.loss.green) + extra + (q.traffic ? q.traffic(q.lap + l0) : 0);
+  const comp0 = new Set(q.usedCompounds), kinds: TyreSet[] = [], sets: string[] = [], F: Float64Array[] = [], B: Int16Array[] = [];
+  const first = q.cur ? (q.first === 'later' ? 2 : 1) : minLen, lastFirst = q.first === 'now' ? 1 : R - 1;
+  /** cierra la secuencia con el tramo j hasta el final y la anota si es legal */
+  const close = (j: number, k: TyreSet, id: string, T0: Float64Array | null, tabs: Float64Array[] | null): void => {
+    if (j < minStops || (j === 0 && q.first === 'now')) return; let n = comp0.size; if (n < need) { const x = new Set(comp0); for (let i = 0; i < j; i++) { const y = compoundOf(m.cfg, kinds[i]!); if (y) x.add(y); } const y = compoundOf(m.cfg, k); if (y) x.add(y); n = x.size; } if (n < need) return;
+    let cost = INF, at = 0;
+    if (T0) cost = T0[R]! + (q.cur ? 0 : LAUNCH[k as Slick]); else { const p = F[j - 1]!, w = warm[k as Slick]; for (let l0 = 1; l0 < R; l0++) { const v = p[l0]!; if (v >= INF) continue; const x = v + stopAt[l0]! + w + tabs![bucket(l0)]![R - l0]!; if (x < cost) { cost = x; at = l0; } } }
+    if (cost >= INF) return; const ends = new Array<number>(j + 1); ends[j] = q.lap + R - 1; for (let i = j - 1, l = at; i >= 0; i--) { ends[i] = q.lap + l - 1; l = B[i]![l]!; }
+    out.push({ kinds: [...kinds.slice(0, j), k], ends, sets: [...sets.slice(0, j), id], cost, stops: j, margin: 0 });
   };
-  const grow = (kinds: TyreSet[]): void => { solve(kinds); if (kinds.length - 1 < q.maxStops) for (const k of SLICKS) if (avail[k].length) grow([...kinds, k]); };
-  if (q.cur) grow([q.cur.kind]); else for (const k of SLICKS) if (avail[k].length && (!q.startOnly || q.startOnly === k)) grow([k]);
+  // f[l]: costo mínimo de haber cerrado el tramo j a las l vueltas; cada prefijo se calcula una vez y lo comparten sus ramas
+  const grow = (j: number, k: TyreSet, id: string, T0: Float64Array | null, tabs: Float64Array[] | null): void => {
+    close(j, k, id, T0, tabs); if (j + 1 >= maxJ) return;
+    const f = (F[j] ??= new Float64Array(R + 1)), bk = (B[j] ??= new Int16Array(R + 1)); f.fill(INF); let any = false;
+    if (T0) { const x = q.cur ? 0 : LAUNCH[k as Slick]; for (let l = first; l <= lastFirst; l++) { f[l] = T0[l]! - option * l + x; any = true; } }
+    else { const p = F[j - 1]!, w = warm[k as Slick]; for (let l0 = 1; l0 < R; l0++) { const v0 = p[l0]!; if (v0 >= INF) continue; const base = v0 + stopAt[l0]! + w, tab = tabs![bucket(l0)]!; for (let l = l0 + minLen; l < R; l++) { const v = base + tab[l - l0]! - option * (l - l0); if (v < f[l]!) { f[l] = v; bk[l] = l0; any = true; } } } }
+    if (!any) return; kinds[j] = k; sets[j] = id;
+    for (const x of SLICKS) { let n = 0; for (let i = q.cur ? 1 : 0; i <= j; i++) if (kinds[i] === x) n++; const s = avail[x][n]; if (s) grow(j + 1, x, s.id, null, tabsOf(x, n)); }
+  };
+  if (q.cur) grow(0, q.cur.kind, q.cur.set ?? '', tabCur, null); else for (const k of SLICKS) { const s = avail[k][0]; if (s && (!q.startOnly || q.startOnly === k)) grow(0, k, s.id, tabsOf(k, 0)[0]!, null); }
   out.sort((a, b) => a.cost - b.cost);
   const best = out[0]?.cost ?? 0; for (const p of out) p.margin = p.cost - best;
   return out;

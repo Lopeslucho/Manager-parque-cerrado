@@ -95,7 +95,9 @@ export class Sim implements EngineCtx {
   // ───────────────────────── inicio ─────────────────────────
   private init(): void {
     const cfg = this.cfg; const L = this.track.L; const r = this.streams.phys; const inc = this.streams.incident;
-    for (const c of this.cars) { c.noise = 1.5 - c.entry.attrs.consistency / 125; c.lapForm = r.normal(0, TUNE.lapNoise * c.noise); }
+    for (const c of this.cars) { c.noise = 1.5 - c.entry.attrs.consistency / 125; c.lapForm = r.normal(0, TUNE.lapNoise * c.noise);
+      // el asfalto y la ventana de goma no le caen igual a todos cada fin de semana: misma tirada que mgmt/quickResult (equipo) más el día del piloto
+      const day = new Rng(hashSeed(cfg.weatherSeed, 'form', c.entry.teamId)).normal(0, TUNE.dayTeam) + new Rng(hashSeed(cfg.weatherSeed, 'form', c.entry.driverId)).normal(0, TUNE.dayDriver); c.dayForm = -day / 100 / this.cal.sens; }
     if (!this.isRace) { for (const c of this.cars) { c.zone = Z.garage; c.status = 'garage'; c.auto = !c.entry.isPlayer; } this.phase = 'running'; this.planner.init(); return; }
     const slot0 = this.slot0(); const start = Math.max(1, cfg.drill?.startLap ?? 1); const place = (c: Car): number => (c.entry.pitLaneStart ? 100 : 0) + (c.entry.gridPos ?? 50 + c.idx);
     const grid = [...this.cars].sort((a, b) => place(a) - place(b)); this.order = grid.map((c) => c.idx); const dist = this.totalLaps * L; const share = this.totalLaps / (cfg.circuit.laps || 57);
@@ -217,7 +219,7 @@ export class Sim implements EngineCtx {
     stepTyre(ty, k); c.eLat = c.eLon = c.eSide = c.eT = 0;
     // agarre de fondo
     const mode = quali ? 1 : race || c.lapType === 'push' ? RACE_G * pm.grip : 0.86; const tg = axleGrip(ty); const D = c.damage; const dmg = 0.017 * D.frontWing + 0.02 * D.floor + 0.012 * D.suspension;
-    c.gSlow = this.cal.grip * mode * driverGrip(e, !quali, water) * tg * (1 - rubberLoss(w.rubber) / this.cal.sens) * (1 + c.lapForm) * Math.exp(-dmg / this.cal.sens);
+    c.gSlow = this.cal.grip * mode * driverGrip(e, !quali, water) * tg * (1 - rubberLoss(w.rubber) / this.cal.sens) * (1 + c.lapForm + c.dayForm) * Math.exp(-dmg / this.cal.sens);
     c.estPace = c.ghost * (1 - this.cal.sens * Math.log(c.gSlow / (this.cal.grip * RACE_G * (1 + c.lapForm)))) + (c.fuelKg - 50) * this.cal.perKg;
     // energía
     c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.theta = thetaFor(this.cal, race ? netTarget(c.ersMode, c.soc, cap) : c.lapType === 'push' ? QUALI_NET * cap : -2.8); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);

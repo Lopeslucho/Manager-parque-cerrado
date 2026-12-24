@@ -33,7 +33,7 @@ export class Car implements CarState {
   p!: CarPhys; tab!: SpeedTable;
   off = 0; offV = 0; offT = 0;               // desplazamiento respecto de la línea
   throttle = 0; brake = 0; steer = 0; gear = 1; rpm = 4500; straight = false; slide = 0;
-  gSlow = 1; gNoise = 1; lapForm = 0; cornerForm = 0; aeroLoss = 0; slip = 0; cap = 1; dmgLoss = 0; pwrMul = 1; know = 0;
+  gSlow = 1; gNoise = 1; lapForm = 0; /** forma del fin de semana, igual en todas sus sesiones */ dayForm = 0; cornerForm = 0; aeroLoss = 0; slip = 0; cap = 1; dmgLoss = 0; pwrMul = 1; know = 0;
   theta = 1; harvLap = 0; overLeft = 0; push = 0;
   eLat = 0; eLon = 0; eSide = 0; eT = 0; brkE = 0; flatT = 0;
   cornerI = -1; errT = 0; errKind = 0; errDur = 0; errSide = 0; errV0 = 0; stuck = 0;

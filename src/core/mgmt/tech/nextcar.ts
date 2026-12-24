@@ -34,7 +34,7 @@ const FLOP_POINTS = 4.5;
 /** Nivel al que arranca, por área, el mejor auto del año anterior antes de sumar lo aprendido. */
 const CARRY_TOP = 80;
 /** Parte de la distancia al mejor que se recorta copiando en un invierno. */
-const COPY = 0.3;
+const COPY = 0.4;
 /** Riesgo de callejón sin salida según quién lo diseña y con qué herramientas. */
 export function flopRisk(s: GameState, t: Team, id: ConceptId): number {
   const a = staffOf(s, t.id, 'headAero')?.attrs.aero ?? 55, inn = staffOf(s, t.id, 'technicalDirector')?.attrs.innovation ?? 55;

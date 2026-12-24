@@ -82,7 +82,7 @@ export function climateOf(c: RawCircuit, month: number): Climate {
   return best ?? { month, airMin: 15, airMax: 24, trackMax: 38, rainProb: 0.2, humidity: 60, wind: 12 };
 }
 /** probabilidad de que llueva en algún momento de una ventana de dos horas, a partir de la probabilidad diaria */
-export const windowRainProb = (dailyProb: number): number => clamp(dailyProb * 0.55, 0.005, 0.6);
+export const windowRainProb = (dailyProb: number): number => (dailyProb <= 0 ? 0 : clamp(dailyProb * 0.55, 0.005, 0.6)); // 0 exacto = sin lluvia (pruebas y ensayos)
 
 const poisson = (r: Rng, m: number): number => { const L = Math.exp(-m); let k = 0, p = 1; do { k++; p *= r.float(); } while (p > L && k < 12); return k - 1; };
 /** normal acumulada (Zelen-Severo corta); alcanza para probabilidades de radar */

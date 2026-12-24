@@ -18,8 +18,8 @@ const gente = (s: GameState): GenteMuro => {
   const t = s.teams[s.playerTeam]!, de = (rol: string): string[] => t.staff.map((id) => s.staff[id]).filter((p) => p?.role === rol).map((p) => p!.name), i = de('raceEngineer');
   return { estratega: de('headStrategy')[0] ?? 'El muro', ingenieros: [i[0] ?? 'Ingeniero de pista', i[1] ?? i[0] ?? 'Ingeniero de pista'] };
 };
-/** El núcleo pide «12 vueltas desde la 46»; el motor cuenta vueltas de carrera completa: sin esto largan sin nafta y pasados de vuelta. */
-const ensayo = (c: SessionConfig): SessionConfig => { const d = c.drill?.startLap ?? 1, n = c.laps ?? 12; return n >= d ? c : { ...c, laps: d - 1 + n, drill: { ...c.drill, forceScLap: d - 1 + (c.drill?.forceScLap ?? 5) } }; };
+/** El núcleo pide «12 vueltas desde la 46»; el motor cuenta vueltas de carrera completa: sin esto largan pasados de vuelta. El tope de nafta se saca porque el motor lo aplica antes de descontar las 45 vueltas ya corridas. */
+const ensayo = (c: SessionConfig): SessionConfig => { const d = c.drill?.startLap ?? 1, n = c.laps ?? 12; return n >= d ? c : { ...c, laps: d - 1 + n, rules: { ...c.rules, fuelMaxKg: 400 }, drill: { ...c.drill, forceScLap: d - 1 + (c.drill?.forceScLap ?? 5) } }; };
 /** El simulacro promete un Safety Car y el motor todavía no lee `drill.forceScLap`: se busca una suerte que lo traiga entre la tercera y la octava vuelta. */
 async function conSafety(c: SessionConfig, crear: (c: SessionConfig) => SessionSim, sigue: () => boolean): Promise<SessionConfig> {
   const d = c.drill?.startLap ?? 1;

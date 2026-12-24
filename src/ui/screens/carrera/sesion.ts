@@ -159,6 +159,12 @@ export class Vivo {
     else if (f.cars[f.order[0]!]?.status === 'finished') { const k = (i: number): number => { const c = f.cars[i]!; return c.status === 'retired' || c.status === 'stopped' ? -1 : c.status === 'finished' ? Math.floor(c.dist / this.geom.lengthM) : Math.ceil(c.dist / this.geom.lengthM); }; o = [...f.order].sort((a, b) => k(b) - k(a) || f.cars[a]!.pos - f.cars[b]!.pos); }
     this.ord = { rev: u.rev, o }; return o;
   }
+  private seg: { rev: number; t: number[] } = { rev: -1, t: [] };
+  /** Clasificación: la mejor vuelta de este segmento, que es la que ordena. El cuadro sólo trae la mejor de toda la sesión. */
+  tiempoSeg(i: number): number {
+    const u = this.loop.ui.getState(), s = this.cuadro.segment; if (this.seg.rev !== u.rev) { const t: number[] = []; for (const c of this.sim.result().classification) { const x = c.segmentTimes ?? []; let q = this.cuadro.cars[c.idx]?.eliminated ? x.length - 1 : s; while (q > 0 && this.cuadro.cars[c.idx]?.eliminated && !x[q]) q--; t[c.idx] = x[q] ?? 0; } this.seg = { rev: u.rev, t }; }
+    return this.seg.t[i] ?? 0;
+  }
   puesto(i: number): number { return this.orden.indexOf(i) + 1; }
   private res: SessionResult | null = null; final(): SessionResult { return (this.res ??= this.sim.result()); }
   /** vueltas de nafta que sobran o faltan en la bandera si sigue gastando como en las últimas vueltas */

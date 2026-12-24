@@ -69,8 +69,10 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   // (el plan técnico de este año puede venir inflado por la caja que sobraba: eso no se repite)
   const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), steady = yearly + Math.max(0, tech - 58 * k), after = t.finance.cashM + Math.min(0, steady), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
   const w = full ? 'hq' : [...WORKS].filter(x => x !== 'hq').sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, w).next?.costM ?? 99;
-  if (tech > 40 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
-  else if (low < -5 && steady < -5 && t.engineers > 170) api.hireEngineers(s, -5);
+  // gente sin proyecto es plata quieta: se contrata cuando falta mano de obra y se achica cuando sobran ingenieros y falta plata para darles trabajo
+  const idle = s.flags['bot:idle'] = 0.75 * flag(s, 'idle') + 0.25 * api.workforce(s).free / t.engineers, busyMonths = month(s) >= 3 && month(s) <= 10;
+  if (idle < 0.22 && tech > 45 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
+  else if (t.engineers > 140 && ((busyMonths && idle > 0.38 && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
   if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * 1.3 && low > c * 0.5) api.upgradeFacility(s, w);
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */

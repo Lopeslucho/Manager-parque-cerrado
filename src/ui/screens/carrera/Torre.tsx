@@ -25,6 +25,7 @@ function valor(v: Vivo, c: CarFrame, f: SessionFrame, modo: ModoTorre): { txt: s
     if (v.orden[0] === c.idx) return { txt: 'Líder', clase: 'es-tenue' };
     const g = modo === 'lider' ? c.gapLeader : c.gapAhead; return { txt: dif(g), clase: modo === 'intervalo' && g >= 0 && g < 1 && f.phase === 'running' ? 'es-tiro' : '' };
   }
+  if (v.esClasi) { const t = v.tiempoSeg(c.idx), l = v.tiempoSeg(f.order[0]!); return c.eliminated ? { txt: t ? cron(t) : 'Sin tiempo', clase: 'es-tenue' } : !t ? { txt: c.status === 'garage' ? 'Sin tiempo' : 'En pista', clase: 'es-tenue' } : { txt: c.idx === f.order[0] || !l ? cron(t) : `+${n1(t - l, 3)}` }; }
   if (!(c.bestLap > 0)) return { txt: c.status === 'garage' ? 'Sin tiempo' : 'En pista', clase: 'es-tenue' };
   const l = f.cars[f.order[0]!]!; return { txt: c.pos === 1 ? cron(c.bestLap) : `+${n1(c.bestLap - l.bestLap, 3)}` };
 }

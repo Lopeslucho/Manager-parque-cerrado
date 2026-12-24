@@ -87,6 +87,8 @@ export class Registro {
       const mio = (e.car !== undefined && mios.has(e.car)) || (e.other !== undefined && mios.has(e.other));
       if (this.vale(e, mio)) this.pendientes.push(e);
     }
+    // en prácticas y clasificación el motor no avisa cada vuelta: se anota la lanzada cuando cambia
+    if (!this.esCarrera) for (const c of f.cars) { const v = this.vueltas[c.idx]!; if (c.lastLap > 0 && v[v.length - 1]?.time !== c.lastLap) v.push({ lap: v.length + 1, time: c.lastLap, pos: c.pos, kind: c.tyre.kind, age: c.tyre.age, box: false, flag: this.bandera }); }
     for (const c of f.cars) { const antes = this.juego[c.idx]; if (this.esCarrera && antes && c.tyre.set && antes !== c.tyre.set && c.lap > 1 && (f.phase === 'suspended' || f.phase === 'grid')) this.paradas.push({ car: c.idx, lap: c.lap - 1, time: 0, kind: c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0, roja: true }); if (antes && antes !== c.tyre.set) this.previa[c.idx] = this.goma[c.idx] ?? c.tyre.kind; this.juego[c.idx] = c.tyre.set ?? ''; this.goma[c.idx] = c.tyre.kind; if (c.tyre.set) this.juegos[c.idx]![c.tyre.set] = [c.tyre.age, c.tyre.wear]; }
   }
   private vale(e: SimEvent, mio: boolean): boolean {

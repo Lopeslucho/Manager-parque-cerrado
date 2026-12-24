@@ -137,7 +137,7 @@ export class Mapa {
     const m = this.marcas[q.idx]!; if (!m.ok || (!this.capas.nombres && !fuerte) || m.x < 0 || m.y < 0 || m.x > this.w || m.y > this.h) return; const mio = this.v.esMio.has(q.idx), t = this.v.codigo(q.idx), tam = fuerte ? 13 : 11.5; c.font = `${fuerte ? 700 : 600} ${tam}px ${LETRA}`;
     const pos = fuerte && q.pos ? String(q.pos) : '', wp = pos ? c.measureText(pos).width + 9 : 0, w = c.measureText(t).width + (fuerte ? 10 : 2) + wp, h = fuerte ? 19 : 13, sep = (mio ? 11 : 8) + 2, prevL = this.lado[q.idx] ?? 0;
     for (let n = 0; n < LADOS.length + (fuerte ? 1 : 0); n++) {
-      const l = n === 0 ? prevL : n - 1 < prevL ? n - 1 : n; const L = LADOS[l % LADOS.length]!, x = m.x + L[0] * sep + (L[0] > 0 ? 0 : L[0] < 0 ? -w : -w / 2), y = m.y + L[1] * (sep + h * 0.4) - h / 2;
+      const l = n === 0 ? prevL : n - 1 < prevL ? n - 1 : n; const L = LADOS[l % LADOS.length]!, x = Math.max(2, Math.min(this.w - w - 2, m.x + L[0] * sep + (L[0] > 0 ? 0 : L[0] < 0 ? -w : -w / 2))), y = m.y + L[1] * (sep + h * 0.4) - h / 2;
       const choca = this.cajas.some((b) => x < b[0]! + b[2]! && x + w > b[0]! && y < b[1]! + b[3]! && y + h > b[1]!); if (choca && !(fuerte && n === LADOS.length)) continue;
       this.lado[q.idx] = l % LADOS.length; this.cajas.push([x, y, w, h]); c.textBaseline = 'middle'; c.textAlign = 'left';
       if (fuerte) { c.fillStyle = mio ? this.col[q.idx]! : '#2a2e31'; caja(c, x, y, w, h, 2); c.fill(); c.fillStyle = mio ? this.tinta[q.idx]! : TXT; if (pos) { c.fillText(pos, x + 5, y + h / 2 + 0.5); c.globalAlpha = 0.45; c.fillRect(x + wp, y + 3, 1, h - 6); c.globalAlpha = 1; } c.fillText(t, x + wp + 5, y + h / 2 + 0.5); }

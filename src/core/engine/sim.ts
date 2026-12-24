@@ -280,9 +280,9 @@ export class Sim implements EngineCtx {
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 260) { const vv = Math.min(sc.v + (gs - 14) / 1.1, Math.sqrt(sc.v * sc.v + 24 * Math.max(0, gs - 14))); if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
     if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
-    if (first >= 0 && gap1 < 14 + v * 0.75 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv); else if (c.atk >= 0) endAttack(this, c);
+    if (first >= 0 && gap1 < 14 + v * 0.9 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv); else if (c.atk >= 0) endAttack(this, c);
     if (c.atk >= 0) vmax *= c.atkWin === 1 ? 1.03 : c.atkLeft < c.clearT ? 0.955 : 1.008;
-    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) vmax *= c.yielded === 2 ? 0.84 : c.yielded ? 0.93 : 0.962; // 2 = lo están doblando: levanta en serio }
+    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) vmax *= c.yielded === 2 ? 0.84 : c.yielded ? 0.93 : 0.962; }
     // ── fuerzas ──
     const m = p.m0 + c.fuelKg; const open = T.open[i] === 1 && cap >= 0.99 && c.errKind === 0 && this.control.straightModeEnabled; c.straight = open && v > 45;
     const cla = v <= V_LOW ? p.claL : v < V_MID ? p.claL + ((p.claM - p.claL) * (v - V_LOW)) / (V_MID - V_LOW) : v < V_HIGH ? p.claM + ((p.claH - p.claM) * (v - V_MID)) / (V_HIGH - V_MID) : p.claH;

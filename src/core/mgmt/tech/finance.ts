@@ -31,6 +31,11 @@ export const biz = {
     const f = b(s).canSpend;
     return f ? f(s, team, amountM, inCap) : s.teams[team]!.finance.cashM - amountM > -5;
   },
+  /** Lo mismo, guardando un resto para choques y cierre de año. Los rivales no se comen el tope a propósito; el jugador decide solo. */
+  spare(s: GameState, team: TeamId, amountM: number): boolean {
+    const t = s.teams[team]!; if (t.isPlayer && !s.manager.unemployed) return biz.canSpend(s, team, amountM, true);
+    return biz.canSpend(s, team, amountM + 1.5 + 0.22 * s.season.rounds.filter(r => r.status === 'future').length, true);
+  },
   /** gasto computable proyectado al cierre del año */
   projectedCapM(s: GameState, team: TeamId): number {
     const f = b(s).projectedCapM;

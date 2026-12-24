@@ -5,14 +5,14 @@ import type { GameState } from '@core/types';
 import { diffDays, fechaCorta, rangoFechas } from '@core/util/dates';
 import { num } from '@core/util/format';
 import { query } from '@app/api';
-import { cuando, milestones, nextRace, type Milestone } from '@app/milestones';
+import { cuando, hace, milestones, nextRace, type Milestone } from '@app/milestones';
 import { navigate } from '@app/router';
 import { run, useGame } from '@app/store';
-import { Button, CarImage, ChoiceList, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
+import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
 import { attention, type Attn } from './attention';
 import './escritorio.css';
 
-const AREAS: [string, string][] = [['aeroLow', 'Curva lenta'], ['aeroMid', 'Curva media'], ['aeroHigh', 'Curva rápida'], ['dragEff', 'Recta'], ['mech', 'Tracción'], ['tyreDeg', 'Cuidado de goma'], ['reliability', 'Fiabilidad']];
+const AREAS: [string, string][] = [['aeroLow', 'Curva lenta'], ['aeroMid', 'Curva media'], ['aeroHigh', 'Curva rápida'], ['dragEff', 'Recta'], ['mech', 'Tracción'], ['tyreDeg', 'Desgaste'], ['reliability', 'Fiabilidad']];
 const KIND: Record<Milestone['kind'], IconName> = { gp: 'bandera', part: 'taller', people: 'acuerdo', money: 'directorio', vote: 'politica', mail: 'correo', other: 'reloj' };
 type Rank = { team: string; overall: number; paceGapS: number; areas: Record<string, number> }[];
 /** en la partida de muestra el motor puede faltar: se arma con los datos de base */
@@ -58,6 +58,19 @@ function Ahead({ s }: { s: GameState }) {
     </section>
   );
 }
+/** Cómo salió la última: puesto de cada auto y las causas, con enlace a donde se arregla */
+function LastRace({ s }: { s: GameState }) {
+  const r = [...s.season.rounds].reverse().find((x) => x.status === 'done' && x.results.RACE), t = s.teams[s.playerTeam]!;
+  if (!r) return null;
+  const cars = r.results.RACE!.classification.filter((c) => c.teamId === t.id).sort((a, b) => a.pos - b.pos), why = query('explainRound', (a) => a.explainRound(s, r.round), []), row = s.season.teams.find((x) => x.id === t.id);
+  return (
+    <section className="esc-ultima"><h2>{r.gpName.replace(/^Gran Premio (de |del )?/i, '')}, la última</h2>
+      <div className="esc-ult-autos">{cars.map((c) => <div key={c.driverId}><PosBadge pos={c.status === 'finished' ? c.pos : null} dnf={c.status !== 'finished'} size="l" /><span><EntityLink kind="driver" id={c.driverId} plain>{s.drivers[c.driverId]?.last}</EntityLink><small>{c.status === 'dnf' ? 'abandonó' : c.gridPos > c.pos ? `ganó ${c.gridPos - c.pos} desde la largada` : c.gridPos < c.pos ? `perdió ${c.pos - c.gridPos} desde la largada` : 'terminó donde largó'}{c.points ? `, ${num(c.points)} ${c.points === 1 ? 'punto' : 'puntos'}` : ''}</small></span></div>)}
+        {row && <div className="esc-ult-camp"><b>{row.pos}.º</b><span>en constructores<small>{num(row.points)} {row.points === 1 ? 'punto' : 'puntos'}, objetivo {t.board.targetPos}.º</small></span></div>}</div>
+      <Causes items={why} />
+    </section>
+  );
+}
 function CarState({ s }: { s: GameState }) {
   const t = s.teams[s.playerTeam]!, rk = query('ranking', (a) => a.ranking(s), sample()), i = rk.findIndex((r) => r.team === t.id), me = rk[i];
   // de los rivales se ve la estimación de tus ingenieros; de los tuyos, el dato
@@ -71,7 +84,7 @@ function CarState({ s }: { s: GameState }) {
       <div className="esc-auto-img"><CarImage team={t} custom={t.custom} livery={t.livery} /></div>
       <div className="esc-auto-txt">
         <h2>{i === 0 ? 'Tenés el auto más rápido' : `El ${i + 1}.º auto de la parrilla`}</h2>
-        <p>{ahead ? <>Estás a {num(me.paceGapS - ahead.paceGapS, 2)} s por vuelta de <EntityLink kind="team" id={ahead.team} />. </> : null}{best && worst && best !== worst && <>Lo mejor es {lower(best.name)}; se pierde en {lower(worst.name)}.</>}</p>
+        <p>{ahead ? <>Estás a {num(me.paceGapS - ahead.paceGapS, 2)} s por vuelta de <EntityLink kind="team" id={ahead.team} />. </> : null}{best && worst && best !== worst && <>Donde mejor anda: {lower(best.name)}. Donde más pierde: {lower(worst.name)}.</>}</p>
         <div className="esc-franjas">{rows.map((r) => <FieldStrip key={r.k} label={r.name} points={r.pts} right={`${r.pos}.º`} />)}</div>
         <Button size="s" iconEnd="adelante" onClick={() => navigate('auto')}>Ver el auto</Button>
       </div>
@@ -79,11 +92,11 @@ function CarState({ s }: { s: GameState }) {
   );
 }
 function Headlines({ s }: { s: GameState }) {
-  const l = [...s.news].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : Number(b.big ?? 0) - Number(a.big ?? 0))).slice(0, 5), [top, ...rest] = l;
+  const l = s.news.filter((n) => diffDays(n.date, s.date) <= 21).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : Number(b.big ?? 0) - Number(a.big ?? 0))).slice(0, 5), [top, ...rest] = l;
   if (!top) return null;
   return (
     <section className="esc-titulares"><h2>Se habla de</h2>
-      <button type="button" className="esc-tapa" onClick={() => navigate('prensa', top.id)}><strong>{top.headline}</strong><span>{top.outlet}, {cuando(s.date, top.date) === 'hoy' ? 'hoy' : fechaCorta(top.date)}</span></button>
+      <button type="button" className="esc-tapa" onClick={() => navigate('prensa', top.id)}><strong>{top.headline}</strong><span>{top.outlet}, {hace(s.date, top.date)}</span></button>
       <ul>{rest.map((n) => <li key={n.id}><button type="button" onClick={() => navigate('prensa', n.id)}><b>{n.headline}</b><span>{n.outlet}</span></button></li>)}</ul>
     </section>
   );
@@ -95,7 +108,7 @@ export default function Escritorio() {
     <Screen className="esc">
       <div className="esc-arriba"><section className="esc-hoy">{lead ? <Lead key={lead.key} a={lead} s={s} /> : <Calm s={s} />}</section><NextGp s={s} /></div>
       <div className="esc-medio">
-        <section><h2>{lead ? 'También te espera' : 'Para adelantar'}</h2>{rest.length ? rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />) : <p className="u-2">Nada más por hoy.</p>}</section>
+        <div className="esc-col"><section><h2>{lead ? 'También te espera' : 'Para adelantar'}</h2>{rest.length ? rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />) : <p className="u-2">Nada más por hoy.</p>}</section><LastRace s={s} /></div>
         <Ahead s={s} />
       </div>
       <CarState s={s} />

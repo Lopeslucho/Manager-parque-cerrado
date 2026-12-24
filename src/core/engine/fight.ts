@@ -37,19 +37,20 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   // auto muy lento adelante (avería, trompo, vuelta de calentamiento, orden de equipo): esquivar donde haya lugar
   const slowA = a.slow > 0 || a.errKind >= ERR.wide || a.failing > 0 || a.v < c.v * 0.72 || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
   if (slowA) { if (gap < 16 + (c.v - a.v) * 2.2 + c.v * 0.25) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); return; }
+  const lapped = S.isRace && a.dist < c.dist - L * 0.4;
+  // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable
+  if (lapped) { const k = T.corner[i]!; if (gap < 14 + c.v * 0.4 && c.atkCorner !== k && Math.abs(T.kr[i]!) < 0.006) { c.atkCorner = k; if (r.chance(0.8)) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 380, true); } return; }
   // una decisión por curva
   const co = T.corners[T.corner[i]!]; if (!co || c.atkCorner === co.i) return;
   let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db > Math.max(90, c.v * 2.3) || db < 12) return;
   const reach = 9 + c.v * 0.42; if (gap > reach) return; c.atkCorner = co.i;
   if (S.isRace && S.lap <= 1 && S.t - S.raceStart < 14) return;
-  const lapped = S.isRace && a.dist < c.dist - L * 0.4;
-  if (lapped || a.blue) { if (r.chance(0.55 + 0.4 * Math.min(1, co.opp * 2))) startAttack(S, c, a, 1, co.dir, db + co.brakeLen + 190, true); return; }
   if (!S.isRace || (a.team === c.team && S.teamOrder === 'hold' && c.entry.isPlayer)) return;
   const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(4, a.estPace - c.estPace));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
   const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
-  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.25 - gap / reach) * energy * (S.lap <= 2 ? 1.6 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
+  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.25 - gap / reach) * energy * (S.lap <= 2 ? 1.8 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? 0.45 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
   const x = r.float();
   if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false);
   else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false);

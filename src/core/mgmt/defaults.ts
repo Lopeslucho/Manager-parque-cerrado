@@ -26,7 +26,7 @@ export const emptyFinance = (cashM: number, capLimitM: number): Finance => ({
 });
 
 export function driverFromRaw(r: RawDriver): Driver {
-  const f1 = r.series === 'F1' || !!r.team;
+  const f1 = r.series === 'F1' || !!r.team, byYear = (r as { superLicenceByYear?: { year: number; points: number }[] }).superLicenceByYear; // por año, para que venzan a los tres
   return {
     id: r.id, first: r.first, last: r.last, code: r.code, ...(r.number ? { number: r.number } : {}), nat: r.nat, birth: r.birth,
     ...((r as { gender?: 'm' | 'f' }).gender ? { gender: (r as { gender?: 'm' | 'f' }).gender } : {}),
@@ -34,7 +34,7 @@ export function driverFromRaw(r: RawDriver): Driver {
     ...((r as { fictional?: boolean }).fictional ? { fictional: true } : {}),
     series: r.team && r.contract?.role !== 'reserve' ? 'F1' : r.series, ...(r.seriesTeam ? { seriesTeam: r.seriesTeam } : {}), ...(r.academy ? { academy: r.academy } : {}),
     ...(r.team && r.contract ? { contract: { ...r.contract, team: r.team, from: 2026, signedOn: '2025-12-01' } } : {}),
-    morale: 65, confidence: 60, form: 50, fatigue: 0, superLicence: r.superLicencePoints ? [{ year: 2025, points: r.superLicencePoints }] : [], penaltyPoints: [],
+    morale: 65, confidence: 60, form: 50, fatigue: 0, superLicence: byYear?.length ? byYear.map(x => ({ ...x })) : r.superLicencePoints ? [{ year: 2025, points: r.superLicencePoints }] : [], penaltyPoints: [],
     career: { ...r.career }, seasons: [], trackKnowledge: {}, relTeam: 20, relMate: 0,
     wants: { roleFirst: false, winning: 0.5, money: 0.5, loyalty: 0.5, project: 0.5 }, scouted: f1 ? 1 : 0.4, moraleLog: [], growthRate: 1, peakAge: 28, retireIntent: 0,
   };

@@ -9,7 +9,10 @@ import { cx } from './cx';
 import { Icono, type IconName } from './icons';
 import { say } from './text';
 
-const amount = (e: Explanation): string => (e.places !== undefined ? `${e.places > 0 ? '+' : '−'}${Math.abs(e.places)} ${Math.abs(e.places) === 1 ? 'puesto' : 'puestos'}` : e.seconds !== undefined ? `${e.seconds > 0 ? '+' : '−'}${num(Math.abs(e.seconds), Math.abs(e.seconds) < 10 ? 1 : 0)} s` : '');
+const amount = (e: Explanation): string => {
+  const p = Math.round(e.places ?? 0);
+  return p ? `${p > 0 ? '+' : '−'}${Math.abs(p)} ${Math.abs(p) === 1 ? 'puesto' : 'puestos'}` : e.seconds !== undefined && Math.abs(e.seconds) >= 0.05 ? `${e.seconds > 0 ? '+' : '−'}${num(Math.abs(e.seconds), Math.abs(e.seconds) < 10 ? 1 : 0)} s` : '';
+};
 const good = (e: Explanation): boolean => (e.places !== undefined ? e.places > 0 : e.seconds !== undefined ? e.seconds < 0 : e.weight > 0);
 /** Por qué pasó: tres causas como máximo, en segundos o puestos, y cada una lleva a donde se arregla. */
 export function Causes({ items, max = 3, title }: { items: Explanation[]; max?: number; title?: ReactNode }) {

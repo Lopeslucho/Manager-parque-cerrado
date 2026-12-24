@@ -10,6 +10,8 @@ const SPONSOR: Record<string, string> = Object.fromEntries(SPONSORS.map((x) => [
 const DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 /** «mañana», «el jueves», «el 14 mar» */
 export const cuando = (from: string, to: string): string => { const n = diffDays(from, to); return n <= 0 ? 'hoy' : n === 1 ? 'mañana' : n < 7 ? `el ${DIA[weekday(to)]}` : `el ${fechaCorta(to)}`; };
+/** para lo que ya pasó: «hoy», «ayer», «el sábado», «14 mar» */
+export const hace = (from: string, past: string): string => { const n = diffDays(past, from); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 7 ? `el ${DIA[weekday(past)]}` : fechaCorta(past); };
 export const faltan = (n: number): string => (n <= 0 ? 'es hoy' : n === 1 ? 'falta 1 día' : `faltan ${n} días`);
 const art = (t: string): string => ({ frontWing: 'el alerón delantero', rearWing: 'el alerón trasero', floor: 'el piso', sidepods: 'los pontones', suspension: 'la suspensión', brakes: 'los frenos', gearbox: 'la caja', chassis: 'el chasis' })[t] ?? label('partType', t).toLowerCase();
 

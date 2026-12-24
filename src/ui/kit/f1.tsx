@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Compound, TyreSet } from '@core/types';
-import { asset, loadCarIndex, loadTrackIndex, type TrackSummary } from '@app/assets';
+import { asset, loadCarIndex, loadTrack, loadTrackIndex, summaryOf, type TrackSummary } from '@app/assets';
 import { contrast, ensureContrast, mix, onColor, TYRE_COLOR, type TeamColors } from './color';
 import { cx, hash } from './cx';
 
@@ -95,7 +95,8 @@ export function PersonAvatar({ name, colors, size = 40, headset }: { name: strin
 export const useTracks = (): Map<string, TrackSummary> => { const [m, set] = useState<Map<string, TrackSummary>>(() => new Map()); useEffect(() => { let on = true; void loadTrackIndex().then((x) => on && set(x)); return () => { on = false; }; }, []); return m; };
 /** Trazado real. `sectors` pinta los tres sectores en grises distintos; `draw` lo dibuja al entrar. */
 export function TrackOutline({ id, size = 160, stroke = 2.2, sectors, corners, draw, color, className, label }: { id: string; size?: number | string; stroke?: number; sectors?: boolean; corners?: boolean; draw?: boolean; color?: string; className?: string; label?: string }) {
-  const t = useTracks().get(id);
+  const all = useTracks(), known = all.get(id), [own, setOwn] = useState<TrackSummary | null>(null), t = known ?? (own?.id === id ? own : null);
+  useEffect(() => { if (known || !all.size) return; let on = true; void loadTrack(id).then((g) => on && setOwn(summaryOf(g))).catch(() => undefined); return () => { on = false; }; }, [id, known, all.size]);
   if (!t) return <span className={cx('trazado', 'trazado-falta', className)} style={{ width: size, aspectRatio: '1' }} />;
   const [sx, sy, h] = t.start, nx = -Math.sin(h), ny = Math.cos(h);
   return (

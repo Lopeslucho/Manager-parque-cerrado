@@ -193,7 +193,7 @@ export class Sim implements EngineCtx {
       if (a.retired) sw = !b.retired; else if (b.retired) sw = false; else if (a.finished) sw = b.finished && b.finPos < a.finPos; else sw = b.finished || b.dist > a.dist + 3.2;
       if (!sw) continue; o[k - 1] = b.idx; o[k] = a.idx; b.pos = k; a.pos = k + 1;
       if (this.phase !== 'running' || a.retired || b.finished || a.zone !== Z.track || b.zone !== Z.track || a.slow || a.errKind >= ERR.spin || a.failing) continue;
-      b.overtakes++; a.overtaken++; const w = Math.min(5, (k <= 3 ? 4 : k <= 10 ? 3 : 2) + (a.entry.isPlayer || b.entry.isPlayer ? 1 : 0));
+      b.overtakes++; a.overtaken++; a.lostTo = b.idx; a.lostT = this.t; const w = Math.min(5, (k <= 3 ? 4 : k <= 10 ? 3 : 2) + (a.entry.isPlayer || b.entry.isPlayer ? 1 : 0));
       this.emit('overtake', { car: b.idx, other: a.idx, weight: this.t - this.raceStart < 25 ? 1 : w, data: { pos: k } });
       if (a.swapTo === b.idx) { a.swapTo = -1; this.emit('teamOrderObeyed', { car: a.idx, other: b.idx, weight: 4 }); }
       if (this.busy && this.control.noOvertake(b.s) && !this.control.sc.mayUnlap.has(b.idx)) this.control.onOvertakeUnder(b.idx, a.idx, this.control.flag);
@@ -261,7 +261,7 @@ export class Sim implements EngineCtx {
     const lo = (tab[b0 + j]! * e0 + tab[b0 + j1]! * jf) * (1 - gf) + (tab[b0 + n + j]! * e0 + tab[b0 + n + j1]! * jf) * gf; const hi = (tab[b1 + j]! * e0 + tab[b1 + j1]! * jf) * (1 - gf) + (tab[b1 + n + j]! * e0 + tab[b1 + n + j1]! * jf) * gf;
     let vmax = lo + ((hi - lo) * c.fuelKg) / M_HI; const ao = c.off < 0 ? -c.off : c.off;
     if (ao > 0.7) { const w = ao > 3.4 ? 1 : (ao - 0.7) / 2.7; vmax *= 1 - (1 - (c.off > 0 ? T.sideL[j]! : T.sideR[j]!)) * w * 0.8 - 0.006 * w; }
-    let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s);
+    let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s); else if (c.blue) cap = 0.985;
     if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
     // ── autos adelante ──
     let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const toSlot = formation && c.gridDist - c.dist < 160; const calm = !toSlot && (noOv || formation || c.finished); let first = -1; let gap1 = 1e9; const nr = this.nRing;
@@ -309,7 +309,7 @@ export class Sim implements EngineCtx {
     // ── marcas, sectores, meta y boxes ──
     const mk = Math.floor(c.dist / this.markLen); if (mk !== c.mark) { c.mark = mk; if (mk >= 0) this.pass[c.idx * PASS + (mk % PASS)] = this.t - ((c.dist - mk * this.markLen) * st) / Math.max(1, nv); if (mk % 5 === 0) markLogic(this, c); if (race && !c.finished) this.decision(c, s); }
     let ni = (s / T.ds) | 0; if (ni >= n) ni = n - 1; const se = T.sector[ni]!; if (se !== c.secI) this.sectorDone(c, se, st);
-    const k1 = Math.floor(c.dist / L); if (k1 >= 1 && k1 !== Math.floor(old / L)) this.line(c, this.t - ((c.dist - k1 * L) * st) / Math.max(1, nv));
+    const k1 = Math.floor(c.dist / L); if (k1 >= 1 && k1 !== Math.floor(old / L) && (!race || k1 > c.lapTimes.length)) this.line(c, this.t - ((c.dist - k1 * L) * st) / Math.max(1, nv));
     if (c.wantIn || c.pitRequest !== null) tryPitEntry(this, c, old); if (c.failing === 1 && nv < 9 && c.zone === Z.track && !c.finished) stopCar(this, c, 'mechanical', c.dnfCause ?? 'engine', 0.3);
   }
   private decision(c: Car, s: number): void { let g = s - this.decS; if (g < 0) g += this.track.L; if (g < this.markLen * 1.5 && c.decLap !== c.lap && this.phase === 'running') { c.decLap = c.lap; this.brain.onDecisionPoint(c.idx); } }

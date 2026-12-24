@@ -17,6 +17,15 @@ export const loadTrack = (id: string): Promise<TrackGeom> => {
   if (!p) { p = json<TrackGeom>(`tracks/${id}/track.json`); p.catch(() => tracks.delete(id)); tracks.set(id, p); if (tracks.size > 6) tracks.delete(tracks.keys().next().value!); }
   return p;
 };
+/** Resumen sacado del trazado completo: para un circuito que todavía no está en el índice */
+export const summaryOf = (t: TrackGeom, name = t.id): TrackSummary => {
+  const x0 = Math.min(...t.x), x1 = Math.max(...t.x), y0 = Math.min(...t.z), y1 = Math.max(...t.z), // el plano es x-z: y es la altura
+    k = 100 / Math.max(x1 - x0, y1 - y0), ox = (100 - (x1 - x0) * k) / 2, oy = (100 - (y1 - y0) * k) / 2;
+  const at = (i: number): [number, number] => [ox + (t.x[i]! - x0) * k, oy + (t.z[i]! - y0) * k], atS = (s: number): [number, number] => at(Math.round(s / t.ds) % t.n), step = Math.max(1, Math.round(t.n / 260)), pts: string[] = [];
+  for (let i = 0; i < t.n; i += step) { const [x, y] = at(i); pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`); }
+  const a = at(0), b = at(2);
+  return { id: t.id, name, lengthM: t.lengthM, elevation: t.maxY - t.minY, corners: t.corners.length, clockwise: true, outline: `M${pts.join('L')}Z`, vb: [0, 0, 100, 100], start: [...a, Math.atan2(b[1] - a[1], b[0] - a[0])], sectors: t.sectors.map(atS), cornersXY: t.corners.map((c) => [c.n, ...atS(c.s)] as [number, number, number]) };
+};
 /** Deja en caché del navegador lo pesado del próximo Gran Premio mientras el jugador está en la fábrica. */
 export const preloadRound = (circuit: string): void => {
   const go = (): void => {

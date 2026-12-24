@@ -64,7 +64,7 @@ const yearLeft = (s: GameState): number => clamp(diffDays(s.date, `${s.year}-12-
 /** Plata para proyectos nuevos, después de reservar repuestos, choques y el auto que viene. */
 export function devMoney(s: GameState, t: Team): number {
   const b = biz.techBudget(s, t.id), left = yearLeft(s), committed = activeProjects(t).reduce((a, p) => a + (p.costM - p.spentM) + (p.stage === 'manufacture' ? 0 : 3 * unitCostM(t, p.type, false)), 0);
-  return Math.min(b.capRoomM, b.cashRoomM, b.planM) - committed - 17 * left;
+  return Math.min(b.capRoomM, b.cashRoomM, b.planM) - committed - 17 * left - 5 * Math.min(1, 4 * left);
 }
 
 function launchPackage(s: GameState, t: Team, plan: NonNullable<Team['tech']>['plan'][number], progress = 0): void {

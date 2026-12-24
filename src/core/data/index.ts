@@ -11,8 +11,8 @@ import staffJson from './json/staff.json';
 import puJson from './json/pu.json'
 import regsJson from './json/regs.json'
 import sponsorsJson from './json/sponsors.json'
-import juniorsJson from '../../../tests/fixtures/data/juniors.json'; // FIXTURE
-import juniorSeriesJson from '../../../tests/fixtures/data/juniorSeries.json'; // FIXTURE
+import juniorsJson from './json/juniors.json';
+import juniorSeriesJson from './json/juniorSeries.json';
 import namesJson from './json/names.json';
 import cal2026Json from './json/calendar2026.json'
 import cal2027Json from './json/calendar2027.json'
@@ -56,6 +56,7 @@ export interface JuniorSeriesInfo {
   name: string; cars: number; carsPerTeam: number; teams: { id: string; name: string; nat: string; colors: [string, string]; level: number }[];
   entries: { driver: DriverId; team: string; number: number }[];
   calendar2026: { round: number; circuit: CircuitId; dates: [string, string]; sprintDate: string; featureDate: string }[];
+  /** el anunciado (con Baréin y Yeda) es calendar2026; éste es el que se corrió de verdad */ calendar2026Real?: JuniorSeriesInfo['calendar2026'];
   calendar2026Planned?: JuniorSeriesInfo['calendar2026'];
   points: { sprint: number[]; feature: number[]; pole: number; fastestLap: number; fastestLapMaxPos: number }; reverseGrid: { race: 'sprint'; positions: number; from: 'qualifying' };
 }

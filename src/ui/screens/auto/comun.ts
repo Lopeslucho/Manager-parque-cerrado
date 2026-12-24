@@ -1,43 +1,22 @@
 /** Vocabulario y consultas compartidas por las cuatro pantallas del área Auto (auto, desarrollo, fábrica, motor). */
 import type {
-  ActionResult, CarRatings, CircuitId, DevProject, GameApi, GameState, Id, ISODate, PartDesign, PartStats, PartType, PartUnit, PuElementState, PuId, PuRatings, RoundState, Team, TeamId,
+  CarRatings, CircuitId, DevProject, GameApi, GameState, Id, ISODate, PartDesign, PartStats, PartType, PartUnit, PuElementState, RoundState, Team,
 } from '@core/types';
-import { hasApi, query } from '@app/api';
+import { query } from '@app/api';
 import { CIRCUIT_BY_ID } from '@core/data';
 import { diffDays } from '@core/util/dates';
 import { num } from '@core/util/format';
 import type { IconName } from '@ui/kit';
 
 export type Area = keyof CarRatings;
-export type PaceKey = 'slow' | 'mid' | 'fast' | 'straight' | 'traction' | 'braking' | 'stint' | 'weight';
-export interface PaceRow { key: PaceKey; teams: { team: TeamId; s: number; err: number }[] }
-export interface AtrView {
-  pos: number; pct: number; from: ISODate; to: ISODate; index: number; runs: { total: number; left: number }; cfd: { total: number; left: number }; weeks: number;
-  perWeek: { runs: number; cfd: number }; use: { parts: number; nextCar: number }; pctIfToday: number; periods: { from: ISODate; to: ISODate }[];
-}
-export interface Outlook { gainS: number; loS: number; hiS: number; failP: number; daysLeft: number; arrivesRound: number | null }
-export interface DesignReport { baseId?: Id; promisedS: number; measuredS: number | null; delta: PartStats; verified: number; verdict?: 'ok' | 'partial' | 'fail' }
-export interface UpgradeLog { designId: Id; type: PartType; name: string; round?: number; promisedS: number; measuredS: number | null; verdict?: 'ok' | 'partial' | 'fail'; ambition?: DevProject['ambition'] }
-/** Consultas que la técnica suma a la API. Si alguna falta, la pantalla lo dice y sigue. */
-export interface Extra {
-  lapValue(s: GameState, st: PartStats, o?: { circuit?: CircuitId; race?: boolean }): number;
-  paceBreakdown(s: GameState, circuit?: CircuitId): PaceRow[];
-  projectOutlook(s: GameState, id: Id): Outlook;
-  designReport(s: GameState, id: Id): DesignReport;
-  atrView(s: GameState): AtrView;
-  workforce(s: GameState): { total: number; capacity: number; parts: number; nextCar: number; free: number };
-  factoryView(s: GameState): { capacity: number; inProduction: number; targets: Partial<Record<PartType, number>> };
-  manufacturePreview(s: GameState, designId: Id, qty: number, rush: boolean): { costM: number; readyOn: ISODate[]; over: boolean; condition: [number, number]; capAfterM: number };
-  repairPreview(s: GameState, unitId: Id): { costM: number; days: number; condition: number } | null;
-  puRisk(s: GameState, car: 0 | 1): { type: PuElementState['type']; wear: number; risk: number }[];
-  puMode(s: GameState, car: 0 | 1): number;
-  setPuMode(s: GameState, car: 0 | 1, mode: number): ActionResult;
-  puView(s: GameState): { pu: PuId; ratings: PuRatings; lapS: number; err: number; mine: boolean }[];
-  setPuFocus(s: GameState, focus: 'power' | 'ers' | 'reliability'): ActionResult;
-}
-/** Consulta que puede no existir todavía: devuelve `fb` y no rompe. */
-export const ask = <K extends keyof Extra, T>(k: K, f: (a: GameApi & Extra) => T, fb: T): T => query(k as unknown as keyof GameApi, (a) => f(a as GameApi & Extra), fb);
-export const can = (k: keyof Extra): boolean => hasApi(k as unknown as keyof GameApi);
+type Ret<K extends keyof GameApi> = NonNullable<ReturnType<GameApi[K]>>;
+export type PaceRow = Ret<'paceBreakdown'>[number];
+export type PaceKey = PaceRow['key'];
+export type AtrView = Ret<'atrView'>;
+export type Outlook = Ret<'projectOutlook'>;
+export type Preview = Ret<'previewProject'>;
+export type Recipe = Parameters<GameApi['previewProject']>[1];
+export type PuType = PuElementState['type'];
 
 // ───────────── Piezas ─────────────
 export const PARTS: PartType[] = ['frontWing', 'suspension', 'brakes', 'chassis', 'floor', 'sidepods', 'gearbox', 'rearWing'];
@@ -125,7 +104,7 @@ export const specName = (d: PartDesign | undefined): string => { if (!d) return 
 export const minus = (a: PartStats, b: PartStats): PartStats => { const o: PartStats = { ...a }; for (const k in b) o[k as Area] = (o[k as Area] ?? 0) - b[k as Area]!; return o; };
 /** diferencia creída entre dos diseños, s por vuelta (+ = el primero es más rápido) */
 export const gainS = (s: GameState, a: PartDesign | undefined, b: PartDesign | undefined, circuit?: CircuitId): number | null =>
-  (a && b ? (a.id === b.id ? 0 : ask('lapValue', (x) => x.lapValue(s, minus(believed(a), believed(b)), { race: true, ...(circuit ? { circuit } : {}) }), null as number | null)) : null);
+  (a && b ? (a.id === b.id ? 0 : query('lapValue', (x) => x.lapValue(s, minus(believed(a), believed(b)), { race: true, ...(circuit ? { circuit } : {}) }), null as number | null)) : null);
 export const activeProjects = (t: Team): DevProject[] => t.projects.filter((p) => p.stage !== 'done' && !p.closedOn);
 export const condTone = (c: number): 'ok' | 'warn' | 'bad' | 'neutral' => (c < 30 ? 'bad' : c < 50 ? 'warn' : 'neutral');
 export const lastName = (s: GameState, id: string | null | undefined): string => (id ? s.drivers[id]?.last : undefined) ?? 'sin piloto';

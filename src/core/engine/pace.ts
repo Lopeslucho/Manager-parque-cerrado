@@ -1,7 +1,7 @@
 /** Estimaciones por vuelta, puras y baratas, coherentes con la física. Las usan la estrategia y la interfaz. */
 import type { Compound, TyreSet } from '../types/data';
 import type { PaceMode, SessionConfig, SessionEntry, TrackGeom } from '../types/session';
-import { calibrate, quickLap, type CircuitCal } from './laptime';
+import { RACE_G, calibrate, quickLap, type CircuitCal } from './laptime';
 import { tyrePace } from './tyres';
 import { buildTrack, type TrackTables } from './track';
 
@@ -29,7 +29,7 @@ export function baseRaceLap(cfg: SessionConfig, e: SessionEntry): number {
   const T = engineTables(cfg); const k = `${e.driverId}|${Object.values(e.car).join(',')}|${e.pu.id}|${e.pu.icePower},${e.pu.ersDeploy},${e.pu.ersHarvest},${e.pu.mode}`;
   let v = T.clean.get(k);
   if (v === undefined) {
-    v = quickLap(T.track, T.cal, e.car, e.pu, cfg.circuit, cfg.rules, undefined, { grip: 0.93 * driverGrip(e, true, 0), fuel: 0, netMJ: 0 }).time;
+    v = quickLap(T.track, T.cal, e.car, e.pu, cfg.circuit, cfg.rules, undefined, { grip: RACE_G * driverGrip(e, true, 0), fuel: 0, netMJ: 0 }).time;
     T.clean.set(k, v);
   }
   return v;

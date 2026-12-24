@@ -44,7 +44,7 @@ export function pitMap(S: Sim, c: Car): void {
   const old = c.dist; const L = S.track.L; c.dist = c.entryDist + (c.pitS / S.track.geom.pit.lengthM) * S.pitSpan; c.s = S.wrap(c.dist);
   const mk = Math.floor(c.dist / S.markLen); if (mk !== c.mark) { c.mark = mk; if (mk >= 0) S.pass[c.idx * PASS + (mk % PASS)] = S.t; }
   const se = S.track.sectorOf(c.s); if (se !== c.secI) S.sectorDone(c, se, 1);
-  const k = Math.floor(c.dist / L); if (k !== Math.floor(old / L) && k >= 1 && (S.isRace || c.lapType === 'in')) S.line(c, S.t);
+  const k = Math.floor(c.dist / L); if (k !== Math.floor(old / L) && k >= 1 && (S.isRace ? k > c.lapTimes.length : c.lapType === 'in')) S.line(c, S.t);
 }
 function stopInBox(S: Sim, c: Car): void {
   if (!S.isRace || c.failing) { toGarage(S, c); return; }

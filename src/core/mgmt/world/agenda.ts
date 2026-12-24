@@ -16,7 +16,7 @@ import { daysSince, doneRounds, hasPerk, inCrisis, managerSkill, raceInWeek, tea
 import { applyEffects, summarize, type Applied } from './effects';
 import { practice, type Skill } from './manager';
 import { emitNews, teamVars } from './news';
-import { biz, ppl } from './neighbors';
+import { biz, ppl, tec } from './neighbors';
 import { lobby, openProposals, readings } from './politics';
 import { addMedia, mediaRel } from './press';
 import { ACTIVITY, actorVars, placeOf } from './vars';
@@ -131,7 +131,7 @@ export const ACTIVITIES: Record<AgendaActivity, Def> = {
   financeReview: { cost: 1, energy: 5, period: 30, skill: 'negotiation', need: s => { const f = player(s).finance; return Math.max(low(f.cashM, 30, 0), clamp((f.capSpentM / Math.max(1, f.capLimitM) - 0.7) * 3, 0, 1) * 0.8, 0.2); }, hint: s => { const f = player(s).finance; return `Caja ${dinero(f.cashM)}. Tope usado: ${Math.round((f.capSpentM / Math.max(1, f.capLimitM)) * 100)} %.`; }, run: (s, k) => business(s, k, 'financeReview', [fx('cash', 0.25)]), texts: { good: ['Renglón por renglón. Apareció plata que nadie estaba mirando.'], ok: ['Las cuentas cierran. Con lo justo.'], bad: ['Dos horas para descubrir que el error estaba en la planilla.'] } },
   puSupplierVisit: {
     cost: 1, energy: 7, period: 60, skill: 'negotiation', need: s => (player(s).pu.works ? 0.2 : 0.45) + (player(s).cars.some(c => c.gridPenalty > 0) ? 0.2 : 0), hint: s => `${s.puMakers[player(s).pu.pu]?.maker ?? 'El motorista'}: contrato hasta ${player(s).pu.until}. Un día entero de viaje.`,
-    run: (s, k, tier) => { const f = tier === 'bad' ? null : biz('puVisit'); if (f) f(s, k); if (tier !== 'bad') { s.flags['world:puRel'] = clamp(numFlag(s, 'world:puRel') + 6 * k, 0, 100); bump(s, 'setup', k); } return { fx: [fx('devBoost', 0.9 * k)] }; }, texts: { good: ['En {motorista} te mostraron el banco de pruebas y te dejaron preguntar.'], ok: ['Recorrida por {motorista}, con casco y credencial de visita.'], bad: ['Fuiste a {motorista} a reclamar y te mostraron tu propio consumo.'] },
+    run: (s, k, tier) => { tec('puRelation')?.(s, s.playerTeam, 0.06 * k); if (tier !== 'bad') bump(s, 'setup', k); return { fx: [fx('devBoost', 0.9 * k)] }; }, texts: { good: ['En {motorista} te mostraron el banco de pruebas y te dejaron preguntar.'], ok: ['Recorrida por {motorista}, con casco y credencial de visita.'], bad: ['Fuiste a {motorista} a reclamar y te mostraron tu propio consumo.'] },
   },
   strategyReview: {
     cost: 1, energy: 4, period: 20, skill: 'strategy', no: noRace, need: s => (near(s, 11) ? clamp(0.3 + low(player(s).wall.authority, 70, 25) * 0.35 + (titleRace(s) ? 0.3 : 0), 0.15, 0.95) : 0.12), sit: s => (hasPerk(s, 'numeros') ? 12 : 0), hint: s => { const r = upcomingRound(s); return r ? `${near(s, 11) ? 'El muro llega mejor preparado al domingo' : 'Falta mucho para la próxima carrera: rinde poco'}. Próxima: ${placeOf(r.circuit)}.` : 'No quedan carreras.'; },

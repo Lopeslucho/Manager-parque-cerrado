@@ -157,7 +157,7 @@ export function restock(s: GameState, t: Team): void {
   if (kit) for (const d of t.designs) if (d.trackType === kit && !d.withdrawn && d.year === s.year && t.units.filter(u => u.designId === d.id && !u.broken).length < 2 && allow(s, t, d.unitCostM * 2)) manufactureFor(s, t.id, d.id, 2, false);
   if (t.isPlayer && done.length) reportDelegated(s, 'manufacture', `Encargamos ${done.join(', ')}.`);
 }
-const allow = (s: GameState, t: Team, costM: number): boolean => !t.isPlayer || delegated(s, 'manufacture', { costM, ...(biz.projectedCapM(s, t.id) > t.finance.capLimitM * 0.99 ? { touches: ['tope' as const] } : {}) });
+const allow = (s: GameState, t: Team, costM: number): boolean => (!t.isPlayer ? biz.spare(s, t.id, costM) : delegated(s, 'manufacture', { costM, ...(biz.projectedCapM(s, t.id) > t.finance.capLimitM * 0.99 ? { touches: ['tope' as const] } : {}) }));
 
 /** Ayer u hoy terminó de fabricarse algo: se monta (IA o delegado) o se avisa. */
 export function factoryDay(s: GameState): void {

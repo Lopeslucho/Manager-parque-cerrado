@@ -32,7 +32,7 @@ def shot(sc, out, view, w=1200, h=None, spp=20, g=None):
     if view == 'top': bpy.context.scene.camera.rotation_euler = (0, 0, 3.14159265 / 2)
     if g: g.hide_render = view == 'under'
     sc.render.resolution_x = w; sc.render.resolution_y = h or int(w * .56); sc.cycles.samples = spp
-    sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 5
+    sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 4; sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = .25
     sc.render.filepath = out; sc.render.image_settings.file_format = 'PNG'
     bpy.ops.render.render(write_still=True)

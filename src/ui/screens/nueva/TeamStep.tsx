@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { TEAM_BY_ID, TEAMS } from '@core/data';
-import { dinero } from '@core/util/format';
+import { num } from '@core/util/format';
 import { Car3D, cx, Facts, FieldStrip, Flag, HelmetAvatar, Icono, TeamMark } from '@ui/kit';
 import { CRITERIA, GRID, JOB, pilots, pressure, puOf, rankOf } from './data';
 
@@ -17,13 +17,13 @@ export function TeamStep({ team, onPick, children }: { team: string; onPick: (id
       </section>
       {children || (t && (
         <section className="nue-ficha" key={t.id}>
-          <div className="nue-nombre"><h2>{t.name}</h2><p>{JOB[t.id]}</p></div>
+          <div className="nue-nombre"><h2>{t.name}</h2><p>{JOB[t.id]}</p><small><Flag c={t.nat} w={18} /> {t.base.city}. US$ {num(t.budgetM)} millones por año</small></div>
           <Car3D team={t} className="nue-auto" number={pilots(t.id)[0]?.number} code={pilots(t.id)[0]?.code} orbit={[Math.PI / 2 - 0.55, 0.12, 7.4]} />
           <div className="nue-datos">
             <div><p className={cx('nue-presion', `es-${pressure(t).level}`)}>{pressure(t).text}</p>
               {CRITERIA.map((c) => <FieldStrip key={c.key} label={c.name} points={TEAMS.map((o) => ({ id: o.id, v: c.of(o), color: o.colors.primary, name: o.name, mine: o.id === t.id }))} right={`${rankOf(t, c.key)}.º`} />)}</div>
             <div><ul className="nue-pilotos">{pilots(t.id).map((d) => <li key={d.id}><HelmetAvatar colors={d.helmet} seed={d.id} size={44} /><span><b>{d.first} {d.last}</b><small><Flag c={d.nat} w={16} /> nº {d.number}, contrato hasta {d.contract?.until}</small></span></li>)}</ul>
-              <Facts items={[['Objetivo', t.boardExpectation === 1 ? 'ganar el título' : `${t.boardExpectation}.º o mejor`, `en 2025 terminó ${t.results2025.position === 11 ? 'sin correr' : `${t.results2025.position}.º`}`], ['Presupuesto', dinero(t.budgetM), 'por año'], ['Motor', puOf(t)?.maker.replace(/ High Performance.*| Gestione.*| Racing Corporation/, '') ?? '', puOf(t)?.worksTeam === t.id ? 'de fábrica' : 'como cliente'], ['Sede', t.base.city, t.base.country]]} /></div>
+              <Facts items={[['Objetivo', t.boardExpectation === 1 ? 'ganar el título' : `${t.boardExpectation}.º o mejor`, `en 2025 terminó ${t.results2025.position === 11 ? 'sin correr' : `${t.results2025.position}.º`}`], ['Motor', puOf(t)?.maker.replace(/ High Performance.*| Gestione.*| Racing Corporation/, '') ?? '', puOf(t)?.worksTeam === t.id ? 'de fábrica' : 'como cliente']]} /></div>
           </div>
         </section>
       ))}

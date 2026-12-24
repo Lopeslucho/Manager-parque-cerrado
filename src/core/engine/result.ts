@@ -17,7 +17,7 @@ export function buildResult(S: Sim): SessionResult {
   const bySpeed = [...S.cars].map((c) => c.ghost).sort((a, b) => a - b); const loops = S.totalLaps;
   const classification = rank.map((c, k): SessionCarResult => {
     const n = laps(c); const done = c.finished && !c.retired; const status: SessionCarResult['status'] = dsq.get(c.idx) ? 'dsq' : race && c.retired ? 'dnf' : !race && c.retired && !n ? 'dns' : 'finished'; const counts = race && status !== 'dsq' && (done || n >= maxLaps * 0.9);
-    const energy = n * (S.track.L / 1000); const e = c.entry; const w = (base: number): number => r2(base * (energy / 5200) * (1 + (e.pu.mode - 1) * 0.12), 1e5); const down = maxLaps - n; const exp = bySpeed.indexOf(c.ghost) / 1 + 1; // puesto que correspondía por ritmo del auto
+    const energy = n * (S.track.L / 1000); const e = c.entry; const w = (base: number): number => r2(base * (energy / 725) * (1 + (e.pu.mode - 3) * 0.12), 1e5); const down = maxLaps - n; const exp = bySpeed.indexOf(c.ghost) / 1 + 1; // puesto que correspondía por ritmo del auto
     const grid = race ? e.gridPos ?? S.cars.length : 0; const gain = race ? (exp - (k + 1)) * 0.17 + (grid - (k + 1)) * 0.09 : (exp - (k + 1)) * 0.2; const rating = Math.max(1, Math.min(10, 6.6 + gain - c.incidents * 0.22 - (c.dnfKind === 'crash' ? 1.8 : 0) + (k === 0 ? 0.9 : k < 3 ? 0.4 : 0)));
     const out: SessionCarResult = {
       idx: c.idx, driverId: e.driverId, teamId: e.teamId, pos: k + 1, status, laps: n, time: race ? r2(done ? total(c) : c.lapTimes.reduce((a, b) => a + b, 0)) : r2(c.bestLap), gap: race ? (done && lead.finished && !down ? r2(total(c) - total(lead)) : 0) : c.bestLap && bestLap0 ? r2(c.bestLap - bestLap0) : 0, lapsDown: race ? down : 0,

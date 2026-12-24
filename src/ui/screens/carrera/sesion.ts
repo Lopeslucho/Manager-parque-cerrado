@@ -1,9 +1,11 @@
 /** La sesión en vivo: motor + bucle + memoria + repetición. Los paneles la leen con useVivo() y se redibujan con usePulso(). */
 import { createContext, useContext, useEffect, useState } from 'react';
 import { create } from 'zustand';
-import type { CarFrame, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SimEvent, Team, TrackGeom } from '@core/types';
+import type { CarFrame, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SimEvent, StrategyPlan, Team, TrackGeom, TyreSet } from '@core/types';
 import { RaceLoop, type RaceUi } from '@app/raceLoop';
 import { run } from '@app/store';
+import { toast } from '@ui/kit';
+import { motivo } from './textos';
 import { leerFoto, Registro, type GuardadoRegistro, type Momento } from './registro';
 
 export type Pintor = (prev: SessionFrame, next: SessionFrame, alpha: number, dt: number, speed: number) => void;
@@ -42,6 +44,10 @@ export class Vivo {
   /** auto que se mira en el mapa y en los gráficos */
   readonly foco = create<{ car: number; rival: number | null }>()(() => ({ car: 0, rival: null }));
   readonly restaurada: boolean;
+  /** lo que el muro cree de cada auto propio; se rehace de a uno porque la primera consulta de cada vuelta tarda ~85 ms */
+  readonly muro = new Map<number, ReturnType<SessionSim['insight']>>();
+  /** plan vigente (el motor no lo expone: se sigue con los sucesos planChange) */ readonly planes = new Map<number, StrategyPlan>();
+  readonly enAutomatico = new Set<number>(); private turno = 0; private reloj = 0;
   private fa: SessionFrame | null = null; private fb: SessionFrame | null = null;
   constructor(readonly cfg: SessionConfig, motorListo: { createSession: CreateSession; restoreSession: RestoreSession }, readonly equipos: Record<string, Team>, o: OpcionesVivo) {
     this.geom = cfg.geom; this.entries = cfg.entries; this.clave = o.clave;
@@ -52,7 +58,25 @@ export class Vivo {
     this.restaurada = !!real; this.reg = new Registro(cfg, real ? o.saved!.reg : undefined);
     this.sim = new SimGrabado(real ?? motorListo.createSession(cfg), this.reg, this.esMio); this.reg.muestra(this.sim.frame());
     this.foco.setState({ car: this.mios[0] ?? 0 });
-    this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onFinish: o.alTerminar, onDraw: this.dibujar });
+    this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onEvents: this.alSuceder, onFinish: o.alTerminar, onDraw: this.dibujar });
+    if (!this.esCarrera) return;
+    for (const i of this.mios) { const p = cfg.entries[i]!.plan ?? this.sim.strategies(i)[0]; if (p) this.planes.set(i, p); this.calcular(i); }
+    this.reloj = window.setInterval(() => { if (!this.sim.finished && this.mios.length && !this.loop.ui.getState().jumping) this.calcular(this.mios[this.turno++ % this.mios.length]!); }, 900);
+  }
+  private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') this.muro.set(i, { ...this.sim.insight(i) }); } catch (e) { console.error('muro:', e); } }
+  private alSuceder = (ev: SimEvent[]): void => {
+    for (const e of ev) if (e.type === 'planChange' && e.car !== undefined && this.esMio.has(e.car)) {
+      const end = Number(e.data?.endLap ?? 0), l = String(e.data?.label ?? ''), st = this.sim.frame().cars[e.car]!.stops, p = this.sim.strategies(e.car).find((x) => x.label === l && x.stints[st]?.endLap === end), old = this.planes.get(e.car);
+      if (p) this.planes.set(e.car, p); else if (old && end) this.planes.set(e.car, { ...old, label: l || old.label, stints: old.stints.map((x, k) => (k === st ? { ...x, endLap: end } : x)) });
+    }
+  };
+  /** próxima parada según el plan, o null si no quedan */
+  proxima(i: number): { lap: number; kind: TyreSet } | null { const p = this.planes.get(i), st = this.cuadro.cars[i]!.stops, a = p?.stints[st], b = p?.stints[st + 1]; return a && b ? { lap: a.endLap, kind: b.kind } : null; }
+  /** toda orden del jugador pasa por acá: si el motor dice que no, avisa por qué */
+  mandar(c: SessionCommand, ok?: string): boolean {
+    const r = this.loop.command(c); if (!r.ok) { toast(motivo(r.reason), { tone: 'warn' }); return false; }
+    if (c.type === 'plan') this.planes.set(c.car, c.plan); if (c.type === 'autoStrategy') { if (c.on) this.enAutomatico.add(c.car); else this.enAutomatico.delete(c.car); }
+    if (ok) toast(ok, { ms: 2200, silent: true }); return true;
   }
   private dibujar: Pintor = (p, n, a, dt, v) => {
     const r = this.rep.getState();
@@ -78,7 +102,7 @@ export class Vivo {
   /** auto que viene atrás en el orden */
   detras(i: number): number | null { const o = this.cuadro.order, k = o.indexOf(i), x = o[k + 1]; return k < 0 || x === undefined || this.cuadro.cars[x]!.status === 'retired' ? null : x; }
   delante(i: number): number | null { const o = this.cuadro.order, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }
-  dispose(): void { this.loop.dispose(); this.pintores.clear(); }
+  dispose(): void { clearInterval(this.reloj); this.loop.dispose(); this.pintores.clear(); }
 }
 
 /** Guarda la sesión a mitad de camino dentro de la partida. */

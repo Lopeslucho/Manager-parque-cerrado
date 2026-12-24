@@ -26,8 +26,8 @@ export function Timeline({ s, projects, sel, onPick }: { s: GameState; projects:
     <Panel title="En marcha">
       <div className="des-linea">
         <div className="des-l-cab" aria-hidden><span /><div className="des-l-via">
-          {months.map((m) => <small key={m} className="des-mes" style={{ left: `${X(m)}%` }}>{mesLargo(m)}</small>)}
-          {races.map((r) => { const x = X(r.dates[0]), show = x - lastX > (mobile ? 9 : 4.2); if (show) lastX = x; return show ? <Tip key={r.round} text={`${gpShort(r)}, ${fechaCorta(r.dates[0])}`}><span className={cx('des-gp', r.round === next?.round && 'es-prox', r.dates[0] < s.date && 'es-ido')} style={{ left: `${x}%` }}><Flag nat={CIRCUIT_BY_ID[r.circuit]?.country ?? ''} size={14} /></span></Tip> : null; })}
+          {months.map((m) => <small key={m} className="des-mes" style={{ left: `${X(m)}%` }}>{mesLargo(Number(m.slice(5, 7)))}</small>)}
+          {races.map((r) => { const x = X(r.dates[0]), show = x - lastX > (mobile ? 9 : 4.2); if (show) lastX = x; return show ? <Tip key={r.round} text={`${gpShort(r)}, ${fechaCorta(r.dates[0])}`}><span className={cx('des-gp', r.round === next?.round && 'es-prox', r.dates[0] < s.date && 'es-ido')} style={{ left: `${x}%` }}><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={16} /></span></Tip> : null; })}
         </div></div>
         <ul>{projects.map((p) => {
           const o = query('projectOutlook', (a) => a.projectOutlook(s, p.id), null), r = p.forYear === s.year ? roundFor(s, p.eta) : null, a = X(p.startedOn), now = X(s.date), z = X(p.eta);

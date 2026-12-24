@@ -47,7 +47,7 @@ export function ProjectPanel({ s, p }: { s: GameState; p: DevProject }) {
       <div className="des-proy-2">
         <div className="des-pila">
           {o && <GainRange lo={o.loS} mid={o.gainS} hi={o.hiS} max={Math.max(o.hiS * 1.1, 0.05)} />}
-          {o && <p className="u-2">{o.failP < 0.05 ? 'El túnel y la pista vienen coincidiendo en esta pieza.' : <><b className="u-txt">{enDe(o.failP)}</b> piezas así no rinden en pista lo que prometió el túnel.</>}</p>}
+          {o && <p className="u-2">{o.failP < 0.05 ? 'El túnel y la pista vienen coincidiendo en esta pieza.' : <><b>{enDe(o.failP)}</b> piezas así no rinden en pista lo que prometió el túnel.</>}</p>}
           <ul className="des-zonas">{zones.map((z) => <li key={z.key}><span>{PACE[z.key].name}</span><b className={z.s > 0 ? 'u-dato u-bien' : 'u-dato u-mal'}>{segS(z.s)}</b></li>)}</ul>
           <Facts items={[['Llega a', p.forYear > s.year ? `Auto ${p.forYear}` : r ? gpShort(r) : 'no llega este año', p.forYear > s.year ? undefined : r ? `lista el ${fechaCorta(p.eta)}, ${margen(r, p.eta)} días antes` : undefined], ['Gastado', `${dinero(p.spentM)} de ${dinero(p.costM)}`]]} />
         </div>

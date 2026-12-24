@@ -11,7 +11,7 @@ import { chance, normal, rndRange } from '../../util/rng';
 import { addLedger, addMoment, allTeams, delegated, log } from '../common';
 import { circuitTraits } from './circuits';
 import { facLevel } from './facilities';
-import { autoFitTeam, ensureFit, refreshAsym, restock } from './factory';
+import { autoFitTeam, ensureFit, markDebuts, refreshAsym, restock } from './factory';
 import { lapValue } from './lapgain';
 import { believed, designOf, unitOf } from './level';
 import { lugar, mail, news, PART_NAME } from './mails';
@@ -32,6 +32,7 @@ export function sessionDone(s: GameState, r: SessionResult): void {
   const km = circuitTraits(r.circuit).lengthKm, practice = r.kind.startsWith('FP');
   for (const t of allTeams(s)) {
     const rows = r.classification.filter(c => c.teamId === t.id); if (!rows.length) continue;
+    markDebuts(s, t, r.round); // lo que llegó en valija el viernes también se estrena acá
     const fittedIds = ([0, 1] as const).map(c => Object.fromEntries(PART_TYPES.map(p => [p, designOf(t, unitOf(t, t.cars[c].fitted[p])?.designId)?.id])) as Record<PartType, string | undefined>);
     const seen = new Map<string, number>();
     for (const c of rows) {

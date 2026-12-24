@@ -50,7 +50,7 @@ const COST = { level: 4, ride: 3.1, susp: 2, roll: 1.4, diff: 1.6, bias: 1.5, ba
 
 export interface SetupDetail extends SetupEffect {
   dev: CarSetup;
-  /** 0-1: chance de que el patín quede fuera de norma tras una carrera larga con el auto demasiado bajo */
+  /** desgaste esperado de la plancha en una carrera completa: 1 = límite legal (9 mm); por encima, exclusión en la revisión técnica */
   plank: number;
 }
 /** Efecto de un reglaje conocido el óptimo. `el` traduce segundos a multiplicadores para que la física pierda justo eso. */
@@ -80,7 +80,7 @@ export function setupEffect(c: RawCircuit, opt: CarSetup, s: CarSetup, el: Elast
   return {
     dev, balance, low: m(low, el.low), mid: m(mid, el.mid), high: m(high, el.high), drag: clamp(1 + (drag * k) / (el.drag * 100), 0.94, 1.12), traction: m(traction, el.traction), braking: m(braking, el.braking),
     wearMult: clamp(1 - 0.22 * level + 0.9 * huber(level) + 0.12 * Math.abs(balance) + 0.16 * dev.suspension + 0.35 * huber(dev.diff), 0.93, 1.25),
-    coolingMult: clamp(1 + 0.9 * dev.cooling, 0.72, 1.35), lapDelta, fit: Math.exp(-lapDelta / k / 0.36), plank: clamp01((-dev.rideHeight - 0.13) * 3),
+    coolingMult: clamp(1 + 0.9 * dev.cooling, 0.72, 1.35), lapDelta, fit: Math.exp(-lapDelta / k / 0.36), plank: clamp(0.7 - 1.35 * dev.rideHeight - 0.25 * dev.suspension, 0.2, 1.6),
   };
 }
 

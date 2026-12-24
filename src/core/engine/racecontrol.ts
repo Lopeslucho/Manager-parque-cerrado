@@ -6,10 +6,10 @@
 import type { Flag } from '../types/session';
 import { clamp, clamp01, mod } from '../util/math';
 import type { EngineCtx, Incident, PitServe, RaceControl, RedState } from './internal';
-import { lineWater } from './weather';
+import { CROSS, lineWater } from './weather';
 
 export type Offence =
-  | 'collision' | 'offTrackAdvantage' | 'trackLimits' | 'pitSpeeding' | 'jumpStart' | 'unsafeRelease' | 'scOvertake' | 'vscOvertake' | 'yellowOvertake' | 'blueFlags' | 'impeding' | 'plank' | 'tyreRule';
+  | 'collision' | 'offTrackAdvantage' | 'trackLimits' | 'pitSpeeding' | 'jumpStart' | 'unsafeRelease' | 'scOvertake' | 'vscOvertake' | 'yellowOvertake' | 'blueFlags' | 'impeding' | 'tyreRule';
 export type PenaltyKind = '5s' | '10s' | 'driveThrough' | 'stopGo';
 type Need = 'none' | 'vsc' | 'sc' | 'red';
 interface Hazard { id: number; car: number; s: number; level: 1 | 2; t0: number; clearAt: number; stopped: boolean; need: Need; needAt: number; cause: string; sev: number; told: boolean }
@@ -22,7 +22,7 @@ interface State {
   flag: Flag; hazards: Hazard[]; pend: Pending[]; pens: PenaltyRec[]; strikes: number[]; blue: boolean[]; blueT: number[]; dsq: Record<number, Offence>; points: number[];
   sc: ScState | null; vsc: VscState | null; red: RedInfo | null; counts: { sc: number; vsc: number; red: number }; nextId: number;
   overtake: boolean; overtakeArm: boolean; straight: boolean; straightOkAt: number; restartAt: number; startAt: number; suspendedS: number; timeUp: 0 | 1 | 2; over: boolean;
-  raining: boolean; rainT: number; dryT: number; heavy: boolean; water: 'S' | 'I' | 'W'; waterT: number; badT: number; worstT: number; notResumed: boolean; plankDone: boolean;
+  raining: boolean; rainT: number; dryT: number; heavy: boolean; water: 'S' | 'I' | 'W'; waterT: number; badT: number; worstT: number; notResumed: boolean;
 }
 
 /** suma de pesos de incidentes candidatos que hay en una carrera típica; se calibra corriendo el motor (tools/balance) */
@@ -43,7 +43,7 @@ export class Control implements RaceControl {
     this.st = {
       flag: 'green', hazards: [], pend: [], pens: [], strikes: z(), blue: new Array<boolean>(n).fill(false), blueT: z(), dsq: {}, points: z(), sc: null, vsc: null, red: null, counts: { sc: 0, vsc: 0, red: 0 }, nextId: 1,
       overtake: !ctx.isRace, overtakeArm: false, straight: true, straightOkAt: 0, restartAt: -99, startAt: -1, suspendedS: 0, timeUp: 0, over: false,
-      raining: false, rainT: 0, dryT: 0, heavy: false, water: 'S', waterT: 0, badT: 0, worstT: 0, notResumed: false, plankDone: false,
+      raining: false, rainT: 0, dryT: 0, heavy: false, water: 'S', waterT: 0, badT: 0, worstT: 0, notResumed: false,
     };
   }
 
@@ -269,10 +269,10 @@ export class Control implements RaceControl {
     if (st.raining && st.dryT > 150) { st.raining = false; st.heavy = false; this.ctx.emit('rainStop', { weight: 3 }); }
     if (st.raining && !st.heavy && rain > 7) { st.heavy = true; this.ctx.emit('rainHeavy', { weight: 4, data: { mm: rain } }); }
     // qué goma pide la pista, con histéresis para no marear
-    const want = water > (st.water === 'W' ? 0.56 : 0.63) ? 'W' : water > (st.water === 'S' ? 0.22 : 0.17) ? 'I' : 'S';
+    const want = water > CROSS.wet * (st.water === 'W' ? 0.9 : 1.03) ? 'W' : water > CROSS.inter * (st.water === 'S' ? 1.05 : 0.85) ? 'I' : 'S';
     if (want !== st.water) { st.waterT += dt; if (st.waterT > 25) { st.water = want; st.waterT = 0; this.ctx.emit('crossover', { weight: 4, data: { to: want, water } }); } } else st.waterT = 0;
     // aero activa y modo adelantamiento fuera de servicio con poco agarre (B7.1.2b, B7.2.2d)
-    const slick = water > (st.straight ? 0.13 : 0.07) || w.wetness > (st.straight ? 0.3 : 0.2);
+    const slick = water > (st.straight ? 0.075 : 0.045) || w.wetness > (st.straight ? 0.3 : 0.2);
     if (slick && st.straight) { st.straight = false; st.straightOkAt = 0; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.lowGrip' } }); }
     else if (!slick && !st.straight) { st.straightOkAt = st.straightOkAt || t + 100; if (t >= st.straightOkAt) { st.straight = true; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.normalGrip' } }); } } else if (slick) st.straightOkAt = 0;
     if (!this.ctx.isRace || st.red) return;
@@ -433,10 +433,6 @@ export class Control implements RaceControl {
   }
   private closeBooks(): void {
     if (this.st.pend.length) this.stepStewards(true);
-    if (this.st.plankDone || this.ctx.cfg.kind !== 'RACE') return; this.st.plankDone = true;
-    for (const c of this.ctx.cars) { // revisión técnica: patín por debajo de 9 mm si se corrió demasiado bajo
-      const k = (c.setupFx as { plank?: number }).plank ?? 0; if (c.finished && k > 0 && this.r().chance(0.3 * k)) { this.st.dsq[c.idx] = 'plank'; this.ctx.emit('penalty', { car: c.idx, weight: 5, data: { kind: 'dsq', offence: 'plank', points: 0 } }); }
-    }
   }
   finalTimePenalty(car: number): number {
     this.closeBooks(); let s = this.finalOf(car); const c = this.ctx.cars[car]!, need = this.ctx.cfg.rules.mandatoryCompounds;

@@ -5,19 +5,19 @@
 import type {
   CircuitId, DriverId, PuId, RawCircuit, RawDriver, RawPu, RawRound, RawStaff, RawTeam, Regulations, SessionKey, SessionRules, SponsorObjective, TeamId,
 } from '../types';
-import teamsJson from '../../../tests/fixtures/data/teams.json'; // FIXTURE
-import driversJson from '../../../tests/fixtures/data/drivers.json'; // FIXTURE
+import teamsJson from './json/teams.json'
+import driversJson from './json/drivers.json'
 import staffJson from '../../../tests/fixtures/data/staff.json'; // FIXTURE
-import puJson from '../../../tests/fixtures/data/pu.json'; // FIXTURE
-import regsJson from '../../../tests/fixtures/data/regs.json'; // FIXTURE
-import sponsorsJson from '../../../tests/fixtures/data/sponsors.json'; // FIXTURE
+import puJson from './json/pu.json'
+import regsJson from './json/regs.json'
+import sponsorsJson from './json/sponsors.json'
 import juniorsJson from '../../../tests/fixtures/data/juniors.json'; // FIXTURE
 import juniorSeriesJson from '../../../tests/fixtures/data/juniorSeries.json'; // FIXTURE
 import namesJson from '../../../tests/fixtures/data/names.json'; // FIXTURE
-import cal2026Json from '../../../tests/fixtures/data/calendar2026.json'; // FIXTURE
-import cal2027Json from '../../../tests/fixtures/data/calendar2027.json'; // FIXTURE
-import circuitsJson from '../../../tests/fixtures/data/circuits.json'; // FIXTURE
-import sessionTimesJson from '../../../tests/fixtures/data/sessionTimes.json'; // FIXTURE
+import cal2026Json from './json/calendar2026.json'
+import cal2027Json from './json/calendar2027.json'
+import circuitsJson from './json/circuits.json'
+import sessionTimesJson from './json/sessionTimes.json'
 import historyJson from './json/history.json';
 
 // ───────────── Formas propias de estos archivos ─────────────

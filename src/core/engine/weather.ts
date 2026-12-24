@@ -9,6 +9,7 @@ import type { SessionConfig, TrackGeom, WeatherForecast, WeatherPoint } from '..
 import { clamp, clamp01, lerp, smooth } from '../util/math';
 import { Rng, hashSeed } from '../util/rng';
 import type { EngineCtx, WeatherModel } from './internal';
+import { lineWater as effWater, waterLoss } from './tyres';
 
 const MIN = 60;
 /** la simulación arranca antes de la sesión para que la pista pueda estar ya mojada */
@@ -340,7 +341,10 @@ export const weatherOpts = (cfg: SessionConfig): WeatherOpts => ({
 export const createWeather = (ctx: EngineCtx): WeatherModel => new Weather(weatherOpts(ctx.cfg));
 
 /** agua media sobre la línea de carrera: lo que decide qué goma va */
-export const lineWater = (w: Pick<WeatherModel, 'wetness' | 'dryLine'>): number => w.wetness * (1 - w.dryLine);
+export const lineWater = (w: Pick<WeatherModel, 'wetness' | 'dryLine'>): number => effWater(w.wetness, w.dryLine);
+const meet = (a: 'M' | 'I', b: 'I' | 'W'): number => { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (waterLoss(a, m) < waterLoss(b, m)) lo = m; else hi = m; } return lo; };
+/** agua en la línea a partir de la cual conviene intermedio, y lluvia extrema; sale de las curvas reales de neumáticos */
+export const CROSS = { inter: meet('M', 'I'), wet: meet('I', 'W') };
 
 /**
  * Proyección del agua en la línea minuto a minuto según un pronóstico. La usa el muro (IA e insight) para decidir el cruce:

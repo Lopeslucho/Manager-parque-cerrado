@@ -8,6 +8,7 @@ import type {
 } from './data';
 import type { CarSetup, PuElementState, SessionResult, SetupKnowledge, StrategyPlan, TyreSetState } from './session';
 
+export type { StaffAttrs, StaffRole } from './data';
 export const SAVE_VERSION = 1;
 export type ISODate = string; // YYYY-MM-DD
 export type Id = string;

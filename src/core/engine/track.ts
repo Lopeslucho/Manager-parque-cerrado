@@ -71,8 +71,8 @@ export function buildTrack(geom: TrackGeom): TrackTables {
   for (let i = 0; i < n; i++) {
     kv[i] = Math.max(-0.004, Math.min(0.004, (slS[(i + 1) % n]! - slS[(i - 1 + n) % n]!) / (2 * ds)));
     slope[i] = slS[i]!;
-    // el peralte del contrato es + cuando el lado izquierdo está más alto (ayuda a doblar a la derecha)
-    bank[i] = Math.max(-0.12, Math.min(0.35, -bank[i]! * Math.sign(kr[i]!)));
+    // el contrato trae grados, + cuando el lado izquierdo está más alto (ayuda a doblar a la derecha)
+    bank[i] = Math.max(-0.12, Math.min(0.35, ((-bank[i]! * Math.PI) / 180) * Math.sign(kr[i]!)));
     const drl = (rl[(i + 1) % n]! - rl[(i - 1 + n) % n]!) / (2 * ds);
     stretch[i] = Math.sqrt((1 - kc[i]! * rl[i]!) ** 2 + drl * drl);
   }

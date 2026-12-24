@@ -1,5 +1,4 @@
 /** Después de la bandera: qué pasó con tus autos y por qué. Las tablas, en el informe del fin de semana. */
-import { useMemo } from 'react';
 import { api } from '@app/api';
 import { navigate } from '@app/router';
 import { game } from '@app/store';
@@ -8,7 +7,7 @@ import { useVivo } from './sesion';
 import { causa, cron, n1, SESION, vueltas } from './textos';
 
 export function Final() {
-  const v = useVivo(), r = useMemo(() => v.sim.result(), [v]), mios = r.classification.filter((c) => v.esMio.has(c.idx)).sort((a, b) => a.pos - b.pos), sim = v.clave === 'simulacro', g = game();
+  const v = useVivo(), r = v.final(), mios = r.classification.filter((c) => v.esMio.has(c.idx)).sort((a, b) => a.pos - b.pos), sim = v.clave === 'simulacro', g = game();
   const causas = v.esCarrera && !sim && v.clave === 'RACE' ? api.explainRound(g, r.round) : [], gana = r.classification[0]!, t = mios[0], pts = mios.reduce((n, c) => n + c.points, 0);
   const titulo = !t ? SESION[v.clave] : v.esCarrera ? (t.pos === 1 && t.status === 'finished' ? `¡Ganó ${v.apellido(t.idx)}!` : pts > 0 && !sim ? `${pts} ${pts === 1 ? 'punto' : 'puntos'}: ${mios.map((c) => `${v.apellido(c.idx)} ${c.status === 'finished' ? `${c.pos}.º` : 'abandonó'}`).join(', ')}` : mios.map((c) => `${v.apellido(c.idx)} ${c.status === 'finished' ? `${c.pos}.º` : 'abandonó'}`).join(', ')) : v.esClasi ? mios.map((c) => `${v.apellido(c.idx)} ${c.pos}.º`).join(', ') : `Terminó la ${SESION[v.clave].toLowerCase()}`;
   return (

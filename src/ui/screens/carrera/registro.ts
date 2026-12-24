@@ -8,7 +8,7 @@ export interface Vuelta { lap: number; time: number; pos: number; kind: TyreSet;
 export interface Parada { car: number; lap: number; time: number; kind: TyreSet; from: TyreSet; pos: number; lost: number }
 /** posiciones de 14 s alrededor de un suceso, para volver a verlo */
 export interface Momento { id: number; t: number; lap: number; ev: SimEvent; cars: number[]; weight: number; t0: number; paso: number; n: number; datos: Float32Array }
-export interface GuardadoRegistro { v: 1; meta: number[][]; vueltas: Vuelta[][]; paradas: Parada[]; largada: number[]; juegos?: Record<string, [number, number]>[] }
+export interface GuardadoRegistro { v: 1; meta: number[][]; vueltas: Vuelta[][]; paradas: Parada[]; largada: number[]; juegos?: Record<string, [number, number]>[]; naftas?: number[][] }
 
 const PASO = 0.2, ANTES = 8, DESPUES = 6, CAMPOS = 5; // s, d, pitS, v, yaw
 export const fueraDePista = (st: string): boolean => st === 'retired' || st === 'stopped' || st === 'garage';
@@ -18,6 +18,7 @@ export class Registro {
   readonly esCarrera: boolean; readonly vueltas: Vuelta[][]; readonly paradas: Parada[] = []; readonly momentos: Momento[] = [];
   /** orden de largada (idx → puesto) */ largada: number[] = [];
   /** por auto: juego → [vueltas, desgaste] de lo que se usó hoy */ juegos: Record<string, [number, number]>[] = [];
+  /** margen de nafta al cerrar cada vuelta, por auto */ naftas: number[][] = [];
   private marcas: Float32Array[] = []; private uD: Float64Array; private uT: Float64Array; private goma: TyreSet[] = [];
   private anillo: Float32Array[] = []; private anilloT: number[] = []; private cabeza = 0; private sigT = 0;
   private pendientes: SimEvent[] = []; private boxLap: number[] = []; private bandera: SessionFrame['flag'] = 'green';
@@ -30,15 +31,15 @@ export class Registro {
     const vueltas = this.esCarrera ? (cfg.laps ?? cfg.circuit.laps) + 3 : 0;
     this.uD = new Float64Array(n).fill(NaN); this.uT = new Float64Array(n);
     this.vueltas = cfg.entries.map(() => []);
-    for (let i = 0; i < n; i++) { this.marcas.push(new Float32Array(this.nm * vueltas).fill(NaN)); this.boxLap.push(-1); this.juegos.push({}); }
+    for (let i = 0; i < n; i++) { this.marcas.push(new Float32Array(this.nm * vueltas).fill(NaN)); this.boxLap.push(-1); this.juegos.push({}); this.naftas.push([]); }
     if (saved) {
-      saved.vueltas.forEach((v, i) => { this.vueltas[i] = v; }); this.paradas.push(...saved.paradas); this.largada = saved.largada; if (saved.juegos) this.juegos = saved.juegos;
+      saved.vueltas.forEach((v, i) => { this.vueltas[i] = v; }); this.paradas.push(...saved.paradas); this.largada = saved.largada; if (saved.juegos) this.juegos = saved.juegos; if (saved.naftas) this.naftas = saved.naftas;
       saved.meta.forEach((m, i) => m.forEach((t, l) => { if (t >= 0 && this.marcas[i]) this.marcas[i]![l * this.nm] = t; }));
     }
   }
   guardar(): GuardadoRegistro {
     const meta = this.marcas.map((m) => { const o: number[] = []; for (let k = 0; k < m.length; k += this.nm) o.push(Number.isNaN(m[k]!) ? -1 : Math.round(m[k]! * 1000) / 1000); return o; });
-    return { v: 1, meta, vueltas: this.vueltas, paradas: this.paradas, largada: this.largada, juegos: this.juegos };
+    return { v: 1, meta, vueltas: this.vueltas, paradas: this.paradas, largada: this.largada, juegos: this.juegos, naftas: this.naftas };
   }
 
   // ───────────── Entrada ─────────────
@@ -77,6 +78,7 @@ export class Registro {
       const c = e.car !== undefined ? f.cars[e.car] : undefined;
       if (e.type === 'lapDone' && c) {
         const v = this.vueltas[c.idx]!, time = Number(e.data?.time ?? c.lastLap), lap = this.esCarrera ? v.length + 1 : Math.max(1, e.lap);
+        this.naftas[c.idx]!.push(Math.round(c.fuelDelta * 100) / 100);
         v.push({ lap, time, pos: Number(e.data?.pos ?? c.pos), kind: c.tyre.kind, age: c.tyre.age, box: this.boxLap[c.idx] === lap || this.boxLap[c.idx] === lap + 1 && c.pitS >= 0, flag: this.bandera });
       } else if (e.type === 'pitStop' && c) this.paradas.push({ car: c.idx, lap: e.lap, time: Number(e.data?.time ?? 0), kind: (e.data?.kind as TyreSet) ?? c.tyre.kind, from: this.goma[c.idx] ?? c.tyre.kind, pos: c.pos, lost: 0 });
       else if (e.type === 'pitError' && c) { const p = this.paradas[this.paradas.length - 1]; if (p?.car === c.idx) p.lost = Number(e.data?.lost ?? 0); }

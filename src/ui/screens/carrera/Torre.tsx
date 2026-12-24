@@ -22,7 +22,7 @@ function valor(v: Vivo, c: CarFrame, f: SessionFrame, modo: ModoTorre): { txt: s
     if (enBoxes(c)) return { txt: 'Boxes', clase: 'es-boxes' };
     if (modo === 'vuelta') return c.lastLap > 0 ? { txt: cron(c.lastLap), clase: f.fastest?.idx === c.idx && Math.abs(f.fastest.time - c.lastLap) < 0.0005 ? 'es-violeta' : c.lastLap <= c.bestLap + 0.0005 ? 'es-verde' : '' } : { txt: '–', clase: 'es-tenue' };
     if (f.phase === 'pre' || f.phase === 'grid' || f.phase === 'lights' || f.phase === 'formation') return { txt: '' };
-    if (c.pos === 1) return { txt: 'Líder', clase: 'es-tenue' };
+    if (v.orden[0] === c.idx) return { txt: 'Líder', clase: 'es-tenue' };
     const g = modo === 'lider' ? c.gapLeader : c.gapAhead; return { txt: dif(g), clase: modo === 'intervalo' && g >= 0 && g < 1 && f.phase === 'running' ? 'es-tiro' : '' };
   }
   if (!(c.bestLap > 0)) return { txt: c.status === 'garage' ? 'Sin tiempo' : 'En pista', clase: 'es-tenue' };
@@ -31,7 +31,7 @@ function valor(v: Vivo, c: CarFrame, f: SessionFrame, modo: ModoTorre): { txt: s
 const Sectores = ({ c }: { c: CarFrame }) => <span className="car-t-sec" aria-hidden>{c.sectorColors.map((x, k) => <i key={k} data-c={x} />)}</span>;
 
 export function Torre() {
-  const v = useVivo(), f = usePulso(350), foco = v.foco((x) => x), [modo, setModo] = useState<ModoTorre>('intervalo'), n = f.order.length;
+  const v = useVivo(), f = usePulso(350), foco = v.foco((x) => x), [modo, setModo] = useState<ModoTorre>('intervalo'), orden = v.orden, n = orden.length;
   const seg = v.clave === 'SQ' ? v.cfg.rules.sprintQualiSegments : v.cfg.rules.qualiSegments, corte = v.esClasi ? seg[f.segment]?.advance ?? 0 : 0;
   const lecturas: [ModoTorre, string][] = [['intervalo', 'Al de adelante'], ['lider', 'Al líder'], ['vuelta', 'Vuelta'], ['gomas', 'Gomas']];
   return (
@@ -40,12 +40,12 @@ export function Torre() {
         : <div className="car-t-cab es-fija"><span>{v.esClasi ? (corte ? `Pasan ${corte}` : 'Por la pole') : 'Mejores vueltas'}</span></div>}
       <ol style={{ '--n': n } as React.CSSProperties}>
         {f.cars.map((c) => {
-          const k = f.order.indexOf(c.idx), mio = v.esMio.has(c.idx), x = valor(v, c, f, modo), pelea = v.esCarrera && modo === 'intervalo' && c.pos > 1 && c.gapAhead >= 0 && c.gapAhead < 1 && !afuera(c) && !enBoxes(c) && f.phase === 'running' && f.flag === 'green';
+          const k = orden.indexOf(c.idx), mio = v.esMio.has(c.idx), x = valor(v, c, f, modo), pelea = v.esCarrera && modo === 'intervalo' && c.pos > 1 && c.gapAhead >= 0 && c.gapAhead < 1 && !afuera(c) && !enBoxes(c) && f.phase === 'running' && f.flag === 'green';
           return (
             <li key={c.idx} style={{ translate: `0 ${k * 100}%` }} className={cx(afuera(c) && 'es-fuera', c.eliminated && 'es-fuera', pelea && 'es-pelea', corte > 0 && k === corte - 1 && 'es-corte')}>
               <button type="button" className={cx(mio && 'es-mio', foco.car === c.idx && 'es-foco', foco.rival === c.idx && 'es-rival')} aria-pressed={foco.car === c.idx || foco.rival === c.idx} onClick={() => (mio ? v.foco.setState({ car: c.idx }) : v.foco.setState({ rival: foco.rival === c.idx ? null : c.idx }))}
-                aria-label={`${c.pos}.º ${v.entries[c.idx]!.name}, ${x.txt}${mio ? ', auto tuyo' : ''}`}>
-                <b className="car-t-pos">{c.pos}</b><i className="car-t-raya" style={{ background: colorDe(v, c.idx) }} /><span className="car-t-cod">{v.codigo(c.idx)}</span>
+                aria-label={`${k + 1}.º ${v.entries[c.idx]!.name}, ${x.txt}${mio ? ', auto tuyo' : ''}`}>
+                <b className="car-t-pos">{k + 1}</b><i className="car-t-raya" style={{ background: colorDe(v, c.idx) }} /><span className="car-t-cod">{v.codigo(c.idx)}</span>
                 {c.penaltyS > 0 && v.esCarrera && <em className="car-t-pena">+{c.penaltyS}</em>}
                 {f.fastest?.idx === c.idx && v.esCarrera && <span className="car-t-rapida" title="Vuelta rápida"><Icono n="cronometro" size={13} /></span>}
                 {modo === 'gomas' && v.esCarrera ? <Tandas v={v} c={c} /> : <>

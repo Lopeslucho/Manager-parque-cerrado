@@ -37,3 +37,8 @@
 - **motor-fisica:** en `track.json`, s=0 es la línea de cronometraje y la largada está `startOffset` m adelante, así que `grid.slot0` puede ser > 0. `pit.limitS0/limitS1/boxS` van en metros sobre la calle de boxes, no en s de pista.
 - **motor-fisica / tipos (`src/core/types/session.ts`):** sumar los campos extra `startOffset, clockwise, geo, street?, tunnels?, runoff.dl/dr, pit.width`.
 - **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).
+
+## De pantallas-carrera (24/12/2026)
+- **motor-fisica:** todos los autos largan con 6,7 a 6,9 vueltas menos de nafta de la que necesitan (Baréin y Mónaco, `fuelDelta` en la grilla): el tope `fuelMaxKg` corta. Por eso la IA y el ingeniero levantan al máximo casi toda la carrera. Revisar `fuelLap` contra los 70-75 kg reales.
+- **motor-fisica:** con la bandera a cuadros, `SessionFrame.order` y `pos` ordenan por hora de cruce: un rezagado que cruza antes aparece adelante de autos con más vueltas (Baréin semilla 2: PER 2.º en el cuadro, 17.º en el resultado). El resultado está bien; la pantalla lo corrige por su cuenta.
+- **nucleo / causas:** el abandono muestra la causa sin traducir («rotura en la vuelta 13: engine»).

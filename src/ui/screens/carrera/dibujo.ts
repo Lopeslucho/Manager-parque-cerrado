@@ -85,7 +85,7 @@ export class Mapa {
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); if (this.miniatura) { this.tick(c, 0, g + 6, TXT, 2); return; }
     this.tick(c, 0, g + 12, TXT, 3); this.rotulo(c, 0, 'Meta', -(g / 2 + 15), TXT);
     const G = this.v.geom; G.sectors.forEach((s, i) => { this.tick(c, s, g + 9, TXT2, 1.5); this.rotulo(c, s, `S${i + 2}`, g / 2 + 13, TXT2); }); this.rotulo(c, 40 * px, 'S1', g / 2 + 13, TXT2);
-    if (this.capas.zonas) { this.tick(c, G.overtakeDetect, g + 7, AZUL, 2); this.rotulo(c, G.overtakeDetect, 'Det.', g / 2 + 13, AZUL); this.tick(c, G.overtakeActivate, g + 7, AZUL, 2); this.rotulo(c, G.overtakeActivate, 'Adel.', -(g / 2 + 16), AZUL); }
+    if (this.capas.zonas && this.mecha === null) { this.tick(c, G.overtakeDetect, g + 7, AZUL, 2); this.rotulo(c, G.overtakeDetect, 'Det.', g / 2 + 13, AZUL); this.tick(c, G.overtakeActivate, g + 7, AZUL, 2); this.rotulo(c, G.overtakeActivate, 'Adel.', -(g / 2 + 16), AZUL); }
     if (this.capas.curvas) for (const q of G.corners) { const d = (q.dir === 'L' ? -1 : 1) * (g / 2 + 10); this.rotulo(c, q.s, v.k > 1.4 && q.name ? `${q.n} ${q.name}` : String(q.n), d, TXT2, 11); }
     this.rosa(c, f);
   }

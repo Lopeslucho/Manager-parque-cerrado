@@ -34,20 +34,20 @@ const Orden = <T extends string | number>({ titulo, valor, lista, poner }: { tit
 );
 
 export function PanelAuto({ i, parar }: { i: number; parar: (i: number) => void }) {
-  const v = useVivo(), f = usePulso(250), c = f.cars[i]!, e = v.entries[i]!, foco = v.foco((x) => x.car === i), cae = v.caida(i), al = alerta(v, c, f, v.muro.get(i)?.tyreCliffLap || null), [mas, setMas] = useState(false), fuera = afuera(c), auto = v.enAutomatico(i);
+  const v = useVivo(), f = usePulso(250), c = f.cars[i]!, e = v.entries[i]!, foco = v.foco((x) => x.car === i), cae = v.caida(i), nafta = v.nafta(i), pos = v.puesto(i), al = alerta(v, c, f, v.muro.get(i)?.tyreCliffLap || null), [mas, setMas] = useState(false), fuera = afuera(c), auto = v.enAutomatico(i);
   const m = (cmd: SessionCommand, ok: string): void => { v.mandar(cmd, ok); }, q = v.apellido(i), vida = cae ? Math.max(0, Math.min(1, c.tyre.age / Math.max(1, c.tyre.age + ((cae[0] + cae[1]) / 2 - c.lap)))) : c.tyre.wear;
   return (
     <section className={cx('car-auto', foco && 'es-foco', fuera && 'es-fuera')} aria-label={`Auto de ${q}`} onPointerDown={() => { if (!foco) v.foco.setState({ car: i }); }}>
       <header>
-        <PosBadge pos={c.pos} mine size="l" dnf={fuera} />
-        <div className="car-auto-q"><b className="u-corta">{q}</b>{al && !fuera ? <small className="car-alerta" data-tono={al.tono}><Icono n={al.tono === 'bien' ? 'rayo' : 'alerta'} size={14} /><span className="u-corta">{al.texto}</span></small> : <small className="u-corta">{fuera ? 'Abandonó' : f.phase === 'finished' || c.status === 'finished' ? 'Terminó' : `${c.pos < v.reg.largada[i]! ? `Ganó ${v.reg.largada[i]! - c.pos}` : c.pos > v.reg.largada[i]! ? `Perdió ${c.pos - v.reg.largada[i]!}` : 'Igual'} desde la largada · ${aire(v, c)}`}</small>}</div>
+        <PosBadge pos={pos} mine size="l" dnf={fuera} />
+        <div className="car-auto-q"><b className="u-corta">{q}</b>{al && !fuera ? <small className="car-alerta" data-tono={al.tono}><Icono n={al.tono === 'bien' ? 'rayo' : 'alerta'} size={14} /><span className="u-corta">{al.texto}</span></small> : <small className="u-corta">{fuera ? 'Abandonó' : f.phase === 'finished' || c.status === 'finished' ? 'Terminó' : `${pos < v.reg.largada[i]! ? `Ganó ${v.reg.largada[i]! - pos}` : pos > v.reg.largada[i]! ? `Perdió ${pos - v.reg.largada[i]!}` : 'Igual'} desde la largada · ${aire(v, c)}`}</small>}</div>
         {!fuera && (c.pitPlanned ? <Button size="s" className="car-box es-si" onClick={() => m({ type: 'cancelPit', car: i }, `${q} sigue en pista`)}>Cancelar la parada</Button> : <Button size="s" kind="primary" className="car-box" disabled={enBoxes(c) || f.phase !== 'running' || c.status === 'finished'} onClick={() => parar(i)}>A boxes</Button>)}
       </header>
       <div className="car-vecs"><Vecino v={v} c={c} lado="adelante" /><Vecino v={v} c={c} lado="atras" /></div>
       <div className="car-inst">
         <div className="car-goma"><TyreBadge kind={c.tyre.kind} size={34} wear={vida} /><div><b className="u-dato">{vueltas(c.tyre.age)}</b><small>{cae ? (cae[0] <= c.lap ? 'puede caer ya' : cae[0] > f.totalLaps ? 'llega al final' : `cae entre la ${cae[0]} y la ${cae[1]}`) : e.tyreSets.length ? 'sin medir' : ''}</small></div></div>
         <Barrita icono="bateria" titulo="Batería" valor={c.soc} texto={`${Math.round(c.soc * 100)} %`} mal={c.soc < 0.12} nota={c.overtakeMode ? 'adelantando' : c.ersKW > 40 ? 'gasta' : c.ersKW < -40 ? 'carga' : 'pareja'} />
-        <Barrita titulo="Nafta" texto={`${c.fuelDelta >= 0 ? '+' : '−'}${n1(Math.abs(c.fuelDelta))} v`} mal={c.fuelDelta < -0.4} nota={c.fuelDelta < -0.4 ? 'no llega' : c.fuelDelta > 1.2 ? 'sobra' : 'justa'} />
+        <Barrita titulo="Nafta" texto={`${n1(c.fuelKg)} kg`} mal={nafta < -1.5 && c.lap > 6} nota={c.lap <= 6 ? 'midiendo' : nafta < -0.4 ? `falta ${n1(-nafta)} v` : nafta > 0.8 ? `sobra ${n1(nafta)} v` : 'llega justo'} />
         <Barrita titulo="Motor" texto={`${Math.round(c.engineTemp)}°`} mal={c.engineTemp > 124} nota={c.engineTemp > 124 ? 'recalienta' : c.engineTemp > 116 ? 'caliente' : 'bien'} />
       </div>
       <p className="car-plan"><Icono n="lista" size={16} /><span className="u-corta">{textoPlan(v, i)}</span></p>

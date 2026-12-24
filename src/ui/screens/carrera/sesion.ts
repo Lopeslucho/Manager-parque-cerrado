@@ -112,9 +112,22 @@ export class Vivo {
   get cuadro(): SessionFrame { return this.loop.ui.getState().frame; }
   auto(i: number): CarFrame { return this.cuadro.cars[i]!; }
   guardado(): Guardado { return { v: 1, kind: this.clave, sim: this.sim.save(), reg: this.reg.guardar(), lap: this.cuadro.lap, t: this.sim.time }; }
+  private ord: { rev: number; o: number[] } = { rev: -1, o: [] };
+  /** Orden de la pista. Desde que gana el primero, el del cuadro mezcla rezagados: acá mandan las vueltas completas, y al terminar, el resultado. */
+  get orden(): number[] {
+    const f = this.cuadro, u = this.loop.ui.getState(); if (!this.esCarrera) return f.order; if (this.ord.rev === u.rev && this.ord.o.length) return this.ord.o;
+    let o = f.order;
+    if (this.sim.finished) o = this.final().classification.map((c) => c.idx);
+    else if (f.cars[f.order[0]!]?.status === 'finished') { const k = (i: number): number => { const c = f.cars[i]!; return c.status === 'retired' || c.status === 'stopped' ? -1 : c.status === 'finished' ? Math.floor(c.dist / this.geom.lengthM) : Math.ceil(c.dist / this.geom.lengthM); }; o = [...f.order].sort((a, b) => k(b) - k(a) || f.cars[a]!.pos - f.cars[b]!.pos); }
+    this.ord = { rev: u.rev, o }; return o;
+  }
+  puesto(i: number): number { return this.orden.indexOf(i) + 1; }
+  private res: SessionResult | null = null; final(): SessionResult { return (this.res ??= this.sim.result()); }
+  /** vueltas de nafta que sobran o faltan en la bandera si sigue gastando como en las últimas vueltas */
+  nafta(i: number): number { const c = this.auto(i), h = this.reg.naftas[i] ?? [], n = h.length, k = Math.max(0, n - 5); if (n < 4) return Math.max(0, c.fuelDelta); const ritmo = (h[n - 1]! - h[k]!) / (n - 1 - k); return c.fuelDelta + ritmo * Math.max(0, (this.cfg.laps ?? 0) - c.lap); }
   /** auto que viene atrás en el orden */
-  detras(i: number): number | null { const o = this.cuadro.order, k = o.indexOf(i), x = o[k + 1]; return k < 0 || x === undefined || this.cuadro.cars[x]!.status === 'retired' ? null : x; }
-  delante(i: number): number | null { const o = this.cuadro.order, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }
+  detras(i: number): number | null { const o = this.orden, k = o.indexOf(i), x = o[k + 1]; return k < 0 || x === undefined || this.cuadro.cars[x]!.status === 'retired' ? null : x; }
+  delante(i: number): number | null { const o = this.orden, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }
   dispose(): void { clearInterval(this.reloj); this.loop.dispose(); this.pintores.clear(); }
 }
 

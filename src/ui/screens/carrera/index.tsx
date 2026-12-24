@@ -37,7 +37,7 @@ export default function Carrera({ param }: { param?: string }) {
       const cfg = sim ? api.buildDrill(g, geom) : api.buildSession(g, clave, geom), tr = g.weekend?.practiceGain.tyres ?? [0, 0];
       v = new Vivo(cfg, motor, g.teams, {
         clave, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 60), Math.min(1, tr[1] / 60)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),
-        alTerminar: () => { const r = v!.sim.result(); run((a, st) => { if (sim) a.countDrill(st); else { a.setLiveSave(st); a.applySession(st, r); } }, { quiet: true }); void saveNow(); },
+        alTerminar: () => { const r = v!.final(); run((a, st) => { if (sim) a.countDrill(st); else { a.setLiveSave(st); a.applySession(st, r); } }, { quiet: true }); void saveNow(); },
       });
       if (!vive) { v.dispose(); return; }
       if (import.meta.env.DEV) Object.assign(window, { vivo: v });

@@ -8,6 +8,7 @@ import { daysSince, hasPerk, managerSkill, teamPos } from './ctx';
 import { applyImpact, PROPOSALS, proposalDef, type ProposalDef } from './proposals';
 import { emitNews } from './news';
 import { practice } from './manager';
+import { addFavor, favor, memoryWeight, remember } from './rivals';
 import { bossName } from './vars';
 
 /** Fechas de reunión, con el ritmo real de 2026. */
@@ -29,10 +30,9 @@ const label = (s: GameState, id: string): string => (id === 'fia' ? 'la FIA' : i
 /** Punto de equilibrio de la relación entre dos equipos: motorista compartido acerca, pelear el mismo puesto aleja. */
 export function baseRelation(s: GameState, a: Team, b: Team): number {
   const works = a.pu.pu === b.pu.pu ? (a.pu.works || b.pu.works ? 22 : 10) : 0;
-  return works - (Math.abs(teamPos(s, a.id) - teamPos(s, b.id)) <= 1 ? 10 : 0);
+  const mem = a.isPlayer ? memoryWeight(s, b.id) : b.isPlayer ? memoryWeight(s, a.id) : 0;
+  return works + mem - (Math.abs(teamPos(s, a.id) - teamPos(s, b.id)) <= 1 ? 10 : 0);
 }
-export const favor = (s: GameState, team: TeamId): number => numFlag(s, `world:favor.${team}`);
-export const addFavor = (s: GameState, team: TeamId, n: number): void => { const v = clamp(favor(s, team) + n, -3, 3); if (v) s.flags[`world:favor.${team}`] = v; else unflag(s, `world:favor.${team}`); };
 
 export function initPolitics(s: GameState): void {
   const n = allTeams(s).length, raw = Array.from({ length: n }, (_, i) => 1.75 - i * (0.95 / Math.max(1, n - 1))), t = raw.reduce((a, b) => a + b, 0);
@@ -162,8 +162,8 @@ function resolveVote(s: GameState, p: RuleProposal): void {
   const prom = s.flags[`world:prom.${p.id}`];
   if (typeof prom === 'string') {
     const [tid = '', v] = prom.split(':'); unflag(s, `world:prom.${p.id}`);
-    if (p.playerVote === v) { addFavor(s, tid, 1); relTeamsDelta(s, me.id, tid, 7); }
-    else { addFavor(s, tid, -1); relTeamsDelta(s, me.id, tid, -20); s.flags[`world:grudge.${tid}`] = s.date; addInbox(s, { kind: 'fia', from: bossName(s, tid), fromRole: `Jefe de equipo, ${label(s, tid)}`, subject: 'Tu palabra', body: 'Me habías dicho otra cosa. Lo tengo anotado.' }); }
+    if (p.playerVote === v) { addFavor(s, tid, 1); remember(s, tid, 7, `Cumpliste con tu voto en «${p.title}»`); }
+    else { addFavor(s, tid, -1); remember(s, tid, -20, `Le diste tu palabra y votaste al revés en «${p.title}»`); addInbox(s, { kind: 'fia', from: bossName(s, tid), fromRole: `Jefe de equipo, ${label(s, tid)}`, subject: 'Tu palabra', body: `Me habías dicho otra cosa sobre «${p.title}». Lo tengo anotado.` }); }
   }
   if (p.proposer === me.id) { practice(s, 'politics', passed ? 2 : 0.7); if (passed) { s.manager.reputation = clamp(s.manager.reputation + 1.5, 0, 100); boardEvent(s, me.id, 1.5, 'world.proposalPassed'); s.flags['world:n.lawsPassed'] = numFlag(s, 'world:n.lawsPassed') + 1; } }
   const names = (v: string): string => Object.entries(votes).filter(([, x]) => x === v).map(([t]) => label(s, t)).join(', ') || 'nadie';

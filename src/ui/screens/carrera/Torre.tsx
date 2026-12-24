@@ -21,7 +21,8 @@ function valor(v: Vivo, c: CarFrame, f: SessionFrame, modo: ModoTorre): { txt: s
   if (v.esCarrera) {
     if (enBoxes(c)) return { txt: 'Boxes', clase: 'es-boxes' };
     if (modo === 'vuelta') return c.lastLap > 0 ? { txt: cron(c.lastLap), clase: f.fastest?.idx === c.idx && Math.abs(f.fastest.time - c.lastLap) < 0.0005 ? 'es-violeta' : c.lastLap <= c.bestLap + 0.0005 ? 'es-verde' : '' } : { txt: '–', clase: 'es-tenue' };
-    if (c.pos === 1) return { txt: modo === 'lider' ? 'Líder' : 'Líder', clase: 'es-tenue' };
+    if (f.phase === 'pre' || f.phase === 'grid' || f.phase === 'lights' || f.phase === 'formation') return { txt: '' };
+    if (c.pos === 1) return { txt: 'Líder', clase: 'es-tenue' };
     const g = modo === 'lider' ? c.gapLeader : c.gapAhead; return { txt: dif(g), clase: modo === 'intervalo' && g >= 0 && g < 1 && f.phase === 'running' ? 'es-tiro' : '' };
   }
   if (!(c.bestLap > 0)) return { txt: c.status === 'garage' ? 'Sin tiempo' : 'En pista', clase: 'es-tenue' };

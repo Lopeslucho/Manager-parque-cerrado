@@ -1,6 +1,6 @@
 @layer screens {
   .car { position: fixed; inset: 0; display: grid; grid-template: 'barra barra barra' 60px 'torre pista lado' minmax(0, 1fr) 'torre autos lado' auto / 272px minmax(0, 1fr) 344px; background: var(--asf-1); color: var(--txt); overflow: hidden; user-select: none; }
-  .car small { font-size: var(--t-1); color: var(--txt-2); }
+  .car small { font-size: var(--t-1); color: var(--txt-2); } .car :is(.car-vel, .car-t-cab, .car-ord) button { text-align: center; }
   .car-carga { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 24px; } .car-carga p { font-size: var(--t-5); color: var(--txt-2); }
 
   /* ── barra ── */
@@ -46,13 +46,13 @@
   .car-mapa-todo { order: -1; padding: 0 12px; height: 32px; font-size: var(--t-2); font-weight: 600; background: var(--asf-3); border-radius: var(--r-1); }
   .car-mapa-menu { position: absolute; right: 0; bottom: 40px; width: 270px; padding: 8px 14px; background: var(--asf-2); box-shadow: var(--sombra-flotante); z-index: 5; }
   .car-vista { position: absolute; left: 10px; top: 10px; } .car-vista .seg { background: var(--asf-1); }
-  .car-antes { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; width: min(520px, calc(100% - 32px)); padding: 22px 26px; background: var(--asf-2); box-shadow: var(--sombra-flotante); display: grid; gap: 10px; } .car-antes h2 { font-size: var(--t-6); } .car-antes p { color: var(--txt-2); margin: 0 0 6px; } .car-antes .btn { justify-self: start; }
+  .car-antes { position: absolute; inset: auto 0 0; padding: 14px 18px; background: var(--asf-2); border-top: 2px solid var(--equipo-texto); display: flex; align-items: center; gap: 20px; } .car-antes > div { flex: 1; min-width: 0; } .car-antes h2 { font-size: var(--t-5); } .car-antes p { color: var(--txt-2); margin: 3px 0 0; font-size: var(--t-3); }
   .car-saltando { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; padding: 14px 18px; background: var(--asf-2); box-shadow: var(--sombra-flotante); display: flex; align-items: center; gap: 16px; white-space: nowrap; } .car-saltando > i { width: 180px; height: 4px; background: var(--asf-4); } .car-saltando > i > i { display: block; height: 100%; background: var(--equipo-texto); transform-origin: 0 0; }
   .car-rep { position: absolute; inset: auto 0 0; padding: 10px 14px; background: var(--asf-2); border-top: 2px solid var(--txt); display: flex; align-items: center; gap: 12px; } .car-rep-tit { font-size: var(--t-2); font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 7px; } .car-rep-tit i { width: 8px; height: 8px; background: var(--txt); } .car-rep > b { flex: 0 1 auto; font-weight: 520; font-size: var(--t-3); } .car-rep input { flex: 1 1 80px; min-width: 60px; accent-color: var(--equipo-texto); } .car-rep > button:not(.btn) { min-width: 32px; height: 32px; display: grid; place-items: center; font-weight: 640; }
 
   /* ── tus autos ── */
-  .car-autos { grid-area: autos; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--linea); background: var(--asf-1); }
-  .car-auto { padding: 10px 14px 12px; display: grid; gap: 8px; align-content: start; min-width: 0; position: relative; } .car-auto + .car-auto { border-left: 1px solid var(--linea); } .car-auto.es-foco::before { content: ''; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--equipo-texto); } .car-auto.es-fuera { opacity: .6; }
+  .car-autos { grid-area: autos; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--linea); background: var(--asf-1); }
+  .car-auto { padding: 10px 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; position: relative; } .car-auto + .car-auto { border-left: 1px solid var(--linea); } .car-auto.es-foco::before { content: ''; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--equipo-texto); } .car-auto.es-fuera { opacity: .6; }
   .car-auto > header { display: flex; align-items: center; gap: 10px; min-width: 0; } .car-auto-q { flex: 1 1 0; min-width: 0; display: grid; line-height: 1.25; } .car-auto-q b { font-size: var(--t-5); font-stretch: 108%; font-weight: 740; }
   .car-alerta { font-size: var(--t-2); font-weight: 660; padding: 4px 9px; white-space: nowrap; background: var(--asf-3); } .car-alerta[data-tono='mal'] { background: var(--rojo-suave); color: var(--rojo); } .car-alerta[data-tono='ojo'] { background: var(--amarillo-suave); color: var(--amarillo); }
   .car-box { flex: none; }

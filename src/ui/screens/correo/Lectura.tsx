@@ -37,9 +37,9 @@ function Before({ s, i }: { s: GameState; i: InboxItem }) {
 function Decide({ s, i, next }: { s: GameState; i: InboxItem; next?: InboxItem }) {
   const [busy, setBusy] = useState(false), open = waiting(i), n = left(s, i), def = fallbackChoice(i), got = after.get(i.id);
   const choose = (id: string): void => {
-    setBusy(true);
+    setBusy(true); navigate('correo', i.id, { replace: true }); // sin esto, al dejar de esperar respuesta la lista abriría otro
     const c = i.choices!.find((x) => x.id === id)!, r = run((a, g) => a.chooseInbox(g, i.id, id), { sound: 'confirm', ok: `Decidido: ${low(c.label)}` });
-    if (r.ok && r.messageKey) after.set(i.id, r.messageKey.split(' · ').filter(Boolean));
+    if (r.ok && r.messageKey) after.set(i.id, r.messageKey.split(' · ').filter(Boolean).map((t) => t.replace(/ -(?=\d)/g, ' −')));
     setBusy(false);
   };
   if (open) return (
@@ -53,6 +53,7 @@ function Decide({ s, i, next }: { s: GameState; i: InboxItem; next?: InboxItem }
     <section className="cor-decidir es-hecha">
       <header><h2>{i.vars?._auto ? 'Venció sin respuesta' : 'Lo que decidiste'}</h2></header>
       <p className="cor-elegida"><Icono n={i.vars?._auto ? 'reloj' : 'tilde'} size={20} /><span><b>{c?.label}</b>{c?.hint && <small>{c.hint}</small>}</span></p>
+      {!got && i.choices!.length > 1 && <p className="cor-dejaste">Dejaste pasar: {i.choices!.filter((x) => x.id !== i.chosen).map((x) => low(x.label)).join('; ')}.</p>}
       {got && <ul className="cor-cambio" aria-label="Qué cambió">{got.map((t) => <li key={t}>{t}</li>)}</ul>}
       {(got || next) && <footer>{next ? <Button kind={got ? 'primary' : 'secondary'} iconEnd="adelante" onClick={() => navigate('correo', next.id)}>Lo que sigue: {next.subject}</Button> : <p>No queda nada más por contestar.</p>}</footer>}
     </section>

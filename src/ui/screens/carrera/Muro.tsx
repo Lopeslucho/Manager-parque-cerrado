@@ -54,8 +54,8 @@ function Antes() {
   const n = v.mios.map((i) => ({ i, c: f.cars[i]! }));
   return (
     <div className="car-antes">
-      <h2>{SESION[v.clave]} en {v.cfg.circuit.name}</h2>
-      <p>{v.esCarrera ? `${vueltas(f.totalLaps)}. ${n.map(({ i, c }) => `${v.apellido(i)} larga ${c.pos}.º`).join(' y ')}.` : v.esClasi ? 'Tenés a los dos autos en el garaje.' : 'Una hora para aprender del auto y de la goma.'}</p>
+      <div><h2>{SESION[v.clave]} en {v.cfg.circuit.name}</h2>
+      <p>{v.esCarrera ? `${vueltas(f.totalLaps)}. ${n.map(({ i, c }) => `${v.apellido(i)} larga ${c.pos}.º`).join(' y ')}.` : v.esClasi ? 'Tenés a los dos autos en el garaje.' : 'Una hora para aprender del auto y de la goma.'}</p></div>
       <Button kind="primary" size="l" icon="semaforo" onClick={() => v.loop.play()}>{v.esCarrera ? 'Que se apaguen las luces' : 'Abrir la calle de boxes'}</Button>
     </div>
   );

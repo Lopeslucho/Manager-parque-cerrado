@@ -14,7 +14,7 @@ import './carrera.css';
 type Clave = SessionKey | 'simulacro';
 const VALIDAS = new Set(['FP1', 'FP2', 'FP3', 'Q', 'SQ', 'SPRINT', 'RACE', 'simulacro']);
 const gente = (s: GameState): GenteMuro => {
-  const t = s.teams[s.playerTeam]!, de = (rol: string): string[] => t.staff.map((id) => s.staff[id]).filter((p) => p?.role === rol).map((p) => `${p!.first} ${p!.last}`), i = de('raceEngineer');
+  const t = s.teams[s.playerTeam]!, de = (rol: string): string[] => t.staff.map((id) => s.staff[id]).filter((p) => p?.role === rol).map((p) => p!.name), i = de('raceEngineer');
   return { estratega: de('headStrategy')[0] ?? 'El muro', ingenieros: [i[0] ?? 'Ingeniero de pista', i[1] ?? i[0] ?? 'Ingeniero de pista'] };
 };
 /** Por qué no se puede entrar a esa sesión, o null si se puede */

@@ -9,7 +9,7 @@ import { TUNE } from './tune';
 const LANE = 2.55; // separación lateral entre ejes de los autos cuando van a la par
 
 export function endAttack(S: Sim, c: Car): void {
-  if (c.atk >= 0) { const a = S.cars[c.atk]!; if (a.defBy === c.idx) a.defBy = -1; c.atk = -1; c.battleWith = -1; }
+  if (c.atk >= 0) { const a = S.cars[c.atk]!; if (a.defBy === c.idx) { a.defBy = -1; if (a.atk < 0 && !a.errKind) a.offT = 0; } c.atk = -1; c.battleWith = -1; }
   c.atkWin = 0; c.offT = 0; c.push = 0;
 }
 /** distancia en tiempo (s) al paragolpes del de adelante, a la velocidad media de los dos */
@@ -19,10 +19,10 @@ export function headway(S: Sim, c: Car): number {
   const h = 0.48 - (c.entry.aggression - 60) * 0.0015 + (c.fight === 'safe' ? 0.3 : c.fight === 'aggressive' ? -0.06 : 0) + Math.min(0.5, S.weather.wetness * 1.2);
   return S.lap <= 1 ? h * 0.6 : S.lap === 2 || S.t - S.phaseT < 90 ? h * 0.8 : h;
 }
-/** win: 1 = la maniobra sale, 2 = queda en intento. len: metros que dura. acc: empuje extra (rebufo + energía) para ponerse a la par */
-export function startAttack(S: Sim, c: Car, a: Car, win: number, side: number, len: number, yields: boolean, acc = 1.6): void {
+/** win: 1 = la maniobra sale, 2 = queda en intento. len: metros que dura. brakeAt: distancia de carrera de la frenada donde se define (0 = pase a un auto lento o doblado) */
+export function startAttack(S: Sim, c: Car, a: Car, win: number, side: number, len: number, yields: boolean, brakeAt = 0): void {
   if (c.atk >= 0) endAttack(S, c);
-  c.atkA = acc; c.atk = a.idx; c.atkWin = win; c.atkSide = side || 1; c.atkLeft = len; c.clearT = len * 0.42; c.push = win === 1 ? 0.012 : 0;
+  c.atkA = brakeAt ? 0 : 1.6; c.atkD = brakeAt; c.atk = a.idx; c.atkWin = win; c.atkSide = side || 1; c.atkLeft = len; c.clearT = len * 0.42; c.push = win === 1 ? 0.012 : 0;
   a.defBy = c.idx; a.yielded = yields ? 1 : 0; c.battleWith = S.isRace ? a.idx : -1; if (a.defSide) { a.offT = 0; a.defSide = 0; }
 }
 
@@ -31,6 +31,16 @@ export function attackStep(S: Sim, c: Car, i: number, noOv: boolean): void {
   const T = S.track; const a = S.cars[c.atk]!; let gap = a.s - c.s; if (gap > T.L / 2) gap -= T.L; else if (gap < -T.L / 2) gap += T.L; c.atkLeft -= c.v * DT;
   if (noOv || c.errKind || a.zone !== Z.track || gap < -(CAR_LEN + 2.4) || gap > 90 || (c.atkLeft < 0 && (c.atkWin !== 1 || gap > 2 || c.atkLeft < -350))) { endAttack(S, c); return; }
   if (gap < -(CAR_LEN + 0.8)) { c.offT = 0; return; }
+  // ritmo de acercamiento: lo que falta para llegar a la par en la frenada, hasta un máximo creíble (rebufo + energía); la energía sale de su batería
+  if (c.atkD > 0) {
+    const left = c.atkD - c.dist; c.atkA = 0;
+    if (left > 0 && gap > -1 && (c.atkWin === 1 || c.atkLeft > c.clearT)) { const tr = left / Math.max(20, c.v) + 0.7; const need = (2 * (gap + (c.atkWin === 1 ? 1.5 : -4) - (c.v - a.v) * tr)) / (tr * tr) + a.ax; c.atkA = Math.max(-20, need); }
+  }
+  // a la par: se reparten la pista a los dos lados de la línea de carrera, los dos se dejan un auto de ancho
+  if (gap < CAR_LEN + 1.5) {
+    const m = 1.15 + LANE / 2; const rl = T.rl[i]!; const mid = Math.max(-T.wr[i]! + m, Math.min(T.wl[i]! - m, rl)); const w = (LANE / 2) * c.atkSide; c.offT = mid + w - rl; if (a.atk < 0 && !a.errKind && !a.failing) a.offT = mid - w - rl;
+    if (c.atkWin !== 1 && c.atkLeft < c.clearT && gap > CAR_LEN + 0.8) c.offT = 0; return;
+  }
   // carril del ataque: al costado del rival; si no entra por ahí y todavía está atrás, cambia de lado
   const wl = T.wl[i]! - 1.15; const wr = -(T.wr[i]! - 1.15); let tgt = a.d + c.atkSide * LANE;
   if (tgt > wl || tgt < wr) { if (gap > 9 && c.atkLeft > c.clearT) { c.atkSide = -c.atkSide; tgt = a.d + c.atkSide * LANE; } tgt = tgt > wl ? wl : tgt < wr ? wr : tgt; }
@@ -62,8 +72,8 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
   const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 2 ? 1.8 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? 0.45 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
   const x = r.float();
-  if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false, Math.max(0.6, acc));
-  else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false, acc * 0.7);
+  if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false, c.dist + db);
+  else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false, c.dist + db);
   else if (gap < 5 + c.v * 0.25 && a.fight !== 'safe' && a.defBy < 0) { a.defSide = co.dir; a.offT = co.dir * 1.5; a.clearT = S.t + 1.6; } // tapa el interior
 }
 

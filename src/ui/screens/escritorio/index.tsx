@@ -9,7 +9,7 @@ import { cuando, hace, milestones, nextRace, type Milestone } from '@app/milesto
 import { navigate } from '@app/router';
 import { delegateWeekend, enterWeekend, roundNow } from '@app/advance';
 import { run, useGame } from '@app/store';
-import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
+import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, fallbackChoice, FieldStrip, Flag, Icono, LinkRow, mailChoices, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
 import { attention, type Attn } from './attention';
 import './escritorio.css';
 
@@ -23,13 +23,13 @@ const lower = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1);
 function Lead({ a, s }: { a: Attn; s: GameState }) {
   const [busy, setBusy] = useState(false), m = a.mail;
   if (!m) return <><h1>{a.title}</h1><p className="esc-porque">{a.why}</p><Button kind="primary" size="l" iconEnd="adelante" onClick={() => a.to && navigate(a.to.screen, a.to.id)}>Resolver</Button></>;
-  const n = m.expires ? diffDays(s.date, m.expires) : null, def = m.choices?.find((c) => c.id === m.defaultChoice);
+  const n = m.expires ? diffDays(s.date, m.expires) : null, def = fallbackChoice(m);
   return (
     <>
       <h1>{m.subject}</h1>
       <p className="esc-quien">{m.from}, {lower(m.fromRole)}</p>
       <Prose text={m.body} />
-      <ChoiceList key={m.id} choices={m.choices ?? []} busy={busy} onChoose={(id) => { setBusy(true); run((x, g) => x.chooseInbox(g, m.id, id), { ok: `Decidido: ${lower(m.choices?.find((c) => c.id === id)?.label ?? '')}` }); setBusy(false); }}
+      <ChoiceList key={m.id} choices={mailChoices(s, m)} busy={busy} onChoose={(id) => { setBusy(true); run((x, g) => x.chooseInbox(g, m.id, id), { ok: `Decidido: ${lower(m.choices?.find((c) => c.id === id)?.label ?? '')}` }); setBusy(false); }}
         extra={<>{n !== null && (n <= 0 ? 'Es para hoy. ' : `Hay tiempo hasta ${cuando(s.date, m.expires!)}. `)}{def ? `Si no contestás, se hace esto: ${lower(def.label)}.` : ''}</>} />
     </>
   );

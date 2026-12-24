@@ -11,7 +11,7 @@ export function Barra() {
   const v = useVivo(), f = usePulso(500), a = acto(v, f), p = Math.min(1, v.esCarrera ? Math.max(0, f.lap - 1) / Math.max(1, f.totalLaps) : 0);
   return (
     <header className="car-barra">
-      <IconButton icon="izq" label="Salir de la sesión" onClick={() => navigate(v.clave === 'simulacro' && !v.cfg.round ? 'escritorio' : 'finde')} />
+      <IconButton icon="atras" label="Salir de la sesión" onClick={() => navigate(v.clave === 'simulacro' && !v.cfg.round ? 'escritorio' : 'finde')} />
       <div className="car-b-gp"><small>{v.gp}</small><b>{SESION[v.clave]}</b></div>
       <div className="car-b-vuelta">{v.esCarrera ? <><small>Vuelta</small><b className="u-dato">{Math.min(Math.max(1, f.lap), f.totalLaps)}<i>/{f.totalLaps}</i></b></> : <><small>Queda</small><b className="u-dato">{reloj(f.timeLeft)}</b></>}</div>
       <div className="car-b-bandera" data-b={f.phase === 'finished' ? 'chequered' : f.flag}><span>{f.phase === 'finished' ? 'Bandera a cuadros' : f.phase === 'pre' || f.phase === 'grid' || f.phase === 'lights' ? 'En la grilla' : f.phase === 'formation' ? 'Vuelta de formación' : BANDERA[f.flag]}</span></div>

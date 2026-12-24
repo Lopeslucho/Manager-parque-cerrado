@@ -15,19 +15,19 @@ function Tendencia({ v, delante, atras, soyAtras }: { v: Vivo; delante: number; 
 function Vecino({ v, c, lado }: { v: Vivo; c: CarFrame; lado: 'adelante' | 'atras' }) {
   const o = lado === 'adelante' ? v.delante(c.idx) : v.detras(c.idx), f = v.cuadro;
   if (o === null) return <div className="car-vec"><span>{lado === 'adelante' ? 'Adelante' : 'Atrás'}</span><b className="es-libre">{lado === 'adelante' ? 'Nadie' : 'Nadie'}</b></div>;
-  const x = f.cars[o]!, g = lado === 'adelante' ? c.gapAhead : x.gapAhead;
+  const x = f.cars[o]!, corre = f.phase === 'running' || f.phase === 'finished' || f.phase === 'suspended', g = lado === 'adelante' ? c.gapAhead : x.gapAhead;
   return (
-    <button type="button" className={cx('car-vec', g >= 0 && g < 1 && 'es-tiro')} onClick={() => v.foco.setState({ car: c.idx, rival: o })} title={`Comparar con ${v.apellido(o)}`}>
+    <button type="button" className={cx('car-vec', corre && g >= 0 && g < 1 && 'es-tiro')} onClick={() => v.foco.setState({ car: c.idx, rival: o })} title={`Comparar con ${v.apellido(o)}`}>
       <span>{lado === 'adelante' ? 'Adelante' : 'Atrás'} · {v.codigo(o)} <TyreBadge kind={x.tyre.kind} size={14} /> {x.tyre.age}</span>
-      <b className="u-dato">{enBoxes(x) ? 'en boxes' : g < 0 ? vueltas(-g) : `${dif(g)} s`}</b>{g >= 0 && !enBoxes(x) && f.phase === 'running' && <Tendencia v={v} delante={lado === 'adelante' ? o : c.idx} atras={lado === 'adelante' ? c.idx : o} soyAtras={lado === 'adelante'} />}
+      <b className="u-dato">{!corre ? 'en la grilla' : enBoxes(x) ? 'en boxes' : g < 0 ? vueltas(-g) : `${dif(g)} s`}</b>{g >= 0 && !enBoxes(x) && f.phase === 'running' && <Tendencia v={v} delante={lado === 'adelante' ? o : c.idx} atras={lado === 'adelante' ? c.idx : o} soyAtras={lado === 'adelante'} />}
     </button>
   );
 }
 export const aire = (v: Vivo, c: CarFrame): string => (c.inBattle ? 'Peleando' : c.gapAhead >= 0 && c.gapAhead < 1.6 && c.pos > 1 ? 'En aire sucio' : c.gapAhead >= 0 && c.gapAhead < 3.5 && c.pos > 1 ? 'Algo de aire sucio' : 'Aire limpio');
 export function textoPlan(v: Vivo, i: number): string {
-  const c = v.auto(i), p = v.plan(i), x = v.proxima(i), w = v.muro.get(i)?.pitWindow; if (!p) return 'Sin plan'; const nombre = /^plan/i.test(p.label) ? p.label : `Plan ${p.label}`;
-  if (c.pitPlanned) return 'Entra a boxes en esta vuelta'; if (!x) return `${nombre}: hasta el final sin parar`;
-  return `${nombre}: ${w && w[1] >= c.lap && x.lap >= w[0] - 3 && x.lap <= w[1] + 3 ? `para entre la ${Math.max(c.lap, w[0])} y la ${w[1]}` : `para en la ${x.lap}`} por ${gomas(x.kind)}`;
+  const c = v.auto(i), p = v.plan(i), x = v.proxima(i), w = v.muro.get(i)?.pitWindow, faltan = p ? Math.max(0, p.stints.length - 1 - c.stops) : 0; if (!p) return 'Sin plan';
+  if (c.pitPlanned) return 'Entra a boxes en esta vuelta'; if (!x) return 'Hasta el final sin parar';
+  return `${w && w[1] >= c.lap && x.lap >= w[0] - 3 && x.lap <= w[1] + 3 ? `Para entre la ${Math.max(c.lap, w[0])} y la ${w[1]}` : `Para en la ${x.lap}`} por ${gomas(x.kind)}${faltan > 1 ? ` · quedan ${faltan} paradas` : ''}`;
 }
 const Orden = <T extends string | number>({ titulo, valor, lista, poner }: { titulo: string; valor: T; lista: { v: T; nombre: string; que: string }[]; poner: (x: T, nombre: string) => void }) => (
   <div className="car-ord"><span>{titulo}</span><div role="radiogroup" aria-label={titulo}>{lista.map((o) => <button key={o.v} type="button" role="radio" aria-checked={o.v === valor} title={o.que} onClick={() => poner(o.v, o.nombre)}>{o.nombre}</button>)}</div></div>

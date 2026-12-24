@@ -4,7 +4,7 @@ import { addDays, diffDays, fechaCorta, mesLargo, weekday } from '@core/util/dat
 import { dinero } from '@core/util/format';
 import { query } from '@app/api';
 import { cuando, nextRace } from '@app/milestones';
-import { label, type IconName } from '@ui/kit';
+import { fallbackChoice, label, type IconName } from '@ui/kit';
 
 export interface Attn { key: string; weight: number; icon: IconName; title: string; why: string; right?: string; tone?: 'warn' | 'bad'; to?: { screen: string; id?: string }; mail?: InboxItem }
 const PARTS: PartType[] = ['frontWing', 'rearWing', 'floor', 'sidepods', 'suspension', 'brakes', 'gearbox', 'chassis'];
@@ -15,7 +15,7 @@ export const mailIcon = (k: InboxItem['kind']): IconName => MAIL_ICON[k] ?? 'cor
 export function attention(s: GameState): Attn[] {
   const t = s.teams[s.playerTeam]!, out: Attn[] = [], race = nextRace(s), left = (d: string): number => diffDays(s.date, d);
   for (const i of s.inbox) if (i.choices?.length && !i.chosen) {
-    const n = i.expires ? left(i.expires) : 30, def = i.defaultChoice && i.choices.find((c) => c.id === i.defaultChoice);
+    const n = i.expires ? left(i.expires) : 30, def = fallbackChoice(i);
     out.push({ key: i.id, mail: i, weight: (i.urgent ? 90 : 55) + Math.max(0, 14 - n), icon: mailIcon(i.kind), title: i.subject, why: `${i.from}${def ? `. Si no contestás: ${def.label.charAt(0).toLowerCase()}${def.label.slice(1)}` : ''}`, right: i.expires ? (n <= 0 ? 'vence hoy' : `vence ${cuando(s.date, i.expires)}`) : undefined, tone: n <= 1 ? 'warn' : undefined, to: { screen: 'correo', id: i.id } });
   }
   t.drivers.forEach((d, i) => { if (!d) out.push({ key: `seat${i}`, weight: 110, icon: 'casco', title: 'Hay una butaca sin piloto', why: 'Sin dos pilotos no podés largar con los dos autos.', tone: 'bad', to: { screen: 'mercado' } }); });

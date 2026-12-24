@@ -37,7 +37,7 @@ export class Car implements CarState {
   theta = 1; harvLap = 0; overLeft = 0; push = 0;
   eLat = 0; eLon = 0; eSide = 0; eT = 0; brkE = 0; flatT = 0;
   cornerI = -1; errT = 0; errKind = 0; errDur = 0; errSide = 0; errV0 = 0; stuck = 0;
-  atk = -1; atkSide = 0; atkLeft = 0; atkWin = 0; atkA = 0; atkCorner = -1; defBy = -1; defSide = 0; clearT = 0;
+  atk = -1; atkSide = 0; atkLeft = 0; atkWin = 0; atkA = 0; atkD = 0; atkCorner = -1; defBy = -1; defSide = 0; clearT = 0;
   mark = -1; decided = -1; lastDist = 0; secI = 0; secT = 0;
   react = 0; launch = 1; launchT = -1; gridDist = 0;
   failAt = 1e12; failKind = 0; failing = 0; slow = 0; puncAt = 1e12; inRing = 0; decLap = -1; gridD = 0; must = false; lostTo = -1; lostT = 0;

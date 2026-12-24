@@ -288,7 +288,7 @@ export class Sim implements EngineCtx {
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
     if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
     if (c.atk >= 0) { if (c.finished || formation) endAttack(this, c); else attackStep(this, c, i, noOv); } else if (first >= 0 && gap1 < 14 + v * 0.9 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv);
-    if (c.atk >= 0) vmax *= c.atkWin === 1 ? 1.03 : c.atkLeft < c.clearT ? 0.955 : 1.008;
+    if (c.atk >= 0) vmax *= c.atkWin === 1 ? (c.dist > c.atkD && c.atkD > 0 ? 1.045 : 1.03) : c.atkLeft < c.clearT ? 0.955 : 1.008;
     if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) { if (c.yielded) vmax *= c.yielded === 2 ? 0.84 : 0.93; else { let g = c.s - o.s; if (g < -L / 2) g += L; if (g < 8) vmax *= 0.958; } } }
     // ── fuerzas ──
     const m = p.m0 + c.fuelKg; const open = T.open[i] === 1 && cap >= 0.99 && c.errKind === 0 && this.control.straightModeEnabled; c.straight = open && v > 45;
@@ -305,7 +305,7 @@ export class Sim implements EngineCtx {
       } else if (pr < th * CLIP_BAND && v > 55 && c.soc < 0.985 && c.harvLap < this.er.harvestJ) kw = -this.clipW;
     }
     const aP = (pI + kw) / (m * (v > 9 ? v : 9)); const isTr = aP > tr; let a = (isTr ? tr : aP) - drag;
-    if (c.liftCoast > 0 && v > 50 && T.toBrake[i]! < 38 * c.liftCoast && !over) { a = -drag; kw = -0.4 * this.clipW; pI = p.pIce * 0.05; } if (c.failing === 1) a = -drag - 1.2; else if (c.atk >= 0 && (c.atkWin === 1 || c.atkLeft > c.clearT)) a += c.atkA;
+    if (c.liftCoast > 0 && v > 50 && T.toBrake[i]! < 38 * c.liftCoast && !over) { a = -drag; kw = -0.4 * this.clipW; pI = p.pIce * 0.05; } if (c.failing === 1) a = -drag - 1.2; else if (c.atk >= 0) { if (c.atkD === 0) a += c.atkA; else if (c.atkA > a && c.soc > 0.03) { const x = Math.min(TUNE.passAcc, c.atkA - a); a += x; c.soc -= (x * m * v * DT) / this.er.capJ; } }
     let nv = v + a * DT; const tgt = vmax < vf ? vmax : vf; let used = kw; let burn = pI; let thr = pI > 0 ? 1 : 0; let brk = 0;
     if (nv > tgt) {
       const ab = (vf < vmax ? 0.95 : p.brk * 1.12) * capA * (ell > 0.3 ? ell : 0.3) + drag; const low = v - ab * DT; nv = tgt > low ? tgt : low; if (nv < 0) nv = 0; a = (nv - v) / DT; const need = (a + drag) * m * v;

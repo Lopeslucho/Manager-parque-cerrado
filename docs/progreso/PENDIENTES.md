@@ -16,3 +16,8 @@
 - **nucleo:** correr las 12 pruebas y `season-report` a 10 años con 3 semillas; `bots.ts` nunca se ejecutó; recalibrar `quickResult`; dificultad: ancho de los informes y paciencia del directorio.
 - **motor-fisica:** primero, los autos que quedan a la par (inflan pases y contactos); después, tests. Barcelona da la pole a +0,9/+1,1 s sin explicar. Sin probar: sprint, prácticas, lluvia completa, `drill`, `whatIf`, que dos autos no se superpongan. Ya están `SessionFrame.sectorWet` y `CarFrame.plan`.
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
+- **pantallas-gente:** `mercado` completa; `pilotos`, `personal`, `academia` y `boxes` siguen con el cartel (plan en su nota). Sin probar: rechazo y contraoferta, echarse atrás, mandar un ojeador, listas vacías, 1920.
+- **guion-prensa:** debe los textos `neg.*`, `mkt.*`, `src.*`, `rum.*`, `sco.*` y `people.*`; hoy salen de un respaldo.
+- **personas:** exponer costo y duración de los viajes de ojeadores (la pantalla los tiene copiados a mano).
+- **Textos de técnica:** las claves `fac.*`, `dev.*`, `warn.*` y `concept.*` no tienen texto en `src/content`.
+- **pantallas-auto:** `fabrica` y `motor` siguen con el cartel (plan en su nota). Sin probar con clics: montar, reparar, emparejar autos, liberar corridas, precintar el concepto.

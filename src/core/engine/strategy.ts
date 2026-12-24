@@ -87,7 +87,7 @@ export class Brain implements StrategyBrain {
   evaluate(c: CarState): Eval {
     const w = this.wall, f = this.ctx.control.flag, neutral = f === 'sc' || f === 'vsc', base = this.input(c, f === 'sc' ? { lap: Math.min(w.m.N, c.lap + 2) } : {}), lap0 = base.lap, ov = this.ctx.cfg.circuit.overtaking;
     let loss = w.lossNow(); const wait = this.stackWait(c), pits = neutral ? (o: CarState): number => w.pitChance(o, c.team) : undefined, rj = w.rejoin(c, loss + wait, 0, pits);
-    if (f === 'sc') { const lost = Math.max(0, rj.pos - this.livePos(c)); loss = Math.min(loss * 1.25, 3 + lost * (1.8 + 3.4 * (1 - ov / 100))); } // con el pelotón junto se pierden puestos, no segundos
+    if (f === 'sc') { const lost = Math.max(0, rj.pos - this.livePos(c)); loss = Math.min(loss * 1.25, 4 + lost * (2.2 + 4.6 * (1 - ov / 100))); } // con el pelotón junto se pierden puestos, no segundos
     loss += wait;
     const tr = [neutral ? 0 : rj.cost]; if (!neutral) for (let i = 1; i <= 3; i++) tr.push(w.rejoin(c, w.m.loss.green, i).cost); const flat = 1.1 * (1 - ov / 110), traffic = (l: number): number => tr[l - lap0 - 1] ?? flat;
     const q = { ...base, lossNow: loss, traffic }, now = optimise(w.m, { ...q, first: 'now' }, this.caches[c.idx])[0] ?? null, later = optimise(w.m, { ...q, first: 'later' }, this.caches[c.idx])[0] ?? null;

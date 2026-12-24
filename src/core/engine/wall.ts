@@ -109,7 +109,7 @@ export class Wall {
   pitChance(o: CarState, viewer: number): number {
     if (o.pitRequest && o.team === viewer) return 1; const R = this.ctx.totalLaps - o.lap; if (R < 4) return 0.05;
     const y = this.tyre(o, viewer), lim = this.m.cliff(y.kind, y.compound), used = y.wear / lim, need = o.stops === 0 && this.ctx.cfg.kind === 'RACE' && !o.usedKinds.has('I') && !o.usedKinds.has('W');
-    return clamp((used - 0.22) * (need ? 2.6 : 1.7), need ? 0.12 : 0.02, 0.95);
+    return clamp((used - 0.3) * (need ? 2 : 1.3), need ? 0.08 : 0.02, 0.9);
   }
 
   // ───────────── Aprendizaje ─────────────

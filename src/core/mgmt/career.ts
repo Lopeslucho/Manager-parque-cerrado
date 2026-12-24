@@ -6,8 +6,10 @@ import { notifyPlayerTeam } from './subsystems';
 
 const failed = (r: unknown): string | null => (r && typeof r === 'object' && 'ok' in r && (r as { ok: boolean }).ok === false ? String((r as { reason?: string }).reason ?? 'No se pudo.') : null);
 
-export function acceptJob(s: GameState, team: TeamId): ActionResult {
-  const o = s.manager.jobOffers.find(x => x.team === team); if (!o) return fail('Esa oferta ya no está sobre la mesa.'); if (s.weekend) return fail('Terminá el fin de semana antes de cambiar de equipo.'); if (o.expires < s.date) return fail('La oferta venció.');
+/** `signed`: el contrato ya se firmó antes (evento `core:acceptJob`), así que la oferta puede haber vencido. */
+export function acceptJob(s: GameState, team: TeamId, signed = false): ActionResult {
+  if (!s.teams[team]) return fail('Ese equipo no existe.');
+  const o = s.manager.jobOffers.find(x => x.team === team) ?? (signed ? { team, salaryM: s.manager.salaryM, until: s.year + 2, expires: s.date } : undefined); if (!o) return fail('Esa oferta ya no está sobre la mesa.'); if (s.weekend) return fail('Terminá el fin de semana antes de cambiar de equipo.'); if (!signed && o.expires < s.date) return fail('La oferta venció.');
   const from = s.manager.unemployed ? null : s.playerTeam; if (from === team) return fail('Ya dirigís ese equipo.');
   const e = failed(takeJob(s, team)); if (e) return fail(e);
   // si negocio no hizo el pase, lo completa el núcleo

@@ -211,6 +211,9 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
     let vm = 1e9; let im = i0; for (let q = 0; q <= len; q++) { const i = (i0 + q) % n; if (t.vref[i]! < vm) { vm = t.vref[i]!; im = i; } }
     c.vApex = vm; let j = im; let q = 0; while (q < n && t.vref[(j - 1 + n) % n]! > t.vref[j]! + 0.02) { j = (j - 1 + n) % n; q++; }
     c.brakeS = j * t.ds; c.brakeLen = q * t.ds; c.vEntry = t.vref[j]!;
+    // cuánto se viene acelerando antes de frenar: recta larga + frenada fuerte = lugar para pasar
+    let a = j; let run = 0; while (run < n && t.vref[(a - 1 + n) % n]! < t.vref[a]! + 0.02) { a = (a - 1 + n) % n; run++; }
+    const drop = Math.max(0, Math.min(1, (c.vEntry - c.vApex - 6) / 42)); c.opp = drop * Math.min(1, (run * t.ds) / 650);
   }
   return { grip: g, sens, perKg: (heavy - light) / 100, thetas, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
 }

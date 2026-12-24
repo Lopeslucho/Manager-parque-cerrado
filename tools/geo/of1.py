@@ -1,7 +1,7 @@
 """OpenF1 (api.openf1.org): posición x,y,z de los autos por sesión. Se usa sólo como patrón de medida
 (línea real, altura, meta, sectores, boxes, grilla); en el juego quedan valores derivados."""
 from __future__ import annotations
-import datetime as dt, json, os, sys, time
+import datetime as dt, json, os, pickle, sys, time
 import numpy as np
 from overture import _s
 
@@ -24,7 +24,9 @@ def get(path, cache, tries=8):
             os.makedirs(os.path.dirname(fn), exist_ok=True)
             open(fn, 'w').write(r.text)
             return r.json()
-        if r.status_code == 404:
+        if r.status_code == 404:                       # sin datos: también se recuerda
+            os.makedirs(os.path.dirname(fn), exist_ok=True)
+            open(fn, 'w').write('[]')
             return []
         time.sleep(8 * (i + 1))
     raise RuntimeError(f'openf1 {path}: {r.status_code} {r.text[:200]}')
@@ -91,7 +93,24 @@ def race(r, cache):
     return out
 
 
+_mem = {}
+
+
 def fetch(cid, cache, nq=6):
+    if cid in _mem:
+        return _mem[cid]
+    fn = f'{cache}/of1-{cid}.pkl'
+    if os.path.exists(fn):
+        _mem[cid] = pickle.load(open(fn, 'rb'))
+        return _mem[cid]
+    o = _fetch(cid, cache, nq)
+    if o['q'] and len(o['pits']) >= 5:
+        pickle.dump(o, open(fn, 'wb'))
+    _mem[cid] = o
+    return o
+
+
+def _fetch(cid, cache, nq=6):
     out = {'q': [], 'grid': [], 'pits': []}
     qs = sessions(cid, cache, 'Qualifying')
     if qs:

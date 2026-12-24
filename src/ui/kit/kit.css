@@ -65,9 +65,9 @@
   .color-lista { display: flex; gap: 4px; flex-wrap: wrap; }
   .color-lista button { width: 26px; height: 26px; border-radius: 1px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
   .color-lista button[aria-pressed=true] { outline: 2px solid var(--txt); outline-offset: 2px; }
-  .desliz { display: flex; align-items: center; gap: 14px; width: 100%; }
+  .desliz { display: grid; width: 100%; } .desliz-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .desliz-cab > span { font-size: var(--t-3); font-weight: 560; }
   .desliz output { min-width: 3.4em; text-align: right; font-size: var(--t-4); }
-  .desliz-via { position: relative; flex: 1; height: 32px; }
+  .desliz-via { position: relative; height: 32px; } .desliz:has(.desliz-marca span) { padding-bottom: 10px; }
   .desliz-via::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; height: 4px; background: linear-gradient(90deg, var(--acento) var(--p), var(--asf-4) var(--p)); }
   .desliz-via input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; cursor: pointer; }
   .desliz-via input::-webkit-slider-thumb { appearance: none; width: 12px; height: 24px; border-radius: 1px; background: var(--txt); border: 0; box-shadow: 0 0 0 3px var(--fondo); }
@@ -170,10 +170,10 @@
 
   /* ── Papel ── */
   .hoja { position: relative; max-width: 720px; width: 100%; padding: 36px 44px 40px; border-radius: 1px; box-shadow: 0 1px 0 #fff inset, 0 -1px 0 #cfc9ba inset; font-size: var(--t-4); line-height: 1.58; }
-  .hoja-cab { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 28px; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1.5px solid var(--tinta); font-size: var(--t-3); line-height: 1.45; } .hoja-cab > div { display: grid; grid-template-columns: 5.6em 1fr; } .hoja-cab dt { font-weight: 700; } 
+  .hoja-cab { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4px 24px; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1.5px solid var(--tinta); font-size: var(--t-3); line-height: 1.45; } .hoja-cab > div { display: grid; grid-template-columns: 3.4em 1fr; } .hoja-cab > div:nth-child(even) { grid-template-columns: 6.4em 1fr; } .hoja-cab dt { font-weight: 700; } 
   .hoja-tit { font-size: var(--t-7); font-stretch: 100%; font-weight: 740; letter-spacing: -.012em; margin-bottom: 16px; } .hoja-cuerpo { display: grid; gap: 14px; } .hoja-pie { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--papel-linea); }
   .hoja-contrato .hoja-cuerpo { counter-reset: cl; } .hoja-precinto { position: absolute; right: -10px; top: 18px; rotate: 3deg; } .prosa { display: grid; gap: .85em; max-width: 66ch; }
-  @media (max-width: 759px) { .hoja { padding: 24px 18px 28px; } .hoja-cab { grid-template-columns: 1fr; } .hoja-precinto { right: 8px; top: -14px; } .hoja-tit { font-size: var(--t-6); } }
+  @media (max-width: 759px) { .hoja { padding: 24px 18px 28px; } .hoja-cab { grid-template-columns: 1fr; } .hoja-cab > div, .hoja-cab > div:nth-child(even) { grid-template-columns: 6.4em 1fr; } .hoja-precinto { right: 8px; top: -14px; } .hoja-tit { font-size: var(--t-6); } }
 
   /* ── Tabla ── */
   .tabla-caja { width: 100%; overflow: auto; } .tabla { width: 100%; font-size: var(--t-3); font-variant-numeric: tabular-nums lining-nums; }
@@ -218,7 +218,7 @@
   /* ── Fichas ── */
   .entidad { font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--linea-fuerte); text-decoration-thickness: 1px; text-underline-offset: 3px; text-align: left; } .entidad:hover { text-decoration-color: currentColor; }
   .entidad-lisa { text-decoration: none; } .entidad-lisa:hover { text-decoration: underline; }
-  .celda { display: inline-flex; align-items: center; gap: 10px; min-width: 0; } .celda > span { display: grid; line-height: 1.25; } .celda small { color: var(--txt-3); font-size: var(--t-2); font-weight: 430; }
+  .celda { display: inline-flex; vertical-align: middle; align-items: center; gap: 10px; min-width: 0; } .celda > span { display: grid; line-height: 1.25; } .celda small { color: var(--txt-3); font-size: var(--t-2); font-weight: 430; }
   .ficha-caja { width: 330px; padding: 16px 18px 12px; } .ficha { display: grid; gap: 10px; } .ficha-cab { display: flex; gap: 14px; align-items: center; } .ficha-cab strong { display: block; font-size: var(--t-6); font-weight: 740; line-height: 1.15; font-stretch: 104%; } .ficha-cab .u-crece > span { color: var(--txt-2); font-size: var(--t-2); display: inline-flex; flex-wrap: wrap; gap: 0 5px; align-items: center; margin-top: 3px; }
   .ficha-ico { width: 52px; height: 52px; display: grid; place-items: center; background: var(--asf-3); } .ficha-atr { padding: 4px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); } .ficha .datos > div { padding: 6px 0; }
 }

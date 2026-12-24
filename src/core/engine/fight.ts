@@ -1,0 +1,80 @@
+/**
+ * Peleas. La decisión de atacar y su resultado son probabilísticos (ritmo, habilidad, circuito, energía);
+ * la ejecución es física: el atacante cambia de carril, frena más tarde, quedan lado a lado y se resuelve en la curva.
+ */
+import { CAR_LEN, ERR, Z, type Car } from './car';
+import { DT, type Sim } from './sim';
+import { TUNE } from './tune';
+
+const LANE = 2.55; // separación lateral entre ejes de los autos cuando van a la par
+
+export function endAttack(S: Sim, c: Car): void {
+  if (c.atk >= 0) { const a = S.cars[c.atk]!; if (a.defBy === c.idx) a.defBy = -1; c.atk = -1; c.battleWith = -1; }
+  c.atkWin = 0; c.offT = 0; c.push = 0;
+}
+/** win: 1 = la maniobra sale, 2 = queda en intento. len: metros que dura */
+export function startAttack(S: Sim, c: Car, a: Car, win: number, side: number, len: number, yields: boolean): void {
+  if (c.atk >= 0) endAttack(S, c);
+  c.atk = a.idx; c.atkWin = win; c.atkSide = side || 1; c.atkLeft = len; c.clearT = len * 0.42; c.push = win === 1 ? 0.012 : 0;
+  a.defBy = c.idx; a.yielded = yields ? 1 : 0; c.battleWith = S.isRace ? a.idx : -1; if (a.defSide) { a.offT = 0; a.defSide = 0; }
+}
+
+/** se llama cada tick con el auto inmediato de adelante a tiro */
+export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: boolean): void {
+  const T = S.track; const L = T.L; const r = S.streams.fight;
+  if (c.atk >= 0) {
+    c.atkLeft -= c.v * DT;
+    if (c.atk !== a.idx || noOv || c.atkLeft < 0 || c.errKind) { endAttack(S, c); return; }
+    // carril del ataque: al costado del rival; si no entra por ahí y todavía está atrás, cambia de lado
+    const wl = T.wl[i]! - 1.15; const wr = -(T.wr[i]! - 1.15); let tgt = a.d + c.atkSide * LANE;
+    if (tgt > wl || tgt < wr) { if (gap > 9 && c.atkLeft > c.clearT) { c.atkSide = -c.atkSide; tgt = a.d + c.atkSide * LANE; } tgt = tgt > wl ? wl : tgt < wr ? wr : tgt; }
+    // intento fallido: en la segunda mitad afloja y vuelve a la fila si ya no está a la par
+    c.offT = c.atkWin !== 1 && c.atkLeft < c.clearT && gap > CAR_LEN + 0.8 ? 0 : tgt - T.rl[i]!;
+    return;
+  }
+  if (noOv || c.zone !== Z.track || a.zone !== Z.track || c.errKind) return;
+  c.battleWith = gap < c.v * 1.05 && S.isRace && a.dist > c.dist && a.dist - c.dist < L * 0.5 ? a.idx : -1;
+  // auto muy lento adelante (avería, trompo, vuelta de calentamiento, orden de equipo): esquivar donde haya lugar
+  const slowA = a.slow > 0 || a.errKind >= ERR.wide || a.failing > 0 || a.v < c.v * 0.72 || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
+  if (slowA) { if (gap < 16 + (c.v - a.v) * 2.2 + c.v * 0.25) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); return; }
+  // una decisión por curva
+  const co = T.corners[T.corner[i]!]; if (!co || c.atkCorner === co.i) return;
+  let db = co.brakeS - c.s; if (db < -L * 0.5) db += L; if (db > Math.max(90, c.v * 2.3) || db < 12) return;
+  const reach = 9 + c.v * 0.42; if (gap > reach) return; c.atkCorner = co.i;
+  if (S.isRace && S.lap <= 1 && S.t - S.raceStart < 14) return;
+  const lapped = S.isRace && a.dist < c.dist - L * 0.4;
+  if (lapped || a.blue) { if (r.chance(0.55 + 0.4 * Math.min(1, co.opp * 2))) startAttack(S, c, a, 1, co.dir, db + co.brakeLen + 190, true); return; }
+  if (!S.isRace || (a.team === c.team && S.teamOrder === 'hold' && c.entry.isPlayer)) return;
+  const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(4, a.estPace - c.estPace));
+  const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
+  const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
+  const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
+  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.25 - gap / reach) * energy * (S.lap <= 2 ? 1.6 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
+  const x = r.float();
+  if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false);
+  else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false);
+  else if (gap < 5 + c.v * 0.25 && a.fight !== 'safe' && a.defBy < 0) { a.defSide = co.dir; a.offT = co.dir * 1.5; a.clearT = S.t + 1.6; } // tapa el interior
+}
+
+/** cada 1/20 de vuelta: limpia estados de pelea y detecta el modo adelantamiento (una vez por vuelta) */
+export function markLogic(S: Sim, c: Car): void {
+  const L = S.track.L;
+  if (c.defSide && (S.t > c.clearT || c.defBy >= 0)) { c.defSide = 0; c.offT = 0; }
+  if (c.atk >= 0) { const a = S.cars[c.atk]!; let g = c.s - a.s; if (g < -L / 2) g += L; if (g > 7.5 && g < L / 2) endAttack(S, c); }
+  else if (!c.defSide && c.errKind === 0 && c.failing !== 1 && c.rejoin < S.t) c.offT = 0;
+  if (!S.isRace) return;
+  let g = c.s - S.track.geom.overtakeDetect; if (g < 0) g += L; const key = c.lap * 2 + 1;
+  if (g < S.markLen * 5.5 && c.decided !== key) {
+    c.decided = key; const ok = S.control.overtakeModeEnabled && !S.busy && c.pos > 1 && c.gapAhead > 0 && c.gapAhead < S.cfg.rules.overtakeGapS;
+    c.overtakeArmed = ok; c.overLeft = ok ? S.superJ : 0;
+  }
+}
+/** gasta el extra de energía mientras el rival siga a tiro */
+export function modeOvertake(S: Sim, c: Car): void {
+  if (!S.control.overtakeModeEnabled || S.busy) { c.overtakeArmed = false; c.overtakeMode = false; return; }
+  if (!c.overtakeArmed) { c.overtakeMode = false; return; }
+  if (c.overLeft <= 0) { c.overtakeArmed = false; c.overtakeMode = false; return; }
+  const was = c.overtakeMode;
+  if (c.autoOvertake && c.gapAhead < 1.4 && c.soc > 0.08) c.overtakeMode = true; else if (c.gapAhead > 2.2 || !c.autoOvertake) c.overtakeMode = false;
+  if (c.overtakeMode && !was) S.emit('overtakeModeUsed', { car: c.idx, weight: 1 });
+}

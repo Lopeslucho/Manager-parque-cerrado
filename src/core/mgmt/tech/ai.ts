@@ -6,7 +6,7 @@ import type { GameState, PartType, ProjectFocus, RoundState, Team } from '../../
 import { diffDays } from '../../util/dates';
 import { clamp, clamp01, smooth } from '../../util/math';
 import { chance, hashSeed, normal, Rng, rnd } from '../../util/rng';
-import { aiQuality, aiTeams, isShutdown, teamStanding } from '../common';
+import { aiQuality, aiTeams, allTeams, delegated, isShutdown, reportDelegated, teamStanding } from '../common';
 import { atrWeekly } from './atr';
 import { activeProjects, freeEngineers, hireFor, inDesign, partEngineers, projectCostM, refreshEta, runsNeeded, startFor, theoreticalGain, updateFor } from './develop';
 import { engineerCapacity, FACILITIES, facLevel, upgradeCostM, upgradeFacilityFor } from './facilities';
@@ -14,6 +14,7 @@ import { restock, unitCostM, unitDays } from './factory';
 import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { specLevel } from './level';
+import { PART_NAME, segundos } from './mails';
 import { setFocusFor } from './nextcar';
 import { canBeTrackPart, PARTS, PART_TYPES, SHARE, type Ambition } from './parts';
 
@@ -104,16 +105,19 @@ export function wantedFocus(s: GameState, t: Team): number {
 
 export function aiWeek(s: GameState): void {
   if (isShutdown(s)) return;
-  for (const t of aiTeams(s)) {
-    if (!t.tech) continue;
-    const want = wantedFocus(s, t); if (Math.abs(want - t.nextCar.focusPct) >= 3) setFocusFor(s, t, want);
+  for (const t of allTeams(s)) {
+    // el equipo del jugador entra sólo si delegó las piezas; el foco en el auto que viene y el concepto siguen siendo suyos
+    if (!t.tech || (t.isPlayer && !delegated(s, 'parts'))) continue;
+    const before = new Set(t.projects.map(p => p.id));
+    const want = wantedFocus(s, t); if ((!t.isPlayer || s.manager.unemployed) && Math.abs(want - t.nextCar.focusPct) >= 3) setFocusFor(s, t, want);
     if (!t.tech.plan.some(p => p.year === s.year)) planSeason(s, t);
     for (const pk of t.tech.plan) {
       if (pk.projects.length || pk.year !== s.year) continue;
       const r = roundOf(s, pk.round); if (!r || r.status !== 'future') continue;
       const days = diffDays(s.date, r.dates[0]); if (days <= 98 && days >= 30) launchPackage(s, t, pk);
     }
-    fillers(s, t); trackKits(s, t); balance(s, t); restock(s, t);
+    fillers(s, t); trackKits(s, t); balance(s, t); if (!t.isPlayer || delegated(s, 'manufacture')) restock(s, t);
+    if (t.isPlayer) for (const p of t.projects) if (!before.has(p.id)) reportDelegated(s, 'parts', `Arrancó el proyecto de ${PART_NAME[p.type]} (${segundos(lapValue(p.expected, { race: true }))} por vuelta previstos, US$ ${p.costM.toFixed(1).replace('.', ',')} M).`);
   }
 }
 /** Mejoras chicas entre paquetes, si sobran gente y plata. */

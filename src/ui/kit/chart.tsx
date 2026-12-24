@@ -12,30 +12,37 @@ export interface LineChartProps {
   /** franjas verticales: Safety Car, lluvia, receso */ bands?: { from: number; to: number; label?: string; color?: string }[]; onHover?: (i: number | null) => void;
 }
 const css = (el: Element, v: string): string => getComputedStyle(el).getPropertyValue(v).trim();
+/** color de cualquier forma (var(), nombre, rgb) a #rrggbb: el lienzo no entiende variables */
+const hex = (el: Element, c: string): string => {
+  if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+  const p = document.createElement('i'); p.style.color = c; el.append(p); const v = getComputedStyle(p).color; p.remove();
+  const n = v.match(/^rgba?\(([^)]+)\)/)?.[1]?.split(/[\s,/]+/).slice(0, 3).map(Number);
+  return n && n.length === 3 ? `#${n.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')}` : '#9aa0a3';
+};
 export function LineChart({ x, series, label, height = 220, fmtX = String, fmtY = (v) => v.toLocaleString('es-AR', { maximumFractionDigits: 2 }), invertY, range, refs, endLabels, area, legend, step, bands, onHover }: LineChartProps) {
   const [box, size] = useSize<HTMLDivElement>(), host = useRef<HTMLDivElement>(null), plot = useRef<uPlot | null>(null);
   const [hover, setHover] = useState<{ i: number; left: number; top: number } | null>(null);
-  const names = endLabels ?? (series.length > 1 && series.filter((s) => !s.quiet).length <= 4), showLegend = legend ?? (series.length > 1 && !names);
+  const names = endLabels ?? (series.length > 1 && series.filter((s) => !s.quiet).length <= 4), few = series.length <= 4, showLegend = legend ?? (series.length > 1 && !names);
   const w = Math.floor(size.w);
   useEffect(() => {
     const el = host.current;
     if (!el || w < 60 || !x.length) return;
     const surface = css(el, '--fondo') || '#17191b', txt = css(el, '--txt-2'), grid = css(el, '--linea-2'), ink = css(el, '--txt'), font = `560 12px ${css(el, '--letra') || 'sans-serif'}`;
-    const col = (s: Series): string => (s.quiet ? css(el, '--linea-fuerte') : ensureContrast(s.color, surface, 3));
-    const names0 = names ? Math.min(w * 0.28, Math.max(...series.filter((s) => !s.quiet).map((s) => s.label.length)) * 6.8 + 18) : 10;
+    const col = (s: Series): string => (s.quiet ? css(el, '--txt-3') : ensureContrast(hex(el, s.color), surface, 3));
+    const names0 = names ? Math.min(w * 0.28, Math.max(...series.filter((s) => !s.quiet || few).map((s) => s.label.length)) * 6.8 + 18) : 10;
     const dpr = devicePixelRatio;
     const overlay = (u: uPlot): void => {
       const c = u.ctx, b = u.bbox;
       c.save(); c.font = `560 ${12 * dpr}px ${css(el, '--letra')}`; c.textBaseline = 'middle';
       for (const r of refs ?? []) { const y = u.valToPos(r.y, 'y', true); if (y < b.top || y > b.top + b.height) continue; c.strokeStyle = txt; c.lineWidth = 1.5 * dpr; c.setLineDash([6 * dpr, 4 * dpr]); c.beginPath(); c.moveTo(b.left, y); c.lineTo(b.left + b.width, y); c.stroke(); c.setLineDash([]); c.fillStyle = txt; c.textAlign = 'left'; c.fillText(r.label, b.left + 6 * dpr, y - 10 * dpr); }
       if (names) {
-        const L = series.map((s, i) => { let k = s.values.length - 1; while (k >= 0 && s.values[k] == null) k--; return k < 0 || s.quiet ? null : { s, i, x: u.valToPos(x[k]!, 'x', true), y: u.valToPos(s.values[k]!, 'y', true), ly: 0 }; }).filter((v) => v !== null).sort((p, q) => p.y - q.y);
+        const L = series.map((s, i) => { let k = s.values.length - 1; while (k >= 0 && s.values[k] == null) k--; return k < 0 || (s.quiet && !few) ? null : { s, i, x: u.valToPos(x[k]!, 'x', true), y: u.valToPos(s.values[k]!, 'y', true), ly: 0 }; }).filter((v) => v !== null).sort((p, q) => p.y - q.y);
         let prev = -1e9; for (const l of L) { l.ly = Math.max(l.y, prev + 15 * dpr); prev = l.ly; }
         const over = prev - (b.top + b.height); if (over > 0) for (const l of L) l.ly -= over;
         for (const l of L) {
           c.fillStyle = surface; c.beginPath(); c.arc(l.x, l.y, 6 * dpr, 0, 7); c.fill(); c.fillStyle = col(l.s); c.beginPath(); c.arc(l.x, l.y, 4 * dpr, 0, 7); c.fill();
           if (Math.abs(l.ly - l.y) > 3 * dpr) { c.strokeStyle = grid; c.lineWidth = dpr; c.beginPath(); c.moveTo(l.x + 6 * dpr, l.y); c.lineTo(l.x + 11 * dpr, l.ly); c.stroke(); }
-          c.fillStyle = ink; c.textAlign = 'left'; c.fillText(l.s.label, l.x + 13 * dpr, l.ly);
+          c.fillStyle = l.s.quiet ? txt : ink; c.textAlign = 'left'; c.fillText(l.s.label, l.x + 13 * dpr, l.ly);
         }
       }
       c.restore();

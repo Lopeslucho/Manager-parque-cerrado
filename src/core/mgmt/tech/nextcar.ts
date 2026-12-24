@@ -10,7 +10,7 @@ import { clamp } from '../../util/math';
 import { normal } from '../../util/rng';
 import { addInbox, addLedger, addMoment, aiQuality, allTeams, fail, isShutdown, log, logDecision, ok, newId, staffOf } from '../common';
 import { atrWeekly } from './atr';
-import { productivity, quality } from './develop';
+import { activeProjects, addKnowledge, productivity, quality } from './develop';
 import { facLevel } from './facilities';
 import { ensureFit, unitCostM } from './factory';
 import { biz } from './finance';
@@ -26,11 +26,15 @@ interface ConceptSpec {
   /** puntos por área que define la filosofía */ bias: PartStats; noteKeys: string[];
 }
 export const CONCEPTS: Record<ConceptId, ConceptSpec> = {
-  bold: { ceiling: 5.5, sd: 2.1, mean: 0.7, flop: 0.27, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
+  bold: { ceiling: 5.5, sd: 1.8, mean: 0.7, flop: 0.27, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
   balanced: { ceiling: 1, sd: 1.1, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
   safe: { ceiling: -2.5, sd: 0.55, mean: 0.5, flop: 0.02, costM: 0.6, weeks: 3, bias: { reliability: 2.5, tyreDeg: 0.8, cooling: 1, aeroHigh: -0.8 }, noteKeys: ['concept.safe.ceiling', 'concept.safe.reliable', 'concept.safe.cheap'] },
 };
 const FLOP_POINTS = 4.5;
+/** Nivel al que arranca, por área, el mejor auto del año anterior antes de sumar lo aprendido. */
+const CARRY_TOP = 80;
+/** Parte de la distancia al mejor que se recorta copiando en un invierno. */
+const COPY = 0.3;
 /** Riesgo de callejón sin salida según quién lo diseña y con qué herramientas. */
 export function flopRisk(s: GameState, t: Team, id: ConceptId): number {
   const a = staffOf(s, t.id, 'headAero')?.attrs.aero ?? 55, inn = staffOf(s, t.id, 'technicalDirector')?.attrs.innovation ?? 55;
@@ -150,19 +154,37 @@ export const partsTotal = (t: Team): PartStats => t.designs.reduce<PartStats>((a
 export function closeCar(s: GameState): void {
   for (const t of allTeams(s)) s.flags[`tech:prev.${t.id}`] = JSON.stringify(roundStats(specLevel(s, t.id, 'real')));
 }
+export type Yardstick = { top: PartStats; mean: PartStats };
+/**
+ * Referencia de la parrilla al cierre del año: lo mejor en cada área (lo que todos fotografiaron) y el promedio.
+ * Un 100 siempre es «lo máximo que admite ESTE reglamento»: cuando la parrilla se acerca, la FIA recorta (fondos, bordes, gomas) y la vara se corre
+ * igual para todos. Por eso con reglamento estable no se llega al techo en dos años.
+ */
+export function yardstick(s: GameState): Yardstick {
+  const all = allTeams(s).map(t => { const v = s.flags[`tech:prev.${t.id}`]; return typeof v === 'string' ? (JSON.parse(v) as PartStats) : specLevel(s, t.id, 'real'); });
+  const top: PartStats = {}, mean: PartStats = {};
+  for (const a of AREAS) { const l = all.map(x => x[a] ?? 55).sort((x, y) => (a === 'weightOver' ? x - y : y - x)); top[a] = (l[0]! + (l[1] ?? l[0]!)) / 2; mean[a] = l.reduce((x, y) => x + y, 0) / l.length; }
+  return { top, mean };
+}
 /** 1 de enero: nace el auto nuevo. */
-export function buildNextCar(s: GameState, t: Team): void {
+export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
+  // lo que quedó a medio hacer todavía sirve como estudio
+  for (const p of activeProjects(t)) addKnowledge(t, p, 0.6 * (p.workDone / p.workTotal));
   const saved = s.flags[`tech:prev.${t.id}`], prev = typeof saved === 'string' ? (JSON.parse(saved) as PartStats) : specLevel(s, t.id, 'real'); delete s.flags[`tech:prev.${t.id}`];
   const id: ConceptId = t.nextCar.concept?.id ?? 'balanced', c = CONCEPTS[id], reset = s.regs.reset, k = t.nextCar.knowledge, tech = t.tech!;
-  const flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id)), common = c.mean + normal(s, 0, c.sd) - (bad ? FLOP_POINTS * (id === 'bold' ? 1 : 0.6) : 0);
+  // con reglamento nuevo nadie sabe nada: las sorpresas son más grandes
+  const wild = 1 + 2.2 * Math.max(0, 1 - (reset.aeroMid ?? 1)), flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id));
+  const common = c.mean + normal(s, 0, c.sd * wild) - (bad ? FLOP_POINTS * (id === 'bold' ? 1 : 0.6) * wild : 0);
   const promised: PartStats = {}, real: PartStats = {}, surprise: PartStats = {}, ceiling: PartStats = {}, qa = quality(s, t, 'floor'), qm = quality(s, t, 'suspension');
   for (const a of AREAS) {
     const p = prev[a] ?? 55;
     if (a === 'weightOver') { const w = p * (1 - 0.62 * (k.weightOver ?? 0) / 100) + (Object.keys(reset).length >= 6 ? 6 : 0.8); promised[a] = Math.max(-2, w - 0.5); real[a] = Math.max(-2, w + normal(s, id === 'bold' ? 1.2 : 0, 1.3)); surprise[a] = real[a]! - promised[a]!; continue; }
-    const r = clamp(reset[a] ?? 1, 0.3, 1.1), kept = p * r, kn = (k[a] ?? 0) / 100, q = a === 'mech' || a === 'brakes' || a === 'reliability' ? qm : qa;
+    const r = clamp(reset[a] ?? 1, 0.3, 1.1), drift = Math.max(0, grid.top[a]! * r - CARRY_TOP), kept = p * r - drift, best = grid.top[a]! * r - drift, kn = (k[a] ?? 0) / 100, q = a === 'mech' || a === 'brakes' || a === 'reliability' ? qm : qa;
     // lo aprendido cierra una parte de la distancia al ideal; con reglamento nuevo pesa mucho más
     const gap = Math.max(0, 99 - kept), phi = kn * (0.20 + 1.15 * (1 - r)) * (0.6 + 0.4 * q);
-    const base = kept + gap * phi + (c.bias[a] ?? 0);
+    // copiar lo que ya se vio funcionar cuesta menos que inventarlo: así se aprieta la parrilla con reglas estables
+    const copy = Math.max(0, best - kept) * COPY * (0.35 + 0.65 * kn) * r;
+    const base = kept + gap * phi + copy + (c.bias[a] ?? 0);
     const s1 = (a === 'reliability' ? 0.5 : 1) * common + normal(s, 0, a === 'reliability' ? 2.5 : 1.1);
     promised[a] = clamp(base + c.mean, 5, 104); real[a] = clamp(base + s1, 5, 108); surprise[a] = real[a]! - promised[a]!;
     ceiling[a] = Math.min(108, real[a]! + (headroom(real[a]!) + c.ceiling) * (bad ? 0.55 : 1) * clamp(normal(s, 1, 0.12), 0.7, 1.35));

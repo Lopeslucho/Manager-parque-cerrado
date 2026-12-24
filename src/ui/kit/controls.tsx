@@ -87,19 +87,19 @@ export function ColorInput({ value, onChange, label, swatches }: { value: string
     </div>
   );
 }
-export function Slider({ value, min = 0, max = 100, step = 1, onChange, onCommit, label, format, marks, ghost, disabled }: {
+export function Slider({ value, min = 0, max = 100, step = 1, onChange, onCommit, label, format = String, marks, ghost, disabled, bare }: {
   value: number; min?: number; max?: number; step?: number; onChange: (v: number) => void; onCommit?: (v: number) => void; label: string; format?: (v: number) => ReactNode;
-  marks?: { at: number; label?: string }[]; /** franja sugerida o conocida */ ghost?: [number, number]; disabled?: boolean;
+  marks?: { at: number; label?: string }[]; /** franja sugerida o conocida */ ghost?: [number, number]; disabled?: boolean; /** sin nombre ni valor a la vista: ya los muestra la pantalla */ bare?: boolean;
 }) {
   const p = (v: number): number => ((v - min) / (max - min)) * 100;
   return (
     <div className={cx('desliz', disabled && 'es-off')} style={{ '--p': `${p(value)}%` } as CSSProperties}>
+      {!bare && <div className="desliz-cab"><span>{label}</span><output className="u-dato">{format(value)}</output></div>}
       <div className="desliz-via">
         {ghost && <i className="desliz-franja" style={{ left: `${p(ghost[0])}%`, width: `${p(ghost[1]) - p(ghost[0])}%` }} />}
         {marks?.map((m) => <i key={m.at} className="desliz-marca" style={{ left: `${p(m.at)}%` }}>{m.label && <span>{m.label}</span>}</i>)}
         <input type="range" min={min} max={max} step={step} value={value} aria-label={label} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} onPointerUp={(e) => onCommit?.(Number(e.currentTarget.value))} onKeyUp={(e) => onCommit?.(Number(e.currentTarget.value))} />
       </div>
-      {format && <output className="u-dato">{format(value)}</output>}
     </div>
   );
 }

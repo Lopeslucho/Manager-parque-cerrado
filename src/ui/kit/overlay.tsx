@@ -106,7 +106,7 @@ function TipLayer() {
 /** Término del glosario: subrayado punteado (o sólo un signo) que abre su explicación. */
 export function Ayuda({ termino, children }: { termino: string; children?: ReactNode }) {
   const [open, setOpen] = useState(false), g = glossary(termino), mobile = useMobile();
-  if (!g) return <>{children}</>;
+  if (!g) { if (import.meta.env.DEV) console.warn(`glosario: falta «${termino}»`); return <>{children ?? null}</>; }
   const body = <><strong>{g.title}</strong><span>{g.text}</span></>;
   return (
     <>

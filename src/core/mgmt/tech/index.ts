@@ -16,7 +16,7 @@ import { art, engineerCapacity, facilitiesMonth, facilityDone, facilityInfo, fac
 import { autoFitTeam, cleanStock, factoryDay, fitFor, manufactureFor, prepareRound, repairFor } from './factory';
 import { initTech } from './init';
 import { carRatings, estimatedRatings, ranking } from './level';
-import { buildNextCar, chooseConceptFor, closeCar, conceptMonth, conceptOptionsFor, nextCarWeek, revealCars, setFocusFor, testingOver } from './nextcar';
+import { buildNextCar, chooseConceptFor, closeCar, conceptMonth, conceptOptionsFor, nextCarWeek, revealCars, setFocusFor, testingOver, yardstick } from './nextcar';
 import { PART_NAME } from './mails';
 import { aduoReview, puDay, puOptionsFor, puSeasonStart, puUpgrade, puWeek, signPuFor, startOwnPuFor } from './pu';
 import { applyDirective, roundDone, sessionDone } from './track';
@@ -45,7 +45,8 @@ export const subsystem: Subsystem = {
   onSeasonEnd(s) { closeCar(s); },
   onSeasonStart(s) {
     puSeasonStart(s);
-    for (const t of allTeams(s)) { if (!s.flags[`tech:prev.${t.id}`]) closeCar(s); buildNextCar(s, t); }
+    if (allTeams(s).some(t => !s.flags[`tech:prev.${t.id}`])) closeCar(s);
+    const grid = yardstick(s); for (const t of allTeams(s)) buildNextCar(s, t, grid);
     for (const k of Object.keys(s.flags)) if (k.startsWith('tech:spare.') || k.startsWith('tech:dir.')) delete s.flags[k];
     // el 1 de enero también abre período de túnel con la tabla final del año anterior
     atrDay(s);

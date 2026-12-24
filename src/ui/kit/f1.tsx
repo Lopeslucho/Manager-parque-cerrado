@@ -40,12 +40,12 @@ const FIXED: Record<string, number> = { mercedes: 0, ferrari: 1, mclaren: 2, haa
 export interface TeamLook { id?: string; name?: string; shortCode: string; colors: TeamColors }
 export function TeamMark({ team, size = 32, className }: { team: TeamLook; size?: number; className?: string }) {
   const a = team.colors.primary, b = contrast(team.colors.secondary, a) > 1.35 ? team.colors.secondary : contrast(team.colors.accent, a) > 1.35 ? team.colors.accent : onColor(a);
-  const glyph = GLYPHS[FIXED[team.id ?? ''] ?? hash(team.id ?? team.shortCode) % GLYPHS.length]!, code = team.shortCode.slice(0, size < 30 ? 1 : 3).toUpperCase(), k = useId();
+  const glyph = GLYPHS[FIXED[team.id ?? ''] ?? hash(team.id ?? team.shortCode) % GLYPHS.length]!, small = size < 30, code = team.shortCode.slice(0, small ? 1 : 3).toUpperCase(), k = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" className={cx('equipo-marca', className)} role="img" aria-label={team.name ?? team.shortCode}>
       <clipPath id={k}><rect width="40" height="40" rx="2.5" /></clipPath>
-      <g clipPath={`url(#${k})`}><rect width="40" height="40" fill={a} />{glyph(b)}
-        <text x={size < 30 ? 6 : 4} y={size < 30 ? 25 : 16} fontSize={size < 30 ? 27 : 14.5} fontWeight="850" fill={onColor(a)} stroke={a} strokeWidth={size < 30 ? 3 : 2} paintOrder="stroke" style={{ fontStretch: size < 30 ? '110%' : '88%', letterSpacing: '-.02em' }}>{code}</text></g>
+      <g clipPath={`url(#${k})`}><rect width="40" height="40" fill={a} />{small ? <rect y="32" width="40" height="8" fill={b} /> : <>{glyph(b)}<rect width="40" height="19.5" fill={a} /></>}
+        <text x={small ? 20 : 4} y={small ? 27 : 16} textAnchor={small ? 'middle' : 'start'} fontSize={small ? 28 : 14.5} fontWeight="850" fill={onColor(a)} style={{ fontStretch: small ? '108%' : '88%', letterSpacing: '-.02em' }}>{code}</text></g>
       <rect x=".5" y=".5" width="39" height="39" rx="2" fill="none" stroke="#fff" strokeOpacity=".14" />
     </svg>
   );
@@ -131,10 +131,10 @@ export function CarDrawing({ colors, livery = 'flecha', helmet = '#f1f2ef', clas
       <path d="m1004 196 8-112h12l6 112z" fill={carb} /><path d="M640 246h330l66-58h-60L880 226 640 236z" fill={carb} />
       <path d="M210 246h760v8H210z" fill={dark} /><path d="M222 176 400 158M222 200l190 4M900 176 700 160M900 204l-190 8" stroke="#3b4145" strokeWidth="6" strokeLinecap="round" />
       <path d={BODY} fill={a} /><g clipPath={`url(#${k})`}>{deco[livery] ?? deco.flecha}<path d="M80 236c300 6 620 10 960-40v80H80z" fill="#000" opacity=".22" /><path d="M330 160l108-15 34-3c36 4 74-2 108-14 14-24 26-40 46-49l30-2c66 10 132 40 206 66l126 28" fill="none" stroke="#fff" strokeWidth="5" opacity=".28" /></g>
-      <path d="M492 172h42l-10 44h-38c-6-12-4-30 6-44Z" fill={dark} /><path d="M534 172c120-4 220 6 330 38" fill="none" stroke="#000" strokeOpacity=".32" strokeWidth="2.5" /><path d="M604 86c10-10 22-12 34-11l4 24-30 8z" fill={dark} />
+      <path d={BODY} fill="none" stroke="#fff" strokeWidth="2" opacity=".2" /><path d="M492 172h42l-10 44h-38c-6-12-4-30 6-44Z" fill={dark} /><path d="M534 172c120-4 220 6 330 38" fill="none" stroke="#000" strokeOpacity=".32" strokeWidth="2.5" /><path d="M604 86c10-10 22-12 34-11l4 24-30 8z" fill={dark} />
       <circle cx="536" cy="126" r="21" fill={helmet} /><path d="M514 124h24v10h-22z" fill={dark} /><path d="M446 146c10-34 44-46 92-44l74 8" fill="none" stroke="#101213" strokeWidth="10" strokeLinecap="round" /><path d="M446 146c10-34 44-46 92-44l74 8" fill="none" stroke="#565d61" strokeWidth="1.5" strokeLinecap="round" />
       <path d="M22 210h26l78 16 4 24H26z" fill={b} /><path d="M28 250h176l22-22-120 4z" fill={carb} /><path d="M40 238h160" stroke={c} strokeWidth="4" />
-      <path d="M986 74h104l-6 104h-52c-22 0-34-18-38-42z" fill={b} /><path d="M986 74h104v12H987z" fill={a} /><path d="M1000 112h86" stroke={c} strokeWidth="4" />
+      <path d="M986 74h104l-6 104h-52c-22 0-34-18-38-42z" fill={b} /><path d="M986 74h104v12H987z" fill={a} /><path d="M986 74h104l-6 104h-52c-22 0-34-18-38-42z" fill="none" stroke="#fff" strokeWidth="2" opacity=".2" /><path d="M1000 112h86" stroke={c} strokeWidth="4" />
       {wheel(222)}{wheel(902)}
     </svg>
   );

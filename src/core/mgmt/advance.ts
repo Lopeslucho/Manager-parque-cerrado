@@ -7,7 +7,7 @@ import { tiempo } from '../util/format';
 import { hashSeed, Rng } from '../util/rng';
 import { addInbox, addNews, allTeams, driverName, flag, log, player, requestStop, schedule, takeStop, unflag, upcomingRound } from './common';
 import { carRatings } from './bridge';
-import { becomeUnemployed, resign } from './career';
+import { acceptJob, becomeUnemployed, resign } from './career';
 import { reviewDecisions } from './decisions';
 import { expectedOrder } from './debrief';
 import { expirePenaltyPoints } from './penalties';
@@ -49,7 +49,8 @@ function own(s: GameState, e: ScheduledEvent): boolean {
     case 'core:shutdownStart': shutdown(s, String(e.data?.kind), String(e.data?.until ?? addDays(s.date, 13))); return true;
     case 'core:shutdownEnd': unflag(s, 'core:shutdown'); if (s.season.phase === 'summerBreak') s.season.phase = 'season'; if (e.data?.kind === 'summer' && !s.manager.unemployed) addInbox(s, { kind: 'info', from: 'Director de operaciones', fromRole: 'Fábrica', subject: 'La fábrica volvió a abrir', body: 'Terminó el receso obligatorio. Los proyectos siguen desde donde quedaron.', link: { screen: 'development' } }); return true;
     case 'core:calendar': announceCalendar(s); return true;
-    case 'core:resign': resign(s); return true;
+    case 'core:resign': if (s.weekend) schedule(s, 1, 'core:resign'); else resign(s); return true;
+    case 'core:acceptJob': if (s.weekend) schedule(s, 1, 'core:acceptJob', e.data); else acceptJob(s, String(e.data?.team), true); return true;
     default: return false;
   }
 }

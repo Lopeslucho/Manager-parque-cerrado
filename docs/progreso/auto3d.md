@@ -1,8 +1,16 @@
-# auto3d (modelo 3D del auto)
-Scratchpad: /tmp/claude-0/s/446207330628/scratchpad/auto3d (venv con bpy 5.3.1, ref/ con reglamento FIA y fotos de consulta)
-- Hecho: tools/blender/f1geom.py (biblioteca de superficies). Cotas sacadas del Apéndice C2 del reglamento técnico 2026.
-- En curso: tools/blender/f1car.py (definición del auto).
-- Sigue: build_car.py (Blender: AO, glb), pack.mjs, livery.py, render.py, safetycar.py.
-- Contrato de nodos acordado con render-autos: body, hub_XX>upright_XX+wheel_XX, arms_XX, front_wing>fw_flap, rear_wing>rw_flap, steering_mount>steering>hands, driver>helmet, rain_light; sufijos _1 _2.
-- 24/12: f1car.py arma las 3 LOD; export_car.py + pack.mjs (npm en scratchpad/auto3d/npm, GLTFT=esa carpeta) generan public/models/car.glb (provisorio ya publicado y avisado a render-autos). three.html + cap.cjs en el scratchpad = prueba en three.js. preview.py = renders de control Cycles.
-- En curso: rondas de mejora de forma contra fotos (scratchpad/auto3d/ref/img).
+# auto3d (modelo 3D del auto) — cerrado por cupo el 24/12; esto alcanza para seguir
+**Hecho:** `public/models/car.glb` (1,56 MB, blanco, sin texturas), guiones en `tools/blender/`. **No existen todavía:** AO, mapa normal, plantilla UV, decoraciones, renders, safety car.
+Medidas: 5,40 × 1,90 × 1,13 m (con antenas), entre ejes 3,40. Triángulos: LOD0 157.806 (el tope pedido era 150.000), LOD1 12.002 (pedido 8–10 mil), LOD2 2.464 (pedido 1,5–2 mil).
+**Preparar:** `python3.13 -m venv V && V/bin/pip install bpy==5.3.1 numpy pillow scipy`; en una carpeta N fuera del repo `npm i @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer`. (Ya armados en /tmp/claude-0/s/446207330628/scratchpad/auto3d: `venv/`, `npm/`; puede borrarse.)
+**Correr (desde tools/blender):**
+- `V/bin/python f1car.py` → arma las 3 LOD e imprime triángulos y medidas. Toda la forma está ahí (tablas TUB, _rear, PODF, FW_*, RW_*); `f1geom.py` es la biblioteca de superficies y `atlas.py` empaqueta UV0/UV1.
+- `V/bin/python preview.py T/x.png fl,side,pod 0 1100 10` → control en Cycles (vistas en VIEWS; LOD, ancho, muestras). `f1scene.py`: materiales, luces y cámara.
+- `V/bin/python export_car.py T && GLTFT=N node pack.mjs T ../../public/models/car.glb` → glb con meshopt + cuantización; deja `T/atlas.json` con los rectángulos UV.
+- `NODE_PATH=$(npm root -g):../../node_modules node prueba/cap.cjs T/a.png "sep=2.6&p=7.5,3.2,8.5&t=-1.6,.4,0&fov=30&anim=1" 1200 640` → captura en three.js (necesita playwright global; otros parámetros: glb, lod, ao, map, nm).
+**Contrato con render-autos (no romper):** metros, +Y arriba, trompa +Z, izquierda +X, origen en el piso al medio de los ejes. Raíces LOD0/1/2, sufijos _1/_2. `body`; `hub_XX` (dirección en Y; caída en rotation.z) > `upright_XX` + `wheel_XX` (gira en X); `arms_XX`; `front_wing`>`fw_flap`; `rear_wing`>`rw_flap`; `steering_mount`>`steering` (Z)>`hands`; `driver`>`helmet`; `rain_light`. Una malla por material: `nodo__material`. Flaps: ángulo de recta en `extras.straightDeg` (−17° / −21°); `extras.puntos` en LOD0. UV0 = librea 2048 (izq/der separadas), UV1 = AO.
+**Flojo de la forma:** borde inferior externo de la boca del pontón con un quiebre; deriva trasera y T-cam rehechas al final, vistas sólo en three.js; tornillos/juntas/rejillas casi ausentes (iban en el mapa normal); LOD0 y LOD1 pasados de triángulos. Van unas 5 rondas de las 8 pedidas.
+**Sigue, en orden:**
+1. AO con Cycles sobre UV1 → `car_ao.webp`; mapa normal de juntas y rejillas en UV0; plantilla PNG 2048 con las cartas rotuladas.
+2. `public/models/liveries/`: 10 máscaras webp 2048 sin alfa (R primario, G secundario, B acento, negro = carbono). Idea: calcular cada texel de UV0 por su posición 3D para que el diseño cruce las costuras. `index.json` = [{id, nombre, decals:{noseNumber,finL,finR,sidepodL,sidepodR,rearWing,frontWingL,frontWingR,halo:{u,v,w,h,rotDeg}}}] (centro y tamaño en UV); `teams.json` = equipo → plantilla. Colores en `src/core/data/json/teams.json`.
+3. `public/img/car/`: `<teamId>-34|side[-studio].webp` (1600 px, perfil con trompa a la izquierda), `generic-*`, `title.webp` 2400×1350, `title-m.webp` 1080×1600, `index.json` {files:[]}. Atajo: dos renders por vista (librea negra y blanca) + pase UV; final = negra + (blanca−negra)·color(UV), así los 11 equipos salen sin volver a renderizar.
+4. `safetycar.glb` (~8 mil triángulos, barra de luces) y `medicalcar.glb`; pack.mjs ya trae materiales body_paint, light_bar, headlight, black.

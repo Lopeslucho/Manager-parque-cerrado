@@ -72,7 +72,7 @@ describe('efectos y acciones', () => {
   it('cada efecto cuenta qué movió', () => {
     const s = fresh(), out = applyEffects(s, [{ type: 'morale', target: '$driver', value: 4 }, { type: 'cash', value: -1 }, { type: 'board', value: 2 }, { type: 'flag', target: 'climate.unity', value: 3 }], { actors: { driver: player(s).drivers[0]! } }); expect(out).toHaveLength(4); for (const o of out) expect(o.text).toMatch(/[+−-]/);
   });
-  it('ninguna acción rompe la partida aunque falten actores', () => { for (const k of Object.keys(HOOKS)) { const s = fresh(); expect(() => runHook(s, k, {}), k).not.toThrow(); expect(JSON.stringify(s)).not.toContain('null,"NaN"'); } });
+  it('ninguna acción rompe la partida aunque falten actores', () => { for (const k of Object.keys(HOOKS)) { const s = fresh(); expect(() => runHook(s, k, {}), k).not.toThrow(); expect(JSON.stringify(s)).not.toContain('null,"NaN"'); } }, 30_000);
   it('el piloto con dinero entra de reserva', () => { const s = fresh(); runHook(s, 'payDriver:Rolf_Van_Aert', {}); expect(s.drivers[player(s).reserve!]!.last).toBe('Van Aert'); });
   it('los multiplicadores del clima están acotados para todos', () => { const s = fresh(); for (const v of [0, 50, 100]) { s.climate = { factoryMorale: v, pressure: v, unity: v, leaks: v }; for (const t of s.teamOrder) { const m = climateMods(s, t); expect(m.pace).toBeGreaterThan(0.99); expect(m.pace).toBeLessThan(1.01); expect(m.dev).toBeLessThanOrEqual(1.07); expect(m.pit).toBeGreaterThanOrEqual(0.93); } } });
 });

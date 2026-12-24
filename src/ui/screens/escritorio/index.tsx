@@ -104,11 +104,12 @@ function Headlines({ s }: { s: GameState }) {
 
 export default function Escritorio() {
   const s = useGame(), all = attention(s), lead = all[0] && all[0].weight >= 55 ? all[0] : null, rest = all.filter((a) => a !== lead).slice(0, 5);
+  const todo = rest.length ? rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />) : <p className="u-2">Nada más por hoy.</p>;
   return (
     <Screen className="esc">
-      <div className="esc-arriba"><section className="esc-hoy">{lead ? <Lead key={lead.key} a={lead} s={s} /> : <Calm s={s} />}</section><NextGp s={s} /></div>
+      <div className="esc-arriba"><section className="esc-hoy">{lead ? <Lead key={lead.key} a={lead} s={s} /> : <><Calm s={s} /><div className="esc-adelantar"><h2>Para adelantar</h2>{todo}</div></>}</section><NextGp s={s} /></div>
       <div className="esc-medio">
-        <div className="esc-col"><section><h2>{lead ? 'También te espera' : 'Para adelantar'}</h2>{rest.length ? rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />) : <p className="u-2">Nada más por hoy.</p>}</section><LastRace s={s} /></div>
+        <div className="esc-col">{lead && rest.length > 0 && <section><h2>También te espera</h2>{todo}</section>}<LastRace s={s} /></div>
         <Ahead s={s} />
       </div>
       <CarState s={s} />

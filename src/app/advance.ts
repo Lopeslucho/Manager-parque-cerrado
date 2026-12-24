@@ -8,12 +8,13 @@ import { addDays, diffDays } from '@core/util/dates';
 import { api, hasApi, query } from './api';
 import { sfx } from './audio';
 import { prefersLessMotion, usePrefs } from './prefs';
-import { bump, game, saveSoon, useApp } from './store';
+import { bump, game, run, saveSoon, useApp } from './store';
 import { navigate, useRouter } from './router';
 
 export interface Happened { date: string; kind: 'mail' | 'news' | 'horizon'; id: string; title: string; from?: string; urgent?: boolean; link?: { screen: string; id?: string } }
-interface AdvState { running: boolean; from: string; date: string; target: string | null; items: Happened[]; stop: AdvanceStop | null; open: boolean }
-export const useAdvance = create<AdvState>()(() => ({ running: false, from: '', date: '', target: null, items: [], stop: null, open: false }));
+export interface Raced { round: number; gp: string; cars: { driver: string; pos: number; grid: number; out: boolean; points: number }[] }
+interface AdvState { running: boolean; from: string; date: string; target: string | null; items: Happened[]; stop: AdvanceStop | null; open: boolean; /** la fecha que se está corriendo sin vos, y cómo salió */ racing: string | null; raced: Raced | null }
+export const useAdvance = create<AdvState>()(() => ({ running: false, from: '', date: '', target: null, items: [], stop: null, open: false, racing: null, raced: null }));
 
 /** Lo próximo con fecha, en orden: lo que nombra el botón Avanzar. */
 export interface Milestone { date: string; text: string; days: number; link?: { screen: string; id?: string } }
@@ -34,7 +35,7 @@ export const advance = async (until: 'next' | 'day' | string = 'next'): Promise<
   if (!hasApi('advanceDay') && !hasApi('advance')) { useAdvance.setState({ open: false }); (await import('@ui/kit/overlay')).toast('El calendario todavía no está disponible en esta versión.', { tone: 'warn' }); return; }
   cancel = false;
   const from = s.date, target = until === 'day' ? addDays(from, 1) : until === 'next' ? null : until, seenMail = new Set(s.inbox.map((i) => i.id)), seenNews = new Set(s.news.map((n) => n.id));
-  useAdvance.setState({ running: true, from, date: from, target, items: [], stop: null, open: true });
+  useAdvance.setState({ running: true, from, date: from, target, items: [], stop: null, open: true, raced: null });
   let stop: AdvanceStop | null = null;
   try {
     for (let n = 0; n < 120 && !stop; n++) {
@@ -57,7 +58,33 @@ export const advance = async (until: 'next' | 'day' | string = 'next'): Promise<
   useAdvance.setState({ running: false, stop, date: s.date });
   bump(); saveSoon(200);
   const quiet = !useAdvance.getState().items.length;
-  if (stop?.reason === 'weekend') { useAdvance.setState({ open: false }); navigate('finde'); } else if (quiet && diffDays(from, s.date) <= 1) useAdvance.setState({ open: false }); else sfx('notify');
+  if (stop?.reason !== 'weekend' && quiet && diffDays(from, s.date) <= 1) useAdvance.setState({ open: false }); else sfx('notify');
 };
 export const closeAdvance = (go?: { screen: string; id?: string }): void => { useAdvance.setState({ open: false }); if (go) navigate(go.screen, go.id); };
+/** La fecha que ya empezó (o empieza hoy) y todavía no se corrió. */
+export const roundNow = (s = useApp.getState().game): { round: number; gp: string } | null => {
+  if (!s || s.manager.unemployed) return null;
+  if (s.weekend) { const r = s.season.rounds.find((x) => x.round === s.weekend!.round); return r ? { round: r.round, gp: r.gpName } : null; }
+  const r = s.season.rounds.find((x) => x.status === 'future' || x.status === 'live');
+  return r && s.date >= r.dates[0] ? { round: r.round, gp: r.gpName } : null;
+};
+export const enterWeekend = (): void => {
+  const s = game();
+  if (!s.weekend && !run((a, g) => a.startWeekend(g), { silent: true }).ok) return;
+  closeAdvance({ screen: 'finde' });
+};
+/** Tu gente corre el fin de semana entero y te trae el resultado. */
+export const delegateWeekend = async (): Promise<void> => {
+  const s = game(), r = roundNow(s);
+  if (!r || useAdvance.getState().running || useAdvance.getState().racing) return;
+  useAdvance.setState({ open: true, racing: r.gp, raced: null, items: [], stop: null, date: s.date, from: s.date });
+  await wait(420); // que se lea qué está pasando antes de la cuenta larga
+  try {
+    const { simulateWeekend } = await import('@core/mgmt/api');
+    simulateWeekend(s);
+    const res = s.season.rounds.find((x) => x.round === r.round)?.results.RACE;
+    useAdvance.setState({ raced: { ...r, cars: (res?.classification ?? []).filter((c) => c.teamId === s.playerTeam).map((c) => ({ driver: c.driverId, pos: c.pos, grid: c.gridPos, out: c.status !== 'finished', points: c.points })).sort((a, b) => a.pos - b.pos) } });
+  } catch (e) { console.error('fin de semana:', e); (await import('@ui/kit/overlay')).toast('No se pudo completar el fin de semana. Tu último guardado está a salvo.', { tone: 'bad' }); useAdvance.setState({ open: false }); }
+  useAdvance.setState({ racing: null, date: s.date }); bump(); saveSoon(200); sfx('notify');
+};
 export const currentScreen = (): string => useRouter.getState().screen;

@@ -99,7 +99,7 @@ export { lapValue, puLapValue, SENS, PU_SENS, areaWeight, REF_LAP_S } from './la
 export { facilityEffect, facilityUpkeepM, upkeepM, equipmentShare, engineerCapacity, factoryCapacity, facilityName } from './facilities';
 export { atrWeekly, atrPct, atrPosition } from './atr';
 export { designDelta, freeEngineers, partEngineers, usedRuns, designDays } from './develop';
-export { frontWingSpares, techBoost, legalityOf } from './extras';
+export { frontWingSpares, techBoost, legalityOf, legalise } from './extras';
 export { puElementRisk, elementRisk, puModeFor, puRelation, puEstimate, puCompare, setPuFocusFor, setPuModeFor, supplied, isWorks } from './pu';
 export { applyDirective, banDesign } from './track';
 export { knowledgeAvg, CONCEPTS } from './nextcar';

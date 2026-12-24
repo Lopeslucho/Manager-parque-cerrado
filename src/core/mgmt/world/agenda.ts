@@ -52,7 +52,7 @@ export const ACTIVITIES: Record<AgendaActivity, Def> = {
   factoryWalk: {
     cost: 1, energy: 4, period: 14, skill: 'motivation', need: s => 0.12 + low(s.climate.factoryMorale, 82, 30) * 0.88, hint: s => `Ánimo de la fábrica: ${Math.round(s.climate.factoryMorale)} de 100. Te cruzás con la gente que no manda correos.`,
     run: (s, k, tier) => {
-      const v = meetVoice(s, ['composites', 'tunnel', 'cook', 'telemetry', 'chiefMechanic'], tier === 'bad' ? 1 : 4 * k + 2, `que pasaste por la fábrica`, { t: 'visited' }), said = v ? inPerson(s, v) : '', last = v?.memory.find(m => !memoryText(m.key).startsWith('que pasaste'));
+      const v = meetVoice(s, ['composites', 'tunnel', 'cook', 'telemetry', 'chiefMechanic'], tier === 'bad' ? 1 : 4 * k + 2, 'tu paso por la fábrica', { t: 'visited' }), said = v ? inPerson(s, v) : '', last = v?.memory.find(m => !memoryText(m.key).startsWith('tu paso'));
       const p = hasPerk(s, 'olfato') || (tier === 'great' && managerSkill(s, 'technical') > 55) ? player(s).projects.filter(x => x.stage !== 'done').sort((a, b) => a.confidence - b.confidence)[0] : undefined; if (p && p.confidence < 0.6) p.confidence = clamp(p.confidence + 0.06, 0, 1);
       return { fx: [fl('climate.factoryMorale', 5 * k), fl('climate.unity', 1.5 * k), fx('staffMorale', 1.5 * k)], extra: [v && said ? `${v.name}: «${said}»` : v && last ? `${v.name} te habló de ${memoryText(last.key)}.` : '', p && p.confidence < 0.6 ? 'Viste un proyecto que viene flojo de papeles y lo hiciste revisar.' : ''].filter(Boolean).join(' ') };
     },

@@ -43,11 +43,11 @@ type React = { fact: (v: Moment['vars']) => string; d: Partial<Record<VoiceRole,
 const V = (v: Moment['vars'], k: string): string => String(v[k] ?? '');
 const REACT: Record<string, React> = {
   'mom.staffGone': { fact: v => `la salida de ${V(v, 'staff')}`, d: { cabinet: -5, chiefMechanic: -4, composites: -3, tunnel: -3, cook: -2 }, cue: 'staffFired' },
-  'mom.staffPoached': { fact: v => `que ${V(v, 'staff')} se fuera a ${V(v, 'rival')}`, d: { cabinet: -3, tunnel: -5, telemetry: -3 } },
+  'mom.staffPoached': { fact: v => `la ida de ${V(v, 'staff')} a ${V(v, 'rival')}`, d: { cabinet: -3, tunnel: -5, telemetry: -3 } },
   'mom.driverSacked': { fact: v => `el despido de ${V(v, 'piloto')}`, d: { chiefMechanic: -6, telemetry: -5, cook: -4, truckDriver: -2 }, cue: 'driverSacked' },
   'mom.driverSwap': { fact: v => `el cambio de ${V(v, 'piloto')} por ${V(v, 'reemplazo')}`, d: { chiefMechanic: -4, telemetry: -4 } },
   'mom.promiseBroken': { fact: v => (v.texto ? `la promesa que no se cumplió: ${V(v, 'texto').charAt(0).toLowerCase()}${V(v, 'texto').slice(1)}` : `la promesa rota a ${V(v, 'piloto')}`), d: { cabinet: -5, pressChief: -5, cook: -2, composites: -1, tunnel: -1 }, cue: 'promiseBroken' },
-  'mom.promiseKept': { fact: v => `que cumpliste: ${V(v, 'texto').charAt(0).toLowerCase()}${V(v, 'texto').slice(1)}`, d: { cabinet: 4, pressChief: 4, composites: 1 }, cue: 'promiseKept' },
+  'mom.promiseKept': { fact: v => `la promesa cumplida: ${V(v, 'texto').charAt(0).toLowerCase()}${V(v, 'texto').slice(1)}`, d: { cabinet: 4, pressChief: 4, composites: 1 }, cue: 'promiseKept' },
   'mom.contradiction': { fact: () => 'lo que dijiste y después desdijiste en público', d: { pressChief: -7, cabinet: -3 } },
   'mom.dsq': { fact: v => `la descalificación en el ${V(v, 'gp')}`, d: { chiefMechanic: -4, composites: -4, tunnel: -4, truckDriver: -2 } },
   'race.dsq': { fact: v => `la descalificación de ${V(v, 'piloto')} en el ${V(v, 'gp')}`, d: { chiefMechanic: -5, telemetry: -3 } },
@@ -66,12 +66,12 @@ export function dailyVoices(s: GameState): void {
 export function weeklyFacts(s: GameState): void {
   const t = player(s), last = lastDoneRound(s), at = last ? placeOf(last.circuit) : '', mark = (k: string, v: string | number): boolean => { const o = s.flags[`world:vf.${k}`]; s.flags[`world:vf.${k}`] = v; return o !== undefined && o !== v; };
   const walk = String(s.flags['world:ag.factoryWalk'] ?? s.flags['world:joined'] ?? ''), weeks = walk ? Math.floor(diffDays(walk, s.date) / 7) : 0;
-  if (weeks >= 6 && !isShutdown(s) && weeks % 4 === 2) voiceEvent(s, `que hace ${weeks} semanas que no bajás`, { cabinet: -2, cook: -2.5, composites: -2.5, telemetry: -2, chiefMechanic: -1.5, truckDriver: -1.5, tunnel: -2.5, pressChief: -1 }, 1, { t: 'absent', v: { n: weeks } });
+  if (weeks >= 6 && !isShutdown(s) && weeks % 4 === 2) voiceEvent(s, `el tiempo que llevás sin bajar (${weeks} semanas)`, { cabinet: -2, cook: -2.5, composites: -2.5, telemetry: -2, chiefMechanic: -1.5, truckDriver: -1.5, tunnel: -2.5, pressChief: -1 }, 1, { t: 'absent', v: { n: weeks } });
   const eng = numFlag(s, 'world:vf.eng'), gone = eng - t.engineers; if (eng && gone >= 8 && !String(s.flags['world:vf.team'] ?? t.id).localeCompare(t.id)) voiceEvent(s, `los ${gone} despidos`, all(-9), 1, { t: 'layoffs', v: { n: gone } }); s.flags['world:vf.eng'] = t.engineers; s.flags['world:vf.team'] = t.id;
   const p = t.projects.find(x => x.stage !== 'done' && x.rush); if (p) { if (mark('rush', p.id)) voiceEvent(s, `el apuro con ${PART[p.type]}`, { composites: -4, cook: -1.5, truckDriver: -2, tunnel: -2.5 }, 1, { t: 'rush', v: { pieza: PART[p.type] } }); } else s.flags['world:vf.rush'] ??= '';
   if (mark('curfew', t.curfew.used) && t.curfew.used > 0) voiceEvent(s, `la noche en ${at}, pasada la hora`, { chiefMechanic: -3, telemetry: -1 }, 1, { t: 'curfew', v: { ultimoLugar: at } });
   const o = t.wall.overrides.at(-1); if (o && last && o.round === last.round && o.right !== null && mark('wall', `${s.year}.${o.round}`)) voiceEvent(s, o.right ? `tu decisión en el muro de ${at}, que salió bien` : `tu decisión en el muro de ${at}, que salió mal`, o.right ? { telemetry: 2, cabinet: 1 } : { cabinet: -1, pressChief: -1.5, chiefMechanic: -1.5, telemetry: -2, tunnel: -1 }, 1, { t: o.right ? 'overrideRight' : 'overrideWrong', v: { ultimoLugar: at } }); else s.flags['world:vf.wall'] ??= '';
-  const pos = teamPos(s, t.id); if (last && last.round >= 6 && last.round % 6 === 0 && t.board.confidence < 45 && pos > t.board.targetPos && mark('press', `${s.year}.${last.round}`)) voiceEvent(s, `que vamos ${pos}.º y el objetivo era ${t.board.targetPos}.º`, { cabinet: -0.5, pressChief: -0.5, tunnel: -0.5 }, 1, { t: 'pressure', v: { pos, objetivo: t.board.targetPos } }); else s.flags['world:vf.press'] ??= '';
+  const pos = teamPos(s, t.id); if (last && last.round >= 6 && last.round % 6 === 0 && t.board.confidence < 45 && pos > t.board.targetPos && mark('press', `${s.year}.${last.round}`)) voiceEvent(s, `la distancia con el objetivo: ${pos}.º contra ${t.board.targetPos}.º`, { cabinet: -0.5, pressChief: -0.5, tunnel: -0.5 }, 1, { t: 'pressure', v: { pos, objetivo: t.board.targetPos } }); else s.flags['world:vf.press'] ??= '';
 }
 /** Domingo: el resultado, los fierros rotos, las paradas y los viajes pegados. */
 export function raceVoices(s: GameState, o: { gp: string; lugar: string; best: number; podium: boolean; piloto: string; crash?: string; mech?: string; crashes: number; points: number; expected: number; stops: number[] }): void {

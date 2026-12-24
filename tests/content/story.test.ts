@@ -60,6 +60,14 @@ describe('sucesos', () => {
   it('hay al menos los ya escritos, con id único y peso numérico', () => { expect(EVENTS.length).toBeGreaterThanOrEqual(54); expect(new Set(EVENTS.map(e => e.id)).size).toBe(EVENTS.length); for (const e of EVENTS) { const w = e.weight(mid); expect(Number.isFinite(w) && w >= 0, e.id).toBe(true); } });
 });
 
+describe('en una partida', () => {
+  it('ciento cincuenta días con el guion real: hay historias y sucesos, y ningún texto queda a medias', () => {
+    setContent({ events: EVENTS, storylines: STORYLINES, actorVars: rich }); const s = game(29, 'williams'), raro: string[] = [], vistos = new Set<string>();
+    play(s, 150, d => { for (const m of d.inbox) { const src = String(m.vars?._src ?? ''); if (src) vistos.add(src.startsWith('st:') ? 'historia' : 'suceso'); if (/\{\w|undefined|NaN/.test(`${m.subject} ${m.body}`)) raro.push(m.subject); } for (const l of JSON.stringify(d.log ?? []).match(/texto incompleto[^"]*|(?:suceso|historia) [\w-]+: [^"]*/g) ?? []) if (!raro.includes(l)) raro.push(l); answerAll(d); });
+    expect(raro).toEqual([]); expect([...vistos].sort()).toEqual(['historia', 'suceso']); testContent(); setContent({ actorVars: rich });
+  }, 120_000);
+});
+
 describe('textos', () => {
   // las etapas siguientes de una historia se apoyan en lo que se decidió antes; el comienzo y los sucesos, en un dato de la partida
   it('citan un hecho y no dejan variables sin completar ni llaves sueltas', () => {

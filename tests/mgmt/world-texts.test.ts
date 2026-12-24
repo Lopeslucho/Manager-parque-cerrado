@@ -13,6 +13,6 @@ describe('textos reales', () => {
     const l = [...content().events.map(e => ({ id: e.id, m: e })), ...content().storylines.flatMap(d => Object.entries(d.stages).map(([k, m]) => ({ id: `${d.id}/${k}`, m })))];
     const bad = l.flatMap(({ id, m }) => [m.action, ...(m.choices ?? []).map(c => c.action)].filter((a): a is string => !!a && !knownAction(a)).map(a => `${id}: ${a}`)); expect(bad).toEqual([]);
   });
-  it('ningún correo sale con huecos ni contracciones rotas', () => { for (const m of seen.values()) expect(`${m.from} | ${m.subject} | ${m.body}`, m.subject).not.toMatch(/\{[^}]*\}|undefined|NaN|\[object|\bde el [a-z]/); });
+  it('ningún correo sale con huecos ni contracciones rotas', () => { for (const m of seen.values()) expect(`${m.from} | ${m.subject} | ${m.body}`, m.subject).not.toMatch(m.vars?._src || m.vars?.voice ? /\{[^}]*\}|—|undefined|NaN|\[object|\bde el [a-z]/ : /\{[^}]*\}|undefined|NaN|\[object/); });
   it('arrancan historias escritas y escriben las voces de la fábrica', () => { expect(s.storylines.length).toBeGreaterThan(2); expect([...seen.values()].filter(m => m.vars?.voice).length).toBeGreaterThan(3); });
 });

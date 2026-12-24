@@ -5,7 +5,7 @@ import { defaultSettings } from '../../src/core/mgmt/defaults';
 import { newGame } from '../../src/core/mgmt/newgame';
 import { passDay } from '../../src/core/mgmt/advance';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
-import { techApi, specLevel, teamPace, atrPct, designOf, unitOf, frontWingSpares, puElementRisk, subsystem, banDesign, facilityUpkeepM } from '../../src/core/mgmt/tech';
+import { techApi, specLevel, teamPace, atrPct, designOf, unitOf, frontWingSpares, legalise, lapValue, puElementRisk, subsystem, banDesign, facilityUpkeepM } from '../../src/core/mgmt/tech';
 import { AREAS, PART_TYPES, SHARE } from '../../src/core/mgmt/tech/parts';
 import { giveVerdict } from '../../src/core/mgmt/tech/track';
 import { conceptOdds } from '../../src/core/mgmt/tech/nextcar';
@@ -89,6 +89,13 @@ describe('fábrica', () => {
   it('una pieza ilegal se retira y se vuelve a la anterior', () => {
     const s = make(), t = s.teams.alpine!, v1 = t.designs.find(d => d.type === 'floor')!; t.designs.push({ ...structuredClone(v1), id: 'x1', version: 2, legality: 30, measured: { ...v1.stats, aeroMid: v1.stats.aeroMid! + 2 } }); t.units.push({ id: 'ux1', designId: 'x1', condition: 100, km: 0 }, { id: 'ux2', designId: 'x1', condition: 100, km: 0 }); techApi.autoFit(s);
     expect(banDesign(s, 'alpine', 'floor')?.id).toBe('x1'); expect(designOf(t, unitOf(t, t.cars[0].fitted.floor)?.designId)?.id).toBe(v1.id);
+  });
+});
+
+describe('reglamento', () => {
+  it('legalizar una pieza cuesta centésimas, no medio segundo, y el equipo se entera', () => {
+    const s = make(), d = s.teams.alpine!.designs.find(x => x.type === 'floor')!, a = lapValue(d.stats, { race: true }); d.legality = 40; legalise(d);
+    const lost = a - lapValue(d.stats, { race: true }); expect(lost).toBeGreaterThan(0.01); expect(lost).toBeLessThan(0.1); expect(d.legality).toBe(90); expect(d.measured!.aeroMid).toBeCloseTo(d.stats.aeroMid!, 1);
   });
 });
 

@@ -106,7 +106,7 @@ export function forwardLap(t: TrackTables, p: CarPhys, tab: SpeedTable, g: numbe
       const aPow = (p.pIce + (k > 0 ? k : k)) / (m * v);
       let a = (aPow < tr ? aPow : tr) - drag; const isTr = aPow > tr;
       let nv2 = v2 + 2 * a * h; let nv = nv2 > 1 ? Math.sqrt(nv2) : 1;
-      let iUse = p.pIce; let kUse = isTr && k > 0 ? Math.max(0, tr * m * v - p.pIce) : k;
+      let iUse = isTr ? Math.min(p.pIce, tr * m * v) : p.pIce; let kUse = isTr && k > 0 ? Math.max(0, tr * m * v - p.pIce) : k;
       if (nv > lim) {
         a = (lim * lim - v2) / (2 * h); nv = lim; const need = (a + drag) * m * v; // W a la rueda
         iUse = Math.max(p.pIce * 0.06, Math.min(p.pIce, need * 1.04)); if (need < 0) kUse = Math.max(-350e3, need * 0.85); else { kUse = -Math.min(er.partW, Math.max(0, p.pIce - need) * 0.5); iUse = Math.min(p.pIce, iUse - kUse); }

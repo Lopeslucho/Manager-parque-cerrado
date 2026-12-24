@@ -101,7 +101,7 @@ export class Sim implements EngineCtx {
     if (!this.isRace) { for (const c of this.cars) { c.zone = Z.garage; c.status = 'garage'; c.auto = !c.entry.isPlayer; } this.phase = 'running'; this.planner.init(); return; }
     const slot0 = this.slot0(); const start = Math.max(1, cfg.drill?.startLap ?? 1); const place = (c: Car): number => (c.entry.pitLaneStart ? 100 : 0) + (c.entry.gridPos ?? 50 + c.idx);
     const grid = [...this.cars].sort((a, b) => place(a) - place(b)); this.order = grid.map((c) => c.idx); const dist = this.totalLaps * L; const share = (this.totalLaps - start + 1) / (cfg.circuit.laps || 57);
-    const fuel = Math.min(cfg.rules.fuelMaxKg, this.cal.fuelLap * (this.totalLaps - start + 1.7));
+    const fuel = Math.min(cfg.rules.fuelMaxKg, this.cal.fuelLap * 1.022 * (this.totalLaps - start + 1 + (cfg.drill || !cfg.rules.formationLaps ? 0.5 : 1.15)));
     grid.forEach((c, k) => {
       c.pos = k + 1; c.gridDist = slot0 - k * cfg.geom.grid.spacing + (start - 1) * L; c.lap = start; c.fuelKg = fuel; c.lapType = 'race'; c.soc = 0.9; for (let q = 1; q < start; q++) { c.lapTimes.push(this.cal.refLap); c.positions.push(k + 1); }
       // fallas: probabilidad por carrera según confiabilidad y desgaste de la unidad; reparto uniforme en distancia
@@ -235,7 +235,7 @@ export class Sim implements EngineCtx {
       if (c.lap <= 1) c.cStart = (e.gridPos ?? c.pos) - c.pos;
     }
     c.inTraffic += ((c.lapTraffic * this.cal.refLap) / Math.max(20, this.t - c.lapStart) - c.inTraffic) * 0.03; this.gaps(c, near);
-    c.fuelDelta = c.fuelKg / this.cal.fuelLap - (race ? this.totalLaps - c.dist / T.L : 0);
+    c.fuelDelta = c.fuelKg / (this.cal.fuelLap * 1.015) - (race ? this.totalLaps - c.dist / T.L : 0);
   }
   private slowPit(c: Car): void {
     const ty = c.tyre; const a = this.weather.now.air; for (let w = 0; w < 4; w++) { ty.surf[w] = ty.surf[w]! + (a + 40 - ty.surf[w]!) * 0.004; ty.core[w] = ty.core[w]! + (ty.surf[w]! - ty.core[w]!) * 0.006; } this.gaps(c, 1e9);

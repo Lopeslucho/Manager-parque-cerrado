@@ -22,7 +22,7 @@ interface State {
   flag: Flag; hazards: Hazard[]; pend: Pending[]; pens: PenaltyRec[]; strikes: number[]; blue: boolean[]; blueT: number[]; dsq: Record<number, Offence>; points: number[];
   sc: ScState | null; vsc: VscState | null; red: RedInfo | null; counts: { sc: number; vsc: number; red: number }; nextId: number;
   overtake: boolean; overtakeArm: boolean; straight: boolean; straightOkAt: number; restartAt: number; startAt: number; suspendedS: number; timeUp: 0 | 1 | 2; over: boolean;
-  raining: boolean; rainT: number; dryT: number; heavy: boolean; water: 'S' | 'I' | 'W'; waterT: number; badT: number; worstT: number; notResumed: boolean;
+  raining: boolean; rainT: number; dryT: number; heavy: boolean; water: 'S' | 'I' | 'W'; waterT: number; badT: number; worstT: number; notResumed: boolean; /** ya salió el SC del simulacro */ drill?: boolean;
 }
 
 /** suma de pesos de incidentes candidatos que hay en una carrera típica; se calibra corriendo el motor (tools/balance) */

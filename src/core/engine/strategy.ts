@@ -157,11 +157,15 @@ export class Brain implements StrategyBrain {
     const v = this.wall.rainView(c.team); if (!neutral && !cliff && v.toInter <= 8 && v.peak > CROSS.inter * 1.3) return false; // si se viene el agua, no quemar una parada
     this.st.next[i] = c.lap + 4; const e = this.evaluate(c), m = this.mate(c); let d = e.delta + this.st.hes[i]! * (neutral ? 1.3 : 1);
     // prioridad interna: el de atrás no le roba la vuelta al de adelante
-    if (m && !neutral && m.pos < c.pos && !m.pitRequest && this.wall.gap(m, c) < 4 && m.stops <= c.stops && m.tyre.stintLaps >= c.tyre.stintLaps - 3 && ruleOf(this.ctx, c).pitPriority === 'ahead') d += 1.6;
+    if (m && !neutral && !m.pitRequest && Math.abs(this.wall.gap(m, c)) < 4 && m.stops <= c.stops && m.tyre.stintLaps >= c.tyre.stintLaps - 3 && this.pitsFirst(m, c)) d += 1.6;
     // con SC, algunos hacen lo contrario del que tienen adelante
     if (neutral) { const a = this.ctx.cars[this.ctx.order[c.pos - 2] ?? -1]; if (a?.pitRequest && a.team !== c.team && Math.abs(d) < 3 && this.r().chance(0.3)) d += 1.5; }
     if (e.now && e.set && d < 0) return this.pit(c, e.set, e.why, 'ai');
     if (e.later) this.setPlan(c, e.later); return false;
+  }
+  /** regla de la casa: quién elige primero la vuelta de parada entre los dos autos */
+  private pitsFirst(m: CarState, c: CarState): boolean {
+    const p = ruleOf(this.ctx, c).pitPriority; return p === 'ahead' ? m.pos < c.pos : p === 'first' ? m.idx < c.idx : (this.ctx.cfg.round % 2 === 0) === (m.idx < c.idx);
   }
   /** paradas que no se discuten */
   forced(c: CarState, R: number): { set: string; why: Why } | null {
@@ -329,7 +333,7 @@ export class Brain implements StrategyBrain {
     if (withMate || (m && Math.abs(m.pos - c.pos) === 1 && Math.abs(w.gap(m, c)) < 1.2)) { const h = ruleOf(this.ctx, c); if (h.racing !== 'free' || ts.order === 'hold') fight = 'safe'; if ((ts.order === 'hold' || (h.racing === 'holdAfterStops' && (c.plan?.stints.length ?? 1) - 1 <= c.stops)) && m && m.pos < c.pos) { pace = Math.min(pace, 2) as PaceMode; ers = 'balanced'; } }
     (c as CarState & { noMate?: boolean }).noMate = !!m && (ts.order === 'hold' || (ts.order !== 'swap' && ruleOf(this.ctx, c).racing === 'holdAfterStops' && (c.plan?.stints.length ?? 1) - 1 <= c.stops && c.stops > 0));
     if (ts.order === 'swap') { if (c.idx === ts.front) { pace = 1; fight = 'safe'; ers = 'recharge'; } else if (c.idx === ts.back) { pace = 4; ers = 'attack'; fight = 'normal'; } }
-    if (c.fuelDelta < -1.2) lift = 3; else if (c.fuelDelta < -0.6) lift = 2; else if (c.fuelDelta < -0.2) lift = 1; if (c.engineTemp > 128) lift = Math.max(lift, 2) as 2 | 3; else if (c.engineTemp > 121) lift = Math.max(lift, 1) as 1 | 2 | 3;
+    const fd = c.fuelDelta - (R < 12 ? 0.12 : 0); if (fd < -0.5) lift = 3; else if (fd < -0.25) lift = 2; else if (fd < -0.05) lift = 1; if (fd < -0.2 && pace > 2) pace = 2; if (c.engineTemp > 128) lift = Math.max(lift, 2) as 2 | 3; else if (c.engineTemp > 121) lift = Math.max(lift, 1) as 1 | 2 | 3;
     const by = c.entry.isPlayer ? 'engineer' : 'ai', go = (cmd: SessionCommand): void => { this.ctx.command(cmd, by); };
     if (!(man & MAN.pace) && c.paceMode !== pace) go({ type: 'pace', car: c.idx, mode: pace });
     if (!(man & MAN.ers) && c.ersMode !== ers) go({ type: 'ers', car: c.idx, mode: ers });

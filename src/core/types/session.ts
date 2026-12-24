@@ -239,6 +239,8 @@ export interface SessionResult {
   weatherSummary: { rainShare: number; airAvg: number; trackAvg: number };
   sc: number; vsc: number; red: number; events: SimEvent[]; leaders: { idx: number; from: number; to: number }[];
   rubberEnd: number; duration: number;
+  /** órdenes de equipo de la carrera, propias y ajenas. done: el cambio se hizo de verdad; reason: por qué se pidió */
+  orders?: { lap: number; teamId: TeamId; order: 'swap' | 'hold' | 'free'; front: number; back: number; accepted: boolean; done: boolean; reason?: string }[];
 }
 
 export interface SessionSim {

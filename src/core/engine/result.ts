@@ -29,6 +29,13 @@ export function buildResult(S: Sim): SessionResult {
     const plank = (c.setupFx as { plank?: number }).plank; if (race) { if (plank !== undefined) out.plank = r2(plank * (n / Math.max(1, loops)) + c.plank); out.fuelLeft = r2(c.fuelKg); out.causes = { pace: r2((bySpeed[0]! - c.ghost) * n), traffic: r2(-c.cTraffic), tyres: r2(-c.cTyres), pits: r2(-c.cPit), errors: r2(-c.cErrors), damage: r2(-c.cDamage), sc: r2(-c.cSc), penalties: -pen.get(c.idx)!, startPlaces: c.cStart }; }
     if (c.dnfKind) out.dnfKind = c.dnfKind; if (c.dnfCause) out.dnfCause = c.dnfCause; if (!race && c.segBest.length) out.segmentTimes = c.segBest.map((x) => r2(x)); const pr = S.planner.practice(c.idx); if (pr) out.practice = pr; return out;
   });
+  const orders: NonNullable<SessionResult['orders']> = [];
+  if (race) for (const e of S.events) {
+    if (e.car === undefined || e.other === undefined) continue; const k = String(e.data?.textKey ?? ''); const base = { lap: e.lap, teamId: S.cars[e.car]!.entry.teamId };
+    if (e.type === 'teamOrderObeyed') { const o = orders.find((x) => x.order === 'swap' && x.front === e.car && x.back === e.other && x.accepted && !x.done); if (o) o.done = true; }
+    else if (e.type === 'teamOrderRefused' || k === 'radio.order.obeyed') orders.push({ ...base, order: 'swap', front: e.car, back: e.other, accepted: e.type !== 'teamOrderRefused', done: false, reason: String(e.data?.reason ?? 'pace') });
+    else if (k === 'radio.order.hold' || k === 'radio.order.free') orders.push({ ...base, order: k === 'radio.order.hold' ? 'hold' : 'free', front: e.other, back: e.car, accepted: true, done: true });
+  }
   const f = S.fastest;
-  return { kind: cfg.kind, circuit: cfg.circuit.id, year: cfg.year, round: cfg.round, classification, fastest: f ? { driverId: S.cars[f.idx]!.entry.driverId, time: r2(f.time), lap: f.lap } : null, weatherSummary: W, sc: C.counts.sc, vsc: C.counts.vsc, red: C.counts.red, events: S.events.filter((e) => e.type !== 'lapDone'), leaders: S.leaders.map((l) => ({ ...l })), rubberEnd: S.weather.rubber, duration: S.t };
+  return { kind: cfg.kind, circuit: cfg.circuit.id, year: cfg.year, round: cfg.round, classification, fastest: f ? { driverId: S.cars[f.idx]!.entry.driverId, time: r2(f.time), lap: f.lap } : null, weatherSummary: W, sc: C.counts.sc, vsc: C.counts.vsc, red: C.counts.red, events: S.events.filter((e) => e.type !== 'lapDone'), leaders: S.leaders.map((l) => ({ ...l })), rubberEnd: S.weather.rubber, duration: S.t, ...(race ? { orders } : {}) };
 }

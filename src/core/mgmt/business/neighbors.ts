@@ -1,5 +1,5 @@
 /** Acceso tolerante a funciones de los vecinos: si todavía no las exportan, rige un valor propio razonable. */
-import type { GameState, StaffRole, TeamId } from '../../types';
+import type { Driver, GameState, StaffRole, TeamId } from '../../types';
 import * as tech from '../tech';
 import * as people from '../people';
 import { staffOf } from '../common';
@@ -32,3 +32,8 @@ export function carOrder(s: GameState): TeamId[] | null {
 }
 /** Baja de ingenieros. Técnica cobra la indemnización; si no está, sólo cambia el número. */
 export function cutEngineers(s: GameState, team: TeamId, n: number): void { s.teams[team]!.engineers = Math.max(60, s.teams[team]!.engineers - n); }
+/** ¿Tiene superlicencia para `year`? */
+export function superOk(d: Driver, year: number): boolean {
+  const r = fn<(d: Driver, y: number) => { ok: boolean }>(people, 'superLicenceOk')?.(d, year); if (r) return r.ok;
+  return d.career.starts > 0 || d.superLicence.filter(x => x.year >= year - 3).reduce((a, x) => a + x.points, 0) >= 40;
+}

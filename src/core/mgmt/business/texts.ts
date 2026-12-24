@@ -19,6 +19,7 @@ const MAIL: Record<string, [string, string]> = {
   sponsorLeft: ['{patrocinador} rompió el contrato', 'Usaron la cláusula de salida por bajo rendimiento. Perdemos {monto} por año y hay un lugar vacío en el auto.'],
   sponsorBroke: ['{patrocinador} dejó de pagar', 'La empresa entró en concurso de acreedores. Los {monto} anuales que faltaban no van a llegar y sacamos el logo del auto.'],
   sponsorSettle: ['Balance con los patrocinadores', 'Cumplimos {n} {n:n|objetivo|objetivos} y fallamos {malos}. Cobramos {prima} en primas y pagamos {multa} en penalidades.'],
+  commitWarn: ['Vence un compromiso en {dias} {n:dias|día|días}', '{texto}'],
   sponsorEvent: ['{patrocinador} pide un acto extra', 'Quieren a uno de tus pilotos {cuando} para una presentación con clientes. No estaba en el plan y cae cerca de {gp}.\n\nEl contrato no obliga, pero lo van a recordar.'],
   // ── Directorio
   welcome: ['Bienvenido a {equipo}', 'Esto es lo que esperamos de vos:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Te vamos a juzgar por el puesto logrado contra el que corresponde al auto, no por promesas.'],

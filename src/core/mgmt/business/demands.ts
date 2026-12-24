@@ -10,6 +10,7 @@ import { biz, type Demand, type DemandKey } from './state';
 import { KINDS } from './owners';
 import { T, annualCostsM, reserveM } from './flows';
 import { commit } from './commitments';
+import { superOk } from './neighbors';
 import { isBoss } from './board';
 import { addFanbase } from './fans';
 import { brandName, makeOffer, sign, slotFree, slotValueM, sponsorSat } from './sponsors';

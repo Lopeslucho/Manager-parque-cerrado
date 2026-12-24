@@ -55,27 +55,27 @@ def tub_corners(s, yo=0.0):
 # ------------------------------------------------------------------ cubierta + pontones
 #  s: F(w z r) B(w z r) S(w z r) H(w z r) g(w z r) c4(w z r) c5(w z r) c6(w z r) c7(w z)
 _rear = [
-    [-.17, .064, .962, .055, .110, .840, .050, .138, .745, .045, .241, .719, .050, .262, .650, .050, .662, .574, .060, .686, .430, .075, .430, .200, .110, .385, .045],
-    [-.45, .046, .963, .042, .100, .860, .060, .142, .738, .070, .226, .688, .070, .272, .600, .075, .648, .538, .070, .670, .385, .085, .442, .165, .105, .392, .045],
-    [-.75, .020, .943, .020, .056, .858, .080, .137, .708, .090, .206, .636, .080, .266, .546, .085, .600, .474, .080, .618, .318, .085, .420, .138, .095, .370, .045],
-    [-1.05, .012, .898, .011, .029, .795, .080, .116, .656, .090, .176, .575, .080, .236, .484, .085, .500, .388, .080, .514, .245, .075, .360, .115, .075, .315, .050],
-    [-1.30, .010, .862, .009, .020, .735, .080, .096, .602, .080, .150, .520, .070, .200, .430, .070, .376, .312, .070, .386, .200, .060, .286, .112, .050, .250, .070],
-    [-1.52, .008, .832, .007, .016, .665, .070, .080, .542, .060, .125, .465, .060, .160, .385, .050, .262, .276, .050, .266, .200, .050, .212, .142, .040, .190, .110],
-    [-1.66, .007, .806, .006, .014, .610, .050, .070, .505, .050, .105, .440, .050, .130, .370, .040, .190, .280, .040, .195, .220, .040, .165, .165, .030, .150, .150]]
-REAR = table(_rear, 0.07)
+    [-.17, .064, .962, .055, .110, .840, .050, .140, .733, .050, .241, .7185, .050, .262, .650, .050, .662, .574, .055, .688, .430, .080, .395, .195, .115, .352, .045],
+    [-.45, .046, .963, .042, .098, .862, .070, .146, .735, .080, .226, .682, .080, .270, .590, .080, .648, .545, .058, .672, .385, .090, .405, .155, .110, .358, .045],
+    [-.75, .020, .943, .020, .054, .855, .090, .138, .705, .100, .203, .622, .090, .256, .516, .090, .606, .490, .060, .622, .318, .090, .388, .130, .100, .340, .045],
+    [-1.05, .012, .898, .011, .028, .795, .090, .116, .655, .100, .172, .555, .085, .226, .440, .090, .515, .405, .060, .522, .245, .080, .336, .110, .080, .294, .050],
+    [-1.30, .010, .862, .009, .020, .735, .080, .096, .602, .080, .146, .500, .070, .192, .385, .070, .392, .328, .055, .394, .200, .065, .272, .110, .055, .238, .070],
+    [-1.52, .008, .832, .007, .016, .665, .070, .080, .542, .060, .122, .450, .060, .156, .355, .050, .270, .284, .045, .272, .200, .050, .208, .142, .040, .186, .110],
+    [-1.66, .007, .806, .006, .014, .610, .050, .070, .505, .050, .103, .430, .050, .128, .355, .040, .192, .282, .038, .198, .220, .040, .165, .165, .030, .150, .150]]
+REAR = table(_rear, 0.10)
 #  parte delantera del ponton: c4 c5 c6 c7
 PODF = table([
-    [0.46, .652, .584, .045, .668, .462, .050, .285, .385, .070, .212, .056],
-    [0.20, .672, .586, .050, .690, .448, .062, .342, .315, .095, .282, .046],
-    [0.02, .672, .582, .055, .692, .440, .070, .395, .250, .105, .342, .045],
-    [-.17, .662, .574, .060, .686, .430, .075, .430, .200, .110, .385, .045],
-    [-.30, .657, .556, .064, .680, .408, .080, .437, .182, .108, .389, .045]], 0.05)
+    [0.46, .650, .586, .060, .668, .462, .060, .246, .392, .070, .196, .056],
+    [0.20, .672, .587, .055, .690, .448, .068, .312, .310, .095, .258, .046],
+    [0.02, .673, .583, .055, .693, .440, .075, .362, .246, .110, .315, .045],
+    [-.17, .662, .574, .055, .688, .430, .080, .395, .195, .115, .352, .045],
+    [-.30, .656, .560, .056, .681, .408, .085, .401, .175, .112, .356, .045]], 0.05)
 SLIP = 0.42  # boca del ponton
 
 def lip_warp(y, z, s):
     """retrasa la boca hacia afuera y hacia abajo (labio superior adelantado)"""
     k = sm(s, -0.30, SLIP)
-    f = 0.055 * sm(z, .47, .585) - 0.15 * np.clip((y - .30) / .38, 0, 1) ** 2 - 0.10 * np.clip((.52 - z) / .20, 0, 1) ** 1.3 * sm(y, .24, .40)
+    f = 0.060 * sm(z, .43, .60) - 0.120 * np.clip((y - .28) / .40, 0, 1.1) ** 2 - 0.050 * sm(-z, -.52, -.36) * sm(y, .24, .42)
     return k * f
 
 def pod_corners(s):
@@ -86,12 +86,12 @@ def pod_corners(s):
         g = H + (T2 - H) * 0.30
         c = PODF(s)
         rg = .045
-        P = [H + [0.0015, 0], g + [0.0015, 0], c[0:2], c[3:5], c[6:8], c[9:11]]
+        P = [H + [0.0008, 0], g + [0.0008, 0], c[0:2], c[3:5], c[6:8], c[9:11]]
         R = [0, rg, c[2], c[5], c[8], 0]
     else:
         q = REAR(s)
         k = sm(s, -0.40, SC)  # empalme con la seccion delantera
-        t = TUB(s); H0 = np.array([t[1] + .0015, t[2]]); T2 = np.array([t[4], t[5]])
+        t = TUB(s); H0 = np.array([t[1] + .0008, t[2]]); T2 = np.array([t[4], t[5]])
         g0 = H0 + (T2 - H0) * .30
         H = q[9:11] * (1 - k) + H0 * k; g = q[12:14] * (1 - k) + g0 * k
         rg = q[14] * (1 - k) + .045 * k
@@ -128,7 +128,7 @@ def build_body(m):
     P = np.array(rows)
     N = P.shape[1]
     s0 = Surf(P, outward=lambda P: P - np.stack([P[..., 0], 0 * P[..., 0], P[..., 2].mean(1, keepdims=True) + 0 * P[..., 0]], -1), poleU=(True, False))
-    ui, vi = emit(m, s0, 'body', 'livery', 'nariz', L(46, 16, 7), L(44, 16, 8), mustV=[N // 2])
+    ui, vi = emit(m, s0, 'body', 'livery', 'nariz', L(44, 13, 6), L(44, 12, 8), mustV=[N // 2])
     # ---- costados del habitaculo (izq y der con cartas propias)
     left = Mesh(m.lod)
     ss = np.concatenate([COCK[0] - (COCK[0] - COCK[1]) * (1 - np.cos(np.linspace(0, np.pi / 2, 50))) , np.linspace(COCK[1], -0.32, 90)[1:]])
@@ -139,7 +139,7 @@ def build_body(m):
         rows.append(np.column_stack([np.full(len(h), s), h])); edge.append([s, yo, h[0, 1]])
     P = np.array(rows)
     sb = Surf(P, outward=lambda P: P - np.stack([P[..., 0], 0 * P[..., 0], 0 * P[..., 0] + .35], -1), jref=30)
-    emit(left, sb, 'body', 'livery', 'borde_L', L(38, 14, 5), L(26, 9, 4))
+    emit(left, sb, 'body', 'livery', 'borde_L', L(36, 11, 4), L(26, 7, 4))
     edge = np.array(edge)
     # labio acolchado y pared interior
     th = np.linspace(0, np.pi, 9)
@@ -167,9 +167,9 @@ def build_body(m):
     PP = np.array(rows)
     sp = Surf(PP, outward=lambda P: P - np.stack([P[..., 0], 0 * P[..., 0], 0 * P[..., 0] + .30], -1), jref=mk[1] + 6)
     isc = 59
-    ui, vi = emit(left, sp, 'body', 'livery', 'ponton_L', L(66, 22, 7), L(44, 15, 6), mustU=[isc], mustV=[jg] + ([mk[1], mk[2], mk[3]] if m.lod < 2 else []))
+    ui, vi = emit(left, sp, 'body', 'livery', 'ponton_L', L(60, 15, 6), L(42, 11, 5), mustU=[isc], mustV=[jg] + ([mk[1], mk[2], mk[3]] if m.lod < 2 else []))
     # ---- boca: labio y conducto
-    a, b = mk[0] + 2, mk[3] + 6
+    a, b = mk[0] + 2, mk[3] - 1
     lip = PP[0][a:b + 1]; back = PP[3][a:b + 1]
     tdir = _norm(lip - back)                      # hacia adelante sobre la piel
     tan = np.gradient(lip, axis=0)
@@ -206,12 +206,16 @@ def build_body(m):
         h = h[:jend + 1]
         rows.append(np.column_stack([s + cover_warp(h[:, 1], s) + 0.10 * np.clip((.90 - h[:, 1]) / .2, 0, 1) * sm(h[:, 0], .30, .10) * sm(s, -.45, SC) * 0, h]))
     PC = np.array(rows)
+    t2 = _norm(np.gradient(PC[0][:, 1:], axis=0)); nn = np.stack([0 * t2[:, 0], -t2[:, 1], t2[:, 0]], 1)   # normal hacia afuera
+    jj = np.arange(len(PC[0])); wj = sm(jj, mk2[2] - 6, mk2[2] + 4)[:, None]
+    hem = [PC[0] + wj * (np.array([.010 * np.sin(q), 0, 0]) - nn * .010 * (1 - np.cos(q))) for q in np.linspace(0, np.pi / 2 * 1.15, 6)]
+    PC = np.concatenate([np.array(hem[::-1]), PC[1:]]); ihem = 5
     scv = Surf(PC, outward=lambda P: P - np.stack([P[..., 0], 0 * P[..., 0], 0 * P[..., 0] + .40], -1), jref=mk2[2])
     ui2 = [0]
-    emit(left, scv, 'body', 'livery', 'cubierta_L', L(48, 17, 6), L(36, 12, 6), mustV=(mk2[:4] if m.lod < 2 else []))
+    emit(left, scv, 'body', 'livery', 'cubierta_L', L(44, 13, 5), L(34, 9, 5), mustV=(mk2[:4] if m.lod < 2 else []), mustU=[ihem])
     m.both(left)
     # ---- toma sobre el casco
-    c0 = PC[0]                                   # contorno en s = SC
+    c0 = PC[ihem]                                   # contorno en s = SC
     jn = mk2[2]                                  # cuello
     half = c0[:jn + 1].copy()
     bot = np.array([[SC, half[-1, 1] * (1 - t), half[-1, 2] - 0.012 * np.sin(np.pi * t / 2)] for t in np.linspace(0, 1, 12)[1:]])
@@ -245,7 +249,7 @@ def build_body(m):
         mid = np.array([[[x, 0, z] for z in zz] for x in xx])
         plate(m, mid, .003, 'body', 'carbon', 'tabique', 1, 1)
     # mamparo: cierra desde el contorno al plano medio
-    w = c0[jn:]; k = np.linspace(0, 1, 5)[None, :, None]
+    w = c0[jn:] * [1, .985, 1] - [.012, 0, .010]; k = np.linspace(0, 1, 5)[None, :, None]
     G = w[:, None] * [1, 1, 1] ; G = np.stack([np.column_stack([w[:, 0] - .004, w[:, 1] * (1 - t), w[:, 2] + (w[0, 2] - .01 - w[:, 2]) * t * 0]) for t in np.linspace(0, 1, 5)], 1)
     bl = Mesh(m.lod); emit(bl, Surf(G, outward=lambda P: np.array([1., 0, 0]) + 0 * P), 'body', 'carbon', 'mamparo_L', L(8, 3, 2), 1); m.both(bl)
     return dict(tub=s0)
@@ -289,12 +293,12 @@ def fw_te(rows, y):
 
 def build_front_wing(m):
     L = m.L; n = 'front_wing'
-    wing(m, FW_MAIN, 0, .672, n, 'livery', 'fw_plano', L(44, 14, 6), L(24, 9, 5), full=True)
+    wing(m, FW_MAIN, 0, .672, n, 'livery', 'fw_plano', L(44, 12, 6), L(24, 6, 4), full=True)
     left = Mesh(m.lod)
-    wing(left, FW_F1, .124, .668, 'fw_flap', 'livery', 'fw_flap1_L', L(22, 7, 3), L(22, 8, 5))
-    wing(left, FW_F2, .124, .668, 'fw_flap', 'livery', 'fw_flap2_L', L(22, 7, 3), L(22, 8, 5), gurney=.007 if m.lod == 0 else 0)
+    wing(left, FW_F1, .124, .668, 'fw_flap', 'livery', 'fw_flap1_L', L(22, 5, 2), L(22, 6, 4))
+    wing(left, FW_F2, .124, .668, 'fw_flap', 'livery', 'fw_flap2_L', L(22, 5, 2), L(22, 6, 4), gurney=.007 if m.lod == 0 else 0)
     # deriva: contorno lateral por s
-    zb = Curve([2.10, 2.20, 2.45, 2.66, 2.70], [.084, .084, .084, .086, .092], .02)
+    zb = Curve([2.10, 2.20, 2.45, 2.60, 2.70], [.086, .086, .088, .100, .122], .02)
     zt = Curve([2.10, 2.150, 2.175, 2.26, 2.325, 2.50, 2.64, 2.70], [.100, .250, .335, .362, .360, .292, .212, .150], .012)
     yy = Curve([2.10, 2.30, 2.50, 2.70], [.694, .684, .672, .664], .05)
     us = np.linspace(2.70, 2.115, 90); vs = np.linspace(0, 1, 40)
@@ -305,7 +309,7 @@ def build_front_wing(m):
         # la parte alta se abre hacia afuera atras (outwash) y abajo se une al fondo
         y = yy(s) + .022 * ((z - .22) / .14) ** 2 * np.sign(z - .22) * sm(-s, -2.6, -2.2) - .012 * np.sin(np.pi * vs) * sm(-s, -2.7, -2.4)
         mid[i] = np.column_stack([np.full(40, s), y, z])
-    plate(left, mid, .0055, n, 'livery', 'fw_deriva_L', L(26, 8, 4), L(12, 4, 2))
+    plate(left, mid, .0055, n, 'livery', 'fw_deriva_L', L(26, 7, 4), L(12, 2, 1))
     # fondo de la deriva con arco (footplate)
     us = np.linspace(0, 1, 60); vs = np.linspace(0, 1, 48)
     mid = np.zeros((60, 48, 3))
@@ -317,31 +321,31 @@ def build_front_wing(m):
             arch = .030 * np.sin(np.pi * np.clip((v - .02) / .66, 0, 1)) ** 1.5 * (.35 + .65 * u) - .012 * np.exp(-((v - .80) / .12) ** 2) + .034 * np.clip((v - .84) / .16, 0, 1) ** 2 * (.4 + .6 * u)
             z = .092 + arch + .018 * np.clip((u - .72) / .28, 0, 1) ** 2 + .010 * np.clip((.12 - u) / .12, 0, 1) ** 2
             mid[i, j] = [s, y, z]
-    plate(left, mid, .0045, n, 'carbon', 'fw_fondo_L', L(18, 6, 3), L(20, 6, 3))
+    plate(left, mid, .0045, n, 'carbon', 'fw_fondo_L', L(18, 5, 3), L(20, 5, 2))
     if m.lod < 2:
         # aleta exterior de la deriva (diveplane)
         us = np.linspace(0, 1, 40); vs = np.linspace(0, 1, 16)
-        mid = np.array([[[2.52 - .29 * u - .05 * v * (1 - u), .676 + .010 * u + (.150 * np.sin(np.pi * (.12 + .80 * u) ** .8)) * v, .212 + .062 * u ** 1.7 + .018 * v ** 2] for v in vs] for u in us])
+        mid = np.array([[[2.52 - .29 * u - .05 * v * (1 - u), .676 + .010 * u + (.112 * np.sin(np.pi * (.10 + .84 * u) ** .8)) * v, .205 + .058 * u ** 1.7 + .012 * v ** 2] for v in vs] for u in us])
         plate(left, mid, .0035, n, 'carbon', 'fw_diveplane_L', L(14, 4), L(5, 2))
         # pilares a la trompa
         mid = []
         for u in np.linspace(0, 1, 24):
-            z = .088 + (.205 - .088) * u
-            sc = 2.838 - .030 * u; ch = .118 + .02 * (1 - u)
-            y = .078 - .010 * np.sin(np.pi * u) 
+            z = .088 + (.186 - .088) * u
+            sc = 2.800 - .030 * u; ch = .125 + .02 * (1 - u)
+            y = .062 + .012 * (1 - u) ** 2
             mid.append([[sc + ch / 2 - ch * v, y + 0 * v, z] for v in np.linspace(0, 1, 12)])
         R = []
         af = airfoil(18, .16, 0, te=.05)
         for q in mid:
             q = np.array(q); c = q[0, 0] - q[-1, 0]
-            R.append(np.column_stack([q[0, 0] - af[:, 0] * c, q[0, 1] + af[:, 1] * c * .95, np.full(len(af), q[0, 2])]))
+            R.append(np.column_stack([q[0, 0] - af[:, 0] * c, q[0, 1] + af[:, 1] * c * .80, np.full(len(af), q[0, 2])]))
         tube(left, np.array(R), n, 'carbon', 'fw_pilar_L', L(5, 2), L(14, 6), caps=(False, False))
     if m.lod == 0:
         # separadores entre planos, regulador y sensor de altura
         for k, y in enumerate((.24, .38, .52, .62)):
             for A, B in ((FW_MAIN, FW_F1), (FW_F1, FW_F2)):
                 p = fw_te(A, y); 
-                mid = np.array([[[p[0] + .030 - .055 * u, y, p[2] - .006 + .026 * v + .012 * u] for v in np.linspace(0, 1, 5)] for u in np.linspace(0, 1, 5)])
+                mid = np.array([[[p[0] + .030 - .055 * u, y, p[2] - .004 + .015 * v + .008 * u] for v in np.linspace(0, 1, 5)] for u in np.linspace(0, 1, 5)])
                 plate(left, mid, .0016, n if A is FW_MAIN else 'fw_flap', 'metal', 'fw_sep', 2, 1)
         p = fw_te(FW_F2, .30)
         rbox(left, [p[0] + .055, .30, p[2] + .004], [.07, .016, .030], .006, 'fw_flap', 'carbon', 'fw_reg', nu=6, nv=12)
@@ -356,9 +360,9 @@ def build_front_wing(m):
         plate(left, mid, .0018, n, 'carbon', 'fw_strake', 8, 2)
     m.both(left)
     if m.lod == 0:
-        rbox(m, [2.80, 0, .118], [.12, .05, .040], .012, n, 'carbon', 'fw_central', nu=8, nv=16)
+        rbox(m, [2.80, 0, .118], [.12, .045, .040], .012, n, 'carbon', 'fw_central', nu=8, nv=16)
         # tapon donde apoyan los pilares: queda en la trompa si se rompe el aleron
-        rbox(m, [2.80, 0, .162], [.16, .15, .012], .005, 'body', 'carbon', 'trompa_tapon', nu=6, nv=16)
+        rbox(m, [2.775, 0, .166], [.15, .13, .014], .005, 'body', 'carbon', 'trompa_tapon', nu=6, nv=16)
 
 
 RW_MAIN = [[0, -1.872, .736, .240, 5, .070, .085], [.25, -1.872, .740, .238, 5, .070, .082], [.42, -1.872, .766, .226, 4.5, .060, .080], [.57, -1.872, .795, .212, 3, .050, .078]]
@@ -371,16 +375,16 @@ def rwep_y(z):
 
 def build_rear_wing(m):
     L = m.L; n = 'rear_wing'
-    wing(m, RW_MAIN, 0, .566, n, 'livery', 'rw_plano', L(40, 12, 6), L(26, 9, 5), full=True, caps=False)
-    wing(m, RW_F1, 0, .532, 'rw_flap', 'livery', 'rw_flap1', L(36, 10, 4), L(22, 8, 5), full=True)
-    wing(m, RW_F2, 0, .532, 'rw_flap', 'livery', 'rw_flap2', L(36, 10, 4), L(22, 8, 5), full=True, gurney=.008 if m.lod == 0 else 0)
+    wing(m, RW_MAIN, 0, .566, n, 'livery', 'rw_plano', L(40, 10, 4), L(26, 6, 4), full=True, caps=False)
+    wing(m, RW_F1, 0, .532, 'rw_flap', 'livery', 'rw_flap1', L(36, 8, 4), L(22, 6, 4), full=True)
+    wing(m, RW_F2, 0, .532, 'rw_flap', 'livery', 'rw_flap2', L(36, 8, 4), L(22, 6, 4), full=True, gurney=.008 if m.lod == 0 else 0)
     left = Mesh(m.lod)
     # deriva trasera: contorno segun RS-RWEP
     sf = Curve([.30, .31, .50, .68, .72, .80, .85, .882], [-2.072, -2.070, -1.965, -1.868, -1.858, -1.858, -1.885, -1.950], .012)
     sr = Curve([.30, .31, .60, .87, .882], [-2.318, -2.328, -2.388, -2.446, -2.446], .012)
     zs = np.linspace(.302, .882, 90); vs = np.linspace(0, 1, 36)
     mid = np.array([[[sf(z) + (sr(z) - sf(z)) * v, rwep_y(z), z] for z in zs] for v in vs])
-    plate(left, mid, .0058, n, 'livery', 'rw_deriva_L', L(16, 5, 3), L(26, 8, 4))
+    plate(left, mid, .0058, n, 'livery', 'rw_deriva_L', L(14, 3, 1), L(26, 7, 4))
     if m.lod < 2:
         # luz de borde de fuga
         zz = np.linspace(.640, .845, 12)
@@ -393,7 +397,7 @@ def build_rear_wing(m):
         R = []
         for u in np.linspace(0, 1, 40):
             z = .40 + (.752 - .40) * u
-            s = Curve([0, .35, .7, 1], [-1.80, -1.865, -1.935, -1.965], .05)(u); c = .150 - .045 * u
+            s = Curve([0, .35, .7, 1], [-1.80, -1.865, -1.935, -1.965], .05)(u); c = .112 - .030 * u
             y = .074 + .006 * u
             R.append(np.column_stack([s + c / 2 - af[:, 0] * c, y + af[:, 1] * c, np.full(len(af), z)]))
         tube(left, np.array(R), n, 'carbon', 'rw_pilar', L(10, 4), L(16, 6), caps=(False, False))
@@ -453,7 +457,7 @@ def build_floor(m):
     P = np.array([[[s, v * floor_hw(s), 0] for v in vs] for s in ss])
     P[..., 2] = floor_z(P[..., 0], P[..., 1]) - .006
     # borde de ataque: se afina
-    plate(m, P, .006, n, 'carbon', 'piso', L(46, 14, 4), L(34, 12, 4), mustV=[60])
+    plate(m, P, .006, n, 'carbon', 'piso', L(44, 9, 3), L(32, 8, 4), mustV=[60])
     # difusor
     ss = np.linspace(-1.365, -2.02, 60)
     hw = lambda s: np.interp(s, [-2.02, -1.55, -1.365], [.362, .362, .392])
@@ -577,7 +581,7 @@ def build_top(m):
         a = .0265 + .007 * f; b = .0245 + .001 * f
         e = ellipse(36, a, b, 2.3)
         R.append(p[i] + e[:, :1] * W[i] + e[:, 1:] * U[i])
-    tube(m, np.array(R), n, 'halo', 'halo_aro', L(56, 18, 8), L(18, 8, 4), caps=(False, False))
+    tube(m, np.array(R), n, 'halo', 'halo_aro', L(56, 14, 8), L(18, 6, 4), caps=(False, False))
     # pilar central
     af = airfoil(18, .42, 0, te=.10)
     R = []
@@ -594,10 +598,6 @@ def build_top(m):
         rbox(left, [-.165, .250, .700], [.085, .062, .045], .016, n, 'halo', 'halo_ancla', nu=8, nv=16)
         for ds in (-.026, .026): bolt(left, [-.165 + ds, .250, .722], [0, .1, 1], .0062, .004, n)
         bolt(left, [.862, .020, .640], [.1, .3, 1], .0055, .004, n); bolt(left, [.895, 0.012, .637], [.1, 0, 1], .0055, .004, n)
-        # aleta sobre el halo
-        q = smooth_path([[.30, .240, .893], [.45, .190, .905], [.555, .100, .910], [.585, 0, .911]], 40)
-        mid = np.stack([q + np.array([-.030 * t, -.0 * t, .004 * t]) for t in np.linspace(-.6, .6, 6)], 1)
-        plate(left, mid, .0016, n, 'halo', 'halo_aleta', 16, 2)
     # espejos
     ax = _norm(np.array([.38, .925, 0]) * [-1, 1, 1]); ax = np.array([-.375, .927, 0.02]); ax = _norm(ax)
     fw = _norm(np.cross(ax, [0, 0, 1.]))
@@ -610,13 +610,13 @@ def build_top(m):
         w = .036 * (1 - .15 * u) * k; h = .031 * (1 + .06 * u) * k
         q, _ = fillet_poly([[-w * .95, h], [-w * .95, -h], [w * .55, -h * .85], [w * 1.25, 0], [w * .55, h * .9]], [.006 * k, .006 * k, .025 * k, .03 * k, .025 * k], 6, 3, closed=True)
         R.append(c0 + ax * u * .108 + q[:, :1] * fw + q[:, 1:] * np.array([0, 0, 1.]))
-    tube(left, np.array(R), n, 'livery', 'espejo_L', L(16, 6, 3), L(20, 8, 4), caps=(True, True))
+    tube(left, np.array(R), n, 'livery', 'espejo_L', L(16, 4, 1), L(20, 6, 4), caps=(True, True))
     # espejo propiamente dicho
     G = np.array([[c0 + ax * u * .094 * (1 - .06 * abs(v) ** 4) - fw * .0358 + np.array([0, 0, 1.]) * v * .0245 * (1 - .25 * abs(u) ** 8) for v in np.linspace(-1, 1, 7)] for u in np.linspace(-1, 1, 15)])
     if m.lod < 2:
         emit(left, Surf(G, outward=lambda P: 0 * P - fw), n, 'glass', 'espejo_vidrio', L(8, 2), L(2, 1))
         # soportes
-        mid = np.array([[[.612 - .045 * v - .02 * u, .238 + .245 * u, .618 + .040 * u ** 1.3] for v in np.linspace(0, 1, 8)] for u in np.linspace(0, 1, 20)])
+        mid = np.array([[[.604 - .036 * v - .02 * u, .238 + .245 * u, .618 + .040 * u ** 1.3] for v in np.linspace(0, 1, 8)] for u in np.linspace(0, 1, 20)])
         plate(left, mid, .0042, n, 'livery', 'espejo_soporte_L', L(6, 2), L(3, 1))
         mid = np.array([[[.575 - .050 * v - .10 * (1 - u), .560, .575 + .085 * u] for v in np.linspace(0, 1, 8)] for u in np.linspace(0, 1, 12)])
         plate(left, mid, .0035, n, 'carbon', 'espejo_pie', L(4, 1), L(2, 1))
@@ -708,9 +708,9 @@ def tyre_profile(W, R):
 def wheel(m, c, W, R, node, up, rear, code):
     """rueda izquierda: cara exterior hacia +l. c = centro"""
     L = m.L; h = W / 2; cx = np.asarray(c, float)
-    seg = L(72, 28, 12)
+    seg = L(64, 20, 9)
     p, mk = tyre_profile(W, R)
-    lathe(m, p, node, 'tyre', 'goma_' + code, L(34, 12, 7), seg, center=cx, mustU=mk if m.lod == 0 else [mk[0], mk[4], mk[-1]], n=144 if m.lod < 2 else 144, flip=True)
+    lathe(m, p, node, 'tyre', 'goma_' + code, L(26, 9, 5), seg, center=cx, mustU=mk if m.lod == 0 else ([mk[3], mk[5]] if m.lod == 1 else []), n=1440, flip=True)
     # banda del compuesto en el flanco: dos arcos anchos y un filete completo
     po = p[mk[5]:]                      # mitad exterior
     rr = po[:, 1]
@@ -732,21 +732,21 @@ def wheel(m, c, W, R, node, up, rear, code):
     # llanta: labio exterior mecanizado, pared, disco anular (C10.7.5) y centro
     xo = h * .88
     rim = [(xo - .018, .2440), (xo + .001, .2480), (xo + .0055, .2455), (xo + .004, .2400), (xo - .004, .2350), (xo - .012, .2315)]
-    lathe(m, resample_poly(fillet_poly(rim, [0, .003, .003, .004, .004, 0], 6, 2)[0], 50), node, 'rim', 'llanta_' + code, L(9, 3, 1), seg, center=cx, flip=True)
+    lathe(m, resample_poly(fillet_poly(rim, [0, .003, .003, .004, .004, 0], 6, 2)[0], 50), node, 'rim', 'llanta_' + code, L(8, 2, 1), seg, center=cx, flip=True, n=1440)
     if m.lod < 2:
         disc = [(xo - .0125, .2315), (xo - .010, .2270), (xo - .010, .206), (xo - .024, .186), (xo - .030, .150), (xo - .034, .118), (xo - .030, .104), (xo - .036, .098), (xo - .060, .096)]
         q, mkd = fillet_poly(disc, [0, .004, .010, .014, .02, .010, .005, .004, 0], 6, 3)
-        lathe(m, q, node, 'rim', 'disco_' + code, L(24, 8), seg, center=cx, mustU=mkd if m.lod == 0 else [], flip=True)
+        lathe(m, q, node, 'rim', 'disco_' + code, L(20, 5), seg, n=1440, center=cx, mustU=mkd if m.lod == 0 else [], flip=True)
         # hueco del centro: fondo oscuro, rayos cortos, disco de freno encendido, tuerca
         xi = xo - .060
-        lathe(m, resample_poly([(xi, .0962), (xi - .045, .0962), (xi - .045, .030)], 40), node, 'carbon', 'centro_' + code, L(4, 2), L(36, 14), center=cx, mustU=[16], flip=True)
+        lathe(m, resample_poly([(xi, .0962), (xi - .045, .0962), (xi - .045, .030)], 40), node, 'carbon', 'centro_' + code, L(4, 1), L(32, 10), center=cx, mustU=[16] if m.lod == 0 else [], flip=True)
         P = revolve([(xi - .0440, .068), (xi - .0440, .0945)], 72, 'l', cx)
-        emit(m, Surf(P, outward=lambda P: 0 * P + [0, 1., 0]), node, 'glow_brake', 'freno_' + code, 1, L(36, 14))
+        emit(m, Surf(P, outward=lambda P: 0 * P + [0, 1., 0]), node, 'glow_brake', 'freno_' + code, 1, L(32, 10))
         nut = [(xi - .046, .062), (xi - .020, .058), (xi - .006, .054), (xi + .006, .047), (xi + .012, .036), (xi + .012, .028), (xi + .026, .026), (xi + .030, .021), (xi + .030, .015), (xi + .018, .013), (xi + .016, .0)]
         q, mkn = fillet_poly(nut, [0, .004, .004, .004, .004, .003, .003, .003, .002, .002, 0], 4, 2)
-        lathe(m, q, node, 'metal', 'tuerca_' + code, L(22, 6), L(24, 10), center=cx, mustU=mkn if m.lod == 0 else [], flip=True)
+        lathe(m, q, node, 'metal', 'tuerca_' + code, L(20, 4), L(24, 8), center=cx, mustU=mkn if m.lod == 0 else [], flip=True)
     else:
-        lathe(m, resample_poly([(xo - .012, .2315), (xo - .025, .15), (xo - .034, .10), (xo - .030, .045), (xo - .020, .0)], 30), node, 'rim', 'disco_' + code, 3, seg, center=cx, flip=True)
+        lathe(m, resample_poly([(xo - .012, .2315), (xo - .025, .15), (xo - .034, .10), (xo - .030, .045), (xo - .020, .0)], 30), node, 'rim', 'disco_' + code, 2, seg, center=cx, flip=True, n=1440)
     if m.lod == 0:
         for k in range(10):
             a = 2 * np.pi * k / 10
@@ -761,15 +761,15 @@ def wheel(m, c, W, R, node, up, rear, code):
         # moleteado de la tuerca
         for k in range(12):
             a = 2 * np.pi * k / 12; d = np.array([np.cos(a), 0, np.sin(a)]); t = np.array([-np.sin(a), 0, np.cos(a)])
-            rbox(m, cx + [0, xi - .010, 0] + d * .0555, [.010, .008, .022], .0025, node, 'metal', 'moleta', axes=[d, t, np.cross(d, t)], nu=3, nv=8)
+            rbox(m, cx + [0, xi - .010, 0] + d * .0555, [.010, .008, .022], .0025, node, 'metal', 'moleta', axes=[d, t, np.cross(d, t)], nu=2, nv=6)
     # cara interior: llanta y pared
     xin = -h * .88
     inn = [(xin + .020, .2440), (xin - .001, .2480), (xin - .005, .2455), (xin - .003, .2400), (xin + .010, .2335), (xin + .030, .2300), (xo - .075, .2280), (xo - .072, .10)]
     q, mki = fillet_poly(inn, [0, .003, .003, .004, .01, .01, .02, 0], 5, 3)
     if m.lod < 2:
-        lathe(m, q, node, 'rim', 'llanta_int_' + code, L(16, 5), L(60, 20), center=cx, mustU=[mki[-1]])
+        lathe(m, q, node, 'rim', 'llanta_int_' + code, L(12, 3), L(48, 14), center=cx, mustU=[mki[-1]])
     else:
-        lathe(m, resample_poly([(xin + .02, .244), (xin, .235), (xin + .05, .228), (xin + .05, .0)], 24), node, 'carbon', 'llanta_int_' + code, 3, seg, center=cx)
+        lathe(m, resample_poly([(xin + .02, .244), (xin, .235), (xin + .05, .228), (xin + .05, .0)], 24), node, 'carbon', 'llanta_int_' + code, 2, seg, center=cx, n=1440)
 
 def upright(m, c, W, node, rear, code):
     """lo que no gira: tambor, conductos, pinza, deflector"""
@@ -777,7 +777,7 @@ def upright(m, c, W, node, rear, code):
     x0 = -h * .88; r = .212
     drum = [(h * .35, r - .004), (x0 - .004, r), (x0 - .016, r - .006), (x0 - .022, r - .030), (x0 - .020, .075), (x0 - .034, .060), (x0 - .036, .0)]
     q, mk = fillet_poly(drum, [0, .008, .008, .012, .010, .010, 0], 5, 3)
-    lathe(m, q, node, 'carbon', 'tambor_' + code, L(16, 5), L(48, 18), center=cx, mustU=mk[:3] if m.lod == 0 else [])
+    lathe(m, q, node, 'carbon', 'tambor_' + code, L(14, 3), L(44, 12), center=cx, mustU=mk[:3] if m.lod == 0 else [])
     if m.lod == 0:
         # toma del freno: cuchara hacia adelante
         w, hh = (.052, .150) if not rear else (.055, .165)
@@ -894,11 +894,11 @@ def build_driver(m):
     s = Surf(P, wrapU=True, outward=HEL, poleU=(False, False))
     # polo superior: normal hacia arriba
     s.N[:, -1] = [0, 0, 1.]
-    emit(m, s, 'helmet', 'helmet', 'casco', L(44, 16, 8), L(30, 11, 5), mustU=[72])
+    emit(m, s, 'helmet', 'helmet', 'casco', L(44, 12, 6), L(30, 8, 4), mustU=[72])
     # visera: parche apenas por fuera
     def vis(u, v, off):
         a = u * 1.32; t = np.abs(u)
-        e0 = -.22 + .10 * t ** 2; e1 = .36 - .20 * t ** 3
+        e0 = -.22 + .10 * t ** 2; e1 = .42 - .22 * t ** 3
         return helmet_pt(a, e0 + (e1 - e0) * v, off)
     u = np.linspace(-1, 1, 61); v = np.linspace(0, 1, 21); U, V = np.meshgrid(u, v, indexing='ij')
     edge = np.minimum(np.minimum(1 - np.abs(U), 1) * 8, np.minimum(V, 1 - V) * 6); off = .0035 * np.sqrt(np.clip(edge, 0, 1)) - .0006
@@ -913,8 +913,8 @@ def build_driver(m):
         for sg in (1, -1):
             p = helmet_pt(sg * 1.40, .06, 0); nrm = _norm(p - HEL)
             rod(m, [p, p + nrm * .006], .012, 'helmet', 'carbon', 'visera_pivote', 1, 14, n=4)
-        for sg in (1, -1):   # tomas superiores
-            p = helmet_pt(sg * .30, .80, .002); rbox(m, p, [.045, .022, .010], .004, 'helmet', 'carbon', 'casco_toma', axes=[_norm([-.75, 0, .62]), [0, 1, 0], _norm([.62, 0, .75])], nu=5, nv=10)
+        for sg in (1, -1):   # salidas de aire atras
+            p = helmet_pt(sg * 2.62, .78, .001); rbox(m, p, [.040, .016, .008], .003, 'helmet', 'carbon', 'casco_toma', axes=[_norm([.72, 0, .69]), [0, 1, 0], _norm([-.69, 0, .72])], nu=5, nv=10)
         p0 = np.array([helmet_pt(np.pi - x, .42, -.002) for x in np.linspace(-.75, .75, 21)])
         mid = np.stack([p0, p0 + [-.022, 0, .006]], 1)
         plate(m, mid, .0022, 'helmet', 'helmet', 'casco_alerita', 12, 1)

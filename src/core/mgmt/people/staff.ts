@@ -63,7 +63,7 @@ export function chemistryRound(s: GameState): void {
 
 // ───────────── Interés, precio y contratación ─────────────
 export function staffInterest(s: GameState, p: Staff, team: TeamId): number {
-  const mine = p.team === team, r = roleRating(p, p.role), out = teamOutlook(s, team), from = p.team ? teamOutlook(s, p.team) : 35, loyal = p.traits.includes('loyal') ? 14 : 0;
+  const mine = p.team === team, r = roleRating(p, p.role), out = teamOutlook(s, team), from = p.team ? teamOutlook(s, p.team) : 35, loyal = (p.traits.includes('loyal') ? 14 : 0) + (p.team === s.playerTeam ? Math.min(numFlag(s, `people:podium:${p.id}`), 2) * 5 : 0);
   if (mine) return clamp(58 + (p.morale - 58) * 0.7 + loyal - numFlag(s, `biz.unpaid.${team}`) * 12, 0, 100);
   return clamp(48 + (out - from) * 0.42 - (p.morale - 55) * 0.45 - loyal * (p.team ? 1 : 0) + (p.team ? 0 : 20) - Math.max(0, deserves(r + 2) - out) * 0.2 + (s.teams[team]!.isPlayer ? (s.manager.reputation - 50) * 0.14 : 0) - numFlag(s, `biz.unpaid.${team}`) * 12, 0, 100);
 }

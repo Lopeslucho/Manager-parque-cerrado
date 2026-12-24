@@ -7,6 +7,7 @@ import { chance, normal, pick, rnd, rndInt, rndRange } from '../../util/rng';
 import { addInbox, addLedger, allTeams, driverStanding, flag, isShutdown, lastDoneRound, log, moraleEvent, numFlag, player, teammate, unflag, upcomingRound } from '../common';
 import { ATTR_KEYS, ageExact, ageOf, contractIn, deserves, freeToLeave, has, hasSeat, marketSalary, overall, teamOutlook, teamRank, type AttrKey } from './model';
 import { bumpPromise, keepPromise } from './commitments';
+import { newPartRule } from './dynamics';
 import { fullName, logMove, refreshCars, unavailable } from './seats';
 
 // ───────────── Crecimiento y declive ─────────────
@@ -142,7 +143,8 @@ function evaluate(s: GameState, d: Driver, delta: number, out: boolean): void {
 export function duelHeat(s: GameState, team: TeamId): number {
   const t = s.teams[team]!, [a, b] = t.drivers.map(x => (x ? s.drivers[x]! : null)); if (!a || !b) return 0;
   const rel = (a.relMate + b.relMate) / 2, pa = driverStanding(s, a.id), pb = driverStanding(s, b.id), close = clamp(1 - Math.abs((pa?.points ?? 0) - (pb?.points ?? 0)) / 60, 0, 1), stake = pa && pb && Math.min(pa.pos, pb.pos) <= 4 ? 1 : 0.55;
-  return clamp((38 - rel * 0.75 + (ego(a) + ego(b) - 2) * 14) * (0.55 + 0.45 * close * stake), 0, 100);
+  const h = t.houseRules, calm = !h ? 1 : h.broken.length === 0 ? 0.8 : h.broken.length === 1 ? 1 : 1.2; // reglas claras enfrían; reglas rotas calientan más que no tenerlas
+  return clamp((38 - rel * 0.75 + (ego(a) + ego(b) - 2) * 14) * (0.55 + 0.45 * close * stake) * calm, 0, 100);
 }
 
 // ───────────── Fatiga, lesiones ─────────────
@@ -211,7 +213,8 @@ function partsFairness(s: GameState, t: Team): void {
   const a = t.cars[0], b = t.cars[1]; if (Object.keys(a.fitted).length !== Object.keys(b.fitted).length) return; const va = ver(0), vb = ver(1); if (va === vb) { unflag(s, `people:uneven:${t.id}`); return; }
   const [up, down] = va > vb ? [t.drivers[0], t.drivers[1]] : [t.drivers[1], t.drivers[0]]; if (!up || !down) return; const n = numFlag(s, `people:uneven:${t.id}`) + 1; flag(s, `people:uneven:${t.id}`, n);
   const U = s.drivers[up]!, D = s.drivers[down]!; if (n === 1) mor(s, U, 1.5, 'mor.upgradeFirst'); if (D.contract?.role === 'second' && n < 3) return;
-  mor(s, D, -(1.6 + 0.6 * Math.min(n, 4)) * ego(D), 'mor.upgradeSecond', { companero: U.last }); D.relTeam = clamp(D.relTeam - 1.5 * n, -100, 100); bumpPromise(s, down, 'equalParts');
+  const hurt = newPartRule(s, t, up, down, n === 1); // si estaba pactado, duele bastante menos
+  mor(s, D, -(1.6 + 0.6 * Math.min(n, 4)) * ego(D) * hurt, 'mor.upgradeSecond', { companero: U.last }); D.relTeam = clamp(D.relTeam - 1.5 * n * hurt, -100, 100); bumpPromise(s, down, 'equalParts');
 }
 
 // ───────────── Retiro y regreso ─────────────

@@ -1,6 +1,6 @@
 /** Atajos para escribir efectos declarativos (los interpreta src/core/mgmt/world/effects.ts). Escalas: src/content/INDICE.md. */
 import type { LedgerCat } from '../core/types/game';
-import type { EffectSpec } from './types';
+import type { ChoiceDef, EffectSpec } from './types';
 
 type Tgt = '$driver' | '$driver2' | '$staff' | '$team' | '$sponsor' | (string & {});
 const mk = (type: EffectSpec['type'], value: number, target?: Tgt): EffectSpec => (target ? { type, target, value } : { type, value });
@@ -40,3 +40,15 @@ export const leak = (v: number): EffectSpec => flag('climate.leaks', v);
 export const inst = (k: 'windTunnel' | 'cfd' | 'simulator' | 'factory' | 'designOffice' | 'pitTraining' | 'academy' | 'hq', v: number): EffectSpec => flag(`facility.${k}`, v);
 /** % de túnel del período (se suma) */
 export const atr = (v: number): EffectSpec => flag('atr', v);
+
+// ───────────── Opciones ─────────────
+type Extra = Partial<Pick<ChoiceDef, 'action' | 'when' | 'reply'>>;
+/** opción: id, botón, pista, efectos, etapa siguiente y extras */
+export const op = (id: string, label: string, hint: string, effects: EffectSpec[], next?: ChoiceDef['next'] | null, x: Extra = {}): ChoiceDef =>
+  ({ id, label, hint, effects, ...(next ? { next } : {}), ...x });
+/** ramas con peso: az('bien', 6, 'mal', 4) */
+export const az = (...p: (string | number)[]): { stage: string; weight: number }[] => {
+  const out: { stage: string; weight: number }[] = [];
+  for (let i = 0; i < p.length; i += 2) out.push({ stage: String(p[i]), weight: Number(p[i + 1]) });
+  return out;
+};

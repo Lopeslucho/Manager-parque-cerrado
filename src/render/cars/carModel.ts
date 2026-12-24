@@ -52,7 +52,7 @@ function toGeometry(b: Bucket): BufferGeometry {
   g.setAttribute('position', new BufferAttribute(new Float32Array(b.pos), 3));
   g.setAttribute('normal', new BufferAttribute(new Float32Array(b.nor), 3));
   g.setAttribute('uv', new BufferAttribute(new Float32Array(b.uv), 2));
-  g.setAttribute('uv1', new BufferAttribute(new Float32Array(b.ao), 2));
+  g.setAttribute('uv1x', new BufferAttribute(new Float32Array(b.ao), 2));
   g.setAttribute('aSkin', new BufferAttribute(new Uint8Array(b.skin), 4));
   g.setIndex(new BufferAttribute(b.n > 65535 ? new Uint32Array(b.idx) : new Uint16Array(b.idx), 1));
   return g;

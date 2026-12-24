@@ -78,7 +78,9 @@
    "practiceMin": 45,
    "qualyMin": 30,
    "sprint": {"km": 120, "maxMin": 45},
-   "feature": {"km": 170, "maxMin": 60, "mandatoryStop": true}
+   "feature": {"km": 170, "maxMin": 60, "mandatoryStop": true},
+   "drySets": {"prime": 3, "option": 2},
+   "wetSets": 3
   },
   "realStandings2026": [
    {"driver": "alex-dunne", "points": 242},
@@ -182,7 +184,9 @@
    "practiceMin": 45,
    "qualyMin": 30,
    "sprint": {"maxMin": 40},
-   "feature": {"maxMin": 45, "mandatoryStop": false}
+   "feature": {"maxMin": 45, "mandatoryStop": false},
+   "drySets": {"prime": 4, "option": 0},
+   "wetSets": 2
   },
   "realStandings2026": [
    {"driver": "ugo-ugochukwu", "points": 159},

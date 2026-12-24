@@ -27,7 +27,7 @@ export function rookieEligible(s: GameState, id: DriverId): { ok: boolean; reaso
   return pts >= 25 || races ? { ok: true } : { ok: false, reason: `${d.last} no llega a la licencia de prácticas: necesita seis carreras de F2 o 25 puntos` };
 }
 /** Primeras prácticas con novato que le faltan al equipo en el año, sumando los dos autos. */
-export const rookieFP1Pending = (s: GameState, team: TeamId): number => { const per = Math.ceil(s.regs.mandatoryRookieFP1 / 2); return ([0, 1] as const).reduce((a, c) => a + Math.max(0, per - numFlag(s, `core:rk:${team}:${c}`)), 0); };
+export const rookieFP1Pending = (s: GameState, team: TeamId): number => { const per = Math.ceil(s.regs.mandatoryRookieFP1 / 2); return ([0, 1] as const).reduce<number>((a, c) => a + Math.max(0, per - numFlag(s, `core:rk:${team}:${c}`)), 0); };
 /** Lo que deja una FP1: kilometraje, un punto de superlicencia, conocimiento del equipo y una promesa cumplida. */
 export function academySession(s: GameState, r: SessionResult): void {
   if (r.kind !== 'FP1') return;

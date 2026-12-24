@@ -99,7 +99,7 @@ export const VOICE_LINES: Record<VoiceRole, Lines> = {
     pitError: ['{tiempo}. Fue la trasera izquierda y el que la tenía ya lo sabe. No lo busques, lo estoy cuidando yo.', 'La tuerca de {ultimoLugar} no fue falta de práctica. Fue la cuarta semana seguida afuera de casa.'],
     upgradeWorks: ['Lo nuevo calza y anda. {^pieza} entró a la primera, sin lima. Avisales a los de compuestos, que nunca se enteran cuando algo sale bien.'],
     upgradeFails: ['Montamos {pieza}, lo sacamos, lo montamos. Tres veces. No es el montaje. Decile a quien corresponda que los tornillos no tienen la culpa.'],
-    curfew: ['Nos quedamos pasada la hora en {ultimoLugar}. Es una excepción de las que se cuentan con los dedos. Úsala mejor la próxima.'],
+    curfew: ['Nos quedamos pasada la hora en {ultimoLugar}. Es una excepción de las que se cuentan con los dedos. Usala mejor la próxima.'],
     overrideWrong: ['En el box escuchamos la radio igual que todos. {ultimoLugar} fue decisión tuya. Nadie dijo nada, por si no te lo contaron.'],
     backedUp: ['Pusiste la cara por el chico de la rueda en {ultimoLugar}. No te lo va a agradecer porque le da vergüenza. Te lo agradezco yo.'],
     layoffs: ['{n} menos. En mi sector entregaron herramientas dos que me enseñaron cosas a mí.'],

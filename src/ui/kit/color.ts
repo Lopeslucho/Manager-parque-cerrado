@@ -93,15 +93,17 @@ export interface TeamTheme {
  * `equipoPapel` de texto sobre papel claro (≥ 4,5:1).
  */
 export const teamTheme = (c: TeamColors): TeamTheme => {
-  const equipo = ensureContrast(c.primary, ASF[1], 3);
-  let segundo = c.secondary;
+  // Un primario casi negro se vuelve gris apagado al aclararlo: ahí manda el segundo color del equipo
+  const oscuro = contrast(c.primary, ASF[1]) < 1.35, base = oscuro ? ([c.secondary, c.accent].find((x) => contrast(x, ASF[1]) >= 2.4) ?? c.primary) : c.primary;
+  const equipo = ensureContrast(base, ASF[1], 3);
+  let segundo = oscuro ? c.primary : c.secondary;
   if (deltaE(segundo, equipo) < 18) segundo = c.accent;
   if (deltaE(segundo, equipo) < 18) segundo = '#f1f2ef';
   const equipo2 = ensureContrast(segundo, ASF[1], 3);
   const sobreEquipo = onColor(equipo);
   return {
-    equipo, equipoTexto: ensureContrast(c.primary, ASF[2], 5), sobreEquipo, equipo2, sobreEquipo2: onColor(equipo2),
-    equipoPapel: ensureContrast(c.primary, PAPEL, 4.6), equipoSuave: mix(ASF[1], equipo, 0.16),
+    equipo, equipoTexto: ensureContrast(base, ASF[2], 5), sobreEquipo, equipo2, sobreEquipo2: onColor(equipo2),
+    equipoPapel: ensureContrast(oscuro ? c.primary : base, PAPEL, 4.6), equipoSuave: mix(ASF[1], equipo, 0.16),
     equipoHover: mix(equipo, sobreEquipo === '#ffffff' ? '#ffffff' : '#0f1011', 0.12),
   };
 };

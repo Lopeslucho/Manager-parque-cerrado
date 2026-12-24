@@ -34,13 +34,13 @@ export class Car implements CarState {
   off = 0; offV = 0; offT = 0;               // desplazamiento respecto de la línea
   throttle = 0; brake = 0; steer = 0; gear = 1; rpm = 4500; straight = false; slide = 0;
   gSlow = 1; gNoise = 1; lapForm = 0; cornerForm = 0; aeroLoss = 0; slip = 0; cap = 1; dmgLoss = 0; pwrMul = 1; know = 0;
-  theta = 0; harvLap = 0; overLeft = 0; push = 0;
+  theta = 1; harvLap = 0; overLeft = 0; push = 0;
   eLat = 0; eLon = 0; eSide = 0; eT = 0; brkE = 0; flatT = 0;
   cornerI = -1; errT = 0; errKind = 0; errDur = 0; errSide = 0; errV0 = 0; stuck = 0;
   atk = -1; atkSide = 0; atkLeft = 0; atkWin = 0; atkCorner = -1; defBy = -1; defSide = 0; clearT = 0;
   mark = -1; decided = -1; lastDist = 0; secI = 0; secT = 0;
   react = 0; launch = 1; launchT = -1; gridDist = 0;
-  failAt = 1e9; failKind = 0; failing = 0; slow = 0; puncAt = 1e9;
+  failAt = 1e12; failKind = 0; failing = 0; slow = 0; puncAt = 1e12; inRing = 0; decLap = -1;
   boxT = 0; boxDur = 0; pitIn = 0; pitPhase = 0; pitErr = 0; wantIn = false; queue = 0; entryDist = 0; rejoin = 0;
   cTraffic = 0; cTyres = 0; cPit = 0; cErrors = 0; cDamage = 0; cSc = 0; cEnergy = 0; cStart = 0;
   plank = 0; brkT = new Float64Array(4).fill(350); iceT = 0; stints: { kind: TyreSet; compound?: Compound; from: number; to: number }[] = [];

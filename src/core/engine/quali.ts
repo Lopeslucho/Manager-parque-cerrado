@@ -94,7 +94,7 @@ export class Quali implements RunPlanner {
     const s = this.st.cars[c.idx]!, left = this.ctx.timeLeft, t = this.ctx.t, need = this.outT + 5; if (left < need || t < s.next) return;
     const final = s.runs >= s.want - 1 && s.runs > 0, m = this.margin(c), n = this.cut();
     // ¿alcanza con lo hecho? El muro calcula cuánto va a mejorar la pista y puede equivocarse
-    if (n && s.runs > 0 && m > -8 && !this.drying()) { const gain = (0.16 + 0.55 * (1 - this.ctx.weather.rubber)) * (left / 700) * (this.ctx.cfg.circuit.refPole / 85), safe = gain + 0.22 - (1 - this.q[c.idx]!) * 0.12; if (m > safe) { if (!s.skip) { s.skip = true; this.ctx.emit('message', { car: c.idx, weight: 1, data: { textKey: 'quali.stayIn', margin: Math.round(m * 1000) / 1000 } }); } s.next = t + 25; return; } }
+    if (n && s.runs > 0 && m > -8 && !this.drying()) { const gain = (0.16 + 0.55 * (1 - this.ctx.weather.rubber)) * (left / 700) * (this.ctx.cfg.circuit.refPole / 85), safe = (0.42 + gain * 1.5) * (1 - 0.3 * (1 - this.q[c.idx]!) * (this.st.cars[c.idx]!.setAt % 1)); /* el muro flojo se confía */ if (m > safe) { if (!s.skip) { s.skip = true; this.ctx.emit('message', { car: c.idx, weight: 1, data: { textKey: 'quali.stayIn', margin: Math.round(m * 1000) / 1000 } }); } s.next = t + 25; return; } }
     if (s.runs >= s.want && m > 0.05 && n) { s.next = t + 30; return; } if (s.runs >= s.want + 1 || (!n && s.runs >= s.want)) return;
     const set = this.pickSet(c, final); if (!set) { s.next = 1e9; return; } const lap = this.lapT, wet = !isSlick(set.kind) || this.drying(), room = Math.floor((left - this.outT) / lap) + 1, laps = wet ? clamp(room, 1, 5) : s.runs === 0 && set.kind !== 'S' && room >= 4 ? 2 : 1;
     this.ctx.act.sendOut(c.idx, this.run(set.id, laps));
@@ -109,9 +109,9 @@ export class Quali implements RunPlanner {
   /** autos lentos que le tapan la vuelta a uno lanzado */
   private watchSlow(): void {
     const cs = this.ctx.cars, L = this.ctx.track.L; for (const c of cars(cs)) {
-      if (c.lapType !== 'push' || c.status === 'garage') continue; const s = this.st.cars[c.idx]!; if (!(c.gapAhead > 0 && c.gapAhead < 0.9)) { s.slow = Math.max(0, s.slow - 0.3); continue; }
-      let b = -1, d = 120; for (const o of cs) { if (o === c || o.pitS >= 0 || o.status === 'garage' || o.lapType === 'push' || o.retired) continue; const g = (((o.s - c.s) % L) + L) % L; if (g < d) { d = g; b = o.idx; } } if (b < 0 || cs[b]!.team === c.team) continue;
-      s.slow++; s.slowBy = b; if (s.slow >= 3) { s.slow = -20; (this.ctx.control as Partial<Control> & typeof this.ctx.control).onImpeding?.(b, c.idx, 1.2 + this.r().range(0, 2)); }
+      if (c.lapType !== 'push' || c.status === 'garage') continue; const s = this.st.cars[c.idx]!; if (!(c.gapAhead > 0 && c.gapAhead < 0.55)) { s.slow = 0; continue; }
+      let b = -1, d = 40; for (const o of cs) { if (o === c || o.pitS >= 0 || o.status === 'garage' || o.lapType === 'push' || o.retired || Math.abs(o.d - c.d) > 1.7) continue; const g = (((o.s - c.s) % L) + L) % L; if (g < d) { d = g; b = o.idx; } } if (b < 0 || cs[b]!.team === c.team) { if (b < 0) s.slow = 0; continue; }
+      s.slow++; s.slowBy = b; if (s.slow === 2 && this.r().chance(0.3)) { (this.ctx.control as Partial<Control> & typeof this.ctx.control).onImpeding?.(b, c.idx, 1.2 + this.r().range(0, 2)); }
     }
   }
 
@@ -133,7 +133,7 @@ export class Quali implements RunPlanner {
   onRunDone(car: number): void {
     const s = this.st.cars[car]!, t = this.ctx.t, r = this.r(); s.cooled = 0; s.miss = 0; if (this.st.called || s.runs === 0) return; const service = r.range(75, 130), q = this.q[car]!;
     // última salida: apurar la goma en la pista sin quedar atrás del tráfico; los mejores muros afinan más
-    const spread = this.ctx.cfg.circuit.lengthM > 6000 ? 1.4 : 1, at = this.st.endAt - this.outT - clamp(r.normal(62 - 14 * q, 34 - 14 * q), 9, 170) * spread; s.next = this.closing() || !this.bestOf(this.ctx.cars[car]!) ? t + service : Math.max(t + service, at);
+    const spread = this.ctx.cfg.circuit.lengthM > 6000 ? 1.4 : 1, at = this.st.endAt - this.outT - clamp(r.normal(62 - 14 * q, 34 - 14 * q), 9, 170) * spread; const late = this.st.endAt - this.outT - 10; s.next = this.closing() || !this.bestOf(this.ctx.cars[car]!) ? t + service : Math.max(t + service, at); if (s.next > late && late > t + 40) s.next = late;
   }
 
   // ───────────── Cierre y orden ─────────────

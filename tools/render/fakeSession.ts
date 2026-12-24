@@ -1,0 +1,43 @@
+/** Generador falso de SessionFrame para probar el dibujo: vuelta cuasiestacionaria, tráfico, boxes, clima y guiones de incidentes. */
+import type { CarFrame, SessionFrame, SimEvent, TrackGeom } from '../../src/core/types/session';
+export interface FakeOpts { cars?: number; rain?: number; wetness?: number; daylight?: number; cloud?: number; scene?: 'race' | 'grid' | 'pits' | 'battle' | 'crash' | 'sc' | 'garage'; startS?: number }
+const DT = 0.1;
+export class FakeSession {
+  t = 0; events: SimEvent[] = []; private v: Float64Array; private f: SessionFrame; private gd: number[]; private eid = 1; private L: number; private pit: { t: number; phase: number; e: number }[]; private slot: number[]; private spun = new Map<number, number>();
+  constructor(private g: TrackGeom, private o: FakeOpts = {}) {
+    const n = g.n, ds = g.lengthM / n, v = new Float64Array(n); this.L = g.lengthM; const wet = o.wetness ?? 0; const mu = 1 - wet * 0.35;
+    for (let i = 0; i < n; i++) { const k = Math.abs(g.rk[i]!) + 1e-5; const a = 17 * mu, b = 0.0052 * mu; v[i] = Math.min(94, Math.sqrt(a / Math.max(1e-6, k - b))) || 94; if (k <= b) v[i] = 94; }
+    for (let r = 0; r < 2; r++) { for (let i = 1; i < n * 2; i++) { const p = v[(i - 1) % n]!; v[i % n] = Math.min(v[i % n]!, Math.sqrt(p * p + 2 * Math.max(0.1, 14 - p * p * 0.00165) * ds)); } for (let i = n * 2; i > 0; i--) { const p = v[i % n]!; v[(i - 1) % n] = Math.min(v[(i - 1) % n]!, Math.sqrt(p * p + 2 * (18 + p * p * 0.004) * mu * ds)); } }
+    this.v = v; const N = o.cars ?? 22; const gap = o.scene === 'battle' ? 11 : 26; this.gd = Array.from({ length: N }, (_, i) => (o.startS ?? 1200) - i * gap - (i % 3) * 4); this.pit = Array.from({ length: N }, () => ({ t: 0, phase: 0, e: 0 })); this.slot = Array.from({ length: N }, (_, i) => i);
+    const car = (idx: number): CarFrame => ({ idx, status: 'track', s: 0, lap: 3, dist: 0, d: 0, pitS: -1, v: 0, ax: 0, ay: 0, yaw: 0, gear: 1, rpm: 5000, throttle: 0, brake: 0, steer: 0, straightMode: false, overtakeMode: false, soc: 0.6, ersKW: 0, fuelKg: 50, fuelDelta: 0, pos: idx + 1, gapLeader: idx, gapAhead: 1, lapsDown: 0, lastLap: 82, bestLap: 81, curLapTime: 0, sectors: [0, 0, 0], bestSectors: [0, 0, 0], sectorColors: ['none', 'none', 'none'],
+      tyre: { set: 'x', kind: (o.rain ?? 0) > 1.5 ? 'W' : (o.rain ?? 0) > 0.1 ? 'I' : (['S', 'M', 'M', 'H'] as const)[idx % 4]!, age: 6, wear: 0.2 + (idx % 5) * 0.1, surf: [100, 100, 100, 100], core: [100, 100, 100, 100], graining: idx % 4 === 0 ? 0.6 : 0, blister: 0, flat: 0, puncture: false }, brakeTemp: [400, 400, 400, 400], engineTemp: 100, damage: { frontWing: 0, floor: 0, suspension: 0, engine: 0, gearbox: 0 }, paceMode: 3, ersMode: 'balanced', fight: 'normal', liftCoast: 0, stops: 0, pitPlanned: false, inBattle: o.scene === 'battle', blueFlag: false, penaltyS: 0, warnings: 0, surface: 'track', estPace: 82 });
+    this.f = { t: 0, kind: 'RACE', phase: o.scene === 'grid' ? 'lights' : 'running', lights: 0, segment: 0, timeLeft: 0, lap: 3, totalLaps: 53, flag: o.scene === 'sc' ? 'sc' : 'green', sectorFlags: ['green', 'green', 'green'], sc: { active: o.scene === 'sc', s: 0, v: 45, d: 0, ending: false },
+      weather: { t: 0, rain: o.rain ?? 0, cloud: o.cloud ?? 0.2, air: 24, track: 38, wind: 2, windDir: 1, humidity: (o.rain ?? 0) > 0 ? 0.95 : 0.45 }, wetness: wet, dryLine: 0, rubber: 0.5, daylight: o.daylight ?? 1, cars: Array.from({ length: N }, (_, i) => car(i)), order: Array.from({ length: N }, (_, i) => i), fastest: null };
+    if (o.scene === 'grid') this.gd = this.gd.map((_, i) => g.grid.slot0 - i * g.grid.spacing); if (o.scene === 'sc') this.gd = this.gd.map((_, i) => (o.startS ?? 1200) - i * 14); this.tick(0);
+  }
+  private at(a: ArrayLike<number>, s: number): number { const n = this.g.n, f = (((s % this.L) + this.L) % this.L) / this.L * n, i = Math.floor(f) % n, e = f - Math.floor(f); return a[i]! * (1 - e) + a[(i + 1) % n]! * e; }
+  emit(type: SimEvent['type'], car: number, weight: number, extra: Partial<SimEvent> = {}): void { this.events.push({ id: this.eid++, t: this.t, lap: 3, type, car, weight, ...extra }); }
+  drainEvents(): SimEvent[] { const e = this.events; this.events = []; return e; }
+  frame(): SessionFrame { return this.f; }
+  step(dt: number): void { const n = Math.round(dt / DT); for (let i = 0; i < n; i++) this.tick(DT); }
+  private tick(dt: number): void {
+    const f = this.f, o = this.o, g = this.g; this.t += dt; f.t = this.t; const grid = o.scene === 'grid'; const tl = 6; if (grid) { f.lights = this.t < tl ? Math.min(5, Math.max(0, Math.floor(this.t))) : 0; if (this.t >= tl && f.phase === 'lights') { f.phase = 'running'; this.emit('lightsOut', 0, 5); } }
+    if (o.scene === 'sc') { f.sc.v = 48; f.sc.s = (((o.startS ?? 1200) + 30 + 48 * this.t) % this.L); f.sc.d = this.at(g.rl, f.sc.s); }
+    for (const c of f.cars) {
+      const i = c.idx, pv = c.v; let s = this.gd[i]!; const P = this.pit[i]!; const spunT = this.spun.get(i);
+      if (o.scene === 'garage' ) { c.status = 'garage'; c.v = 0; continue; }
+      if (o.scene === 'pits' && i < 6) { // rueda de paradas
+        const box = g.pit.boxS[Math.floor(i / 2) * 2 % g.pit.boxS.length]!; if (this.t === 0 || dt === 0) { P.e = box - 90 - i * 45; } const lim = 22.2; let v = lim; const rem = box - P.e; if (P.phase === 0) { v = Math.min(lim, Math.sqrt(Math.max(0, 2 * 11 * rem))); if (rem < 0.25) { P.phase = 1; P.t = 2.6; v = 0; this.emit('pitStop', i, 3, { data: { time: 2.6 } }); } } else if (P.phase === 1) { v = 0; P.t -= dt; if (P.t <= 0) { P.phase = 2; c.tyre.kind = 'H'; c.tyre.wear = 0; } } else v = Math.min(lim, c.v + 12 * dt); P.e += v * dt; if (P.e > g.pit.limitS1) { P.e = g.pit.limitS0; P.phase = 0; }
+        c.v = v; c.pitS = P.e; c.d = P.phase === 1 || Math.abs(rem) < 18 ? this.boxD * (1 - Math.min(1, Math.abs(rem) / 18)) : 0; c.status = P.phase === 1 ? 'pitBox' : P.phase === 0 ? 'pitEntry' : 'pitExit'; c.ax = dt ? (v - pv) / dt : 0; c.ay = 0; c.throttle = P.phase === 2 ? 0.5 : 0; c.s = ((g.pit.entryS + (P.e / g.pit.lengthM) * (((g.pit.exitS - g.pit.entryS) % this.L + this.L) % this.L)) % this.L); continue; }
+      let vt = this.at(this.v, s) * (0.985 - i * 0.0012); let d = this.at(g.rl, s) * 0.92; if (o.scene === 'sc') vt = Math.min(vt, 48);
+      if (grid) { const el = this.t - tl - 0.2 - ((i * 37) % 10) * 0.012; if (el <= 0) { vt = 0; } else { vt = Math.min(vt, 0.5 * 0 + 13.5 * el - 0.42 * el * el * (el < 14 ? 1 : 1)); vt = Math.max(vt, Math.min(this.at(this.v, s), 60)) * 1; vt = Math.min(vt, el * 12.5, this.at(this.v, s) * 0.97); } const gdv = (g.grid.poleSide === 'L' ? 1 : -1) * (i % 2 ? -1 : 1) * 3.3; const w = Math.max(0, Math.min(1, (el - 1) / 7)); d = gdv * (1 - w) + (d + Math.sin(i * 2.3) * 2.2) * w; c.status = el <= 0 ? 'grid' : 'track'; }
+      if (o.scene === 'battle') { d += (i % 2 ? 1 : -1) * 1.25 * Math.sin(this.t * 0.5 + i * 0.7); }
+      if (spunT !== undefined) { const e = this.t - spunT; vt = Math.max(0, 62 - e * 16); c.yaw = e < 2.4 ? e * 3.4 : c.yaw; if (vt < 0.5) { c.status = 'stopped'; } d = c.d + (vt > 1 ? -5 * dt * Math.sign(this.at(g.rk, s) || 1) : 0); c.surface = Math.abs(d) > 8 ? 'gravel' : 'track'; }
+      const v = dt && !grid ? pv + Math.max(-60 * dt, Math.min(20 * dt, vt - pv)) : grid ? vt : vt; c.v = dt ? v : vt; s += c.v * dt; this.gd[i] = s; const k = this.at(g.rk, s); c.s = ((s % this.L) + this.L) % this.L; c.dist = s + this.L * 3; c.d = d; c.pitS = -1; const ax = dt ? (c.v - pv) / dt : 0; c.ax += (ax - c.ax) * 0.5; c.ay = c.v * c.v * k; c.brake = Math.max(0, Math.min(1, -c.ax / 38)); c.throttle = c.brake > 0.05 ? 0 : Math.min(1, 0.4 + c.ax / 10 + (c.v > 60 ? 0.6 : 0)); if (grid && c.status === 'grid') c.throttle = f.lights > 3 ? 0.5 : 0.1;
+      const zone = g.straightZones.some((z) => (z.s0 < z.s1 ? c.s > z.s0 && c.s < z.s1 : c.s > z.s0 || c.s < z.s1)); c.straightMode = zone && c.throttle > 0.5 && !(o.rain ?? 0) && o.scene !== 'sc' && (!grid || this.t > tl + 5); c.ersKW = c.throttle > 0.9 ? (c.v > 85 ? -120 : c.v > 78 ? 0 : 350) : c.brake > 0.1 ? -350 : 0; const bt = c.brake > 0.1 ? 900 : 420; for (let w = 0; w < 4; w++) c.brakeTemp[w] = c.brakeTemp[w]! + (bt * (w < 2 ? 1 : 0.8) - c.brakeTemp[w]!) * (bt > c.brakeTemp[w]! ? 0.09 : 0.03); c.gear = Math.max(1, Math.min(8, Math.ceil(c.v / 11.5))); c.rpm = 7000 + ((c.v / 11.5) % 1) * 4800; c.inBattle = o.scene === 'battle' && i < 6;
+    }
+    if (o.scene === 'crash' && Math.abs(this.t - 2) < 0.05) { this.spun.set(2, this.t); f.cars[2]!.damage.frontWing = 0.9; this.emit('spin', 2, 4); this.emit('crash', 2, 5, { other: 3 }); f.cars[3]!.damage.frontWing = 0.5; }
+    if (o.scene !== 'crash' && dt && Math.abs((this.t % 9) - 4) < 0.05) this.emit('lockup', 1, 2, { data: { wheel: 0 } });
+  }
+  boxD = 0;
+}

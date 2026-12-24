@@ -31,7 +31,7 @@ export function planYear(s: GameState, team: TeamId): void {
   // el dueño cubre el hueco hasta donde se comprometió; los más ambiciosos no dejan plata sin usar
   f.ownerBudgetM = round(clamp(gap, 0, o.commitM * infl(s.year) * (0.8 + o.ambition / 350)), 1);
   let tech = income + f.ownerBudgetM + spare - fixed - Math.min(capex, Math.max(0, capex - (gap - f.ownerBudgetM)));
-  if (tech < room) for (const [c, q] of [['marketing', 0.8], ['hospitality', 0.75], ['academy', 0.8], ['salStaff', 0.88]] as [PlanCat, number][]) { if (tech >= Math.min(room, 45)) break; const cut = (p[c] ?? 0) * (1 - q); p[c] = round((p[c] ?? 0) - cut, 2); tech += cut; }
+  if (tech < room) for (const [c, q] of [['marketing', 0.8], ['hospitality', 0.75], ['academy', 0.8], ['salStaff', 0.95]] as [PlanCat, number][]) { if (tech >= Math.min(room, 45)) break; const cut = (p[c] ?? 0) * (1 - q); p[c] = round((p[c] ?? 0) - cut, 2); tech += cut; }
   if (tech < TECH_FLOOR && !t.isPlayer) { const cut = Math.round(t.engineers * 0.06); if (cut > 5) { cutEngineers(s, team, cut); tech += cut * 0.12 * k; } }
   tech = clamp(tech, TECH_FLOOR, room); p.development = round(tech * 0.5, 2); p.manufacture = round(tech * 0.5, 2);
 }

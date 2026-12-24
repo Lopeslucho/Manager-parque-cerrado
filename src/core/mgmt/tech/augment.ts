@@ -90,6 +90,8 @@ export interface TeamTech {
   asym?: UpgradeAsymmetry;
   /** piezas aprobadas o fallidas del año: { ok, partial, fail } */
   tally?: { year: number; ok: number; partial: number; fail: number };
+  /** estilo de la dirección técnica, 0 a 1: riesgo, gasto, paciencia (pocos paquetes grandes o goteo) y apuro por el auto siguiente */
+  style?: { risk: number; spend: number; patience: number; next: number };
   /** piezas estrenadas en el año (los diseños viejos se descartan, esta cuenta no) */
   introduced?: { year: number; n: number };
 }

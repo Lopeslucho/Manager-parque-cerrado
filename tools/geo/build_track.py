@@ -43,11 +43,11 @@ def pit_from_ref(cfg, R, X, N, L, ds, wtot, sgn, zoff):
             continue
         q = R.to(A[:, 1:3])
         d, j = tr.query(q)
-        off = ((q - X[j]) * N[j]).sum(1)
-        ins = np.where(sgn * off > wtot[j] / 2 + 1.5)[0]
-        ins = ins[np.abs(A[ins, 0] - p['t'] + 0) < 60]
-        if len(ins) < 12:
+        A, q, d, j = A[d < 95], q[d < 95], d[d < 95], j[d < 95]      # hay una posición "sin dato" lejos de la pista
+        if len(q) < 60:
             continue
+        off = ((q - X[j]) * N[j]).sum(1)
+        away = R.tl.query(q)[0] > 1.0                      # fuera de la línea de referencia = sistema de boxes
         # tramo continuo más largo que contiene la detención
         v = np.hypot(*(q[2:] - q[:-2]).T) / np.maximum(A[2:, 0] - A[:-2, 0], .05)
         st = np.where(v < 1.0)[0] + 1
@@ -55,11 +55,13 @@ def pit_from_ref(cfg, R, X, N, L, ds, wtot, sgn, zoff):
         if not len(st):
             continue
         c = int(np.median(st))
+        if not away[c]:
+            continue
         a = c
-        while a > 0 and sgn * off[a - 1] > wtot[j[a - 1]] / 2 + 1.0:
+        while a > 0 and away[a - 1] and abs(wrap((j[a - 1] - j[c]) * ds, L)) < 1100:
             a -= 1
         b = c
-        while b < len(q) - 1 and sgn * off[b + 1] > wtot[j[b + 1]] / 2 + 1.0:
+        while b < len(q) - 1 and away[b + 1] and abs(wrap((j[b + 1] - j[c]) * ds, L)) < 1100:
             b += 1
         P2.append((A[a:b + 1, 0], q[a:b + 1], A[a:b + 1, 3] + zoff, c - a))
         box.append((p['team'], q[c]))
@@ -83,8 +85,12 @@ def build(cid, verbose=True):
         w0 = width_profile(cfg, n, Loff / n, Loff, X, tw)
         if not cfg.get('wseg'):
             pass
+        rm = cfg.get('rmin', 6.0)
         X, ex = axis.contain(X, Ln, w0)
-        info['contain'] = ex
+        X = axis.min_radius(X, w0, rm)
+        X, ex2 = axis.contain(X, Ln, w0, iters=1)
+        X = axis.min_radius(X, w0, rm - 1.5)
+        info['contain'] = max(ex, ex2)
     # centrar y llevar a la longitud oficial exacta
     X, L = geom.resample_spline(X, n)
     k = Loff / L
@@ -99,6 +105,7 @@ def build(cid, verbose=True):
     if has:
         Ln = f(Ln)
         R.R, R.t = R.R * k, (R.t - c) * k
+        R.tl = cKDTree(geom.resample_poly(Ln, .5))
         mk = R.marks(X, ds)
         s0 = mk['start'][0]
         ex = X[int(s0 // ds) % n]
@@ -250,8 +257,8 @@ def build(cid, verbose=True):
                 rr = rows[(rows[:, 1] == d_) & (rows[:, 0] < g['t0'] - 1)]
                 ps = g['pos'].get(int(d_)) or g['pos'].get(str(int(d_)))
                 if len(rr) < 5 or not ps: continue
-                q = R.to(rr[-8:, 2:4]); 
-                if np.ptp(q, axis=0).max() > 3: continue
+                q = R.to(rr[-8:, 2:4])
+                if np.ptp(q, axis=0).max() > 3 or cKDTree(X).query(np.median(q, 0))[0] > 25: continue
                 sp.append((ps, wrap(cKDTree(X).query(np.median(q, 0))[1] * ds, Loff)))
             if len(sp) > 8:
                 sp = np.array(sorted(sp)); fit = np.median(sp[:, 1] + (sp[:, 0] - 1) * 8.0)
@@ -366,9 +373,18 @@ def build_pit(cfg, R, X, N, L, ds, w, sg, y, ybase, s, warn, k):
             box = [(tm, b) for tm, b in bx]
             zp = lambda a: np.array([np.median(zz[np.argsort(np.hypot(*(qq - u).T))[:6]]) for u in a]) - ybase
             # prolongar hasta el borde de pista en la entrada y la salida
+            d, j = tr.query(pts)
+            o = sg * ((pts - X[j]) * N[j]).sum(1)
+            inn = o < w[j] / 2 - 1.0
+            m_ = len(pts) // 2
+            i0 = np.where(inn[:m_])[0]; i1 = np.where(inn[m_:])[0]
+            i0 = i0[-1] if len(i0) else 0; i1 = m_ + i1[0] if len(i1) else len(pts) - 1
+            in0, in1 = bool(inn[i0]), bool(inn[i1])
+            pts = pts[i0:i1 + 1]
             d, j = tr.query(pts[[0, -1]])
             sa, sb = wrap(j[0] * ds, L), wrap(j[1] * ds, L)
             la, lb = p.get('lead', (90, 90))
+            la, lb = (0 if in0 else la), (0 if in1 else lb)
             o0 = ((pts[0] - X[j[0]]) @ N[j[0]]); o1 = ((pts[-1] - X[j[1]]) @ N[j[1]])
             def lead(sA, sB, oA, oB):
                 m = max(3, int(abs(sB - sA) / 6)); u = np.linspace(0, 1, m, endpoint=False)
@@ -377,8 +393,8 @@ def build_pit(cfg, R, X, N, L, ds, w, sg, y, ybase, s, warn, k):
                 return X[I] + N[I] * O_[:, None]
             e0, e1 = p.get('entry', sa - la), p.get('exit', sb + lb)
             hw = lambda q: w[int((q % L) / ds) % n] / 2 - 1.0
-            A = lead(e0, sa, sg * hw(e0), o0)
-            B = lead(e1, sb, sg * hw(e1), o1)[::-1]
+            A = lead(e0, sa, sg * hw(e0), o0) if e0 != sa else pts[:0]
+            B = lead(e1, sb, sg * hw(e1), o1)[::-1] if e1 != sb else pts[:0]
             pts = np.vstack([A, pts, B])
             nA, nB = len(A), len(B)
     if pts is None:

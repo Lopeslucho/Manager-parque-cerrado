@@ -40,7 +40,7 @@ export class Car implements CarState {
   atk = -1; atkSide = 0; atkLeft = 0; atkWin = 0; atkCorner = -1; defBy = -1; defSide = 0; clearT = 0;
   mark = -1; decided = -1; lastDist = 0; secI = 0; secT = 0;
   react = 0; launch = 1; launchT = -1; gridDist = 0;
-  failAt = 1e12; failKind = 0; failing = 0; slow = 0; puncAt = 1e12; inRing = 0; decLap = -1; gridD = 0;
+  failAt = 1e12; failKind = 0; failing = 0; slow = 0; puncAt = 1e12; inRing = 0; decLap = -1; gridD = 0; must = false;
   boxT = 0; boxDur = 0; pitIn = 0; pitPhase = 0; pitErr = 0; wantIn = false; queue = 0; entryDist = 0; rejoin = 0;
   cTraffic = 0; cTyres = 0; cPit = 0; cErrors = 0; cDamage = 0; cSc = 0; cEnergy = 0; cStart = 0;
   plank = 0; brkT = new Float64Array(4).fill(350); iceT = 0; stints: { kind: TyreSet; compound?: Compound; from: number; to: number }[] = [];

@@ -35,9 +35,9 @@ export function initTech(s: GameState, ctx: InitContext): void {
     const t = s.teams[id]!, raw = ctx.raw[id]; if (!raw) throw new Error(`Faltan datos técnicos de ${id}`);
     for (const k of FACILITIES) t.facilities[k] ??= { level: raw.facilities[k] ?? 4, condition: 100 };
     if (!(t.engineers > 0)) t.engineers = Math.round(Math.min(engineerCapacity(facLevel(t, 'hq')), 105 + 0.42 * raw.budgetM));
-    const st = STYLE[id]; if (st) Object.assign(t.aiProfile, { risk: st[0], spend: st[1], patience: st[2], devFocusNext: st[3] });
+    const st = STYLE[id]; if (st) Object.assign(t.aiProfile, { risk: st[0], devFocusNext: st[3] });
     const c = firstCeiling(s, t, raw);
-    t.tech = { ceiling: c.ceiling, concept: c.concept, lessons: [], plan: [], capex: [], puFidelity: t.pu.works ? 0.95 : 0.68 };
+    t.tech = { ceiling: c.ceiling, concept: c.concept, lessons: [], plan: [], capex: [], puFidelity: t.pu.works ? 0.95 : 0.68, ...(st ? { style: { risk: st[0], spend: st[1], patience: st[2], next: st[3] } } : {}) };
     s.flags[`tech:atrSeed.${id}`] = raw.results2025.points > 0 || raw.results2025.position > 0 ? raw.results2025.position : s.teamOrder.length;
     openPeriod(s, id);
     t.projects = []; t.nextCar = { focusPct: 8, knowledge: Object.fromEntries(AREAS.map(a => [a, 0])) as PartStats };

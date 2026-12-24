@@ -10,14 +10,15 @@ interface BizHooks {
   canSpend?(s: GameState, team: TeamId, amountM: number, inCap: boolean): boolean;
   projectedCapM?(s: GameState, team: TeamId): number;
 }
-const b = (): BizHooks => business as unknown as BizHooks;
+/** En la partida nueva técnica arranca antes que negocio: hasta que haya contabilidad se usa la cuenta propia. */
+const b = (s: GameState): BizHooks => ((s as unknown as { biz?: unknown }).biz ? (business as unknown as BizHooks) : {});
 const yearLeft = (s: GameState): number => clamp(diffDays(s.date, `${s.year}-12-31`) / 365, 0, 1);
 
 export const biz = {
   frozen: (s: GameState, team: TeamId): boolean => s.flags[`biz.freeze.${team}`] === true,
   /** M USD que quedan este año para desarrollo + piezas + choques */
   techBudget(s: GameState, team: TeamId): { capRoomM: number; cashRoomM: number; planM: number } {
-    const f = b().techBudget;
+    const f = b(s).techBudget;
     if (f) return f(s, team);
     const t = s.teams[team]!, left = yearLeft(s);
     // sueldos, logística y demás computables que faltan pagar
@@ -27,12 +28,12 @@ export const biz = {
   },
   canSpend(s: GameState, team: TeamId, amountM: number, inCap: boolean): boolean {
     if (biz.frozen(s, team)) return false;
-    const f = b().canSpend;
+    const f = b(s).canSpend;
     return f ? f(s, team, amountM, inCap) : s.teams[team]!.finance.cashM - amountM > -5;
   },
   /** gasto computable proyectado al cierre del año */
   projectedCapM(s: GameState, team: TeamId): number {
-    const f = b().projectedCapM;
+    const f = b(s).projectedCapM;
     if (f) return f(s, team);
     const t = s.teams[team]!;
     return t.finance.capSpentM + 118 * yearLeft(s);

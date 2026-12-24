@@ -107,7 +107,7 @@ export function conceptMonth(s: GameState): void {
         link: { screen: 'nextCar' },
       });
       if (m === 11) { chooseConceptFor(s, t, 'balanced'); addInbox(s, { kind: 'staff', from: td?.name ?? 'Dirección técnica', fromRole: 'Dirección técnica', subject: `Definimos nosotros el concepto del auto ${s.year + 1}`, body: 'No podíamos esperar más: los moldes se encargan ahora. Fuimos por una evolución equilibrada de lo que tenemos.', link: { screen: 'nextCar' } }); }
-    } else if (m === 7 + (t.aiProfile.patience > 0.6 ? 2 : t.aiProfile.risk > 0.6 ? 0 : 1) || m >= 10) aiConcept(s, t);
+    } else if (m === 7 + ((t.tech?.style?.patience ?? t.aiProfile.patience) > 0.6 ? 2 : t.aiProfile.risk > 0.6 ? 0 : 1) || m >= 10) aiConcept(s, t);
   }
 }
 /** Lo que rinde en promedio una filosofía (puntos por área, contando el margen de crecimiento) y cuánto puede desviarse. */

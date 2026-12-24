@@ -220,6 +220,29 @@ def contain(A, Ln, w, iters=3, mu=1.0, wave=110.):
     return A, tot
 
 
+def min_radius(A, w, rmin=6.0, iters=14):
+    """Suaviza sólo donde el radio del eje es menor que w/2 + rmin (el borde interno no puede plegarse)."""
+    n = len(A)
+    h = geom.arclen(A)[-1] / n
+    lam = np.full(n, 30.)
+    lim = 1 / (w / 2 + rmin)
+    B = A
+    for _ in range(iters):
+        _, _, k = geom.frame(B)
+        bad = np.abs(k) > lim * 1.03
+        if not bad.any():
+            break
+        g = geom.smooth(bad.astype(float), 12 / h)
+        lam = lam * (1 + 5 * np.clip(g * 3, 0, 1))
+        D3 = geom._D(n, 3) / h ** 2.5
+        D3 = D3[(np.arange(n) - 1) % n]
+        M = (sp.identity(n) * .25 + D3.T @ sp.diags(lam) @ D3).tocsc()
+        lu = geom.spl.splu(M)
+        B = np.c_[lu.solve(.25 * A[:, 0]), lu.solve(.25 * A[:, 1])]
+    B, _ = geom.resample_spline(B, n)
+    return B
+
+
 def from_line(A, Ln, w, n, iters=2, lam=3500.):
     """Eje corregido para que su línea óptima pase por la línea real (para fuentes imprecisas).
     Pocas iteraciones y corrección suave: si se itera de más aparecen ondas."""

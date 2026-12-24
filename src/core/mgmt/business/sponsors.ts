@@ -56,14 +56,14 @@ const maxTeams = (): number => (SPONSORS.length >= 120 ? 2 : SPONSORS.length >= 
 
 function pickBrand(s: GameState, team: TeamId, tier: Tier, valueM: number, from: number, until: number): RawSponsor | null {
   const t = T(s, team), rank = TIER_RANK[tier], pool = SPONSORS.filter(b => {
-    const r = TIER_RANK[b.tier]; if (tier === 'supplier' ? r > 1 : !(r === rank || r === rank + 1)) return false;
+    const r = TIER_RANK[b.tier]; if (tier === 'supplier' ? r > 1 : tier === 'title' ? r < 2 : !(r === rank || r === rank + 1)) return false;
     if (b.minReputation > t.reputation + 6 || ownerBlocks(s, team, b.id) || conflict(t, b.id, from, until) || t.finance.offers.some(o => o.sponsorId === b.id)) return false;
     const u = usage(s, b.id); return u.n < maxTeams() && !(rank === 3 && u.big);
   });
   if (!pool.length) return null;
   return weighted(s, pool, b => {
     const [lo, hi] = b.valueM, off = valueM < lo ? lo / valueM : valueM > hi ? valueM / hi : 1;
-    return (1 / off ** 2) * (TIER_RANK[b.tier] === rank ? 1 : 0.45) * (0.5 + 1 - Math.abs(b.prestige - t.reputation) / 100) / (1 + usage(s, b.id).n * 0.8);
+    return (1 / off ** 2) * (TIER_RANK[b.tier] === rank ? 1 : TIER_RANK[b.tier] < rank ? 0.12 : 0.45) * (0.5 + 1 - Math.abs(b.prestige - t.reputation) / 100) / (1 + usage(s, b.id).n * 0.8);
   });
 }
 
@@ -198,7 +198,7 @@ export function sponsorSat(s: GameState, team: TeamId, delta: number, sponsorId?
   if (!s.teams[team] || !Number.isFinite(delta) || !delta) return;
   for (const d of activeDeals(s, team)) {
     if (sponsorId && d.sponsorId !== sponsorId && d.id !== sponsorId) continue;
-    d.satisfaction = clamp(d.satisfaction + delta, 0, 100); const m = (biz(s).deals[d.id] ??= newMeta(s, team, EVENTS_PER_YEAR[d.tier]));
+    d.satisfaction = clamp(d.satisfaction + (delta > 0 ? delta * clamp(1.65 - d.satisfaction / 70, 0.25, 1) : delta), 0, 100); const m = (biz(s).deals[d.id] ??= newMeta(s, team, EVENTS_PER_YEAR[d.tier]));
     if (Math.abs(delta) >= 0.8) { m.satLog.unshift({ date: s.date, delta: round(delta, 1), key }); if (m.satLog.length > 10) m.satLog.length = 10; }
   }
 }

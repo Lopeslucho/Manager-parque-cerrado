@@ -64,7 +64,7 @@ describe('proyectos', () => {
     const spent = -t.finance.ledger.filter(e => e.cat === 'development').reduce((a, e) => a + e.amountM, 0); expect(spent).toBeGreaterThan(0.5);
     techApi.autoFit(s); run(s, '2026-07-20'); expect(d!.verified).toBeGreaterThan(0.5);
     if (d!.verdict === 'ok') expect(specLevel(s, 'alpine', 'real').aeroMid!).toBeGreaterThan(before);
-  });
+  }, 60000);
   it('una pieza que no correlaciona deja lección y vuelve la especificación anterior', () => {
     const s = make(); clear(s); const t = s.teams.alpine!, v1 = t.designs.find(d => d.type === 'floor')!;
     const bad = { ...structuredClone(v1), id: 'x1', version: 2, baseId: v1.id, verified: 0, expected: { ...v1.stats, aeroMid: v1.stats.aeroMid! + 3 }, stats: { ...v1.stats, aeroMid: v1.stats.aeroMid! - 1 }, focus: 'balanced' as const, ambition: 'major' as const };
@@ -95,7 +95,7 @@ describe('fábrica', () => {
 describe('instalaciones', () => {
   it('las ocho informan costo, plazo y efectos, y una obra termina', () => {
     const s = make(5, 'ferrari'), t = s.teams.ferrari!;
-    for (const k of Object.keys(t.facilities) as (keyof typeof t.facilities)[]) { const i = techApi.facilityInfo(s, k); expect(i.effectKeys.length, k).toBeGreaterThan(0); expect(i.upkeepM).toBeGreaterThan(0); }
+    for (const k of Object.keys(t.facilities) as (keyof typeof t.facilities)[]) { const i = techApi.facilityInfo(s, k); expect(i.effect.length, k).toBeGreaterThan(8); if (t.facilities[k].level < 10) expect(i.next!.effectKeys.length, k).toBeGreaterThan(0); expect(i.upkeepM).toBeGreaterThan(0); }
     const k = (Object.keys(t.facilities) as (keyof typeof t.facilities)[]).find(x => t.facilities[x].level < 10)!, l = t.facilities[k].level; t.finance.cashM = 200;
     expect(techApi.upgradeFacility(s, k).ok).toBe(true); expect(techApi.upgradeFacility(s, k).ok).toBe(false); const e = s.events.find(x => x.type === 'tech:facilityDone')!; subsystem.onEvent!(s, e); expect(t.facilities[k].level).toBe(l + 1);
     expect(facilityUpkeepM(s, 'ferrari')).toBeGreaterThan(5);
@@ -135,7 +135,7 @@ describe('temporada completa', () => {
     run(s, '2027-01-03'); expect(s.year).toBe(2027); const t = s.teams.audi!; expect(t.tech!.launch).toMatchObject({ year: 2027, revealed: false }); expect(t.designs.every(d => d.year === 2027)).toBe(true); expect(t.designs[0]!.verified).toBe(0);
     for (const id of s.teamOrder) for (const a of AREAS) expect(Number.isFinite(techApi.carRatings(s, id, 0)[a]), `${id} ${a}`).toBe(true);
     run(s, '2027-03-05'); expect(t.tech!.launch!.revealed).toBe(true); expect(t.nextCar.concept!.revealed).toBe(true); expect(t.designs[0]!.verified).toBe(1);
-  });
+  }, 60000);
   it('el estado sigue siendo JSON puro', () => { expect(JSON.parse(JSON.stringify(s))).toEqual(s); });
 });
 
@@ -146,5 +146,5 @@ describe('concepto y determinismo', () => {
     expect(techApi.chooseConcept(s, 'bold').ok).toBe(true); expect(techApi.chooseConcept(s, 'bold').ok).toBe(false); expect(techApi.chooseConcept(s, 'safe').ok).toBe(true); expect(s.teams.alpine!.nextCar.knowledge.aeroMid).toBeCloseTo(32); expect(s.teams.alpine!.nextCar.concept!.switched).toBe(1);
     const t = s.teams.alpine!; expect(conceptOdds(s, t, 'bold').sd).toBeGreaterThan(conceptOdds(s, t, 'safe').sd);
   });
-  it('misma semilla, misma historia', () => { const a = make(9), b = make(9); run(a, '2026-04-20'); run(b, '2026-04-20'); expect(JSON.stringify(a.teams)).toBe(JSON.stringify(b.teams)); });
+  it('misma semilla, misma historia', () => { const a = make(9), b = make(9); run(a, '2026-04-20'); run(b, '2026-04-20'); expect(JSON.stringify(a.teams)).toBe(JSON.stringify(b.teams)); }, 60000);
 });

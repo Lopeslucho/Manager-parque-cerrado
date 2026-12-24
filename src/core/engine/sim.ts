@@ -134,7 +134,7 @@ export class Sim implements EngineCtx {
     }
     const live = this.phase === 'running' || this.phase === 'suspended' || this.phase === 'segmentBreak';
     if (live) {
-      this.control.step(DT); const f = this.control.flag; const sf = this.control.sectorFlags;
+      if (this.busy) this.control.step(DT); else if (this.tick % 5 === 0) this.control.step(0.5); const f = this.control.flag; const sf = this.control.sectorFlags;
       this.busy = (f !== 'green' && f !== 'chequered') || sf[0] !== 'green' || sf[1] !== 'green' || sf[2] !== 'green' || this.control.sc.active || this.control.redFlag !== null; this.stepRed();
     }
     if (this.isRace) this.stepPhase(); this.sortRing(); const slot = this.tick % 5;
@@ -236,7 +236,7 @@ export class Sim implements EngineCtx {
       const a = this.cars[this.order[c.pos - 2]!]!; const me = this.passAt(c.idx, c.mark); const h = this.passAt(a.idx, c.mark); const l = this.passAt(lead.idx, c.mark); const v = Math.max(15, c.v);
       c.gapAhead = me >= 0 && h >= 0 ? Math.max(0, me - h) : Math.max(0, (a.dist - c.dist) / v); c.gapLeader = me >= 0 && l >= 0 ? Math.max(0, me - l) : Math.max(0, (lead.dist - c.dist) / Math.max(40, v)); a.gapBehind = c.gapAhead;
     }
-    c.blue = this.control.blueFlag(c.idx);
+    c.blue = this.control.blueFlag(c.idx); c.must = this.control.mustPit(c.idx);
   }
 
   // ───────────────────────── manejo en pista ─────────────────────────
@@ -264,7 +264,7 @@ export class Sim implements EngineCtx {
     }
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 160) { const vv = sc.v + (gs - 14) / 1.1; if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
-    if (c.wantIn || c.pitRequest !== null || (this.busy ? false : race && this.control.mustPit(c.idx))) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
+    if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
     if (first >= 0 && gap1 < 14 + v * 0.75 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv); else if (c.atk >= 0) endAttack(this, c);
     if (c.atk >= 0) vmax *= c.atkWin === 1 ? 1.03 : c.atkLeft < c.clearT ? 0.955 : 1.008;
     if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) vmax *= c.yielded ? 0.93 : 0.962; }

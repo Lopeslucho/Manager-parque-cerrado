@@ -21,7 +21,10 @@ import { canBeTrackPart, PARTS, PART_TYPES, SHARE, type Ambition } from './parts
 /** Fechas donde la F1 real concentra los paquetes, de la más a la menos habitual. */
 const WINDOWS = ['barcelona', 'silverstone', 'miami', 'montreal', 'hungaroring', 'zandvoort', 'cota', 'singapore', 'suzuka'];
 const u01 = (v: number | undefined, d = 0.5): number => (v === undefined || !Number.isFinite(v) ? d : clamp01(v > 1 ? v / 100 : v));
-export const profile = (t: Team): { risk: number; spend: number; patience: number; next: number } => ({ risk: u01(t.aiProfile?.risk), spend: u01(t.aiProfile?.spend), patience: u01(t.aiProfile?.patience), next: u01(t.aiProfile?.devFocusNext) });
+export const profile = (t: Team): { risk: number; spend: number; patience: number; next: number } => {
+  const a = t.aiProfile, y = t.tech?.style, spend = u01(a?.spend), o = y ?? { risk: u01(a?.risk), spend, patience: u01(a?.patience), next: u01(a?.devFocusNext) };
+  return { ...o, spend: (o.spend + spend) / 2 }; // cuánto aflojan los dueños también pesa
+};
 
 /** Elige en qué fechas va a llevar paquetes: muchos y chicos, o pocos y grandes, según el estilo. */
 export function planSeason(s: GameState, t: Team): void {

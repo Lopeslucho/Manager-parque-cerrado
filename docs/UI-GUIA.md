@@ -2,7 +2,7 @@
 
 Para quien hace una pantalla. Todo sale de `@ui/kit`; si falta algo, pedíselo a `interfaz` antes de inventarlo.
 
-**Verlo andando:** `npx vite --port <uno tuyo>` y abrí `/?muestra#muestrario` (todas las piezas con datos). `/?muestra#finanzas` abre tu pantalla con una partida de muestra; `/?muestra=ferrari` cambia de equipo. La muestra no se guarda y es sólo de desarrollo; los números deportivos son inventados.
+**Verlo andando:** ya hay un servidor compartido en **http://localhost:5317** (lo mantiene `interfaz`; no levantes otro, Vite no deja correr dos del mismo proyecto, y no lo cierres). Abrí `/?muestra#muestrario` (todas las piezas con datos). `/?muestra#finanzas` abre tu pantalla con una partida de muestra; `/?muestra=ferrari` cambia de equipo. La muestra no se guarda y es sólo de desarrollo; los números deportivos son inventados.
 
 ## Tu pantalla en 5 minutos
 

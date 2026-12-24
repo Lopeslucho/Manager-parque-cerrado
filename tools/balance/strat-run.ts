@@ -8,11 +8,14 @@ import { createRaceControl } from '../../src/core/engine/racecontrol';
 import { createSetupModel } from '../../src/core/engine/setup';
 import { createWeather } from '../../src/core/engine/weather';
 import type { EngineModules } from '../../src/core/engine/internal';
+import { COMPOUNDS } from '../../src/core/engine/tyres';
 import { geom } from './common';
 import { raceConfig, rounds } from './strat-common';
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), has = (f: string): boolean => process.argv.includes(f), n = Number(args[0] ?? 4), ids = args[1]?.split(',') ?? rounds.map((r) => r.circuit).filter((c) => geom(c));
 const real = (JSON.parse(readFileSync(new URL('../../src/core/data/json/strategyStats.json', import.meta.url), 'utf8')) as { circuits: Record<string, { stops?: { avg: number }; firstStop?: { frac: number }; neutral?: { scPct: number; vscPct: number; redPct: number }; dnf?: { perRace: number } }> }).circuits;
+// --prop: prueba la propuesta de compuestos (paso 0,30 %, desgaste ×1,25 por escalón)
+if (has('--prop')) (['C1', 'C2', 'C3', 'C4', 'C5'] as const).forEach((k, i) => { COMPOUNDS[k].pace = -0.003 * (i - 2); COMPOUNDS[k].wear = 0.024 * 1.25 ** (i - 2); });
 let tb = 0; const timed = (m: EngineModules): EngineModules => ({ ...m, brain: (c) => { const b = m.brain(c); for (const k of ['step', 'onDecisionPoint', 'onEvent', 'onLapDone', 'onFlagChange'] as const) { const f = (b[k] as (...a: unknown[]) => unknown).bind(b); (b as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { const t = performance.now(); const r = f(...a); tb += performance.now() - t; return r; }; } return b; } });
 export const mods: EngineModules = { ...stubModules, weather: createWeather, control: createRaceControl, setup: createSetupModel, brain: createBrain };
 const pct = (a: number, b: number): string => `${Math.round((100 * a) / b)}`; const tot = { stops: 0, sc: 0, vsc: 0, red: 0, dnf: 0, races: 0, rs: 0, rsc: 0, rv: 0, rr: 0, late: 0, dsq: 0, cliff: 0, ms: 0 };

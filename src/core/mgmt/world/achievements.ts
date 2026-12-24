@@ -54,7 +54,7 @@ export const ACHIEVEMENTS: readonly Ach[] = [
   { id: 'nomad', title: 'Trotamundos', desc: 'Dirigí a tres equipos distintos.', check: s => new Set([...s.manager.career.map(c => c.team), s.playerTeam]).size >= 3 },
   { id: 'secondChance', title: 'Segunda oportunidad', desc: 'Conseguí equipo después de un despido.', check: s => !s.manager.unemployed && s.manager.career.some(c => c.reason === 'fired') },
   // ── gente
-  { id: 'promoted', title: 'La escalera funciona', desc: 'Subí a la F1 a un piloto de tu academia.', check: s => player(s).drivers.some(d => !!d && s.drivers[d]?.academy === s.playerTeam) },
+  { id: 'promoted', title: 'La escalera funciona', desc: 'Subí a la F1 a un piloto de tu academia.', check: s => s.market.transferLog.some(x => x.kind === 'promote' && x.to === s.playerTeam) },
   { id: 'factoryHappy', title: 'Dan ganas de llegar temprano', desc: 'Llevá el ánimo de la fábrica a 88.', check: s => s.climate.factoryMorale >= 88 },
   { id: 'unity', title: 'Un solo equipo', desc: 'Llevá la unidad del equipo a 88.', check: s => s.climate.unity >= 88 },
   { id: 'voices', title: 'Los conocés por el nombre', desc: 'Tené buen vínculo con las ocho voces de la fábrica.', check: s => s.voices.filter(v => !v.gone && v.bond >= 68).length >= 8 },

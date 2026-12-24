@@ -6,6 +6,7 @@ import { hashSeed, Rng } from '../../util/rng';
 import { clamp } from '../../util/math';
 import { seedProjects } from './ai';
 import { openPeriod } from './atr';
+import { markReference } from './develop';
 import { engineerCapacity, FACILITIES, facLevel } from './facilities';
 import { installCar, headroom, partsTotal } from './nextcar';
 import { AREAS, roundStats } from './parts';
@@ -45,5 +46,5 @@ export function initTech(s: GameState, ctx: InitContext): void {
     installCar(s, t, car, car, { verified: true });
     t.tech.seasonStart = partsTotal(t);
   }
-  seedProjects(s);
+  markReference(s); seedProjects(s);
 }

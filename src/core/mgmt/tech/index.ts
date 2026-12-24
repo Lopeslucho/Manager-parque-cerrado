@@ -11,7 +11,7 @@ import { allTeams, logDecision, player, upcomingRound } from '../common';
 import { aiMonth, aiWeek } from './ai';
 import { atrDay } from './atr';
 import { gridAudit, roundUpdates } from './audit';
-import { cancelFor, hireFor, previewFor, projectsDay, projectsWeek, startFor, updateFor } from './develop';
+import { cancelFor, hireFor, markReference, previewFor, projectsDay, projectsWeek, startFor, updateFor } from './develop';
 import { art, engineerCapacity, facilitiesMonth, facilityDone, facilityInfo, facLevel, upgradeFacilityFor } from './facilities';
 import { autoFitTeam, cleanStock, factoryDay, fitFor, manufactureFor, prepareRound, repairFor } from './factory';
 import { initTech } from './init';
@@ -39,7 +39,7 @@ export const subsystem: Subsystem = {
     if (testingOver(s)) revealCars(s);
     for (const d of s.politics.directives) if (d.date === s.date && d.affects.length && s.flags[`tech:dir.${d.key}.${d.date}`] !== true) { s.flags[`tech:dir.${d.key}.${d.date}`] = true; applyDirective(s, d.affects); }
   },
-  onWeek(s) { aiWeek(s); projectsWeek(s); nextCarWeek(s); puWeek(s); },
+  onWeek(s) { markReference(s); aiWeek(s); projectsWeek(s); nextCarWeek(s); puWeek(s); },
   onMonth(s) { facilitiesMonth(s); conceptMonth(s); aiMonth(s); for (const t of allTeams(s)) cleanStock(s, t); },
   onSessionDone(s: GameState, r: SessionResult) { if (s.weekend && !s.weekend.updates) s.weekend.updates = roundUpdates(s, r.round); sessionDone(s, r); },
   onRoundDone(s) { const r = s.season.rounds[s.season.current - 1]; if (!r) return; roundDone(s, r.round); aduoReview(s, r.round); },

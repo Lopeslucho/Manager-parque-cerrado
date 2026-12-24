@@ -19,7 +19,7 @@ import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { believed, bestDesign, specLevel } from './level';
 import { con, mail, PART_NAME, PART_SHORT } from './mails';
-import { addStats, AREAS, canBeTrackPart, CFD_PER_RUN, CONCEPT_CEILING, FOCUS, GAIN, PARTS, roundStats, SHARE, STAGE_FRAC, STAGES, TRACK_KIT, WEIGHT_CUT, type Area } from './parts';
+import { addStats, AREAS, canBeTrackPart, CFD_PER_RUN, CONCEPT_CEILING, FOCUS, GAIN, PACE_AREAS, PARTS, roundStats, SHARE, STAGE_FRAC, STAGES, TRACK_KIT, WEIGHT_CUT, type Area } from './parts';
 
 export type ProjectInput = Parameters<TechApi['previewProject']>[1];
 export const MAX_PROJECTS = 12;
@@ -51,6 +51,19 @@ export function failProb(s: GameState, t: Team, p: Pick<ProjectInput, 'type' | '
 }
 /** Factor por margen que queda hasta el techo del concepto. */
 export const headroomFactor = (left: number): number => (left <= 0 ? 0.03 : clamp((1.6 * left) / (left + 9), 0.03, 1.2));
+/**
+ * Copiar lo que ya se vio andar en otro auto cuesta menos que inventarlo: la misma pieza rinde más cuanto más lejos está el equipo de la
+ * referencia de la parrilla (media de los dos mejores por área). Igual para todos. La referencia se saca los lunes de las fotos del paddock.
+ */
+const CATCH_UP = 1 / 26, CATCH_UP_MAX = 0.6;
+export function markReference(s: GameState): void {
+  const all = s.teamOrder.map(id => specLevel(s, id, 'real')), top: PartStats = {};
+  for (const a of PACE_AREAS) { const l = all.map(x => x[a] ?? 55).sort((x, y) => y - x); top[a] = Math.round(((l[0]! + (l[1] ?? l[0]!)) / 2) * 100) / 100; }
+  s.flags['tech:ref'] = JSON.stringify(top);
+}
+let refText = '', refTop: PartStats = {};
+const reference = (s: GameState): PartStats => { const v = s.flags['tech:ref']; if (typeof v !== 'string') return {}; if (v !== refText) { refTop = JSON.parse(v) as PartStats; refText = v; } return refTop; };
+const catchUp = (top: PartStats, a: Area, cur: number): number => 1 + clamp(((top[a] ?? cur) - cur) * CATCH_UP, 0, CATCH_UP_MAX);
 /** Gente trabajando → semanas-ingeniero por semana; pasado el óptimo, cada persona extra rinde menos. */
 export const effectiveEngineers = (n: number, opt: number): number => (n <= opt ? n : opt + (n - opt) / (1 + (1.4 * (n - opt)) / opt));
 
@@ -63,7 +76,7 @@ export function theoreticalGain(s: GameState, t: Team, p: Pick<ProjectInput, 'ty
     return o;
   }
   const cur = specLevel(s, t.id, 'real'), ceil = t.tech?.ceiling ?? {}, g = GAIN[p.ambition];
-  const lesson = t.tech?.lessons.find(l => l.type === p.type), edge = 1 + 0.2 * clamp(p.legalityRisk, 0, 1);
+  const lesson = t.tech?.lessons.find(l => l.type === p.type), edge = 1 + 0.2 * clamp(p.legalityRisk, 0, 1), ref = reference(s);
   for (const a of AREAS) {
     const sh = SHARE[p.type][a]; if (!sh) continue;
     const fm = FOCUS[p.focus][a];
@@ -73,7 +86,7 @@ export function theoreticalGain(s: GameState, t: Team, p: Pick<ProjectInput, 'ty
       continue;
     }
     const room = headroomFactor((ceil[a] ?? 90) + (p.ambition === 'concept' ? CONCEPT_CEILING * sh * 2 : 0) - (cur[a] ?? 60));
-    o[a] = fm < 0 ? g * sh * fm : g * sh * fm * room * q * (a === 'reliability' ? 1 : edge) + (lesson?.latent[a] ?? 0) * 0.45 * (lesson?.strength ?? 0);
+    o[a] = fm < 0 ? g * sh * fm : g * sh * fm * room * q * (a === 'reliability' ? 1 : edge) * catchUp(ref, a, cur[a] ?? 60) + (lesson?.latent[a] ?? 0) * 0.45 * (lesson?.strength ?? 0);
   }
   return o;
 }

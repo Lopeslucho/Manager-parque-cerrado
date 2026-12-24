@@ -230,8 +230,8 @@ export class Brain implements StrategyBrain {
   }
   /** bandera roja: cambio de gomas gratis en la calle de boxes */
   private redTyres(c: CarState): void {
-    const w = this.wall, R = w.m.N - c.lap; if (R < 1) return; const v = w.rainView(c.team), wet = v.water[Math.min(4, v.water.length - 1)]!; let id: string | undefined;
-    if (wet > CROSS.inter) id = w.best(c.tyreSets, wet > CROSS.wet ? 'W' : 'I', c.tyre.set)?.id; else { const p = optimise(w.m, { ...this.input(c, { lap: Math.min(w.m.N, c.lap + 1) }), cur: undefined, maxStops: R > 25 ? 2 : 1 })[0]; id = p?.sets[0]; }
+    const w = this.wall, R = w.m.N - c.lap; if (R < 1 || (c.tyre.stintLaps < 3 && w.compoundsMissing(c) === 0 && isSlick(c.tyre.kind) && w.cond().water < CROSS.inter)) return; const v = w.rainView(c.team), wet = v.water[Math.min(4, v.water.length - 1)]!; let id: string | undefined;
+    if (wet > CROSS.inter) id = w.best(c.tyreSets, wet > CROSS.wet ? 'W' : 'I', c.tyre.set)?.id; else { const p = optimise(w.m, { ...this.input(c, { lap: Math.min(w.m.N, c.lap + 1), sets: c.tyreSets.filter((s) => s.id !== c.tyre.set) }), cur: undefined, maxStops: R > 25 ? 2 : 1 })[0]; id = p?.sets[0]; }
     if (!id) return; if (this.mine(c)) this.dec.red(c, id); else this.pit(c, id, 'red', 'ai');
   }
   onEvent(ev: SimEvent): void {

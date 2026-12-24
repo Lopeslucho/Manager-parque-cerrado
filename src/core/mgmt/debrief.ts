@@ -34,9 +34,11 @@ const LINK: [string, string][] = [
 ];
 const linkOf = (key: string, id?: string): Explanation['link'] => { const l = LINK.find(x => key.startsWith(x[0])); return l ? { screen: l[1], ...(l[1] === 'pilotos' && id ? { id } : {}) } : undefined; };
 
+/** Causa del abandono en palabras: el motor la manda con su clave. */
+const BROKE: Record<string, string> = { engine: 'motor', turbo: 'turbo', gearbox: 'caja de cambios', brakes: 'frenos', battery: 'batería', hydraulics: 'hidráulica', suspension: 'suspensión', overheating: 'recalentamiento', electrical: 'falla eléctrica', waterPressure: 'presión de agua', waterLeak: 'pérdida de agua', fuel: 'sin combustible', mgu: 'motor eléctrico', mguk: 'motor eléctrico', oil: 'pérdida de aceite', driveshaft: 'semieje', wheel: 'rueda', cooling: 'refrigeración', clutch: 'embrague' };
 /** Pistas de lo que pasó en pista, sin repartir todavía: `w` dice cuánto pesa y para qué lado. */
 interface Hint { key: string; w: number; vars?: Record<string, string | number>; seconds?: number }
-const MAX_CAUSES = 3;
+const MAX_CAUSES = 3, TEAM = 'El equipo';
 /** Reparte `total` puestos enteros entre pesos positivos: la suma siempre da `total`. */
 function shareOut(total: number, w: number[]): number[] {
   const sum = w.reduce((a, b) => a + b, 0); if (!sum) return w.map(() => 0);
@@ -61,11 +63,11 @@ export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: Se
   if (c.status === 'dsq' || (c.status === 'dnf' && !c.points)) {
     // el abandono manda: se lleva todo lo perdido. Si aun así quedó mejor que lo esperado es porque otros abandonaron antes
     const key = c.status === 'dsq' ? 'res.penalty' : { crash: 'res.crash', collision: 'res.collision', mechanical: 'res.mechanical', puncture: 'res.puncture', retired: 'res.retired' }[c.dnfKind ?? 'retired'];
-    add(key, Math.min(0, total), { causa: c.dnfCause ?? '', n: c.status === 'dsq' ? 1 : Math.max(1, c.laps) }); out[0]!.weight = Math.min(total, -1); if (total > 0) add('res.rivals.out', total, { n: total }); return out;
+    add(key, Math.min(0, total), { causa: BROKE[c.dnfCause ?? ''] ?? '', n: c.status === 'dsq' ? 1 : Math.max(1, c.laps) }); out[0]!.weight = Math.min(total, -1); if (total > 0) add('res.rivals.out', total, { n: total }); return out;
   }
   const q = rd.results.Q?.classification.findIndex(x => x.driverId === c.driverId) ?? -1, grid = c.gridPos || n, qp = q >= 0 ? q + 1 : grid, p1 = c.positions[0] ?? grid;
   if (e !== qp) add(e > qp ? 'res.quali.good' : 'res.quali.bad', e - qp, { pos: qp });
-  if (qp !== grid) { if (grid > qp) add('res.gridPenalty', qp - grid, { n: grid - qp }); else add('res.rivals.penalty', qp - grid, { n: qp - grid }); }
+  if (qp !== grid) { if (grid > qp) add('res.gridPenalty', qp - grid, { n: grid - qp }); else add(`${who}: largó ${qp - grid === 1 ? 'un puesto' : `${qp - grid} puestos`} más adelante por sanciones ajenas`, qp - grid, { n: qp - grid }); }
   if (grid !== p1) add(grid > p1 ? 'res.start.good' : 'res.start.bad', grid - p1, { n: Math.abs(grid - p1) });
   // de la primera vuelta a la bandera
   let left = p1 - c.pos; const others = r.classification.filter(x => x !== c), take = (key: string, places: number, vars?: Record<string, string | number>, seconds?: number): void => { if (places) { add(key, places, vars, seconds); left -= places; } };
@@ -108,21 +110,22 @@ export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: Se
     const side = hints.filter(h => Math.sign(h.w) === Math.sign(left)).sort((x, y) => Math.abs(y.w) - Math.abs(x.w)).slice(0, 3), l = side.length ? side : [{ key: left > 0 ? 'res.driver.good' : 'res.driver.bad', w: left } as Hint], k = shareOut(left, l.map(h => Math.abs(h.w)));
     l.forEach((h, i) => { if (k[i]) add(h.key, k[i]!, h.vars, h.seconds); });
   }
-  return sorted(out.filter(x => x.places));
+  const l = out.filter(x => x.places); if (!l.length) return [{ key: `${who}: terminó donde daba el auto`, weight: 0.1, places: 0, vs: 'expected', vars: { piloto: who, esperado: e, final: c.pos } }];
+  return sorted(l);
 }
 const sorted = (l: Explanation[]): Explanation[] => l.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
 /** Deja como mucho `n` causas sin romper la suma: las más chicas se juntan en un renglón final. */
 export function topCauses(l: Explanation[], n = MAX_CAUSES): Explanation[] {
   const all = sorted([...l]); if (all.length <= n) return all;
   const top = all.slice(0, n - 1), rest = all.slice(n - 1), places = rest.reduce((a, x) => a + (x.places ?? 0), 0); if (!places) return top;
-  const who = [...new Set(rest.map(x => String(x.vars?.piloto ?? '')).filter(Boolean))].join(' y ');
+  const names = new Set(rest.map(x => String(x.vars?.piloto ?? '')).filter(Boolean)), who = names.size > 1 ? TEAM : [...names][0] ?? '';
   return sorted([...top, { key: `${who ? `${who}: ` : ''}${places > 0 ? 'ganó' : 'perdió'} lo demás de a poco, por varias causas menores`, weight: places, places, vs: 'expected', vars: { ...rest[0]!.vars, piloto: who } }]);
 }
 /** Puestos ganados o perdidos contra lo esperado: la suma de las causas de ese auto (o de los dos). */
 export const balanceOf = (l: Explanation[]): number => l.reduce((a, x) => a + (x.places ?? 0), 0);
 
 /**
- * Explicación de la fecha: de un auto, o del equipo. La del equipo junta las causas que comparten los dos autos («Ocon y Bearman: …»), así la suma es
+ * Explicación de la fecha: de un auto, o del equipo. La del equipo junta las causas que comparten los dos autos («El equipo: …»), así la suma es
  * la de ambos contra lo esperado.
  */
 export function debriefRound(s: GameState, rd: RoundState, car?: 0 | 1): Explanation[] {
@@ -132,7 +135,7 @@ export function debriefRound(s: GameState, rd: RoundState, car?: 0 | 1): Explana
   const out: Explanation[] = [], SHARED = ['res.strategy.', 'res.rivals.out', 'res.start.'];
   for (const x of mine.flatMap(c => debriefCar(s, rd, r, c))) {
     const y = SHARED.some(k => x.key.startsWith(k)) ? out.find(z => z.key === x.key) : undefined; if (!y) { out.push(x); continue; }
-    y.places = (y.places ?? 0) + (x.places ?? 0); y.weight = y.places; y.vars = { ...y.vars, piloto: `${y.vars?.piloto} y ${x.vars?.piloto}`, n: Math.abs(y.places) }; delete y.seconds;
+    y.places = (y.places ?? 0) + (x.places ?? 0); y.weight = y.places; y.vars = { ...y.vars, piloto: TEAM, n: Math.abs(y.places) }; delete y.seconds;
   }
   return sorted(out);
 }

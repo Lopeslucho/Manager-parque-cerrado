@@ -1,3 +1,4 @@
+import { Cambios } from './Cambios';
 import { useEffect, useRef, useState } from 'react';
 import { diffDays, fechaCorta, fechaLarga, mesLargo, monthOf, dayOf, weekday } from '@core/util/dates';
 import { advance, closeAdvance, delegateWeekend, enterWeekend, mustDecide, roundNow, stopAdvance, useAdvance, type Happened } from '@app/advance';
@@ -80,6 +81,7 @@ export function AdvancePanel() {
       <div className="dias-regla" aria-hidden><i style={{ translate: `${-((days % 7) * 14)}px 0` }} /></div>
       {!running && <p className="dias-por"><b>{gp ? `${gp.gp}: el equipo ya está en el circuito` : stop?.ref && first ? STOP[stop.reason] ?? 'Listo' : (stop && STOP[stop.reason]) ?? (items.length ? 'Esto pasó en el camino' : 'Días tranquilos: no pasó nada que necesite tu atención')}</b>{days > 1 && <span> {days} días, desde el {fechaLarga(from).split(' de ').slice(0, 2).join(' de ')}.</span>}</p>}
       {top.length > 0 && <ul>{(mobile || running ? top.slice(-5) : top.slice(0, 8)).map((i) => <Item key={i.kind + i.id} i={i} onGo={() => closeAdvance(i.link)} />)}{!running && top.length > 8 && <li className="u-3">y {top.length - 8} más en el correo y la prensa</li>}</ul>}
+      {!running && game && <Cambios s={game} max={mobile ? 2 : 3} onGo={closeAdvance} />}
       {!running && (
         <footer>
           {gp ? <><Button kind="primary" icon="bandera" onClick={enterWeekend}>Ir al circuito</Button><Button onClick={() => void delegateWeekend()}>Que lo corra tu gente</Button></> : go && screen !== go.screen ? <Button kind="primary" onClick={() => closeAdvance({ screen: go.screen, id: stop?.reason === 'decision' ? (stop.ref ?? first?.id) : undefined })}>{go.text}</Button> : <Button kind="primary" onClick={() => closeAdvance()}>Seguir</Button>}

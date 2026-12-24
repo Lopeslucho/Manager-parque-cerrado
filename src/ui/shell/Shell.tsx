@@ -14,6 +14,7 @@ import { ask, Button, cx, Flag, Icono, IconButton, KeyHint, Modal, sfx, Tabs, Te
 import { AdvanceButton, AdvancePanel } from './Advance';
 import { Finder, openFinder } from './Finder';
 import { Guide } from './Guide';
+import { PinHere, Pins, RailNav } from './Atajos';
 
 const go = (id: string): void => { sfx('tab'); navigate(id); };
 const count = (x: ScreenDef | undefined, s: GameState): number => (x?.id === 'correo' ? attentionCount(s) : (x?.badge?.(s) ?? 0));
@@ -29,6 +30,7 @@ function Rail({ area, screen }: { area?: AreaId; screen: string }) {
   return (
     <nav className="riel" aria-label="Secciones">
       <button type="button" className="riel-equipo" onClick={() => go('escritorio')} aria-label={`${t.name}: ir al escritorio`}><TeamMark team={{ ...t, colors: t }} size={36} />{!compact && <span className="u-corta">{t.name}</span>}</button>
+      <RailNav />
       <ul className="riel-lista u-scroll">
         {AREAS.map((a) => {
           const on = a.id === area, first = areaScreens(a.id)[0]!;
@@ -42,6 +44,7 @@ function Rail({ area, screen }: { area?: AreaId; screen: string }) {
           );
         })}
       </ul>
+      <Pins compact={compact} />
       <div className="riel-pie">
         <button type="button" onClick={openFinder}><Icono n="buscar" size={19} /><span>Buscar</span>{!compact && <KeyHint k="Ctrl+K" />}</button>
         <button type="button" aria-current={screen === 'opciones' ? 'page' : undefined} onClick={() => go('opciones')}><Icono n="opciones" size={19} /><span>Opciones</span></button>
@@ -109,7 +112,9 @@ function BottomNav({ area }: { area?: AreaId }) {
     <>
       <nav className="nav" aria-label="Secciones">{item('hoy')}{item('auto')}{item('gente')}<AdvanceButton compact />{item('negocio')}<button type="button" aria-expanded={more} aria-current={area === 'paddock' || area === 'temporada' ? 'page' : undefined} onClick={() => { sfx('tap'); setMore(true); }}><Icono n="menu" size={22} /><span>Más</span></button></nav>
       <Modal open={more} onClose={() => setMore(false)} title="Todo el equipo">
+        <Pins onGo={() => setMore(false)} />
         <div className="mapa">{AREAS.map((a) => <section key={a.id}><h3>{a.title}</h3>{areaScreens(a.id).map((x) => <button key={x.id} type="button" onClick={() => { setMore(false); go(x.id); }}><Icono n={x.icon} size={19} /><span>{x.title}</span><Badge id={x.id} /></button>)}</section>)}</div>
+        <PinHere />
         <div className="fila" style={{ gap: 8, marginTop: 16 }}><Button block icon="buscar" onClick={() => { setMore(false); openFinder(); }}>Buscar</Button><Button block icon="opciones" onClick={() => { setMore(false); go('opciones'); }}>Opciones</Button></div>
       </Modal>
     </>
@@ -119,7 +124,7 @@ function BottomNav({ area }: { area?: AreaId }) {
 // ───────────── Atajos ─────────────
 function HotkeysHelp({ open, onClose }: { open: boolean; onClose: () => void }) {
   const list = open ? hotkeyList() : [], groups = [...new Set(list.map((h) => h.group))];
-  return <Modal open={open} onClose={onClose} title="Atajos de teclado">{groups.map((g) => <section key={g} className="atajos"><h3>{g}</h3><dl className="datos">{list.filter((h) => h.group === g).map((h) => <div key={h.k}><dt>{h.label}</dt><dd><KeyHint k={h.k.replace('ctrl', 'Ctrl').replace('espacio', 'Espacio').replace('escape', 'Esc').replace('arrowdown', '↓').replace('arrowup', '↑').replace('arrowleft', '←').replace('arrowright', '→').replace(/^(.)$/, (x) => x.toUpperCase())} /></dd></div>)}</dl></section>)}</Modal>;
+  return <Modal open={open} onClose={onClose} title="Atajos de teclado">{groups.map((g) => <section key={g} className="atajos"><h3>{g}</h3><dl className="datos">{list.filter((h) => h.group === g).map((h) => <div key={h.k}><dt>{h.label}</dt><dd><KeyHint k={h.k.replace('ctrl', 'Ctrl').replace('alt', 'Alt').replace('espacio', 'Espacio').replace('escape', 'Esc').replace('arrowdown', '↓').replace('arrowup', '↑').replace('arrowleft', '←').replace('arrowright', '→').replace(/^(.)$/, (x) => x.toUpperCase())} /></dd></div>)}</dl></section>)}</Modal>;
 }
 
 export async function leaveGame(): Promise<void> {

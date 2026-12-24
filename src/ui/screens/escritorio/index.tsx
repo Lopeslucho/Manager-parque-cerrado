@@ -10,6 +10,7 @@ import { navigate } from '@app/router';
 import { delegateWeekend, enterWeekend, roundNow } from '@app/advance';
 import { run, useGame } from '@app/store';
 import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, fallbackChoice, FieldStrip, Flag, Icono, LinkRow, mailChoices, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
+import { Cambios } from '../../shell/Cambios';
 import { challenge, Goals, plazo } from '../desafios/metas';
 import { attention, type Attn } from './attention';
 import './escritorio.css';
@@ -134,7 +135,7 @@ export default function Escritorio() {
           {rest.length > 0 && <section className="esc-lista"><h2>{lead ? 'También te espera' : 'Para adelantar'}</h2>{rest.map((a) => <LinkRow key={a.key} icon={a.icon} title={a.title} sub={a.why} right={a.right} tone={a.tone} to={a.to} />)}</section>}
           {!fresh && <LastRace s={s} />}
         </div>
-        <div className="esc-col esc-der"><NextGp s={s} /><Challenge s={s} /><Ahead s={s} /></div>
+        <div className="esc-col esc-der"><NextGp s={s} /><Challenge s={s} /><Cambios s={s} title /><Ahead s={s} /></div>
       </div>
       <CarState s={s} />
       <Headlines s={s} />

@@ -21,6 +21,7 @@ import { Facts } from './layout';
 import { RangeBar } from './meters';
 import { Modal } from './overlay';
 import { label } from './text';
+import { CompareLayer, openCompare, rivalOf } from './compare';
 
 export type EntityKind = 'driver' | 'team' | 'staff' | 'circuit' | 'pu';
 const ROUTE: Record<EntityKind, string> = { driver: 'pilotos', team: 'rivales', staff: 'personal', circuit: 'calendario', pu: 'motor' };
@@ -79,6 +80,13 @@ export function EntityCard({ kind, id }: { kind: EntityKind; id: string }) {
   return <div className="ficha">{kind === 'driver' ? <DriverCard s={s} id={id} /> : kind === 'team' ? <TeamCard s={s} id={id} /> : kind === 'staff' ? <StaffCard s={s} id={id} /> : kind === 'circuit' ? <CircuitCard s={s} id={id} /> : <PuCard s={s} id={id} />}</div>;
 }
 
+/** Al pie de la ficha: ponerlo al lado de uno de los tuyos. */
+function CompareWith({ kind, id }: { kind: EntityKind; id: string }) {
+  const s = useApp((x) => x.game), other = s && (kind === 'driver' || kind === 'team') ? rivalOf(s, kind, id) : null;
+  if (!s || !other || (kind !== 'driver' && kind !== 'team')) return null;
+  return <Button size="s" icon="cambiar" onClick={() => { hideCard(true); openCompare(kind, id, other); }}>Comparar con {kind === 'driver' ? s.drivers[other]?.last : s.teams[other]?.name}</Button>;
+}
+
 // ───────────── Capa flotante única ─────────────
 interface CardState { at: DOMRect | null; kind: EntityKind; id: string; sheet: boolean }
 const useCard = create<CardState>()(() => ({ at: null, kind: 'driver', id: '', sheet: false }));
@@ -99,8 +107,9 @@ export function EntityLayer() {
   useEffect(() => { const f = (e: Event): void => { if (!(e.target instanceof Node && ref.current?.contains(e.target))) hideCard(true); }; addEventListener('scroll', f, true); return () => removeEventListener('scroll', f, true); }, []);
   return (
     <>
-      <div ref={ref} popover="manual" className="flotante ficha-caja" onPointerEnter={() => clearTimeout(timer)} onPointerLeave={() => hideCard()}>{at && !sheet && <EntityCard kind={kind} id={id} />}</div>
-      <Modal open={sheet} onClose={() => hideCard(true)} label="Ficha" footer={<Button kind="primary" block onClick={() => openEntity(kind, id)}>Ver ficha completa</Button>}>{sheet && <EntityCard kind={kind} id={id} />}</Modal>
+      <div ref={ref} popover="manual" className="flotante ficha-caja" onPointerEnter={() => clearTimeout(timer)} onPointerLeave={() => hideCard()}>{at && !sheet && <><EntityCard kind={kind} id={id} /><CompareWith kind={kind} id={id} /></>}</div>
+      <Modal open={sheet} onClose={() => hideCard(true)} label="Ficha" footer={<Button kind="primary" block onClick={() => openEntity(kind, id)}>Ver ficha completa</Button>}>{sheet && <><EntityCard kind={kind} id={id} /><CompareWith kind={kind} id={id} /></>}</Modal>
+      <CompareLayer />
     </>
   );
 }

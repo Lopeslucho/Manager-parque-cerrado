@@ -10,6 +10,8 @@ export interface Prefs {
   hotkeys: boolean; advanceSpeed: 1 | 2 | 3; cloud: boolean; lastSave?: string; seenTips: string[];
   /** medallas ganadas en los desafíos: quedan aunque se borre la partida */
   medals: Record<string, Medal>;
+  /** pantallas fijadas en el riel */
+  pins: { screen: string; param?: string }[];
   /** cómo te llamaste la última vez, para no volver a escribirlo */
   me?: { name: string; nat: string; avatar: string; background: 'engineer' | 'exDriver' | 'business' | 'strategist' | 'journalist' };
 }
@@ -17,7 +19,7 @@ export const DEFAULT_PREFS: Prefs = {
   quality: 'auto', fpsCap: 0, showFps: false, cameraShake: 0.6, motionBlur: false,
   mute: false, master: 0.8, music: 0.5, sfx: 0.8, engines: 0.8, radio: 0.9, voice: 0.9, ambience: 0.6,
   text: 'normal', contrast: 'normal', motion: 'auto', tapSeal: false, colorSafe: false, subtitles: true,
-  hotkeys: true, advanceSpeed: 1, cloud: true, seenTips: [], medals: {},
+  hotkeys: true, advanceSpeed: 1, cloud: true, seenTips: [], medals: {}, pins: [],
 };
 const KEY = 'pc:prefs';
 const read = (): Prefs => {
@@ -38,6 +40,6 @@ export const usePrefs = create<Prefs & { set: (p: Partial<Prefs>) => void; reset
     try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento: valen por esta sesión */ }
     applyToDom(p);
   };
-  return { ...read(), set: (p) => { set(p); save(); }, reset: () => { const { medals, me } = get(); set({ ...DEFAULT_PREFS, medals, me }); save(); } };
+  return { ...read(), set: (p) => { set(p); save(); }, reset: () => { const { medals, me, pins } = get(); set({ ...DEFAULT_PREFS, medals, me, pins }); save(); } };
 });
 export const initPrefs = (): void => { applyToDom(usePrefs.getState()); reducedMq?.addEventListener('change', () => applyToDom(usePrefs.getState())); };

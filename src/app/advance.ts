@@ -7,6 +7,7 @@ import type { AdvanceStop, HorizonItem, InboxItem, NewsItem } from '@core/types'
 import { addDays, diffDays } from '@core/util/dates';
 import { api, hasApi, query } from './api';
 import { sfx } from './audio';
+import { markBefore } from './cambios';
 import { prefersLessMotion, usePrefs } from './prefs';
 import { bump, game, run, saveSoon, useApp } from './store';
 import { navigate, useRouter } from './router';
@@ -33,7 +34,7 @@ export const advance = async (until: 'next' | 'day' | string = 'next'): Promise<
   const s = useApp.getState().game;
   if (!s || useAdvance.getState().running) return;
   if (!hasApi('advanceDay') && !hasApi('advance')) { useAdvance.setState({ open: false }); (await import('@ui/kit/overlay')).toast('El calendario todavía no está disponible en esta versión.', { tone: 'warn' }); return; }
-  cancel = false;
+  cancel = false; markBefore(s);
   const from = s.date, target = until === 'day' ? addDays(from, 1) : until === 'next' ? null : until, seenMail = new Set(s.inbox.map((i) => i.id)), seenNews = new Set(s.news.map((n) => n.id));
   useAdvance.setState({ running: true, from, date: from, target, items: [], stop: null, open: true, raced: null });
   let stop: AdvanceStop | null = null;
@@ -81,7 +82,7 @@ export const delegateWeekend = async (): Promise<void> => {
   await wait(420); // que se lea qué está pasando antes de la cuenta larga
   try {
     const { simulateWeekend } = await import('@core/mgmt/api');
-    simulateWeekend(s);
+    markBefore(s); simulateWeekend(s);
     const res = s.season.rounds.find((x) => x.round === r.round)?.results.RACE;
     useAdvance.setState({ raced: { ...r, cars: (res?.classification ?? []).filter((c) => c.teamId === s.playerTeam).map((c) => ({ driver: c.driverId, pos: c.pos, grid: c.gridPos, out: c.status !== 'finished', points: c.points })).sort((a, b) => a.pos - b.pos) } });
   } catch (e) { console.error('fin de semana:', e); (await import('@ui/kit/overlay')).toast('No se pudo completar el fin de semana. Tu último guardado está a salvo.', { tone: 'bad' }); useAdvance.setState({ open: false }); }

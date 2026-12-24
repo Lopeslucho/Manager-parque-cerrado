@@ -18,3 +18,4 @@ export { Causes, ChoiceList, LinkRow } from './story';
 export { EntityLink, EntityCard, EntityLayer, DriverCell, TeamCell, driverName, openEntity, type EntityKind } from './entity';
 export { sfx, music } from '@app/audio';
 export { asset } from '@app/assets';
+export { openCompare } from './compare';

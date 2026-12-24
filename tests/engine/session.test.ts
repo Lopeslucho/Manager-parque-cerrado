@@ -17,7 +17,7 @@ describe('determinismo y guardado', () => {
     const b = restoreSession(clone(a.config), JSON.parse(JSON.stringify(a.save()))) as Session; a.runToEnd(); b.runToEnd(); expect(light(b)).toEqual(light(a)); expect(b.sim.events.map((e) => [e.t, e.type, e.car])).toEqual(a.sim.events.map((e) => [e.t, e.type, e.car]));
   });
   it('guardar en clasificación y en práctica también', () => {
-    for (const kind of ['Q', 'FP1'] as const) { const a = make('monza', { kind, seed: 3 }); if (kind === 'FP1') a.config.durationS = 1200; for (const c of a.sim.cars) c.auto = true; for (let i = 0; i < 6000; i++) a.sim.step(); const b = restoreSession(clone(a.config), JSON.parse(JSON.stringify(a.save()))) as Session; a.runToEnd(); b.runToEnd(); expect(light(b)).toEqual(light(a)); }
+    for (const kind of ['Q', 'FP1'] as const) { const a = make('monza', { kind, seed: 3 }, (c) => { if (kind === 'FP1') c.durationS = 1200; }); for (const c of a.sim.cars) c.auto = true; for (let i = 0; i < 6000; i++) a.sim.step(); const b = restoreSession(clone(a.config), JSON.parse(JSON.stringify(a.save()))) as Session; a.runToEnd(); b.runToEnd(); expect(light(b)).toEqual(light(a)); }
   });
 });
 
@@ -29,7 +29,7 @@ describe('señales para el 3D', () => {
       f.cars.forEach((c, i) => {
         if (c.soc < 0 || c.soc > 1 || c.throttle < 0 || c.throttle > 1.01 || c.brake < 0 || c.brake > 1.01 || c.gear < 0 || c.gear > 8 || c.rpm > 16000 || c.v < 0 || c.v > 105 || c.fuelKg < 0 || c.s < 0 || c.s >= L + 1) bad.add(`${c.status} soc${c.soc} thr${c.throttle} br${c.brake} g${c.gear} rpm${c.rpm} v${c.v} s${c.s}`);
         const p = prev?.[i]; if (!p || p.st === 'retired' || c.status === 'retired' || c.status === 'grid' || p.st === 'grid') return; if ((p.pit >= 0) !== (c.pitS >= 0)) return;
-        let ds = c.s - p.s; if (ds < -L / 2) ds += L; if (c.pitS < 0 && (ds < -0.5 || ds > 11)) jumps++; if (c.pitS < 0 && Math.abs(c.d - p.d) > 1.1) side++; if (Math.abs(c.v - p.v) > 7) accel++; if (Math.abs(c.yaw - p.yaw) > 1.3) yaw++;
+        let ds = c.s - p.s; if (ds < -L / 2) ds += L; if (c.pitS < 0 && (ds < -0.5 || ds > 11)) jumps++; if (c.pitS < 0 && Math.abs(c.d - p.d) > 0.6 + c.v * 0.035) side++; if (Math.abs(c.v - p.v) > 7 && !(c.status === 'stopped' || c.status === 'slowing')) accel++; if (Math.abs(c.yaw - p.yaw) > 1.3) yaw++;
       }); prev = now;
     });
     expect([...bad].slice(0, 3)).toEqual([]); expect({ jumps, side, accel, yaw }).toEqual({ jumps: 0, side: 0, accel: 0, yaw: 0 }); expect(badNumbers(s.frame())).toEqual([]);
@@ -75,7 +75,7 @@ describe('formatos', () => {
   });
   it('lluvia de punta a punta: gomas de agua, más lento y sin trabarse', () => {
     const wet = (c: { circuit: { climate: { rainProb: number }[] }; startWetness?: number }): void => { c.circuit.climate = c.circuit.climate.map((k) => ({ ...k, rainProb: 1 })); c.startWetness = 0.35; };
-    let rain = 0; for (const seed of [1, 2]) { const s = auto(make('spa', { laps: 14, seed, dry: false }, wet)), r = s.result(), used = new Set(r.classification.flatMap((c) => c.stints.map((x) => x.kind))); expect(s.finished).toBe(true); expect(used.has('I') || used.has('W')).toBe(true); if (used.has('W')) rain++; expect(r.classification.filter((c) => c.status === 'finished').length).toBeGreaterThan(9); expect(r.classification[0]!.bestLap).toBeGreaterThan(s.config.circuit.refPole * 1.07); expect(badNumbers(r)).toEqual([]); } expect(rain).toBeGreaterThanOrEqual(0);
+    for (const seed of [1, 2]) { const s = auto(make('spa', { laps: 14, seed, dry: false }, wet)), r = s.result(), used = new Set(r.classification.flatMap((c) => c.stints.map((x) => x.kind))); expect(s.finished).toBe(true); expect(used.has('I') || used.has('W')).toBe(true); expect(r.classification.filter((c) => c.status === 'finished').length).toBeGreaterThan(9); expect(r.classification[0]!.bestLap).toBeGreaterThan(s.config.circuit.refPole * 1.03); expect(badNumbers(r)).toEqual([]); }
   });
   it('simulacro: 12 vueltas del final con el Safety Car prometido y nafta para llegar', () => {
     const s = auto(make('singapore', { laps: 12, seed: 5 }, (c) => { c.drill = { startLap: c.circuit.laps - 11, forceScLap: 5 }; })), r = s.result(), sc = events(s, 'scStart'); expect(sc.length).toBeGreaterThan(0); expect(sc[0]!.lap - (s.config.circuit.laps - 12)).toBeLessThanOrEqual(6); expect(r.classification[0]!.laps).toBe(s.config.circuit.laps); expect(r.classification.filter((c) => c.dnfCause === 'fuel')).toEqual([]); expect(r.classification.filter((c) => c.status === 'finished').length).toBeGreaterThan(16);

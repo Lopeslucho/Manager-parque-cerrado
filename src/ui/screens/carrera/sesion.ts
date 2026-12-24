@@ -104,7 +104,7 @@ export class Vivo {
   private avisado = new Set<string>();
   /** Clasificación: si un auto tuyo sigue en el garaje, afuera del corte, y queda el tiempo justo para una vuelta más, frena. Vale también dentro de un salto. */
   private ultimaSalida(f: SessionFrame): void {
-    const justo = this.cfg.circuit.refPole * 1.35 + 75; if (f.phase !== 'running' || f.flag === 'red' || f.timeLeft <= 0 || f.timeLeft > justo) return;
+    const justo = this.cfg.circuit.refPole * 1.35 + 95; if (f.phase !== 'running' || f.flag === 'red' || f.timeLeft <= 0 || f.timeLeft > justo) return;
     const r = this.cfg.rules, corte = (this.clave === 'SQ' ? r.sprintQualiSegments : r.qualiSegments)[f.segment]?.advance ?? 0;
     for (const i of this.mios) {
       const c = f.cars[i]!, k = `${f.segment}:${i}`; if (this.avisado.has(k) || c.status !== 'garage' || c.eliminated || this.loop.delegated.has(i)) continue;

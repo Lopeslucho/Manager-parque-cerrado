@@ -23,6 +23,8 @@ const DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'S
 const CORTA: Record<SessionKey, string> = { FP1: 'Práctica 1', FP2: 'Práctica 2', FP3: 'Práctica 3', SQ: 'Clasificación sprint', SPRINT: 'Sprint', Q: 'Clasificación', RACE: 'Carrera' };
 const EN: Record<SessionKey, string> = { FP1: 'la práctica 1', FP2: 'la práctica 2', FP3: 'la práctica 3', SQ: 'la clasificación sprint', SPRINT: 'el sprint', Q: 'la clasificación', RACE: 'la carrera' };
 
+const de = (k: SessionKey): string => `de ${EN[k]}`.replace('de el ', 'del ');
+
 export default function Finde({ param }: { param?: string }) {
   const s = useGame(), w = s.weekend, r = rondaDe(s), [ver, setVer] = useState<SessionKey | null>(null), [ocupado, setOcupado] = useState(false);
   if (!w || !r) { const ya = roundNow(s); return <Screen title="Fin de semana"><EmptyState icon="bandera" title={ya ? `Empieza el ${ya.gp}` : 'Todavía no hay carrera'} action={ya ? <Button kind="primary" onClick={() => enterWeekend()}>Ir al circuito</Button> : <Button kind="primary" onClick={() => navigate('escritorio')}>Volver al escritorio</Button>}>{ya ? 'El equipo ya está armando los garajes.' : 'El fin de semana se abre el jueves previo a cada fecha.'}</EmptyState></Screen>; }
@@ -33,12 +35,12 @@ export default function Finde({ param }: { param?: string }) {
     setOcupado(true); try { const { quickSession } = await import('@core/mgmt/api'); run((a, g) => a.applySession(g, quickSession(a.buildSession(g, k, null as never))), { quiet: true }); if (k === 'RACE') navigate('finde', 'informe'); } finally { setOcupado(false); }
   };
   const solapas: { value: Solapa; label: string }[] = fin ? [{ value: 'informe', label: 'Informe' }, { value: 'papeles', label: w.provisional?.final ? 'Papeles de la FIA' : 'Papeles de la FIA, provisional' }, { value: 'parrilla', label: 'Novedades de la parrilla' }]
-    : [{ value: 'previa', label: `Antes de ${EN[k]}` }, { value: 'puesta', label: w.parcFerme ? 'Puesta a punto, cerrada' : 'Puesta a punto' }, { value: 'plan', label: 'Plan de carrera' }, { value: 'jefe', label: sin ? `Tus ratos libres, ${sin}` : 'Tus ratos libres' }, { value: 'parrilla', label: 'Novedades de la parrilla' }];
+    : [{ value: 'previa', label: `Antes ${de(k)}` }, { value: 'puesta', label: w.parcFerme ? 'Puesta a punto, cerrada' : 'Puesta a punto' }, { value: 'plan', label: 'Plan de carrera' }, { value: 'jefe', label: sin ? `Tus ratos libres, ${sin}` : 'Tus ratos libres' }, { value: 'parrilla', label: 'Novedades de la parrilla' }];
   return (
     <Screen className="fin" wide title={<><Flag c={r.nat} w={30} /> {r.gpName}</>} lead={`${c.name}. ${c.laps} vueltas${r.sprint ? ', con sprint' : ''}.`}
       actions={fin ? undefined : <><Button onClick={() => void delegar()} busy={ocupado}>Que la corra tu gente</Button><Button kind="primary" size="l" icon="semaforo" onClick={() => navigate('carrera', k)}>{w.liveSave ? `Retomar ${EN[k]}` : `Ir a ${EN[k]}`}</Button></>}>
       <Recorrido s={s} r={r} hor={hor} ver={ver} setVer={setVer} />
-      {ver ? <Panel title={`Resultado de ${EN[ver]}`} actions={<Button size="s" onClick={() => setVer(null)}>Cerrar</Button>}><Resultado s={s} r={r} k={ver} /></Panel> : <>
+      {ver ? <Panel title={`Resultado ${de(ver)}`} actions={<Button size="s" onClick={() => setVer(null)}>Cerrar</Button>}><Resultado s={s} r={r} k={ver} /></Panel> : <>
         <Tabs label="Fin de semana" value={tab} options={solapas} onChange={(x) => navigate('finde', x, { replace: true })} />
         {tab === 'previa' ? <><Previa key={k} s={s} r={r} k={k} ir={(x) => navigate('finde', x)} />{k === 'FP1' && <Novato s={s} />}{!fin && <Simulacro s={s} />}</> : tab === 'puesta' ? <PuestaAPunto s={s} /> : tab === 'plan' ? <Plan s={s} /> : tab === 'jefe' ? <Jefe s={s} /> : tab === 'parrilla' ? <Parrilla s={s} /> : tab === 'papeles' ? <Papeles s={s} /> : <Informe s={s} r={r} />}
       </>}

@@ -5,7 +5,7 @@
  */
 import type { CommandResult, SessionCommand, SessionConfig, SessionFrame, SimEvent, SimEventType } from '../types/session';
 import { hashSeed, Rng } from '../util/rng';
-import { CAR_LEN, Car, ERR, Z } from './car';
+import { CAR_LEN, CAR_W, Car, ERR, Z } from './car';
 import { netTarget, thetaFor } from './energy';
 import { attackStep, endAttack, fight, headway, markLogic, modeOvertake, timeGap } from './fight';
 import { bestSet, checkFail, newCorner, rub, stepError, stopCar } from './incidents';
@@ -355,10 +355,16 @@ export class Sim implements EngineCtx {
       for (let e = 1; e < nr && e < 6; e++) {
         const a = cars[this.ring[(q + e) % nr]!]!; let gp = a.s - b.s; if (gp < 0) gp += L; if (gp > CAR_LEN + 0.3) break; if (a.zone !== Z.track) continue;
         const dd = a.d - b.d; const ad = Math.abs(dd); if (ad >= 2.12) { if (ad < 2.45) rub(this, a, b); continue; }
-        const push = Math.min(0.1, (2.12 - ad) * 0.5) * (dd === 0 ? (a.idx % 2 ? 1 : -1) : Math.sign(dd)); if (a.errKind < ERR.wide) { a.off += push; a.d += push; } if (b.errKind < ERR.wide) { b.off -= push; b.d -= push; }
+        const push = Math.min(gp < CAR_LEN - 1 ? 0.17 : 0.1, (2.12 - ad) * 0.5) * (dd === 0 ? (a.idx % 2 ? 1 : -1) : Math.sign(dd)); if (a.errKind < ERR.wide) { a.off += push; a.d += push; } if (b.errKind < ERR.wide) { b.off -= push; b.d -= push; }
         if (gp < CAR_LEN - 0.1 && ad < 1.95) { const to = a.v - 1 - (1.95 - ad) * 2; if (b.v > to) b.v = Math.max(0, b.v - Math.min(2.4, b.v - to)); if (ad < 1.7 && gp < CAR_LEN - 0.4) rub(this, a, b); }
+        // pegados de punta a cola: el de atrás cede lo que falta (menos de lo que avanza en un paso)
+        const over = CAR_LEN - gp; if (over > 0 && over < 2.2 && Math.abs(a.d - b.d) < CAR_W) this.holdBack(b, Math.min(over, 0.12 + b.v * 0.02));
       }
     }
+  }
+
+  private holdBack(c: Car, m: number): void {
+    const s = c.s - m; if (s < 0 || c.v < 1 || Math.floor((c.dist - m) / this.markLen) !== Math.floor(c.dist / this.markLen) || this.track.sectorOf(s) !== this.track.sectorOf(c.s)) return; c.s = s; c.dist -= m;
   }
 
   // ───────────────────────── tiempos ─────────────────────────

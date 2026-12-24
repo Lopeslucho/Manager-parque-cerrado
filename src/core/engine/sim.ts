@@ -282,14 +282,14 @@ export class Sim implements EngineCtx {
     // a la par y sin maniobra en curso: cede el que está detrás en la clasificación, si no se alternarían sin fin
     if (race && !opening && !formation && c.pos > 1 && nr > 1) for (let e = 0; e < 2; e++) {
       const o = cars[this.ring[e ? (q + nr - 1) % nr : (q + 1) % nr]!]!; if (o.pos !== c.pos - 1 || c.atk >= 0 || o.errKind || o.slow || o.failing) continue; const ds = o.dist - c.dist;
-      if (ds < CAR_LEN + 1 && ds > -CAR_LEN) { const vv = o.v - 2.2; if (vv < vf) vf = vv; break; }
+      if (ds < CAR_LEN + 1 && ds > -CAR_LEN) { const vv = o.v > 9 ? o.v - 2.2 : 7; if (vv < vf) vf = vv; break; }
     }
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 260) { const vv = Math.min(sc.v + (gs - 14) / 1.1, Math.sqrt(sc.v * sc.v + 24 * Math.max(0, gs - 14))); if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
     if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
     if (c.atk >= 0) { if (c.finished || formation) endAttack(this, c); else attackStep(this, c, i, noOv); } else if (first >= 0 && gap1 < 14 + v * 0.9 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv);
     if (c.atk >= 0) vmax *= c.atkWin === 1 ? (c.dist > c.atkD && c.atkD > 0 ? 1.045 : 1.03) : c.atkLeft < c.clearT ? 0.955 : 1.008;
-    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) { if (c.yielded) vmax *= c.yielded === 2 ? 0.84 : 0.93; else { let g = c.s - o.s; if (g < -L / 2) g += L; if (g < 8) { vmax *= 0.958; if (o.atkD > 0 && o.dist > o.atkD && g > -CAR_LEN && o.v - 1.2 < vf) vf = o.v - 1.2; } } } }
+    if (c.defBy >= 0) { const o = cars[c.defBy]!; if (o.atk !== c.idx) { c.defBy = -1; c.yielded = 0; } else if (o.atkWin === 1) { if (c.yielded) vmax *= c.yielded === 2 ? 0.84 : 0.93; else { let g = c.s - o.s; if (g < -L / 2) g += L; if (g < 8) { vmax *= 0.958; if (o.atkD > 0 && o.dist > o.atkD && g > -CAR_LEN && o.v > 9 && o.v - 1.2 < vf) vf = o.v - 1.2; } } } }
     // ── fuerzas ──
     const m = p.m0 + c.fuelKg; const open = T.open[i] === 1 && cap >= 0.99 && c.errKind === 0 && this.control.straightModeEnabled; c.straight = open && v > 45;
     const cla = v <= V_LOW ? p.claL : v < V_MID ? p.claL + ((p.claM - p.claL) * (v - V_LOW)) / (V_MID - V_LOW) : v < V_HIGH ? p.claM + ((p.claH - p.claM) * (v - V_MID)) / (V_HIGH - V_MID) : p.claH;

@@ -96,6 +96,7 @@ export interface PeopleApi {
   signAcademy(s: GameState, id: DriverId): ActionResult;
   releaseAcademy(s: GameState, id: DriverId): ActionResult;
   placeJunior(s: GameState, id: DriverId, series: 'F2' | 'F3', team: string): ActionResult;
+  /** costo por semana, plazo y costo total de cada tipo de viaje */ scoutTrips(): import('../mgmt/people/scouting').ScoutTrip[];
   assignScout(s: GameState, scout: StaffId, target: { type: 'series' | 'region' | 'driver'; id: string }): ActionResult;
   /** M2 */ seatBoard(s: GameState, year: number): { team: TeamId; seat: 0 | 1; status: 'confirmed' | 'option' | 'rumor' | 'vacant'; driver?: DriverId; until?: number; rumors: { driver: DriverId; credibility: number; sourceKey: string }[] }[];
   /** M3 */ setHouseRules(s: GameState, r: Pick<import('./game').HouseRules, 'pitPriority' | 'swapBackAfterBadStop' | 'racing' | 'newParts'>): ActionResult;

@@ -15,7 +15,7 @@ import { crewFor, pitInit, pitRound, pitSeason, pitSession, pitWeek, setPitTrain
 import { juniorTeamLevel, juniorTeamName, juniorsDay, juniorsInit, juniorsSeasonEnd, juniorsSeasonStart } from './juniors';
 import { pitCrews } from './crews';
 import { academiesMonth, academyCost, academyInit, academySeasonStart, academySeatFees, academySession, academySlots, placeJunior, readyMail, realArrivals, releaseAcademy, rookieEligible, rookieFP1Pending, seatPrice, signAcademy, tpcTest } from './academy';
-import { assignScout, scoutingWeek, visibleAttrs } from './scouting';
+import { assignScout, scoutingWeek, scoutTrips, visibleAttrs } from './scouting';
 import { podiumSession, rulesMail, rulesPreseason, rulesSession, seatBoard, setHouseRules, wallSession, wallWeek } from './dynamics';
 import { commitmentsWeek, promiseText } from './commitments';
 import { releaseCost, releaseDriver, rollContracts, setDriverStatus, setSeat as setSeatCore, swapDrivers } from './seats';
@@ -78,7 +78,7 @@ export const subsystem: Subsystem = {
   onSeatChange(s, team) { pairEngineers(s, team); },
 };
 export const peopleApi: PeopleApi = {
-  visibleAttrs, overall, marketDrivers, marketStaff, openNegotiation, offer, closeNegotiation, releaseDriver, releaseStaff, swapDrivers, setDriverStatus, signAcademy, releaseAcademy, placeJunior, assignScout, seatBoard, setHouseRules, setPitTraining,
+  visibleAttrs, overall, marketDrivers, marketStaff, openNegotiation, offer, closeNegotiation, releaseDriver, releaseStaff, swapDrivers, setDriverStatus, signAcademy, releaseAcademy, placeJunior, assignScout, scoutTrips, seatBoard, setHouseRules, setPitTraining,
   releaseCost, staffReleaseCost, staffBuyout, staffInterest, expectedPos, evalOf, duelHeat, chemistry, engineerRating, staffEffect, personEffect, crewFor, superLicenceOk, superPoints, academySlots, academyCost, seatPrice, juniorTeamName, juniorTeamLevel,
   rookieEligible, rookieFP1Pending, promiseText, tpcTest: (s, id) => tpcTest(s, id), promoteStaff, offerReading, pitCrews,
 };

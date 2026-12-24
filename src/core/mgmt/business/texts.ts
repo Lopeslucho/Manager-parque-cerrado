@@ -103,7 +103,7 @@ export function mail(s: GameState, key: string, vars: Vars, o: MailOpts): InboxI
 /** Clave propia → clave del banco de noticias y texto de respaldo. */
 const NEWS: Record<string, { key: string; h: string; b: string; big?: boolean }> = {
   sponsorTitle: { key: 'fin.sponsor.title', h: '{equipo} presenta a {patrocinador} como patrocinador principal', b: 'El acuerdo corre hasta {n} y cambia el nombre oficial del equipo.' },
-  sponsorRenewed: { key: 'fin.sponsor.new', h: '{patrocinador} renueva con {equipo}', b: 'La marca sigue en el auto hasta {n}.' },
+  sponsorRenewed: { key: 'fin.sponsor.renewed', h: '{patrocinador} renueva con {equipo}', b: 'La marca sigue en el auto hasta {n}.' },
   sponsorLeft: { key: 'fin.sponsor.left', h: '{patrocinador} deja {equipo}', b: 'El contrato terminó y el equipo busca reemplazo.' },
   sponsorBroke: { key: 'fin.sponsor.left', h: '{patrocinador} entra en concurso y sale del auto de {equipo}', b: 'El equipo pierde un ingreso que ya tenía presupuestado.' },
   bossSacked: { key: 'boss.sacked', h: '{equipo} cambia de jefe', b: 'El directorio decidió terminar el contrato de {jefe}.', big: true },

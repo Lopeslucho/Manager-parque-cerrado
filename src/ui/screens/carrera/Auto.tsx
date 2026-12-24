@@ -7,10 +7,18 @@ import { alerta, BATERIAS, gomas, LEVANTES, n1, PELEAS, RITMOS, seg, vueltas } f
 import { afuera, dif, enBoxes } from './Torre';
 
 /** cuánto cambia la diferencia por vuelta, en palabras */
-function Tendencia({ v, delante, atras, soyAtras }: { v: Vivo; delante: number; atras: number; soyAtras: boolean }) {
+function Tendencia({ v, delante, atras, soyAtras, g }: { v: Vivo; delante: number; atras: number; soyAtras: boolean; g: number }) {
   const t = v.reg.tendencia(delante, atras); if (t === null || Math.abs(t) > 9) return <small className="u-3">midiendo</small>;
   if (Math.abs(t) < 0.05) return <small>estable</small>;
-  const acerca = t < 0; return <small className={cx(soyAtras === acerca ? 'u-bien' : 'u-ojo')}>{soyAtras ? (acerca ? 'lo alcanzás' : 'se te va') : acerca ? 'te alcanza' : 'lo dejás'} {n1(Math.abs(t), t > -1 && t < 1 ? 2 : 1)} por v.</small>;
+  // «a tiro» es a menos de un segundo, donde se habilita el modo adelantamiento
+  const acerca = t < 0, faltan = acerca && g > 1 ? Math.ceil((g - 1) / -t) : 0, cerca = faltan > 0 && faltan <= 12 && faltan < v.cuadro.totalLaps - v.cuadro.lap;
+  if (cerca) return <small className={cx(soyAtras ? 'u-bien' : 'u-ojo')} title={`Se acercan ${n1(-t, 2)} s por vuelta. A este ritmo quedan a menos de un segundo en ${vueltas(faltan)}.`}>{soyAtras ? 'a tiro' : 'te tiene'} en {faltan} v</small>;
+  return <small className={cx(soyAtras === acerca ? 'u-bien' : 'u-ojo')}>{soyAtras ? (acerca ? 'lo alcanzás' : 'se te va') : acerca ? 'te alcanza' : 'lo dejás'} {n1(Math.abs(t), t > -1 && t < 1 ? 2 : 1)} por v.</small>;
+}
+/** Batería del que pelea con vos, al lado de la tuya: en 2026 eso decide si pasa o no */
+function Carga({ rival, mio, nombre }: { rival: CarFrame; mio: CarFrame; nombre: string }) {
+  const d = mio.soc - rival.soc, p = (x: number): number => Math.round(x * 100);
+  return <span className="car-carga-r" data-tono={d > 0.12 ? 'bien' : d < -0.12 ? 'ojo' : ''} role="img" aria-label={`Batería de ${nombre}: ${p(rival.soc)} %. La tuya: ${p(mio.soc)} %`} title={`Batería de ${nombre}: ${p(rival.soc)} %. La tuya: ${p(mio.soc)} %.${rival.overtakeMode ? ' Está en modo adelantamiento.' : ''}`}><i><i style={{ scale: `${rival.soc} 1` }} /></i>{rival.overtakeMode && <Icono n="rayo" size={12} />}</span>;
 }
 function Vecino({ v, c, lado }: { v: Vivo; c: CarFrame; lado: 'adelante' | 'atras' }) {
   const o = lado === 'adelante' ? v.delante(c.idx) : v.detras(c.idx), f = v.cuadro;
@@ -18,8 +26,8 @@ function Vecino({ v, c, lado }: { v: Vivo; c: CarFrame; lado: 'adelante' | 'atra
   const x = f.cars[o]!, corre = f.phase === 'running' || f.phase === 'finished' || f.phase === 'suspended', g = lado === 'adelante' ? c.gapAhead : x.gapAhead;
   return (
     <button type="button" className={cx('car-vec', corre && g >= 0 && g < 1 && 'es-tiro')} onClick={() => v.foco.setState({ car: c.idx, rival: o })} title={`Comparar con ${v.apellido(o)}`}>
-      <span>{lado === 'adelante' ? 'Adelante' : 'Atrás'} · {v.codigo(o)} <TyreBadge kind={x.tyre.kind} size={14} /> {x.tyre.age}</span>
-      <b className="u-dato">{!corre ? 'en la grilla' : enBoxes(x) ? 'en boxes' : g < 0 ? vueltas(-g) : `${dif(g)} s`}</b>{g >= 0 && !enBoxes(x) && f.phase === 'running' && <Tendencia v={v} delante={lado === 'adelante' ? o : c.idx} atras={lado === 'adelante' ? c.idx : o} soyAtras={lado === 'adelante'} />}
+      <span>{lado === 'adelante' ? 'Adelante' : 'Atrás'} · {v.codigo(o)} <TyreBadge kind={x.tyre.kind} size={14} /> {x.tyre.age}{corre && !enBoxes(x) && !afuera(x) && <Carga rival={x} mio={c} nombre={v.apellido(o)} />}</span>
+      <b className="u-dato">{!corre ? 'en la grilla' : enBoxes(x) ? 'en boxes' : g < 0 ? vueltas(-g) : `${dif(g)} s`}</b>{g >= 0 && !enBoxes(x) && f.phase === 'running' && <Tendencia v={v} delante={lado === 'adelante' ? o : c.idx} atras={lado === 'adelante' ? c.idx : o} soyAtras={lado === 'adelante'} g={g} />}
     </button>
   );
 }

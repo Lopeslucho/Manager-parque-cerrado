@@ -39,7 +39,7 @@ function moves(s: GameState): Move[] {
       choices: [{ id: 'own', label: 'Reconocer que fue de mi piloto', hint: 'El rival lo valora. Tu piloto, no.', action: act(t.id, 'crash', 'own', mine.driverId) }, { id: 'back', label: 'Respaldar a mi piloto', hint: 'Tu piloto lo agradece. El otro jefe se lo guarda.', action: act(t.id, 'crash', 'back', mine.driverId) }, { id: 'race', label: 'Fue un toque de carrera', hint: 'No conforma a nadie, no rompe nada.', action: act(t.id, 'crash', 'race', mine.driverId) }], def: 'race', days: 4 }) });
   }
   // le sacaste gente
-  const took = s.market.transferLog.filter(x => x.kind === 'staffSign' && x.to === me.id && x.from && s.teams[x.from] && x.from !== me.id && diffDays(x.date, s.date) <= 20).at(-1), tt = took?.from ? s.teams[took.from] : undefined, name = took ? s.staff[took.who]?.name : undefined;
+  const took = s.market.transferLog.filter(x => x.kind === 'staffSign' && x.to === me.id && x.from && s.teams[x.from] && x.from !== me.id && diffDays(x.date, s.date) <= 20)[0], tt = took?.from ? s.teams[took.from] : undefined, name = took ? s.staff[took.who]?.name : undefined;
   if (tt && name && !pactUntil(s, tt.id) && s.flags['world:rvStaff'] !== took!.who) out.push({ w: 5, team: tt.id, go: () => { s.flags['world:rvStaff'] = took!.who; return mail(s, tt, { subject: `Te llevaste a ${name}`, body: `Me enteré por el abogado, que es la peor forma de enterarse. ${name} tenía escritorio, equipo y un cumpleaños la semana que viene acá.\n\n¿Vamos a pasar todo el año llamando a la gente del otro?`,
     choices: [{ id: 'market', label: 'Así funciona el mercado', hint: 'Verdad incómoda. Puede devolverte la visita.', action: act(tt.id, 'staff', 'market') }, { id: 'pact', label: 'Proponer un pacto: un año sin llamarnos la gente', hint: 'Si acepta, los dos quedan atados. Romperlo se recuerda.', action: act(tt.id, 'staff', 'pact') }, { id: 'sorry', label: 'Pedirle disculpas y deberle una', hint: 'Baja la tensión. Un favor debido se cobra.', action: act(tt.id, 'staff', 'sorry') }], def: 'market' }); } });
   for (const t of aiTeams(s)) {
@@ -88,5 +88,5 @@ export function rivalChoice(s: GameState, team: TeamId, arg: string): string {
 }
 /** Romper el pacto: fichar gente de alguien con quien habías acordado no hacerlo. */
 export function checkPacts(s: GameState): void {
-  for (const x of s.market.transferLog.slice(-12)) if (x.kind === 'staffSign' && x.to === s.playerTeam && x.from && x.date === addDays(s.date, -1) && pactUntil(s, x.from)) { unflag(s, `world:pact.${x.from}`); remember(s, x.from, -26, `Rompiste el pacto y te llevaste a ${s.staff[x.who]?.name ?? 'uno de los suyos'}`); }
+  for (const x of s.market.transferLog.filter(q => q.date >= addDays(s.date, -1))) if (x.kind === 'staffSign' && x.to === s.playerTeam && x.from && x.date === addDays(s.date, -1) && pactUntil(s, x.from)) { unflag(s, `world:pact.${x.from}`); remember(s, x.from, -26, `Rompiste el pacto y te llevaste a ${s.staff[x.who]?.name ?? 'uno de los suyos'}`); }
 }

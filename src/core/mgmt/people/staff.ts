@@ -146,9 +146,9 @@ export function replaceTeamPrincipal(s: GameState, team: TeamId): Staff | null {
 }
 
 // ───────────── Robo de talento ─────────────
-/** Un equipo de la IA va por alguien. Si es gente del jugador, primero le llega el aviso y puede igualar. */
+/** Un equipo de la IA va por alguien. Si es gente del jugador, primero le llega el aviso y puede igualar. Con un pacto vigente (`world:pact.<equipo>`) no lo llama. */
 export function poachStaff(s: GameState, id: StaffId, by: TeamId): boolean {
-  const p = s.staff[id], t = s.teams[by]; if (!p || !p.team || p.next || !t || p.team === by) return false; const ask = staffAsk(s, p, by), from = p.team;
+  const p = s.staff[id], t = s.teams[by]; if (!p || !p.team || p.next || !t || p.team === by || (p.team === s.playerTeam && s.date <= String(s.flags[`world:pact.${by}`] ?? ''))) return false; const ask = staffAsk(s, p, by), from = p.team;
   if (from !== s.playerTeam) { hireStaff(s, p, by, { salaryM: ask, years: rndInt(s, 2, 4), role: p.role, buyoutM: staffBuyout(s, p) }); return true; }
   const match = Math.round(Math.max(ask * 1.02, (p.contract?.salaryM ?? 0.1) * 1.12) * 100) / 100;
   // Recursos humanos iguala si la persona lo vale y la masa salarial lo aguanta; si no, la deja ir y cobra
@@ -170,7 +170,7 @@ function poachMonth(s: GameState): void {
     if (t.isPlayer || !chance(s, 0.13 * k * (0.6 + t.aiProfile.spend))) continue;
     const role = pick(s, (['technicalDirector', 'headAero', 'headAero', 'chiefDesigner', 'headPerformance', 'headStrategy', 'raceEngineer', 'sportingDirector', 'pitCrewChief', 'commercialDirector'] as StaffRole[])), own = Math.min(...roleStaff(s, t.id, role).map(p => roleRating(p, role)), 90);
     const revenge = allTeams(s).find(x => numFlag(s, `people:reprisal:${t.id}:${x.id}`) >= s.year - 1 && x.id !== t.id);
-    const list = Object.values(s.staff).filter(p => p.role === role && p.team && p.team !== t.id && !p.next && (p.contract ? s.year - p.contract.from >= 1 || p.contract.until <= s.year : true)).map(p => ({ p, v: roleRating(p, role) + (staffInterest(s, p, t.id) - 50) * 0.25 + (revenge?.id === p.team ? 5 : 0) })).filter(x => roleRating(x.p, role) > own + 5 && staffInterest(s, x.p, t.id) > 52).sort((a, b) => b.v - a.v);
+    const list = Object.values(s.staff).filter(p => p.role === role && p.team && p.team !== t.id && !(p.team === s.playerTeam && s.date <= String(s.flags[`world:pact.${t.id}`] ?? '')) && !p.next && (p.contract ? s.year - p.contract.from >= 1 || p.contract.until <= s.year : true)).map(p => ({ p, v: roleRating(p, role) + (staffInterest(s, p, t.id) - 50) * 0.25 + (revenge?.id === p.team ? 5 : 0) })).filter(x => roleRating(x.p, role) > own + 5 && staffInterest(s, x.p, t.id) > 52).sort((a, b) => b.v - a.v);
     const c = list[0]?.p; if (!c) continue; if (chance(s, 0.4)) addRumor(s, 'rum.staffTo', { staff: c.name, rol: ROLE_ES[role], equipo: s.teams[c.team!]!.name, rival: t.name }, 0.8, [c.id, t.id]); poachStaff(s, c.id, t.id); log(s, 'people', `${t.id} va por ${c.name} (${role})`);
   }
 }

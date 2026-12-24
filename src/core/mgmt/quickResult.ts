@@ -66,7 +66,7 @@ const blank = (e: SessionEntry): SessionCarResult => ({
 });
 class Events { list: SimEvent[] = []; id = 0; add(type: SimEventType, t: number, lap: number, weight: number, car?: number, other?: number, data?: SimEvent['data']): void { this.list.push({ id: this.id++, t: round(t, 1), lap, type, weight, ...(car !== undefined ? { car } : {}), ...(other !== undefined ? { other } : {}), ...(data ? { data } : {}) }); } }
 const result = (cfg: SessionConfig, cls: SessionCarResult[], ev: Events, wx: Wx, x: Partial<SessionResult>): SessionResult => {
-  const f = cls.filter(c => c.bestLap > 0).sort((a, b) => a.bestLap - b.bestLap)[0];
+  for (const c of cls) c.gap += 0; /* -0 no sobrevive a JSON */ const f = cls.filter(c => c.bestLap > 0).sort((a, b) => a.bestLap - b.bestLap)[0];
   return { kind: cfg.kind, circuit: cfg.circuit.id, year: cfg.year, round: cfg.round, classification: cls, fastest: f ? { driverId: f.driverId, time: f.bestLap, lap: f.bestLapNo } : null, weatherSummary: { rainShare: wx.wet ? round(wx.end - wx.start, 2) : 0, airAvg: round(wx.air, 1), trackAvg: round(wx.track, 1) }, sc: 0, vsc: 0, red: 0, events: ev.list, leaders: [], rubberEnd: clamp01(cfg.rubber + 0.15), duration: cfg.durationS ?? 3600, ...x };
 };
 const takeSet = (sets: TyreSetState[], kinds: TyreSet[], fresh = true): TyreSetState | undefined => {

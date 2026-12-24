@@ -28,10 +28,14 @@ export const seenOverall = (s: GameState, d: Driver): number => { const [a, b] =
 const REGIONS: Record<string, string[]> = { southAmerica: ['AR', 'BR', 'CO', 'UY', 'CL', 'PE', 'PY', 'EC', 'VE'], iberia: ['ES', 'PT'], britain: ['GB', 'IE'], centralEurope: ['DE', 'AT', 'CH', 'CZ', 'PL', 'HU', 'NL', 'BE', 'LU'], latinEurope: ['FR', 'IT', 'MC', 'SM'], nordic: ['SE', 'NO', 'DK', 'FI', 'IS', 'EE', 'LV', 'LT'], northAmerica: ['US', 'CA', 'MX'], asia: ['JP', 'CN', 'IN', 'TH', 'KR', 'ID', 'MY', 'SG', 'PH', 'VN'], oceania: ['AU', 'NZ'] };
 export const SCOUT_REGIONS = Object.keys(REGIONS);
 const TRIP = { series: 0.022, region: 0.03, driver: 0.014 } as const; // M USD por semana de viaje
+const DAYS = { series: 84, region: 84, driver: 35 } as const;
+export interface ScoutTrip { type: 'series' | 'region' | 'driver'; /** M USD por semana */ weeklyM: number; days: number; /** M USD si se queda todo el plazo */ totalM: number }
+/** Costo y duración de cada tipo de viaje, para mostrarlos antes de mandar a nadie. */
+export const scoutTrips = (): ScoutTrip[] => (['driver', 'series', 'region'] as const).map(type => ({ type, weeklyM: TRIP[type], days: DAYS[type], totalM: Math.round(TRIP[type] * (DAYS[type] / 7) * 1000) / 1000 }));
 export function assignScout(s: GameState, scout: StaffId, target: { type: 'series' | 'region' | 'driver'; id: string }): ActionResult {
   const p = s.staff[scout], t = player(s); if (!p || p.team !== t.id || (p.role !== 'scout' && p.role !== 'academyDirector')) return fail('Esa persona no es ojeador de tu equipo');
   if (target.type === 'driver' && !s.drivers[target.id]) return fail('No encuentro a ese piloto'); if (target.type === 'region' && !REGIONS[target.id]) return fail('Esa región no está en la red de ojeo'); if (target.type === 'series' && !['F2', 'F3', 'OTHER', 'FREE', 'F1'].includes(target.id)) return fail('Esa categoría no está en la red de ojeo');
-  s.market.scouting = s.market.scouting.filter(a => a.scoutId !== scout); s.market.scouting.push({ scoutId: scout, target, until: addDays(s.date, target.type === 'driver' ? 35 : 84), progress: 0 }); return ok();
+  s.market.scouting = s.market.scouting.filter(a => a.scoutId !== scout); s.market.scouting.push({ scoutId: scout, target, until: addDays(s.date, DAYS[target.type]), progress: 0 }); return ok();
 }
 const targets = (s: GameState, t: { type: string; id: string }): Driver[] => (t.type === 'driver' ? [s.drivers[t.id]].filter((d): d is Driver => !!d) : Object.values(s.drivers).filter(d => d.series !== 'RETIRED' && (t.type === 'series' ? d.series === t.id : REGIONS[t.id]?.includes(d.nat) && ageOf(s, d) < 25)));
 export function scoutingWeek(s: GameState): void {

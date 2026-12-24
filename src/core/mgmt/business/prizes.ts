@@ -1,7 +1,7 @@
 /** Premios: reparto del fondo, cuotas, adelantos y dilución. */
 import type { GameState, TeamId } from '../../types';
 import { clamp, round } from '../../util/math';
-import { addLedger, allTeams } from '../common';
+import { addLedger, allTeams, numFlag } from '../common';
 import { ANTI_DILUTION_M, HERITAGE_BASE, FIN, PRIZE_GROWTH, PRIZE_GROWTH_LATE, grown, PRIZE_MONTHS, PRIZE_POOL_M, PRIZE_SPLIT, PRIZE_TOP_BOTTOM } from './config';
 import { biz } from './state';
 
@@ -18,8 +18,14 @@ export function heritageShare(s: GameState, team: TeamId, seasonYear: number): n
   for (const h of biz(s).heritage) if (h.year >= seasonYear - 9 && h.year <= seasonYear) h.top3.forEach((id, i) => { const p = 3 - i; tot += p; if (id === team) mine += p; });
   return tot ? mine / tot : 0;
 }
+/** Lo mismo con el Pacto de la Concordia vigente (`politics.concorde.shares`). Si la grilla cambió de tamaño, conserva su relación entre primero y último. */
+export function concordeShare(s: GameState, pos: number, n: number): number {
+  const l = s.politics.concorde?.shares ?? [], a = l[0], z = l[l.length - 1]; if (l.length < 2 || !a || !z || a <= z || n <= 1) return positionShare(pos, n);
+  if (l.length === n) return l[clamp(Math.round(pos), 1, n) - 1]! / l.reduce((x, y) => x + y, 0);
+  const lo = 2 / (n * (1 + a / z)), hi = lo * (a / z); return hi - (hi - lo) * (clamp(pos, 1, n) - 1) / (n - 1);
+}
 export function prizeFor(s: GameState, team: TeamId, pos: number, n: number, paidYear: number): { totalM: number; positionM: number; heritageM: number } {
-  const p = poolM(paidYear), positionM = p * PRIZE_SPLIT.position * positionShare(pos, n);
+  const p = poolM(paidYear), bonus = s.flags['world:concorde.bonusTeam'] === team ? numFlag(s, 'world:concorde.bonusM') : 0, positionM = p * PRIZE_SPLIT.position * concordeShare(s, pos, n) + bonus;
   const heritageM = p * PRIZE_SPLIT.heritage * heritageShare(s, team, paidYear - 1) + (team === 'ferrari' ? p * PRIZE_SPLIT.ferrari : 0);
   return { totalM: positionM + heritageM, positionM, heritageM };
 }

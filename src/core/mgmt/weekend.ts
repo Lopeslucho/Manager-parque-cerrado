@@ -102,7 +102,7 @@ function reportPu(s: GameState, t: Team, c: 0 | 1, ch: ReturnType<typeof manageP
 }
 
 // ───────────── Novatos en la primera práctica ─────────────
-const rookieKey = (t: TeamId, c: 0 | 1): string => `core:rk:${t}:${c}`;
+const rookieKey = (t: TeamId, c: 0 | 1): string => `core:rk:${t}:${c}`, SOLD = (t: TeamId): string => `biz.fp1Sold.${t}`;
 /** Primeras prácticas con novato que le faltan a cada auto en el año. */
 export const rookiePending = (s: GameState, t: TeamId, c: 0 | 1): number => Math.max(0, rookiePerCar(s.regs) - numFlag(s, rookieKey(t, c)));
 function rookieFor(s: GameState, t: Team): DriverId | null {
@@ -118,6 +118,8 @@ function planRookies(s: GameState, r: RoundState): void {
     flag(s, `core:rkMail:${s.year}`, step); const where = need.map((n, i) => (n ? `${n} en el auto ${i + 1}` : '')).filter(Boolean).join(' y ');
     addInbox(s, { kind: 'fia', from: 'Director deportivo', fromRole: 'Equipo', urgent: step === 2, subject: tot === 1 ? 'Falta una práctica de novato' : `Faltan ${tot} prácticas de novato`, body: `El reglamento pide ${rookiePerCar(s.regs)} primeras prácticas con un novato en cada auto. Nos faltan ${where} y quedan ${left} fechas. Elegí quién sube desde la pantalla del fin de semana.${step === 2 ? ' Si no elegís, pongo yo a uno para que no nos multen.' : ''}`, link: { screen: 'finde' } });
   }
+  // prácticas vendidas (salida de crisis de negocio): el que pagó corre, un auto por fecha y alternando; con sprint sólo si no queda otra
+  for (const t of allTeams(s)) { const due = numFlag(s, SOLD(t.id)), d = due > 0 && !(r.sprint && left > due) ? rookieFor(s, t) : null; if (d) flag(s, `core:fp1:${t.id}:${rookiePending(s, t.id, 0) !== rookiePending(s, t.id, 1) ? (rookiePending(s, t.id, 0) > rookiePending(s, t.id, 1) ? 0 : 1) : due % 2}`, d); }
   for (const t of allTeams(s)) for (const c of [0, 1] as const) {
     const p = rookiePending(s, t.id, c); if (!p || (r.sprint && left > p + 1)) continue; const human = t.isPlayer && !s.manager.unemployed; if (human && left > tot) continue;
     // la IA las reparte y no las deja para el final
@@ -127,6 +129,7 @@ function planRookies(s: GameState, r: RoundState): void {
 }
 export function setRookieFP1(s: GameState, id: DriverId | null, car: 0 | 1): ActionResult {
   const w = s.weekend, t = player(s); if (!w) return fail('Elegí al novato cuando empiece el fin de semana.'); if (w.done.includes('FP1')) return fail('La primera práctica ya se corrió.');
+  const sold = numFlag(s, SOLD(t.id)) > 0 ? [0, 1].map(k => s.flags[`core:fp1:${t.id}:${k}`]).find(x => typeof x === 'string') : undefined; if (sold && sold !== id) return fail(`Esta práctica está vendida: corre ${driverName(s, String(sold))}. Te quedan ${numFlag(s, SOLD(t.id))} por cumplir.`);
   if (!id) { delete w.rookieFP1; unflag(s, `core:fp1:${t.id}:0`); unflag(s, `core:fp1:${t.id}:1`); return ok(); }
   const e = rookieEligible(s, id); if (!e.ok) return fail(e.reason ?? 'Ese piloto no puede correr como novato.');
   if (s.teamOrder.some(x => s.teams[x]!.cars.some(c => c.driverId === id))) return fail('Ese piloto ya tiene un auto.');
@@ -194,6 +197,7 @@ export function applySession(s: GameState, r: SessionResult): void {
   // parque cerrado: desde la clasificación hasta la carrera; con sprint, también entre SQ y sprint, y se abre en el medio
   w.parcFerme = r.kind === 'Q' || r.kind === 'SQ';
   nightWork(s, rd, r); if (r.kind === 'Q') makeGrid(s, rd, 'RACE'); if (r.kind === 'SQ') makeGrid(s, rd, 'SPRINT');
+  if (r.kind === 'FP1') for (const t of allTeams(s)) if (numFlag(s, SOLD(t.id)) > 0 && [0, 1].some(k => s.flags[`core:fp1:${t.id}:${k}`] !== undefined)) { const n = numFlag(s, SOLD(t.id)) - 1; if (n) flag(s, SOLD(t.id), n); else unflag(s, SOLD(t.id)); }
   if (r.kind === 'FP1') for (const t of allTeams(s)) for (const k of [0, 1] as const) if (s.flags[`core:fp1:${t.id}:${k}`] !== undefined) { flag(s, rookieKey(t.id, k), numFlag(s, rookieKey(t.id, k)) + 1); unflag(s, `core:fp1:${t.id}:${k}`); }
   if (r.kind === 'RACE') { explain(s, roundRef(s, rd.round), debriefRound(s, rd)); for (const k of [0, 1] as const) explain(s, `${roundRef(s, rd.round)}:${k}`, debriefRound(s, rd, k)); afterFlag(s, rd, r); }
   for (const [, x] of subsystems()) x.onSessionDone?.(s, r);

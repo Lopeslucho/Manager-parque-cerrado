@@ -30,6 +30,8 @@ const layoff = (s: GameState, team: TeamId): number => Math.round(T(s, team).eng
 /** Déficit a cubrir: lo adeudado más el pozo previsto en cuatro meses. */
 export const holeM = (s: GameState, team: TeamId): number => Math.max(0, (biz(s).crisis[team]?.owedM ?? 0) - lowPointM(s, team, 4) + overdraftM(s, team) * 0.3);
 
+/** Primeras prácticas que se venden de una vez. */
+const FP1_SOLD = 4;
 export interface PlanOption { key: PlanKey; label: string; hint: string; gainM: number }
 export function planOptions(s: GameState, team: TeamId): PlanOption[] {
   const out: PlanOption[] = [], t = T(s, team), hole = Math.max(4, holeM(s, team)), b = biz(s), mem = (k: PlanKey): boolean => { const v = s.flags[`biz.plan.${team}.${k}`]; return typeof v === 'string' && diffDays(v, s.date) < 150; };
@@ -51,7 +53,7 @@ export function applyPlan(s: GameState, team: TeamId, key: PlanKey): string {
   else if (key === 'trim') { for (const k of ['development', 'manufacture'] as const) t.finance.budgetPlan[k] = round(Math.max(0, planM(s, team, k) - o.gainM / 2), 2); text = `El desarrollo se frena. Son ${dinero(o.gainM)} que no se gastan.`; }
   else if (key === 'facility') { const f = sellable(s, team)!; t.facilities[f.key].level -= 1; addLedger(s, team, 'other_in', f.m, { inCap: false, noteKey: 'led.assetSale' }); if (mine) s.climate.factoryMorale = clamp(s.climate.factoryMorale - 4, 0, 100); text = `Vendimos ${FAC_NAME[f.key]} por ${dinero(f.m)}.`; }
   else if (key === 'staff') { const n = layoff(s, team); addLedger(s, team, 'salEngineers', -round(n * 0.12 * infl(s.year) * 0.22, 2), { inCap: false, noteKey: 'led.severance' }); cutEngineers(s, team, n); if (mine) { s.climate.factoryMorale = clamp(s.climate.factoryMorale - 14, 0, 100); s.climate.leaks = clamp(s.climate.leaks + 8, 0, 100); } bizNews(s, 'layoffs', team, { n }, -0.6); text = `Se van ${n} personas. El ahorro empieza a verse en dos meses.`; }
-  else if (key === 'fp1') { addLedger(s, team, 'sponsor', o.gainM, { inCap: false, noteKey: 'led.payDriver' }); for (const d of teamDrivers(s, t)) moraleEvent(s, d.id, -4, 'mor.lostFp1'); s.flags[`biz.fp1Sold.${team}`] = s.year; text = `Cobramos ${dinero(o.gainM)} por cuatro primeras prácticas.`; }
+  else if (key === 'fp1') { addLedger(s, team, 'sponsor', o.gainM, { inCap: false, noteKey: 'led.payDriver' }); for (const d of teamDrivers(s, t)) moraleEvent(s, d.id, -4, 'mor.lostFp1'); s.flags[`biz.fp1Sold.${team}`] = FP1_SOLD; /* las que faltan entregar: las cumple weekend.ts */ text = `Cobramos ${dinero(o.gainM)} por ${FP1_SOLD} primeras prácticas: en las próximas fechas un juvenil con respaldo ocupa uno de tus autos el viernes.`; }
   else { startSale(s, team, !!c && c.stage !== 'tight'); text = 'Ya hay asesores buscando compradores. En unas semanas vamos a saber quién se interesa.'; }
   if (mine) logDecision(s, { kind: 'other', summaryKey: `dec.plan.${key}`, vars: { monto: dinero(o.gainM) }, expected: { metric: 'biz:cash', value: round(Math.max(1, t.finance.cashM + 5), 1), lo: 0, hi: round(t.finance.cashM + 40, 1) }, reviewOn: addDays(s.date, 90), alternatives: planOptions(s, team).map(x => x.label) }); return text;
 }

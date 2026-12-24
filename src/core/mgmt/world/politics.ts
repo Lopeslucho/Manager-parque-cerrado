@@ -4,6 +4,7 @@ import { clamp, round } from '../../util/math';
 import { addDays, diffDays, fechaCorta, fechaLarga, monthOf, yearOf } from '../../util/dates';
 import { chance, normal, pick, rnd, rndRange, weighted } from '../../util/rng';
 import { addInbox, aiTeams, allTeams, boardEvent, fail, log, newId, numFlag, ok, player, relTeamsDelta, unflag } from '../common';
+import { positionShare } from '../business/prizes';
 import { daysSince, hasPerk, managerSkill, teamPos } from './ctx';
 import { applyImpact, PROPOSALS, proposalDef, type ProposalDef } from './proposals';
 import { emitNews } from './news';
@@ -36,8 +37,8 @@ export function baseRelation(s: GameState, a: Team, b: Team): number {
 }
 
 export function initPolitics(s: GameState): void {
-  const n = allTeams(s).length, raw = Array.from({ length: n }, (_, i) => 1.75 - i * (0.95 / Math.max(1, n - 1))), t = raw.reduce((a, b) => a + b, 0);
-  s.politics.concorde = { until: s.politics.concorde?.until || 2030, shares: s.politics.concorde?.shares?.length ? s.politics.concorde.shares : raw.map(x => round(x / t, 4)) };
+  const n = allTeams(s).length;
+  s.politics.concorde = { until: s.politics.concorde?.until || 2030, shares: s.politics.concorde?.shares?.length ? s.politics.concorde.shares : Array.from({ length: n }, (_, i) => round(positionShare(i + 1, n), 4)) };
   for (const a of allTeams(s)) {
     if (!a.politicalCapital) a.politicalCapital = round(18 + a.reputation * 0.35);
     for (const b of allTeams(s)) if (a.id < b.id && a.relTeams[b.id] === undefined) { const v = round(baseRelation(s, a, b) + rndRange(s, -12, 12)); a.relTeams[b.id] = v; b.relTeams[a.id] = v; }
@@ -242,7 +243,7 @@ function concordeDay(s: GameState): void {
   });
   if (md === '11-20') {
     const tilt = clamp(numFlag(s, 'world:conc.tilt') + normal(s, 0, 0.35), -1, 1), sh = s.politics.concorde.shares, m = 1 / Math.max(1, sh.length), k = 1 + tilt * 0.22;
-    s.politics.concorde = { until: s.year + 5, shares: sh.map(x => round(m + (x - m) * k, 4)) }; const bonus = numFlag(s, 'world:conc.bonus'); s.flags['world:concorde.bonusM'] = round(bonus, 1);
+    s.politics.concorde = { until: s.year + 5, shares: sh.map(x => round(m + (x - m) * k, 4)) }; const bonus = numFlag(s, 'world:conc.bonus'); s.flags['world:concorde.bonusM'] = round(bonus, 1); if (bonus > 0) s.flags['world:concorde.bonusTeam'] = s.playerTeam; else unflag(s, 'world:concorde.bonusTeam');
     unflag(s, 'world:conc.tilt'); unflag(s, 'world:conc.bonus');
     addInbox(s, { kind: 'fia', from: 'Dirección comercial de la F1', fromRole: 'FOM', subject: `Pacto de la Concordia firmado hasta ${s.year + 5}`, link: { screen: 'politics' }, body: `Firmaron los ${sh.length} equipos. El reparto queda ${tilt > 0.15 ? 'más empinado: el que gana cobra más' : tilt < -0.15 ? 'más parejo entre el primero y el último' : 'casi como estaba'}.${bonus > 0 ? ` Además conseguiste un bono propio de US$ ${bonus.toFixed(1).replace('.', ',')} M por año.` : ''}` });
     emitNews(s, 'pol.concorde', { anio: s.year + 5 }, [], true);

@@ -58,7 +58,9 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, 'balanced');
   engine(s); seats(s, 1); if (turn % 4 === 2) hireTalent(s); if (turn % 4) return;
   // una vez por mes mira la caja de acá a doce meses: lo que sobra de la reserva va al auto, a gente y a obras; si falta, frena
-  const fc = api.forecast(s), last = fc[fc.length - 1]!.cashM, low = Math.min(...fc.map(x => x.cashM)), safe = fc.reduce((a, x) => a + x.outM, 0) * 0.06, spare = last - safe, b = techBudget(s, t.id), p = t.finance.budgetPlan;
+  // el pronóstico cuenta sólo contratos firmados: a los que vencen este año se les supone dos tercios, que es lo que suele renovarse o reemplazarse
+  const fc = api.forecast(s), renew = t.finance.deals.filter(d => d.until === s.year && !t.finance.deals.some(x => x.slot === d.slot && x.from > s.year)).reduce((a, d) => a + d.annualM, 0) * 0.66 * (month(s) - 1) / 12;
+  const last = fc[fc.length - 1]!.cashM + renew, low = Math.min(...fc.slice(0, 13 - month(s)).map(x => x.cashM)), safe = fc.reduce((a, x) => a + x.outM, 0) * 0.06, spare = last - safe, b = techBudget(s, t.id), p = t.finance.budgetPlan;
   if (month(s) <= 2 && !flag(s, `com${s.year}`)) { const n = needs(s, t.id); api.setBudget(s, { marketing: n.marketing * 1.3, hospitality: n.hospitality * 1.1 }); s.flags[`bot:com${s.year}`] = 1; }
   if (month(s) >= 2 && month(s) <= 10) {
     const room = Math.min(b.capRoomM, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });

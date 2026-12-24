@@ -344,15 +344,17 @@ export function designDelta(s: GameState, team: TeamId, id: Id, against?: Id): {
 export function hireFor(s: GameState, team: TeamId, delta: number, capacity: number): ActionResult {
   const t = s.teams[team]!, d = Math.round(delta);
   if (!d) return fail('No hay cambios para aplicar.');
+  // el personal de apoyo acompaña al plantel: si no, cada alta dejaba corto el presupuesto de sueldos y la gente se iba sola
+  const plan = t.finance.budgetPlan, follow = (): void => { if (typeof plan.salStaff === 'number' && t.engineers > 0) plan.salStaff = Math.round(plan.salStaff * (1 + d / t.engineers) * 100) / 100; };
   if (d > 0) {
     if (biz.frozen(s, team)) return fail('El equipo está en administración: no se puede contratar.');
     if (t.engineers + d > capacity) return fail(`La sede no da para más de ${capacity} ingenieros. Hay que ampliarla.`);
     if (!biz.canSpend(s, team, d * 0.035, true)) return fail('No hay fondos para sumar gente.');
-    addLedger(s, team, 'salEngineers', -d * 0.035, { inCap: true, noteKey: 'led.hiring' }); t.engineers += d;
+    addLedger(s, team, 'salEngineers', -d * 0.035, { inCap: true, noteKey: 'led.hiring' }); follow(); t.engineers += d;
     return ok();
   }
   if (t.engineers + d < 60) return fail('Con menos de 60 ingenieros no se puede sostener el auto.');
-  addLedger(s, team, 'salEngineers', d * 0.05, { inCap: false, noteKey: 'led.severance' }); t.engineers += d;
+  addLedger(s, team, 'salEngineers', d * 0.05, { inCap: false, noteKey: 'led.severance' }); follow(); t.engineers += d;
   if (t.isPlayer && -d >= 15) s.climate.factoryMorale = clamp(s.climate.factoryMorale + d * 0.12, 0, 100);
   return ok();
 }

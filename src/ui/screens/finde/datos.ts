@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import type { GameState, PlanTrigger, RoundState, SessionKey, SessionSim, StrategyPlan, WeatherForecast, WeatherPoint } from '@core/types';
 import { api } from '@app/api';
 import { game } from '@app/store';
-import { loadTrack } from '@app/tracks';
+import { loadTrack } from '@app/assets';
 import { cargarMotor } from '../carrera/sesion';
+import { FALTA } from '../carrera/textos';
 
 export type Solapa = 'previa' | 'puesta' | 'plan' | 'jefe' | 'parrilla' | 'papeles' | 'informe';
 export const rondaDe = (s: GameState): RoundState | undefined => s.season.rounds.find((r) => r.round === s.weekend?.round);
@@ -46,8 +47,7 @@ export const SI_PASA: { when: Cuando; titulo: string; ayuda: string; opciones: {
 ];
 
 // ───────────── Papeles de la FIA ─────────────
-const FALTA: Record<string, string> = { trackLimits: 'por exceder los límites de pista', causingCollision: 'por causar una colisión', unsafeRelease: 'por salir de boxes sin seguridad', pitSpeed: 'por exceder la velocidad en boxes', jumpStart: 'por adelantarse en la largada', forcing: 'por sacar a otro auto de la pista', leavingTrack: 'por ganar ventaja fuera de la pista', impeding: 'por molestar a otro auto', ignoringFlags: 'por no respetar una bandera', scDelta: 'por no respetar el tiempo detrás del Safety Car' };
-const falta = (c: unknown): string => { const k = String(c ?? '').replace(/^.*\./, ''); return FALTA[k] ?? (k && /\s/.test(k) ? `por ${k}` : 'por una infracción en carrera'); };
+const falta = (c: unknown): string => { const k = String(c ?? '').replace(/^.*\./, ''); return FALTA[k] ? `por ${FALTA[k]}` : k && /\s/.test(k) ? `por ${k}` : 'por una infracción en carrera'; };
 export function papel(key: string, v: Record<string, string | number>): { titulo: string; de: string; cuerpo: string; grave?: boolean } {
   const COM = 'Los comisarios deportivos', TEC = 'El delegado técnico', a = `el auto de ${v.piloto} (${v.equipo})`;
   switch (key.replace('doc.', '')) {
@@ -66,7 +66,7 @@ export function papel(key: string, v: Record<string, string | number>): { titulo
 }
 
 // ───────────── Novedades de la parrilla ─────────────
-const NOVEDAD: Record<string, string> = { circuit: 'Específica de este circuito', reliability: 'Confiabilidad', weight: 'Menos peso', wake: 'Mejor para seguir a otro auto', tyres: 'Cuida más las gomas', cooling: 'Refrigeración', load: 'Más carga', localLoad: 'Más carga', drag: 'Menos resistencia', flow: 'Ordena el aire hacia atrás', balance: 'Balance', efficiency: 'Más carga sin perder punta' };
+const NOVEDAD: Record<string, string> = { circuit: 'Específica de este circuito', reliability: 'Confiabilidad', weight: 'Menos peso', wake: 'Mejor para seguir a otro auto', tyres: 'Cuida más las gomas', cooling: 'Refrigeración', load: 'Más carga', localLoad: 'Más carga', drag: 'Menos resistencia', flow: 'Ordena el aire hacia atrás', mechanical: 'Agarre mecánico', efficiency: 'Más carga sin perder punta' };
 export const novedad = (k: string): string => NOVEDAD[k.replace(/^upd\./, '')] ?? 'Rendimiento';
 
 export const ACTIVIDAD: Record<string, { nombre: string; icono: 'pista' | 'gente' | 'casco' | 'cafe' | 'socios' | 'piloto' | 'muro' }> = { trackWalk: { nombre: 'Caminar la pista', icono: 'pista' }, fridayTalk: { nombre: 'Hablarle a todo el equipo', icono: 'gente' }, f2Garage: { nombre: 'Ir al garaje del juvenil', icono: 'casco' }, rivalBoss: { nombre: 'Café con otro jefe', icono: 'cafe' }, partnersNight: { nombre: 'Cena con los socios', icono: 'socios' }, driverTime: { nombre: 'Media hora con un piloto', icono: 'piloto' }, wallHour: { nombre: 'Una hora escuchando el muro', icono: 'muro' } };

@@ -104,7 +104,7 @@ export function EntityLayer() {
     const w = el.offsetWidth, h = el.offsetHeight, below = at.bottom + 8 + h < innerHeight - 8;
     el.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, at.left - 12))}px`; el.style.top = `${below ? at.bottom + 8 : Math.max(8, at.top - h - 8)}px`;
   }, [at, kind, id, sheet]);
-  useEffect(() => { const f = (e: Event): void => { if (!(e.target instanceof Node && ref.current?.contains(e.target))) hideCard(true); }; addEventListener('scroll', f, true); return () => removeEventListener('scroll', f, true); }, []);
+  useEffect(() => { const f = (e: Event): void => { if (!useCard.getState().sheet && !(e.target instanceof Node && ref.current?.contains(e.target))) hideCard(true); }; // la hoja del celular no se cierra por desplazarse addEventListener('scroll', f, true); return () => removeEventListener('scroll', f, true); }, []);
   return (
     <>
       <div ref={ref} popover="manual" className="flotante ficha-caja" onPointerEnter={() => clearTimeout(timer)} onPointerLeave={() => hideCard()}>{at && !sheet && <><EntityCard kind={kind} id={id} /><CompareWith kind={kind} id={id} /></>}</div>

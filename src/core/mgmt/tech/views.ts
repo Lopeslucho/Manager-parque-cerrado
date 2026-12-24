@@ -24,6 +24,8 @@ export interface TechViews {
   lapValue(s: GameState, stats: PartStats, o?: { circuit?: CircuitId; race?: boolean }): number;
   /** Dónde gana y dónde pierde el auto: s/vuelta que cada equipo te saca en cada tipo de zona (positivo = más rápido que vos). `err` = un desvío. */
   paceBreakdown(s: GameState, circuit?: CircuitId): { key: PaceKey; teams: { team: string; s: number; err: number }[] }[];
+  /** Cuánto puede errar lo que se ve de un auto rival: un desvío, en puntos por área, y en kilos de sobrepeso. El propio no lleva error. */
+  estimateError(s: GameState): { area: number; weightKg: number };
   /** Pronóstico de un proyecto en marcha, con su margen. Nunca usa la verdad oculta. */
   projectOutlook(s: GameState, id: Id): { gainS: number; loS: number; hiS: number; failP: number; daysLeft: number; arrivesRound: number | null } | null;
   /** Lo prometido contra lo medido de un diseño, respecto del que reemplazó. */
@@ -69,6 +71,7 @@ export const views: TechViews = {
       return { key, teams: est.map(x => ({ team: x.team, s: r3(lapValue(Object.fromEntries(areas.map(a => [a, x.r[a] - me[a]])) as PartStats, { race: true, ...(circuit ? { circuit } : {}) }) + (key === 'straight' ? x.pu - myPu : 0)), err: x.team === s.playerTeam ? 0 : r3(err) })) };
     });
   },
+  estimateError(s) { const e = publicError(s); return { area: Math.round(e * 106) / 100, weightKg: Math.round(e * 50) / 100 }; },
   projectOutlook(s, id) {
     const t = player(s), p = t.projects.find(x => x.id === id); if (!p) return null;
     const kit = p.trackType === 'low' ? 'monza' : p.trackType === 'high' ? 'monaco' : undefined, gain = lapValue(p.expected, { race: true, ...(kit ? { circuit: kit } : {}) }), done = clamp(p.workDone / p.workTotal, 0, 1), failP = clamp(1 - p.confidence, 0, 1);

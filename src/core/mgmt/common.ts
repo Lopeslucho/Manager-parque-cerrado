@@ -41,6 +41,10 @@ export const isShutdown = (s: GameState): boolean => s.flags['core:shutdown'] ==
 
 /** Calidad de las decisiones de la IA según dificultad, 0-1. Nunca toca ritmo ni dinero. */
 export const aiQuality = (s: GameState): number => ({ accesible: 0.55, realista: 0.75, exigente: 0.9, leyenda: 1 })[s.settings.difficulty];
+/** Ancho de lo que el jugador no sabe (informes de ojeadores y estimaciones de autos rivales) según dificultad. 1 = exigente. Sólo cambia lo que se muestra. */
+export const reportFog = (s: GameState): number => ({ accesible: 0.65, realista: 0.82, exigente: 1, leyenda: 1.2 })[s.settings.difficulty];
+/** Puntos que la dificultad suma a la paciencia (0-100) del directorio del jugador. 0 = exigente. */
+export const boardMercy = (s: GameState): number => ({ accesible: 24, realista: 12, exigente: 0, leyenda: -12 })[s.settings.difficulty];
 
 // ───────────── Resultado de acciones ─────────────
 export function ok(): ActionResult; export function ok<T>(value: T, messageKey?: string): ActionResult<T>;

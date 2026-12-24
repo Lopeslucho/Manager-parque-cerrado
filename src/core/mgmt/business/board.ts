@@ -8,7 +8,7 @@ import { addDays, diffDays } from '../../util/dates';
 import { avg, clamp, round, sum } from '../../util/math';
 import { chance, normal, rndInt } from '../../util/rng';
 import { dinero, ordinal } from '../../util/format';
-import { addLedger, addMoment, allTeams, boardEvent, fail, lastDoneRound, logDecision, ok, teamStanding, unflag } from '../common';
+import { addLedger, addMoment, allTeams, boardEvent, boardMercy, fail, lastDoneRound, logDecision, ok, teamStanding, unflag } from '../common';
 import { biz } from './state';
 import { KINDS } from './owners';
 import { T, annualCostsM, liveRounds, ownIncomeM, projectedCapM } from './flows';
@@ -18,6 +18,9 @@ import { REASON, bizNews, bossName, mail } from './texts';
 
 const doneRounds = (s: GameState): number => s.season.rounds.filter(r => r.status === 'done').length;
 export const isBoss = (s: GameState, team: TeamId): boolean => T(s, team).isPlayer && !s.manager.unemployed;
+
+/** Paciencia del dueño; con el jugador al mando pesa también la dificultad. */
+const patienceOf = (s: GameState, team: TeamId): number => clamp((biz(s).owners[team]?.patience ?? 50) + (isBoss(s, team) ? boardMercy(s) : 0), 0, 100);
 
 // ───────────── Puesto esperado ─────────────
 /** Puesto que corresponde al auto: sobre todo ritmo, algo de lo que el equipo venía haciendo. */
@@ -44,7 +47,7 @@ export const longText = (g: LongTerm): string => ({
   'lt.pos': `terminar ${ordinal(g.target)} o mejor en ${g.by}`, 'lt.profit': `cerrar ${g.by} sin depender del aporte de los dueños`,
 } as Record<string, string>)[g.key] ?? '';
 function longTermGoals(s: GameState, team: TeamId): LongTerm[] {
-  const o = biz(s).owners[team]!, e = expectedPos(s, team), by = s.year + (o.patience > 60 ? 4 : 3), out: LongTerm[] = [];
+  const o = biz(s).owners[team]!, e = expectedPos(s, team), by = s.year + (patienceOf(s, team) > 60 ? 4 : 3), out: LongTerm[] = [];
   if (e <= 2.5) out.push({ key: 'lt.title', by, target: 1 }); else if (e <= 5) out.push({ key: 'lt.win', by, target: 1 }); else if (e <= 8) out.push({ key: 'lt.podium', by, target: 1 });
   if (e > 3) out.push({ key: 'lt.pos', by, target: Math.max(1, Math.round(e - (o.ambition >= 75 ? 3 : 2))) }); if (o.frugality >= 65) out.push({ key: 'lt.profit', by, target: 0 });
   return out;
@@ -85,7 +88,7 @@ export function goalsMail(s: GameState, key: 'welcome' | 'goals' = 'goals'): voi
     ],
   });
 }
-const lowerP = (s: GameState, team: TeamId): number => { const o = biz(s).owners[team]!, gap = expectedPos(s, team) - T(s, team).board.targetPos; return clamp(0.25 + gap * 0.3 + (o.patience - 50) / 130 + (s.manager.skills.negotiation - 50) / 160, 0.1, 0.9); };
+const lowerP = (s: GameState, team: TeamId): number => { const o = biz(s).owners[team]!, gap = expectedPos(s, team) - T(s, team).board.targetPos; return clamp(0.25 + gap * 0.3 + (patienceOf(s, team) - 50) / 130 + (s.manager.skills.negotiation - 50) / 160, 0.1, 0.9); };
 const extraForHigher = (s: GameState, team: TeamId): number => { const o = biz(s).owners[team]!; return round(clamp(o.commitM * 0.18 * (o.wealth / 80) * (1.2 - o.frugality / 160), 0, 18), 1); };
 export function answerGoals(s: GameState, act: string, arg?: string): string {
   const id = s.playerTeam, t = T(s, id), b = t.board, o = biz(s).owners[id]!; if (b.targetKey === 'goal.newTeam') { if (arg && s.teams[arg]) s.flags[`biz.rival.${id}`] = arg; goalCommitments(s); return 'commit.made'; }
@@ -105,7 +108,7 @@ export function reviewGoals(s: GameState): void {
 
 // ───────────── Confianza ─────────────
 function delta(s: GameState, team: TeamId, d: number, key: string): void {
-  const p = biz(s).owners[team]?.patience ?? 50, v = d < 0 ? d * (1.35 - 0.7 * p / 100) : d * clamp(1.65 - (T(s, team).board.confidence) / 70, 0.2, 1); if (Math.abs(v) >= 0.05) boardEvent(s, team, round(v, 2), key);
+  const p = patienceOf(s, team), v = d < 0 ? d * (1.35 - 0.7 * p / 100) : d * clamp(1.65 - (T(s, team).board.confidence) / 70, 0.2, 1); if (Math.abs(v) >= 0.05) boardEvent(s, team, round(v, 2), key);
 }
 /** Resultado contra lo esperado, en puestos: positivo = mejor. Lo comparten directorio, patrocinadores y afición. */
 export function relativeResult(s: GameState, team: TeamId): number | null {
@@ -137,7 +140,7 @@ export function mainReason(s: GameState, team: TeamId): string {
   return [...m.entries()].sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'board.standingsBelow';
 }
 const reasonWords = (k: string): string => REASON[k] ?? REASON['board.standingsBelow']!;
-const mood = (s: GameState, team: TeamId): { warnAt: number; lastAt: number } => { const p = biz(s).owners[team]?.patience ?? 50; return { warnAt: 47 - 0.12 * p, lastAt: 37 - 0.14 * p }; };
+const mood = (s: GameState, team: TeamId): { warnAt: number; lastAt: number } => { const p = patienceOf(s, team); return { warnAt: 47 - 0.12 * p, lastAt: 37 - 0.14 * p }; };
 /** Escalera: primero aviso con motivo; al menos cuatro semanas y dos carreras después, plazo con meta y fecha. */
 export function checkTrust(s: GameState, team: TeamId): void {
   const b = biz(s), t = T(s, team), c = t.board.confidence, lim = mood(s, team); if (b.crisis[team]?.stage === 'admin' || (t.isPlayer && s.manager.unemployed)) return;

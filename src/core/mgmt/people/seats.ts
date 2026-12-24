@@ -4,7 +4,7 @@ import { addDays, ageAt, diffDays } from '../../util/dates';
 import { dinero } from '../../util/format';
 import { clamp } from '../../util/math';
 import { rndInt } from '../../util/rng';
-import { addInbox, addLedger, allTeams, boardEvent, fail, flag, log, logDecision, moraleEvent, numFlag, ok, player, relTeamsDelta, teamStanding, unflag } from '../common';
+import { addInbox, addLedger, allTeams, boardEvent, driverStanding, fail, flag, log, logDecision, moraleEvent, numFlag, ok, player, relTeamsDelta, teamStanding, unflag } from '../common';
 import type { Subsystem } from '../hooks';
 import * as tech from '../tech';
 import * as business from '../business';
@@ -178,7 +178,8 @@ export function swapDrivers(s: GameState, out: DriverId, inn: DriverId): ActionR
   const role = o.contract!.role; if (role === 'first') { breakPromise(s, out, 'firstDriver'); flag(s, grudgeKey(out, t.id), 15); }
   o.contract!.role = 'reserve'; promoteTo(s, t.id, car, inn); if (t.reserve === null) setSeat(s, t.id, 'reserve', out);
   moraleEvent(s, out, -26, 'mor.benched', { companero: d.last }); o.relTeam = clamp(o.relTeam - 30, -100, 100); o.confidence = clamp(o.confidence - 15, 0, 100);
-  logMove(s, out, 'swap', { from: t.id, to: t.id }); boardEvent(s, t.id, -1, 'board.starLost'); return ok();
+  logMove(s, out, 'swap', { from: t.id, to: t.id }); boardEvent(s, t.id, -1, 'board.starLost');
+  const pos = driverStanding(s, out)?.pos ?? s.teamOrder.length * 2; logDecision(s, { kind: 'other', summaryKey: 'dec.swap', vars: { piloto: fullName(d), sale: fullName(o) }, alternatives: [`Seguir con ${fullName(o)}`], expected: { metric: `driverPos:${inn}`, value: pos, lo: Math.max(1, pos - 2), hi: pos + 2 }, reviewOn: addDays(s.date, 100) }); return ok();
 }
 export function setDriverStatus(s: GameState, first: DriverId | null): ActionResult {
   const t = player(s); if (first && !t.drivers.includes(first)) return fail('Tiene que ser uno de tus titulares');

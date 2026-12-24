@@ -20,9 +20,9 @@ const MAIL: Record<string, [string, string]> = {
   sponsorBroke: ['{patrocinador} dejó de pagar', 'La empresa entró en concurso de acreedores. Los {monto} anuales que faltaban no van a llegar y sacamos el logo del auto.'],
   sponsorSettle: ['Balance con los patrocinadores', 'Cumplimos {n} {n:n|objetivo|objetivos} y fallamos {malos}. Cobramos {prima} en primas y pagamos {multa} en penalidades.'],
   commitWarn: ['Vence un compromiso en {dias} {n:dias|día|días}', '{texto}'],
-  sponsorEvent: ['{patrocinador} pide un acto extra', 'Quieren a uno de tus pilotos {cuando} para una presentación con clientes. No estaba en el plan y cae cerca de {gp}.\n\nEl contrato no obliga, pero lo van a recordar.'],
+  sponsorEvent: ['{patrocinador} pide un acto extra', 'Quieren a uno de tus pilotos {cuando} para una presentación con clientes. No estaba en el plan y cae cerca del {gp}.\n\nEl contrato no obliga, pero lo van a recordar.'],
   // ── Directorio
-  welcome: ['Bienvenido a {equipo}', 'Esto es lo que esperamos de vos:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Te vamos a juzgar por el puesto logrado contra el que corresponde al auto, no por promesas.'],
+  welcome: ['Desde hoy, {equipo} es tu equipo', 'Esto es lo que esperamos de vos:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Te vamos a juzgar por el puesto logrado contra el que corresponde al auto, no por promesas.'],
   goals: ['Metas para {anio}', 'El directorio cerró las metas:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Si querés discutir algo, es ahora.'],
   goalsNew: ['Metas del primer año', 'Un equipo nuevo se mide distinto. Para {anio} te pedimos dos cosas:\n\n• Llegar a la meta en al menos {fin} de cada 10 largadas.\n• Terminar adelante de {rival} en la tabla.\n\nSi preferís otro rival de referencia, elegilo ahora: después no se cambia.'],
   goalsReview: ['Ajuste de la meta tras los ensayos', 'Los ensayos mostraron dónde está el auto: {puesto}.º de la parrilla, según nuestra estimación. La meta pasa a ser {objetivo}.'],

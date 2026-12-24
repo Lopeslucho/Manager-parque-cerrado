@@ -54,8 +54,8 @@ const ALL_KINDS: InboxKind[] = ['info', 'decision', 'report', 'offer', 'board', 
 export function defaultDelegation(rookieHelp: boolean): GameSettings['delegate'] {
   const r = (mode: DelegateRule['mode'], maxM?: number, notIf?: DelegateRule['notIf']): DelegateRule => ({ mode, ...(maxM !== undefined ? { maxM } : {}), ...(notIf ? { notIf } : {}) });
   return rookieHelp
-    ? { setup: r('consultame'), strategy: r('yo'), parts: r('yo'), pu: r('resolve', undefined, ['armonia']), sponsors: r('consultame'), press: r('yo'), scouting: r('resolve', 1), pitTraining: r('resolve'), manufacture: r('resolve', 2, ['tope']), staff: r('consultame') }
-    : { setup: r('yo'), strategy: r('yo'), parts: r('yo'), pu: r('consultame'), sponsors: r('yo'), press: r('yo'), scouting: r('yo'), pitTraining: r('yo'), manufacture: r('yo'), staff: r('yo') };
+    ? { setup: r('yo'), strategy: r('yo'), parts: r('yo'), pu: r('resolve', undefined, ['armonia']), sponsors: r('yo'), press: r('yo'), scouting: r('resolve', 1), pitTraining: r('resolve'), manufacture: r('resolve', 2, ['tope']), staff: r('consultame') }
+    : { setup: r('yo'), strategy: r('yo'), parts: r('yo'), pu: r('resolve'), sponsors: r('yo'), press: r('yo'), scouting: r('yo'), pitTraining: r('yo'), manufacture: r('yo'), staff: r('yo') };
 }
 export const defaultSettings = (): GameSettings => ({
   difficulty: 'exigente', autosave: true, rookieHelp: true, delegate: defaultDelegation(true),

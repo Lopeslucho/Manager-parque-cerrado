@@ -14,6 +14,8 @@ export function duraciones(v: Vivo): Record<TyreSet, number> {
   for (const [k, l] of Object.entries(junta) as [TyreSet, number[]][]) base[k] = l.reduce((a, b) => a + b, 0) / l.length;
   return base;
 }
+/** s: por debajo, la cuenta no distingue quién sale adelante */
+export const MARGEN = 0.7;
 const phi = (z: number): number => 1 / (1 + Math.exp(-1.7 * z));
 export interface Espera { lap: number | null; /** chance de que pare en las próximas cinco vueltas */ pronto: number }
 export function espera(v: Vivo, i: number, dur: Record<TyreSet, number>): Espera {
@@ -53,6 +55,17 @@ function Regreso({ v, i }: { v: Vivo; i: number }) {
     </div>
   );
 }
+/** Ganar o perder el puesto en boxes: quién sale adelante si uno para primero y el otro contesta a la vuelta siguiente */
+function Antes({ v, i }: { v: Vivo; i: number }) {
+  const a = v.antes.get(i), c = v.auto(i); if (!v.proxima(i) || enBoxes(c)) return null;
+  const fila = (g: number, si: string, justo: string, no: string): { t: string; tono: '' | 'bien' | 'ojo' } => (g > MARGEN ? { t: si, tono: 'bien' } : g > -MARGEN ? { t: justo, tono: '' } : { t: no, tono: '' });
+  const A = a?.ataque && fila(a.ataque.gain, `Le ganás el puesto por ${n1(a.ataque.gain)} s`, 'Sale parejo', `No alcanza por ${n1(-a.ataque.gain)} s`), D = a?.defensa && fila(a.defensa.gain, `Te gana el puesto por ${n1(a.defensa.gain)} s`, 'Sale parejo', `No le alcanza por ${n1(-a.defensa.gain)} s`);
+  return (
+    <section><h4>El que para primero</h4>{!A && !D ? <p className="car-nota">Nadie a menos de 6 segundos: podés parar cuando le convenga a tu goma.</p> : <ul className="car-antes-l">
+      {A && <li><span>Si parás antes que {v.apellido(a!.ataque!.rival)}</span><b data-tono={A.tono}>{A.t}</b></li>}
+      {D && <li><span>Si {v.apellido(a!.defensa!.rival)} para antes que vos</span><b data-tono={D.tono ? 'ojo' : ''}>{D.t}</b></li>}</ul>}</section>
+  );
+}
 interface Cuenta { que: string; r: ReturnType<Vivo['sim']['whatIf']> }
 function YSi({ v, i }: { v: Vivo; i: number }) {
   const [hechas, setHechas] = useState<Cuenta[]>([]), [ocupado, setOcupado] = useState(''), c = v.auto(i), x = v.proxima(i), juego = x?.set ?? v.juegos(i).find((y) => y.kind === 'H' || y.kind === 'M')?.id ?? v.juegos(i)[0]?.id, d = v.delante(i), a = v.detras(i);
@@ -79,6 +92,7 @@ export function Estrategia() {
       {afuera(c) ? <p className="car-nota">{v.apellido(i)} ya no corre.</p> : <>
         <section>{plan ? <><Tira v={v} i={i} plan={plan} /><div className="car-tira-pie"><span>Vuelta 1</span><span className="es-ventana">Ventana</span><span className="es-caida">Se cae</span><span>{f.totalLaps}</span></div></> : <p className="car-nota">Todavía no hay plan.</p>}</section>
         <section><h4>Si para ahora</h4><Regreso v={v} i={i} /></section>
+        <Antes v={v} i={i} />
         <section><h4>Otros planes</h4><ul className="car-planes">{otras.map((p) => { const es = misma(p), d = (p.expectedTime ?? 0) - mejor; return <li key={p.id} className={cx(es && 'es-si')}><div><Tira v={v} i={i} plan={p} chica /><small>{p.stints.slice(0, -1).filter((_, k) => k >= c.stops).map((s) => s.endLap).join(' y ') ? `Para en la ${p.stints.slice(c.stops, -1).map((s) => s.endLap).join(' y la ')}` : 'Sin más paradas'} · {d < 0.5 ? 'el más rápido' : `+${n1(d, 0)} s`}{p.risk !== undefined ? ` · ${riesgo(p.risk)}` : ''}</small></div>{es ? <span className="car-va">Es este</span> : <Button size="s" onClick={() => v.mandar({ type: 'plan', car: i, plan: p }, `Plan nuevo para ${v.apellido(i)}`)}>Usar</Button>}</li>; })}{!otras.length && <li><small>El muro no tiene otro plan que cierre.</small></li>}</ul></section>
         <YSi v={v} i={i} />
         <section><h4>Cuándo paran los de al lado</h4><table className="car-tabla"><tbody>{vecinos.map((x) => { const o = f.cars[x]!, e = espera(v, x, dur); return <tr key={x}><td className="u-dato">{v.puesto(x)}</td><td><i className="car-raya" style={{ background: colorDe(v, x) }} />{v.codigo(x)}</td><td><TyreBadge kind={o.tyre.kind} size={16} /> <span className="u-dato">{o.tyre.age}</span></td><td>{enBoxes(o) ? 'está parando' : e.lap === null ? 'llega al final' : `cerca de la ${e.lap}`}</td><td className="u-2">{!enBoxes(o) && e.lap !== null && e.pronto > 0.25 ? `${chance(e.pronto)} en 5 v` : ''}</td></tr>; })}</tbody></table><p className="car-nota">Cuenta del muro por la edad de la goma. Ellos saben lo suyo; vos no.</p></section>

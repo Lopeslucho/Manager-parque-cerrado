@@ -3,7 +3,7 @@ import type { ActionResult, Driver, DriverId, GameState, ScoutReport, StaffId } 
 import { addDays } from '../../util/dates';
 import { clamp } from '../../util/math';
 import { chance, hashSeed } from '../../util/rng';
-import { addInbox, addLedger, delegated, fail, newId, numFlag, ok, player, reportDelegated } from '../common';
+import { addInbox, addLedger, delegated, fail, newId, numFlag, ok, player, reportDelegated, reportFog } from '../common';
 import { ATTR_KEYS, WEIGHTS, ageOf, has, overall, type AttrKey } from './model';
 import { roleRating } from './gen';
 
@@ -14,7 +14,7 @@ export function knowledgeOf(s: GameState, d: Driver): number {
   const own = d.contract?.team === s.playerTeam || d.academy === s.playerTeam, pub = d.career.starts > 0 ? 0.42 + Math.min(0.24, d.career.starts / 250) : d.series === 'F2' ? 0.25 : 0.1;
   return clamp(Math.max(d.scouted, pub) + (own ? 0.15 : 0), 0, own ? 1 : 0.92);
 }
-const range = (s: GameState, id: string, k: string, v: number, know: number, scale = 1): [number, number] => { const w = (1.2 + (1 - know) * 15) * scale; if (know >= 0.97) return [Math.round(v), Math.round(v)]; const c = v + bias(s, id, k) * w * 0.75; return [Math.round(clamp(c - w, 1, 99)), Math.round(clamp(c + w, 1, 99))]; };
+const range = (s: GameState, id: string, k: string, v: number, know: number, scale = 1): [number, number] => { const w = (1.2 + (1 - know) * 15 * reportFog(s)) * scale; if (know >= 0.97) return [Math.round(v), Math.round(v)]; const c = v + bias(s, id, k) * w * 0.75; return [Math.round(clamp(c - w, 1, 99)), Math.round(clamp(c + w, 1, 99))]; };
 export function visibleAttrs(s: GameState, id: DriverId): { attrs: Record<string, [number, number]>; overall: [number, number]; potential: [number, number] } {
   const d = s.drivers[id]; if (!d) return { attrs: {}, overall: [0, 0], potential: [0, 0] }; const know = knowledgeOf(s, d), attrs: Record<string, [number, number]> = {}; for (const k of ATTR_KEYS) attrs[k] = range(s, id, k, d.attrs[k], know);
   const all = visibleOverall(s, d, know), age = ageOf(s, d), young = age < 26 ? 1 + (26 - age) * 0.09 : 0.6, pot = range(s, id, 'potential', d.potential, Math.min(know, 0.9), young); // el techo nunca se sabe del todo

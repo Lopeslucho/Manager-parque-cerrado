@@ -3,7 +3,7 @@ import type { CarRatings, PuRatings, TeamId } from '../../types/data';
 import type { GameState, Id, PartDesign, PartStats, PartType, PartUnit, Team } from '../../types/game';
 import { hashSeed, Rng } from '../../util/rng';
 import { clamp } from '../../util/math';
-import { staffOf } from '../common';
+import { reportFog, staffOf } from '../common';
 import { facLevel } from './facilities';
 import { lapValue, puLapValue } from './lapgain';
 import { addStats, AREAS, PACE_AREAS, PART_TYPES, SHARE, type Area } from './parts';
@@ -100,7 +100,7 @@ export const teamPace = (s: GameState, team: TeamId, o: { circuit?: string; race
 export function publicError(s: GameState): number {
   const done = s.season.rounds.filter(r => r.status === 'done').length;
   const me = s.teams[s.playerTeam], own = me ? facLevel(me, 'simulator') * 0.05 + facLevel(me, 'cfd') * 0.03 : 0.4;
-  return clamp(4.6 / Math.sqrt(1 + done * 0.55) + 0.9 - own * 0.8, 0.8, 5);
+  return clamp(4.6 / Math.sqrt(1 + done * 0.55) + 0.9 - own * 0.8, 0.8, 5) * reportFog(s);
 }
 /** Estimación pública del auto de un equipo. Determinista por mes (no gasta azar de la partida). Del propio se devuelve lo que el equipo cree. */
 export function estimatedRatings(s: GameState, team: TeamId): CarRatings {

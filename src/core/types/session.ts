@@ -20,6 +20,8 @@ export interface TrackGeom {
   runoff: { l: { s0: number; s1: number; type: string; dist: number }[]; r: { s0: number; s1: number; type: string; dist: number }[] };
   kerbs: { s0: number; s1: number; side: 'L' | 'R' }[];
   start: { heading: number }; bbox: number[]; minY: number; maxY: number;
+  /** s=0 es la línea de cronometraje; la largada está startOffset m más adelante (por eso grid.slot0 puede ser > 0) */ startOffset?: number;
+  clockwise?: boolean; geo?: { lat0: number; lon0: number; scale: number; y0: number }; street?: boolean; tunnels?: { s0: number; s1: number }[];
 }
 
 // ───────────── Puesta a punto ─────────────

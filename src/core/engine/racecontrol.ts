@@ -290,10 +290,10 @@ export class Control implements RaceControl {
     if (!st.overtakeArm) { if (d > this.L * 0.2 && this.t > st.restartAt + 5) st.overtakeArm = true; } else if (d < this.L * 0.1) { st.overtake = true; st.overtakeArm = false; if (l.lap <= 2 || this.t < st.restartAt + 2 * this.lapS()) this.ctx.emit('message', { weight: 1, data: { textKey: 'rc.overtakeEnabled' } }); }
   }
   private stepBlue(dt: number): void {
-    const st = this.st, cars = this.ctx.cars;
+    const st = this.st, cars = this.ctx.cars; let far = -Infinity; for (const o of cars) if (!o.retired && o.dist > far) far = o.dist;
     for (const c of cars) {
       let b = false;
-      if (!c.retired && c.pitS < 0 && c.lapsDown !== undefined && st.flag === 'green') {
+      if (far - c.dist > this.L * 0.5 && !c.retired && c.pitS < 0 && c.lapsDown !== undefined && st.flag === 'green') {
         const reach = 18 + 1.3 * c.v;
         for (const o of cars) if (o !== c && o.dist - c.dist > this.L * 0.5 && o.pitS < 0 && !o.retired) { const g = mod(c.s - o.s, this.L); if (g < reach) { b = true; break; } }
       }

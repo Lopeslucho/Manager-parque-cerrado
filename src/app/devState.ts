@@ -70,3 +70,25 @@ export function devState(player = 'alpine'): GameState {
     achievements: [], events: [], flags: { pend: pend ? 1 : 0 }, records: {}, nextId: 100, decisions: [], commitments: [], moments: [], odds: { buckets: [] }, voices: [],
   };
 }
+
+/** Partida de muestra jugada por el motor de verdad: temporada nueva, proyectos en marcha y tres fechas simuladas. Si el motor está a medio hacer, cae en la armada a mano. */
+export async function sampleGame(player = 'alpine', until = '2026-04-07'): Promise<GameState> {
+  try {
+    const [{ api }, { simulateWeekend }] = await Promise.all([import('@core/mgmt/api'), import('@core/mgmt/weekend')]);
+    const s = api.newGame({ mode: 'career', seed: 7, saveName: 'Partida de muestra', createdOn: '2026-12-01', manager: { name: 'Alex Moreno', nat: 'AR', avatar: '1', background: 'engineer' }, team: TEAMS.some((t) => t.id === player) ? player : 'alpine', settings: { ...defaultSettings(), rookieHelp: false } });
+    s.id = 'muestra';
+    const tryIt = (f: () => unknown): void => { try { f(); } catch (e) { console.warn('muestra:', e); } };
+    const plan = (type: PartType, ambition: 'minor' | 'major'): void => tryIt(() => api.startProject(s, { type, forYear: 2026, focus: 'balanced', ambition, atrPerWeek: 12, engineers: 40, rush: false, legalityRisk: 0.1 }));
+    plan('floor', 'minor'); plan('frontWing', 'major');
+    for (let i = 0; i < 90 && s.date < until; i++) {
+      if (s.weekend) { simulateWeekend(s); continue; }
+      const stop = api.advance(s, Math.min(30, Math.max(1, Math.round((Date.parse(until) - Date.parse(s.date)) / 864e5))));
+      if (stop.reason === 'weekend') { if (s.date >= until) break; simulateWeekend(s); continue; }
+      // los correos de los últimos días quedan sin contestar, para tener qué decidir
+      if (Date.parse(until) - Date.parse(s.date) < 4 * 864e5) { if (s.date < until) api.advanceDay(s); continue; }
+      for (const m of s.inbox) if (m.choices?.length && !m.chosen) tryIt(() => api.chooseInbox(s, m.id, m.choices![0]!.id));
+      if (s.press && !s.press.done) tryIt(() => api.skipPress(s));
+    }
+    return s;
+  } catch (e) { console.warn('muestra: el motor falló, va la armada a mano.', e); return devState(player); }
+}

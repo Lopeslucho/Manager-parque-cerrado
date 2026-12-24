@@ -221,26 +221,26 @@ def contain(A, Ln, w, iters=3, mu=1.0, wave=110.):
     return A, tot
 
 
-def min_radius(A, w, rmin=6.0, iters=14):
-    """Suaviza sólo donde el radio del eje es menor que w/2 + rmin (el borde interno no puede plegarse)."""
+def min_radius(A, w, rmin=6.0, dmax=5.5):
+    """Donde el radio del eje es menor que w/2 + rmin (el borde interno se plegaría) lo reemplaza por la
+    curva de mínima curvatura dentro de una tolerancia lateral creciente."""
     n = len(A)
     h = geom.arclen(A)[-1] / n
-    lam = np.full(n, 30.)
     lim = 1 / (w / 2 + rmin)
+    tol = np.full(n, .12)
     B = A
-    for _ in range(iters):
-        _, _, k = geom.frame(B)
-        bad = np.abs(k) > lim * 1.03
-        if not bad.any():
+    for it in range(16):
+        _, N, k = geom.frame(B)
+        bad = np.abs(geom.smooth(k, .8)) > lim * 1.02
+        if not bad.any() or tol.max() >= dmax:
             break
-        g = geom.smooth(bad.astype(float), 12 / h)
-        lam = lam * (1 + 5 * np.clip(g * 3, 0, 1))
-        D3 = geom._D(n, 3) / h ** 2.5
-        D3 = D3[(np.arange(n) - 1) % n]
-        M = (sp.identity(n) * .25 + D3.T @ sp.diags(lam) @ D3).tocsc()
-        lu = geom.spl.splu(M)
-        B = np.c_[lu.solve(.25 * A[:, 0]), lu.solve(.25 * A[:, 1])]
-    B, _ = geom.resample_spline(B, n)
+        g = np.clip(geom.smooth(bad.astype(float), 22 / h) * 6, 0, 1)
+        tol = np.maximum(tol, np.minimum(tol + .45 * g, dmax))
+        _, NA, kA = geom.frame(A)
+        cap = .8 / np.maximum(np.abs(kA), 1e-3)          # no cruzar el centro de curvatura
+        wl = np.minimum(tol, np.where(kA > 0, cap, 99)); wr = np.minimum(tol, np.where(kA < 0, cap, 99))
+        e = geom.raceline(A, wl, wr, margin=0., short=0., iters=12)
+        B, _ = geom.resample_spline(A + NA * e[:, None], n)
     return B
 
 

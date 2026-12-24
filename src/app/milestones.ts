@@ -1,10 +1,12 @@
 /** Lo que viene, con fecha. Sale de api.horizon y, donde falte, de los datos de la partida. */
 import type { GameState } from '@core/types';
 import { addDays, diffDays, fechaCorta, weekday } from '@core/util/dates';
+import { SPONSORS } from '@core/data';
 import { label, say } from '@ui/kit/text';
 import { query } from './api';
 
 export interface Milestone { key: string; date: string; /** completa «hasta…»: «que llegue el piso nuevo» */ until: string; /** suelto: «Llega el piso nuevo» */ title: string; weight: number; kind: 'gp' | 'part' | 'people' | 'money' | 'vote' | 'mail' | 'other'; when: 'week' | 'races' | 'year'; link?: { screen: string; id?: string } }
+const SPONSOR: Record<string, string> = Object.fromEntries(SPONSORS.map((x) => [x.id, x.name]));
 const DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 /** «mañana», «el jueves», «el 14 mar» */
 export const cuando = (from: string, to: string): string => { const n = diffDays(from, to); return n <= 0 ? 'hoy' : n === 1 ? 'mañana' : n < 7 ? `el ${DIA[weekday(to)]}` : `el ${fechaCorta(to)}`; };
@@ -15,7 +17,34 @@ export const nextRace = (s: GameState): { gp: string; circuit: string; nat: stri
   const r = s.season.rounds[s.season.current];
   return r && r.status !== 'done' ? { gp: r.gpName, circuit: r.circuit, nat: r.nat, from: r.dates[0], to: r.dates[1], days: diffDays(s.date, r.dates[0]), round: r.round } : null;
 };
+type V = Record<string, string | number>;
+const low = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1), fem = (t: string): boolean => /^la /.test(t), plu = (t: string): boolean => /^los /.test(t);
+const nuevo = (t: string): string => `${t} ${plu(t) ? 'nuevos' : fem(t) ? 'nueva' : 'nuevo'}`, marca = (id: unknown): string => SPONSOR[String(id)] ?? 'un patrocinador';
+/** Cada hito del motor, suelto y como final de «Avanzar hasta…» */
+const HZ: Record<string, (v: V) => [kind: Milestone['kind'], title: string, until: string]> = {
+  'hz.race': (v) => ['gp', String(v.gp), `el ${v.gp}`], 'hz.sprint': (v) => ['gp', `${v.gp}, con sprint`, `el ${v.gp}`],
+  'hz.testing': () => ['gp', 'Empiezan los tests', 'los tests'], 'hz.launch': (v) => ['other', `Presentación del ${v.auto}`, 'la presentación del auto'],
+  'hz.part': (v) => ['part', `Termina el diseño: ${art(String(v.pieza))}`, `que esté listo el diseño de ${art(String(v.pieza))}`.replace('de el ', 'del ')], 'hz.unit': (v) => ['part', `Sale de fábrica ${art(String(v.pieza))}${Number(v.n) > 1 ? ` (${v.n} unidades)` : ''}`, `que llegue${plu(art(String(v.pieza))) ? 'n' : ''} ${nuevo(art(String(v.pieza)))}`],
+  'hz.facility': (v) => ['part', `Termina la obra: ${low(label('facility', String(v.obra)))}`, `que termine la obra de ${low(label('facility', String(v.obra)))}`],
+  'hz.driverContract': (v) => ['people', `Se vence el contrato de ${v.piloto}`, `que venza el contrato de ${v.piloto}`], 'hz.staffContract': (v) => ['people', `Se vence el contrato de ${v.nombre}`, `que venza el contrato de ${v.nombre}`], 'hz.reply': (v) => ['people', `Contesta ${v.nombre}`, `la respuesta de ${v.nombre}`],
+  'hz.pu': () => ['money', 'Se vence el contrato de motor', 'que venza el contrato de motor'], 'hz.sponsor': (v) => ['money', `Se vence ${marca(v.marca)}`, `que venza ${marca(v.marca)}`], 'hz.sponsorOffer': (v) => ['money', `Vence la oferta de ${marca(v.marca)}`, `que venza la oferta de ${marca(v.marca)}`],
+  'hz.vote': (v) => ['vote', `Se vota: ${v.titulo}`, `la votación: ${v.titulo}`], 'hz.ruling': (v) => ['vote', `Fallo de la FIA sobre ${v.equipo}`, `el fallo sobre ${v.equipo}`], 'hz.answer': (v) => ['mail', `Vence: ${v.asunto}`, `que venza: ${v.asunto}`],
+  'hz.commitment': () => ['people', 'Vence una promesa tuya', 'que venza una promesa'], 'hz.review': () => ['other', 'Se revisa una decisión del cuaderno', 'revisar una decisión'], 'hz.scenario': () => ['money', 'Vence el plazo del desafío', 'el plazo del desafío'],
+  'hz.summerShutdown': (v) => ['other', `Receso de verano, ${v.n} días`, 'el receso de verano'], 'hz.winterShutdown': (v) => ['other', `Cierre de fin de año, ${v.n} días`, 'el cierre de fin de año'], 'hz.calendar': (v) => ['other', `Sale el calendario ${v.anio}`, `el calendario ${v.anio}`], 'hz.rookieFP1': (v) => ['people', `Faltan ${v.n} prácticas con novatos`, 'cumplir con los novatos'],
+};
+const fromCore = (s: GameState): Milestone[] => {
+  const by = new Map<string, Milestone & { n: number; v: V; hz: string }>();
+  for (const h of query('horizon', (a) => a.horizon(s), [])) {
+    const date = h.date ?? (h.round !== undefined ? s.season.rounds.find((x) => x.round === h.round)?.dates[0] : undefined);
+    if (!date || diffDays(s.date, date) <= 0) continue;
+    const k = h.key === 'hz.unit' ? `${h.key}${date}${h.vars.pieza}` : `${h.key}${date}${h.link?.id ?? ''}`, had = by.get(k), n = (had?.n ?? 0) + 1, v = h.key === 'hz.unit' ? { ...h.vars, n } : h.vars, f = HZ[h.key]?.(v) ?? (['other', say(h.key, v), low(say(h.key, v))] as const);
+    by.set(k, { key: k, date, kind: f[0], title: f[1], until: f[2], weight: h.key === 'hz.race' || h.key === 'hz.sprint' ? (h.weight >= 10 ? 10 : 6) : h.weight, when: h.when, link: h.link, n, v, hz: h.key });
+  }
+  return [...by.values()];
+};
 export function milestones(s: GameState): Milestone[] {
+  const core = fromCore(s);
+  if (core.length) return core.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.weight - a.weight));
   const t = s.teams[s.playerTeam]!, out: Milestone[] = [], when = (d: string): Milestone['when'] => { const n = diffDays(s.date, d); return n <= 7 ? 'week' : n <= 45 ? 'races' : 'year'; };
   const add = (key: string, date: string | undefined, until: string, title: string, kind: Milestone['kind'], weight: number, link?: Milestone['link']): void => { if (date && diffDays(s.date, date) > 0) out.push({ key, date, until, title, kind, weight, link, when: when(date) }); };
   const r = nextRace(s);
@@ -28,12 +57,6 @@ export function milestones(s: GameState): Milestone[] {
   for (const p of s.politics.proposals) if (p.status === 'open') add(p.id, p.votesOn, `la votación: ${p.title}`, `Se vota: ${p.title}`, 'vote', 3, { screen: 'politica', id: p.id });
   if (t.board.ultimatum) add('ult', t.board.ultimatum, 'que venza el ultimátum', 'Vence el ultimátum del directorio', 'money', 5, { screen: 'directorio' });
   for (const [k, f] of Object.entries(t.facilities)) if (f.upgrading) add(`f${k}`, f.upgrading.doneOn, `que termine la obra: ${label('facility', k)}`, `Termina la obra: ${label('facility', k)}`, 'part', 2, { screen: 'fabrica' });
-  for (const h of query('horizon', (a) => a.horizon(s), [])) {
-    const date = h.date ?? (h.round !== undefined ? s.season.rounds.find((x) => x.round === h.round)?.dates[0] : undefined);
-    if (!date || diffDays(s.date, date) <= 0 || out.some((o) => o.date === date && o.link?.screen === h.link?.screen)) continue;
-    const text = say(h.key, h.vars);
-    out.push({ key: `${h.key}${date}`, date, until: text.charAt(0).toLowerCase() + text.slice(1), title: text, weight: h.weight, kind: 'other', when: h.when, link: h.link });
-  }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.weight - a.weight));
 }
 export const nextDays = (from: string, n: number): string[] => Array.from({ length: n }, (_, i) => addDays(from, i));

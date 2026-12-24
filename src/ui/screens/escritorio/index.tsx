@@ -51,16 +51,19 @@ function NextGp({ s }: { s: GameState }) {
   );
 }
 function Ahead({ s }: { s: GameState }) {
-  const all = milestones(s), pick = [...all.filter((m) => m.when === 'week').slice(0, 4), ...all.filter((m) => m.when === 'races').slice(0, 3), ...all.filter((m) => m.when === 'year').slice(0, 2)].slice(0, 7);
+  const all = milestones(s).filter((m) => m.kind !== 'mail'), pick = [...all.filter((m) => m.when === 'week').slice(0, 4), ...all.filter((m) => m.when === 'races').slice(0, 3), ...all.filter((m) => m.when === 'year').slice(0, 2)].slice(0, 7);
   return (
     <section className="esc-viene"><h2>Lo que viene</h2>
-      {pick.length ? <ol>{pick.map((m) => <li key={m.key} className={cx(m.weight >= 5 && 'es-gp')}><button type="button" onClick={() => m.link && navigate(m.link.screen, m.link.id)}><time dateTime={m.date}>{diffDays(s.date, m.date) < 7 ? cuando(s.date, m.date).replace(/^el /, '') : fechaCorta(m.date)}</time><Icono n={KIND[m.kind]} size={18} /><span>{m.title}</span></button></li>)}</ol> : <p className="u-2">No hay nada en marcha. Un proyecto de pieza o una negociación llenan el horizonte.</p>}
+      {pick.length ? <ol>{pick.map((m) => <li key={m.key} className={cx(m.kind === 'gp' && 'es-gp')}><button type="button" onClick={() => m.link && navigate(m.link.screen, m.link.id)}><time dateTime={m.date}>{diffDays(s.date, m.date) < 7 ? cuando(s.date, m.date).replace(/^el /, '') : fechaCorta(m.date)}</time><Icono n={KIND[m.kind]} size={18} /><span>{m.title}</span></button></li>)}</ol> : <p className="u-2">No hay nada en marcha. Un proyecto de pieza o una negociación llenan el horizonte.</p>}
     </section>
   );
 }
 function CarState({ s }: { s: GameState }) {
   const t = s.teams[s.playerTeam]!, rk = query('ranking', (a) => a.ranking(s), sample()), i = rk.findIndex((r) => r.team === t.id), me = rk[i];
-  const rows = useMemo(() => AREAS.filter(([k]) => rk[0]?.areas[k] !== undefined).map(([k, name]) => { const pts: FieldPoint[] = rk.map((r) => ({ id: r.team, v: r.areas[k]!, color: s.teams[r.team]!.colors.primary, name: s.teams[r.team]!.name, mine: r.team === t.id })); return { k, name, pts, pos: 1 + pts.filter((p) => p.v > (me?.areas[k] ?? 0)).length }; }), [rk, s, t.id, me]);
+  // de los rivales se ve la estimación de tus ingenieros; de los tuyos, el dato
+  const cars = useMemo(() => Object.fromEntries(rk.map((r) => [r.team, r.team === t.id ? query('carRatings', (a) => a.carRatings(s, r.team, 0), null) : query('estimatedRatings', (a) => a.estimatedRatings(s, r.team), null)])) as Record<string, Record<string, number> | null>, [s.date, t.id, rk.length]);
+  const val = (r: Rank[number], k: string): number => cars[r.team]?.[k] ?? r.areas[k] ?? 0;
+  const rows = useMemo(() => AREAS.map(([k, name]) => { const pts: FieldPoint[] = rk.map((r) => ({ id: r.team, v: val(r, k), color: s.teams[r.team]!.colors.primary, name: s.teams[r.team]!.name, mine: r.team === t.id })); return { k, name, pts, pos: 1 + pts.filter((p) => !p.mine && p.v > (pts.find((x) => x.mine)?.v ?? 0)).length }; }), [cars, rk.length]);
   if (!me) return null;
   const best = [...rows].sort((a, b) => a.pos - b.pos)[0], worst = [...rows].sort((a, b) => b.pos - a.pos)[0], ahead = i > 0 ? rk[i - 1]! : null;
   return (

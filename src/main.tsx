@@ -19,7 +19,8 @@ const boot = async (): Promise<void> => {
   void loadApi();
   if (import.meta.env.DEV && q.has('muestra')) {
     await loadApi();
-    openGame((await import('@app/devState')).devState(q.get('muestra') || undefined), { dev: true, go: start && start.screen !== 'titulo' ? start.screen : 'escritorio', param: start?.param });
+    const dev = await import('@app/devState');
+    openGame(q.has('fija') ? dev.devState(q.get('muestra') || undefined) : await dev.sampleGame(q.get('muestra') || undefined, q.get('hasta') || undefined), { dev: true, go: start && start.screen !== 'titulo' ? start.screen : 'escritorio', param: start?.param });
   }
   // Sin partida abierta sólo se entra a las pantallas de afuera
   initRouter((r) => (screenDef(r.screen) && (screenDef(r.screen)!.outside || useApp.getState().game) ? r : { screen: useApp.getState().game ? 'escritorio' : 'titulo' }));

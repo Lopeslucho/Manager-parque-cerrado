@@ -14,7 +14,7 @@ export interface ScreenDef {
   /** número en el menú; 0 = nada */ badge?: (s: GameState) => number;
 }
 export const AREAS: { id: AreaId; title: string; icon: IconName }[] = [
-  { id: 'hoy', title: 'Escritorio', icon: 'tablero' }, { id: 'auto', title: 'Auto', icon: 'auto' }, { id: 'gente', title: 'Gente', icon: 'gente' },
+  { id: 'hoy', title: 'Hoy', icon: 'tablero' }, { id: 'auto', title: 'Auto', icon: 'auto' }, { id: 'gente', title: 'Gente', icon: 'gente' },
   { id: 'negocio', title: 'Negocio', icon: 'finanzas' }, { id: 'paddock', title: 'Paddock', icon: 'fia' }, { id: 'temporada', title: 'Temporada', icon: 'trofeo' },
 ];
 const pend = (s: GameState): number => s.inbox.reduce((n, i) => n + (i.choices?.length && !i.chosen ? 1 : i.read ? 0 : 1), 0);

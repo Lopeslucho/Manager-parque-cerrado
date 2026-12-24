@@ -15,7 +15,7 @@ const ICON: Record<Milestone['kind'], IconName> = { gp: 'bandera', part: 'taller
 export const useNextStep = (): { mode: 'decide' | 'weekend' | 'advance'; title: string; sub: string; list: Milestone[]; go: () => void } => {
   const g = useApp((s) => s.game); useApp((s) => s.rev);
   if (!g) return { mode: 'advance', title: 'Avanzar', sub: '', list: [], go: () => undefined };
-  const must = mustDecide(), list = milestones(g);
+  const must = mustDecide(), list = milestones(g).filter((m) => m.kind !== 'mail' && m.when !== 'year');
   if (g.weekend && g.weekend.stage !== 'done') { const gp = g.season.rounds.find((r) => r.round === g.weekend!.round); return { mode: 'weekend', title: 'Ir al circuito', sub: gp?.gpName ?? 'Fin de semana', list, go: () => navigate('finde') }; }
   if (must.length) return { mode: 'decide', title: must.length === 1 ? 'Falta tu respuesta' : `Faltan ${must.length} respuestas`, sub: must[0]!.subject, list, go: () => navigate('correo', must[0]!.id) };
   const n = list[0];

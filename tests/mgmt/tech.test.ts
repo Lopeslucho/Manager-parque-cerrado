@@ -122,6 +122,26 @@ describe('unidad de potencia', () => {
   });
 });
 
+describe('consultas para las pantallas', () => {
+  const s = make(4); clear(s); const t = s.teams.alpine!;
+  it('dicen lo mismo que hacen las acciones', () => {
+    const d = t.designs.find(x => x.type === 'floor')!, q = techApi.manufacturePreview(s, d.id, 3, true)!, x = structuredClone(s), cash = x.teams.alpine!.finance.cashM; techApi.manufacture(x, d.id, 3, true);
+    expect(cash - x.teams.alpine!.finance.cashM).toBeCloseTo(q.costM, 1); expect(x.teams.alpine!.units.slice(-3).map(u => u.readyOn)).toEqual(q.readyOn);
+    const u = t.units.find(y => y.fittedTo === undefined)!; expect(techApi.repairPreview(s, u.id)).toBeNull(); const y = structuredClone(s), v = y.teams.alpine!.units.find(z => z.id === u.id)!; v.condition = 40; v.broken = true; const r = techApi.repairPreview(y, u.id)!; expect(techApi.repairUnit(y, u.id).ok).toBe(true); expect(v.condition).toBe(r.condition);
+  });
+  it('el pronóstico tiene margen y no revela si el proyecto va a fallar', () => {
+    const x = structuredClone(s), r = techApi.startProject(x, PROJECT); if (!r.ok) throw new Error(r.reason); const o = techApi.projectOutlook(x, r.value)!; expect(o.loS).toBeLessThan(o.gainS); expect(o.hiS).toBeGreaterThan(o.gainS); expect(o.arrivesRound).toBeGreaterThan(1);
+    x.teams.alpine!.projects[0]!.hidden = { mult: 0.5, corr: 'fail', factor: -0.3 }; expect(techApi.projectOutlook(x, r.value)).toEqual(o);
+  });
+  it('cupo, gente, zonas y motores cierran', () => {
+    const a = techApi.atrView(s); expect(a.periods).toHaveLength(6); expect(a.runs.total).toBe(368); expect(a.from <= s.date && s.date <= a.to).toBe(true);
+    const w = techApi.workforce(s); expect(w.parts + w.nextCar).toBe(w.total);
+    const z = techApi.paceBreakdown(s); expect(z).toHaveLength(8); for (const k of z) expect(k.teams.find(y => y.team === 'alpine')).toMatchObject({ s: 0, err: 0 });
+    const sum = (id: string): number => z.reduce((n, k) => n + k.teams.find(y => y.team === id)!.s, 0); expect(sum('mercedes')).toBeGreaterThan(sum('cadillac'));
+    expect(techApi.puView(s).filter(p => p.mine)).toHaveLength(1); expect(techApi.setPuMode(s, 0, 0.8).ok).toBe(true); expect(techApi.puMode(s, 0)).toBe(0.8); expect(techApi.setPuMode(s, 0, 3).ok).toBe(false);
+  });
+});
+
 describe('temporada completa', () => {
   let s: GameState, start: Record<string, number>;
   beforeAll(() => { s = make(21, 'haas'); start = Object.fromEntries(s.teamOrder.map(t => [t, teamPace(s, t)])); run(s, '2026-12-30'); }, 60000);

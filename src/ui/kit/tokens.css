@@ -52,6 +52,9 @@
     --verde-suave: #d3e3d2; --rojo-suave: #eed4cc; --amarillo-suave: #eee2b6; --azul-suave: #d2dee6; --violeta-suave: #e2d6e8;
     background: var(--papel); color: var(--tinta);
   }
+  /* Visión con daltonismo: mejora y problema se separan por azul-verdoso contra naranja, y también por luminosidad. */
+  :root[data-daltonico] { --verde: #2fd3cf; --verde-suave: #153034; --rojo: #ff8a3c; --rojo-relleno: #c9560f; --rojo-suave: #3a2517; --amarillo: #ffe873; }
+  :root[data-daltonico] [data-papel] { --verde: #00696b; --verde-suave: #cfe2e0; --rojo: #a34300; --rojo-suave: #efd9c6; }
   :root[data-contraste='alto'] {
     --asf-1: #0c0d0e; --asf-2: #16181a; --txt-2: #d5dadb; --txt-3: #b6bdc0; --linea: #6a7276; --linea-2: #474d51;
   }

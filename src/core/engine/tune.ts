@@ -2,7 +2,7 @@
 export const TUNE = {
   // adelantamientos
   /** s al de adelante desde donde se puede intentar; empuje máximo creíble (m/s²): rebufo + energía extra */ reachT: 0.85, passAcc: 2.8,
-  passK: 0.185, passAdv: 2.7, passSkill: 0.012, attemptExtra: 0.5,
+  passK: 0.23, passAdv: 2.7, passSkill: 0.012, attemptExtra: 0.5,
   // aire: pérdida de carga y rebufo según segundos al de adelante
   dirty: 0.125, dirtyTau: 0.85, slip: 0.30, slipTau: 0.6,
   // ruido de ritmo (en agarre): por vuelta y por curva
@@ -11,5 +11,5 @@ export const TUNE = {
   // errores por curva y reparto
   errRate: 1, wideP: 0.30, spinP: 0.055, crashP: 0.025,
   // fallas y toques
-  mechRate: 1.55, contact: 2.4,
+  mechRate: 1.42, contact: 2.4,
 };

@@ -182,6 +182,7 @@ def build(cid, verbose=True):
     cor = []
     sk = geom.smooth(rk, 1.5)
     clist = cfg.get('corners') or mv_corners(cid, R, X, ds, sk)
+    clist = [(q[0], *cfg['cfix'][q[0]]) if q[0] in cfg.get('cfix', {}) else q for q in clist]
     if len(clist) != cfg['ncor']:
         warn.append(f"{len(clist)} curvas, circuits.json dice {cfg['ncor']}")
     J_cw = bool(np.sum(X[:, 0] * np.roll(X[:, 1], -1) - np.roll(X[:, 0], -1) * X[:, 1]) < 0)
@@ -282,6 +283,7 @@ def build(cid, verbose=True):
         print(f"{cid}: L={L:.1f} n={n} ds={ds:.3f} esc={pr.k:.4f} dz={np.ptp(y):.1f} pend=[{slope.min()*100:.1f},{slope.max()*100:.1f}]% vuelta={t[-1]:.2f} vmin={v.min()*3.6:.0f} vmax={v.max()*3.6:.0f} "
               f"Rmin={1/abs(kk).max():.1f}/{1/abs(rk).max():.1f} S={s1:.0f}/{s2:.0f} pit={PIT['lengthM']} {PIT['entryS']}->{PIT['exitS']} zonas={[(z['s0'],z['s1']) for z in zones]} {len(txt)//1024}KB",
               {a: (round(b, 2) if isinstance(b, float) else b) for a, b in info.items()}, 'AVISOS' if warn else '', *warn, sep='\n   ' if warn else ' ', flush=True)
+        print('    ' + ' '.join(f"{c['n']}:{c['s']:.0f}{c['dir']}r{c['radius']:.0f}v{v[int(c['s'] / ds) % n] * 3.6:.0f}" for c in cor), flush=True)
     preview(cid, J, X, N, T, w, e, v, t, off, s, R)
     return J
 

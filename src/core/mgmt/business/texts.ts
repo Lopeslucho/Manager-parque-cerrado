@@ -73,7 +73,6 @@ const MAIL: Record<string, [string, string]> = {
   dFireStaff: ['Sobre {staff}', 'El directorio perdió la confianza en {staff} ({rol}). Preferimos un cambio, aunque sea tu gente.'],
   dShowRun: ['Exhibición en {ciudad}', 'Queremos el auto y a los pilotos en la calle, con público. Cuesta {monto} y una semana de trabajo del equipo. Para la afición vale mucho.'],
   dDividend: ['Adelanto de utilidades', 'Los accionistas quieren retirar {monto} antes de fin de año. La caja lo soporta, aunque te deja con menos margen.'],
-  dHomePress: ['Basta de críticas en público', 'No nos gusta leer problemas internos en los diarios. Hasta fin de mes, ni una declaración que comprometa al equipo.'],
   demandKept: ['Tomamos nota', 'Cumpliste con lo que pedimos. Se agradece.'],
   demandBroken: ['Quedó sin cumplir', 'Nos habías dicho que sí y no pasó: {tema}. Esto pesa.'],
 };

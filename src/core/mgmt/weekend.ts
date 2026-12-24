@@ -66,7 +66,7 @@ export function startWeekend(s: GameState): ActionResult {
     if (slot.gearboxWear > 0.82) slot.gearboxWear = 0;
     if (!t.isPlayer || delegated(s, 'pu') || consults(s, 'pu')) reportPu(s, t, c, managePu(s, t, c));
   }
-  const ses = sessionsOf(r), c = CIRCUIT_BY_ID[r.circuit]!, order = expectedOrder(s, r.circuit), mine = order.filter(x => x.team === s.playerTeam).map(x => x.pos), clim = c.climate.find(x => x.month === monthOf(r.dates[1])) ?? c.climate[0], g = new Rng(hashSeed(r.weatherSeed, 'haz'));
+  const ses = sessionsOf(r), c = circuitNow(s, r.circuit), order = expectedOrder(s, r.circuit), mine = order.filter(x => x.team === s.playerTeam).map(x => x.pos), clim = c.climate.find(x => x.month === monthOf(r.dates[1])) ?? c.climate[0], g = new Rng(hashSeed(r.weatherSeed, 'haz'));
   // índice de calor previsto por encima de 31 °C (B1.5.10) y más de 40 % de lluvia (B1.5.11)
   const heat = clim ? clim.airMax + (clim.humidity - 50) * 0.09 + g.normal(0, 1.5) : 25, rainP = clim ? clamp01(clim.rainProb + g.normal(0, 0.1)) : 0;
   const w: WeekendState = {
@@ -124,9 +124,14 @@ export function setRookieFP1(s: GameState, id: DriverId | null, car: 0 | 1): Act
 }
 
 // ───────────── Armado de la sesión ─────────────
-export function buildSession(s: GameState, kind: SessionKey, geom: TrackGeom): SessionConfig {
-  const w = s.weekend, r = s.season.rounds.find(x => x.round === w?.round) ?? upcomingRound(s); if (!r) throw new Error('No hay fecha en curso');
-  const c = CIRCUIT_BY_ID[r.circuit]!, isRace = kind === 'RACE' || kind === 'SPRINT', boosts = raceBoosts(s), entries: SessionEntry[] = [];
+/** Datos del circuito para esta partida. El desafío del diluvio sube la probabilidad de lluvia de todas las fechas. */
+export function circuitNow(s: GameState, id: string): (typeof CIRCUIT_BY_ID)[string] & object {
+  const c = CIRCUIT_BY_ID[id]!; return s.flags['core:rainSeason'] ? { ...c, climate: c.climate.map(m => ({ ...m, rainProb: Math.max(m.rainProb, 0.92) })) } : c;
+}
+/** `round`: para rehacer una fecha ya corrida (autopsia). */
+export function buildSession(s: GameState, kind: SessionKey, geom: TrackGeom, round?: number): SessionConfig {
+  const w = round === undefined || s.weekend?.round === round ? s.weekend : null, r = s.season.rounds.find(x => x.round === (round ?? w?.round)) ?? upcomingRound(s); if (!r) throw new Error('No hay fecha en curso');
+  const c = circuitNow(s, r.circuit), isRace = kind === 'RACE' || kind === 'SPRINT', boosts = raceBoosts(s), entries: SessionEntry[] = [];
   const grid = kind === 'RACE' ? r.grid ?? makeGrid(s, r, 'RACE') : kind === 'SPRINT' ? r.sprintGrid ?? makeGrid(s, r, 'SPRINT') : [];
   s.teamOrder.forEach((id, ti) => {
     const t = s.teams[id]!, mods = climateMods(s, id), strat = staffEffect(s, id, 'headStrategy'), crew = crewFor(s, id), mine = t.isPlayer;

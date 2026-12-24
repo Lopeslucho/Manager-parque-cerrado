@@ -224,7 +224,7 @@ def contain(A, Ln, w, sharp=1 / 160., iters=12):
     return A, float(np.abs(sh).max())
 
 
-def from_line(A, Ln, w, n, iters=2):
+def from_line(A, Ln, w, n, iters=2, lam=3500.):
     """Eje corregido para que su línea óptima pase por la línea real (para fuentes imprecisas).
     Pocas iteraciones y corrección suave: si se itera de más aparecen ondas."""
     A, _ = geom.resample_spline(A, n)
@@ -235,8 +235,8 @@ def from_line(A, Ln, w, n, iters=2):
         h = np.full(n, w / 2)
         e = geom.raceline(A, h, h, margin=1.0, iters=8, short=1e-6)
         off = ((fine[tr.query(A)[1]] - A) * N).sum(1)
-        sh = geom.smooth(off - e, 5.0)
-        A = geom.fair(A + N * sh[:, None], np.full(n, .4), A, 12000., h=3.0, iters=2)
+        sh = geom.smooth(off - e, 4.0)
+        A = geom.fair(A + N * sh[:, None], np.full(n, .4), A, lam, h=3.0, iters=2)
         A, _ = geom.resample_spline(A, n)
     return A
 

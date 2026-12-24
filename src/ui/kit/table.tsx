@@ -1,3 +1,4 @@
+import { InButton } from './cx';
 import { useMemo, useState, type ReactNode } from 'react';
 import { sfx } from '@app/audio';
 import { cx, useMobile } from './cx';
@@ -46,10 +47,10 @@ export function Table<T>({ rows, cols, rowKey, onRow, selected, mine, muted, ini
           return (
             <li key={k} className={cx(mine?.(r) && 'es-mio', muted?.(r) && 'es-apagado', cutBefore?.includes(i) && 'con-corte')}>
               <button type="button" aria-expanded={onRow ? undefined : exp} aria-current={selected === k || undefined} onClick={() => { sfx('tap'); if (onRow) onRow(r); else setOpen(exp ? null : k); }}>
-                {lead.length > 0 && <span className="tm-guia">{lead.map((c) => <span key={c.key}>{c.cell(r, i)}</span>)}</span>}
+                <InButton value>{lead.length > 0 && <span className="tm-guia">{lead.map((c) => <span key={c.key}>{c.cell(r, i)}</span>)}</span>}
                 <span className="u-crece"><span className="tm-tit">{title.cell(r, i)}</span>{sub.length > 0 && <span className="tm-sub">{sub.map((c) => <span key={c.key}>{c.cell(r, i)}</span>)}</span>}</span>
                 {value.length > 0 && <span className="tm-val">{value.map((c) => <span key={c.key}>{c.cell(r, i)}</span>)}</span>}
-                {onRow ? <Icono n="chevDer" size={16} className="u-3" /> : rest.length > 0 && <Icono n={exp ? 'chevArriba' : 'chevAbajo'} size={16} className="u-3" />}
+                {onRow ? <Icono n="chevDer" size={16} className="u-3" /> : rest.length > 0 && <Icono n={exp ? 'chevArriba' : 'chevAbajo'} size={16} className="u-3" />}</InButton>
               </button>
               {exp && rest.length > 0 && <dl className="datos tm-det">{rest.map((c) => <div key={c.key}><dt>{c.tip ?? c.head}</dt><dd>{c.cell(r, i)}</dd></div>)}</dl>}
             </li>

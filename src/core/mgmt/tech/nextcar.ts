@@ -118,9 +118,9 @@ export function conceptOdds(s: GameState, t: Team, id: ConceptId): { mean: numbe
 function aiConcept(s: GameState, t: Team): void {
   const pos = s.season.teams.find(r => r.id === t.id)?.pos || 6, reset = 1 - (s.nextRegs.reset.aeroMid ?? 1);
   // el que ya gana cuida lo que tiene; el que está lejos, o el que ve un reglamento nuevo, se anima más
-  const fear = clamp(0.92 - 0.6 * t.aiProfile.risk + (pos <= 2 ? 0.14 : pos >= 7 ? -0.08 : 0) - reset * 0.4, 0.1, 1.2), noise = 0.45 * (1.4 - aiQuality(s));
+  const fear = clamp(1.04 - 0.6 * t.aiProfile.risk + (pos <= 2 ? 0.14 : pos >= 7 ? -0.08 : 0) - reset * 0.4, 0.1, 1.2), noise = 0.45 * (1.4 - aiQuality(s));
   const best = (['bold', 'balanced', 'safe'] as ConceptId[]).map(id => { const o = conceptOdds(s, t, id); return { id, v: o.mean - fear * o.sd + normal(s, 0, noise) }; }).sort((a, b) => b.v - a.v)[0]!;
-  if (!chooseConceptFor(s, t, best.id).ok) chooseConceptFor(s, t, 'safe');
+  if (!chooseConceptFor(s, t, best.id).ok && !chooseConceptFor(s, t, 'safe').ok) t.nextCar.concept = { id: 'safe', chosenOn: s.date, switched: 0 }; // sin un peso se hereda el concepto viejo
 }
 
 // ───────────── Auto nuevo ─────────────

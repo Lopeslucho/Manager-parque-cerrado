@@ -20,7 +20,7 @@ export class Wall {
   bel: Belief[] = []; pitLap: number[] = [];
   /** optimismo del meteorólogo de cada equipo: -1 cree en lo seco, +1 en lo mojado */
   bias: number[] = [];
-  private rain = new Map<string, { t: number; v: RainView }>();
+  private rain = new Map<string, { t: number; v: RainView }>(); private tab: Float64Array | null = null; private tabT = -99;
 
   constructor(readonly ctx: EngineCtx) {
     this.m = new StratModel(ctx.cfg, ctx.totalLaps || ctx.cfg.laps || ctx.cfg.circuit.laps);
@@ -86,18 +86,23 @@ export class Wall {
     if (c.pitS >= 0) return Infinity; const k = this.ctx.track, d = k.tRef(k.pitEntryS) - k.tRef(c.s); return (d > 0 ? d : d + k.lapRef) * (this.lapS / k.lapRef);
   }
   lossNow(): number { const f = this.ctx.control.flag; return f === 'sc' ? this.m.loss.sc : f === 'vsc' ? this.m.loss.vsc : this.m.loss.green; }
+  /** ritmo público estimado de todos, refrescado cada 8 s */
+  private paces(): Float64Array {
+    if (!this.tab || this.ctx.t - this.tabT > 8 || this.ctx.t < this.tabT) { this.tabT = this.ctx.t; this.tab ??= new Float64Array(this.ctx.cars.length); for (const c of this.ctx.cars) this.tab[c.idx] = c.retired || c.finished ? 0 : this.pace(c, c.team === 0 ? 1 % this.nTeams : 0); }
+    return this.tab;
+  }
   /** dónde vuelve a pista si para en `after` vueltas, y cuánto le cuesta el tráfico */
   rejoin(c: CarState, loss: number, after = 0, pits?: (o: CarState) => number): Rejoin {
-    const k = this.lapS / this.ctx.track.lapRef, me = this.T(c) - loss / k, v = c.team, mine = this.pace(c, v), L = this.ctx.track.lapRef, fresh = mine - Math.max(0, this.undercutGain(c, v) / 1.35);
+    const k = this.lapS / this.ctx.track.lapRef, me = this.T(c) - loss / k, v = c.team, P = this.paces(), mine = P[c.idx]!, L = this.ctx.track.lapRef, fresh = mine - Math.max(0, this.undercutGain(c, v) / 1.35);
     let pos = 1, ahead = Infinity, behind = Infinity, ai = -1;
     for (const o of this.ctx.cars) {
       if (o === c || o.retired || o.finished) continue;
-      const p = pits ? pits(o) : 0; let t = this.T(o); if (o.pitS >= 0) t -= this.m.loss.green * 0.5; if (after) t += (mine - this.pace(o, v)) * after; t -= (p * loss) / k;
+      const p = pits ? pits(o) : 0; let t = this.T(o); if (o.pitS >= 0) t -= this.m.loss.green * 0.5; if (after) t += (mine - P[o.idx]!) * after; t -= (p * loss) / k;
       if (t > me) pos++;
       // tráfico físico: importan también los que están a una vuelta, pero ésos tienen bandera azul
       const x = (t - me) * k; if (Math.abs(t - me) > L * 0.75) continue; if (x > 0 && x < ahead) { ahead = x; ai = o.idx; } if (x < 0 && -x < behind) behind = -x;
     }
-    let cost = 0; if (ai >= 0 && ahead < 5) { const d = this.pace(this.ctx.cars[ai]!, v) - fresh, stuck = 1.5 + 7 * (1 - this.ctx.cfg.circuit.overtaking / 100); if (d > 0) cost = d * clamp(stuck - ahead / Math.max(0.2, d), 0, 9) + (ahead < 2 ? 0.35 : 0); }
+    let cost = 0; if (ai >= 0 && ahead < 5) { const d = P[ai]! - fresh, stuck = 1.5 + 7 * (1 - this.ctx.cfg.circuit.overtaking / 100); if (d > 0) cost = d * clamp(stuck - ahead / Math.max(0.2, d), 0, 9) + (ahead < 2 ? 0.35 : 0); }
     return { pos, ahead, behind, cost, aheadIdx: ai };
   }
   /** chance 0-1 de que un rival pare esta vuelta con SC/VSC, por la edad de su goma */

@@ -87,6 +87,8 @@ export interface OptInput {
 export interface OptPlan { kinds: TyreSet[]; /** vuelta en que termina cada stint: la parada es al final de esa vuelta */ ends: number[]; sets: string[]; cost: number; stops: number; margin: number }
 
 const BUCKETS = 5, INF = 1e9;
+/** s que vale la goma de largada por agarre en los primeros metros */
+const LAUNCH: Record<Slick, number> = { S: -1.1, M: 0, H: 1.3 };
 /** guarda tablas por auto y condiciones para no recalcular el modelo de goma en cada consulta */
 export class TableCache {
   private readonly map = new Map<string, Float64Array>(); private key = '';
@@ -123,7 +125,7 @@ export function optimise(m: StratModel, q: OptInput, cache = new TableCache(m, q
     let prev = new Float64Array(0); const from: Int16Array[] = [], first = q.cur ? (q.first === 'later' ? 2 : 1) : minLen, lastFirst = q.first === 'now' ? 1 : R - 1;
     for (let j = 0; j < J; j++) {
       const f = new Float64Array(R + 1).fill(INF), bk = new Int16Array(R + 1), last = j === J - 1;
-      if (j === 0) { const T = tabCur ?? tabs[0]![0]!; for (let l = last ? R : first; l <= (last ? R : lastFirst); l++) f[l] = T[l]! - (last ? 0 : option * l); }
+      if (j === 0) { const T = tabCur ?? tabs[0]![0]!; for (let l = last ? R : first; l <= (last ? R : lastFirst); l++) f[l] = T[l]! - (last ? 0 : option * l) + (q.cur ? 0 : LAUNCH[kinds[0] as Slick]); }
       else for (let l0 = 1; l0 < R; l0++) {
         const p = prev[l0]!; if (p >= INF) continue;
         const lap = q.lap + l0, tab = tabs[j]![Math.min(BUCKETS - 1, Math.round(((lap - 1) * BUCKETS) / m.N))]!, k = kinds[j] as Slick;

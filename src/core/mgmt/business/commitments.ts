@@ -5,8 +5,9 @@ import { clamp, round } from '../../util/math';
 import { boardEvent, fail, newId, ok, teamStanding } from '../common';
 import { biz } from './state';
 import { sponsorSat } from './sponsors';
+import { annualCostsM } from './flows';
 
-export type BizMetric = 'biz:constructorsPos' | 'biz:finishRate' | 'biz:beatTeam' | 'biz:pointsSince' | 'biz:spendCut' | 'biz:seat' | 'biz:sponsorEvent' | 'biz:cash';
+export type BizMetric = 'biz:constructorsPos' | 'biz:finishRate' | 'biz:beatTeam' | 'biz:pointsSince' | 'biz:spendCut' | 'biz:seat' | 'biz:staffOut' | 'biz:sponsorEvent' | 'biz:cash';
 /** Métricas en las que cumplir es quedar en el objetivo o por debajo. */
 const LOWER = new Set<string>(['biz:constructorsPos']);
 export interface NewCommitment { kind: 'board' | 'sponsor'; id: string; textKey: string; vars?: Commitment['vars']; metric: BizMetric; target: number; due: ISODate }
@@ -29,7 +30,9 @@ export function measure(s: GameState, c: Commitment): void {
     case 'biz:finishRate': { let n = 0, f = 0; for (const r of done) for (const x of r.results.RACE?.classification ?? []) if (x.teamId === team) { n++; if (x.status === 'finished') f++; } c.progress = n ? round(100 * f / n) : 0; break; }
     case 'biz:seat': { const d = s.drivers[String(c.vars.driverId)], y = Number(c.vars.anio); c.progress = d && ((d.nextContract?.team === team && d.nextContract.from <= y) || (d.contract?.team === team && d.contract.until >= y)) ? 1 : 0; break; }
     case 'biz:cash': c.progress = round(s.teams[team]!.finance.cashM, 1); break;
-    default: break; // spendCut y sponsorEvent los actualiza quien los creó
+    case 'biz:staffOut': c.progress = s.staff[String(c.vars.staffId)]?.team === team ? 0 : 1; break;
+    case 'biz:spendCut': c.progress = round(Math.max(0, Number(c.vars.base ?? 0) - annualCostsM(s, team)), 1); break;
+    default: break; // sponsorEvent lo suma la agenda
   }
 }
 export const met = (c: Commitment): boolean => (LOWER.has(c.metric) ? c.progress <= c.target : c.progress >= c.target);
@@ -64,5 +67,3 @@ export function resolveDecisions(s: GameState): void {
     else if (k === 'pos') { d.actual = biz(s).lastPos[ref ?? t.id] ?? 0; d.causeKey = 'board.standingsAbove'; }
   }
 }
-export const teamOf = (s: GameState): TeamId => s.playerTeam;
-export const clampPos = (s: GameState, n: number): number => clamp(Math.round(n), 1, s.teamOrder.length);

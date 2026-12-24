@@ -79,3 +79,5 @@ export function applyPassedProposals(s: GameState, regs: Regulations): void { ge
 export const takeJob = (s: GameState, team: TeamId): unknown => get<(s: GameState, t: TeamId) => unknown>(business, 'takeJob')?.(s, team);
 export const leaveJob = (s: GameState, reason: string): unknown => get<(s: GameState, r: string) => unknown>(business, 'leaveJob')?.(s, reason);
 export const hasModule = (m: 'tech' | 'people' | 'business' | 'world'): boolean => ({ tech: tech.subsystem, people: people.subsystem, business: business.subsystem, world: world.subsystem })[m].onDay !== undefined;
+/** Función suelta que exporta el módulo mundo, si ya existe. */
+export const fromWorld = <F extends Fn>(k: string): F | undefined => get<F>(world, k);

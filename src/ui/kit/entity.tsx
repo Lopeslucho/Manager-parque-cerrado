@@ -2,7 +2,7 @@
  * Todo nombre propio lleva ficha: al pasar el mouse se asoma, con un clic se abre su pantalla.
  * En celular el toque abre la ficha en una hoja, con botón para ir a la pantalla.
  */
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { create } from 'zustand';
 import type { Driver, GameState } from '@core/types';
 import { CIRCUIT_BY_ID } from '@core/data';
@@ -12,7 +12,7 @@ import { sfx } from '@app/audio';
 import { query } from '@app/api';
 import { useApp } from '@app/store';
 import { navigate } from '@app/router';
-import { cx, useMobile } from './cx';
+import { cx, InButton, useMobile } from './cx';
 import { countryName, Flag } from './flags';
 import { HelmetAvatar, PersonAvatar, TeamMark, TrackOutline } from './f1';
 import { Button } from './controls';
@@ -106,8 +106,9 @@ export function EntityLayer() {
 }
 /** Nombre con ficha. `children` reemplaza el texto (por ejemplo, avatar + nombre). */
 export function EntityLink({ kind, id, children, className, plain }: { kind: EntityKind; id: string; children?: ReactNode; className?: string; /** sin subrayado: dentro de tablas y títulos */ plain?: boolean }) {
-  const s = useApp((x) => x.game), mobile = useMobile();
+  const s = useApp((x) => x.game), mobile = useMobile(), inside = useContext(InButton);
   const text = children ?? (!s ? id : kind === 'driver' ? (s.drivers[id] ? driverName(s.drivers[id]!) : id) : kind === 'team' ? (s.teams[id]?.name ?? id) : kind === 'staff' ? (s.staff[id]?.name ?? id) : kind === 'circuit' ? (CIRCUIT_BY_ID[id]?.shortName ?? id) : (s.puMakers[id]?.name ?? id));
+  if (inside) return <span className={className}>{text}</span>;
   return (
     <button type="button" className={cx('entidad', plain && 'entidad-lisa', className)} aria-haspopup={mobile ? 'dialog' : undefined}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') showCard(e.currentTarget, kind, id, 280); }} onPointerLeave={() => hideCard()}

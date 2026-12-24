@@ -20,7 +20,7 @@ export interface PartsDeal { seller: TeamId; buyer: TeamId; annualM: number; unt
 export interface CapCase { team: TeamId; year: number; overM: number; pct: number; verdict: 'procedural' | 'minor' | 'material'; stage: 'rumor' | 'offer' | 'closed'; fineM: number; atrPct: number; pointsOff: number; capCutM: number }
 export interface CrisisState { stage: 'tight' | 'arrears' | 'admin'; since: ISODate; monthsUnpaid: number; owedM: number; lastPlan?: ISODate; adminUntil?: ISODate; buyerTries: number }
 export interface Demand { id: Id; team: TeamId; key: DemandKey; date: ISODate; due?: ISODate; vars: Record<string, string | number>; status: 'asked' | 'promised' | 'kept' | 'broken' | 'refused' }
-export type DemandKey = 'seat' | 'cut' | 'sellParts' | 'ownSponsor' | 'fireStaff' | 'showRun' | 'dividend' | 'homePress';
+export type DemandKey = 'seat' | 'cut' | 'sellParts' | 'ownSponsor' | 'fireStaff' | 'showRun' | 'dividend';
 export interface SaleState { team: TeamId; stage: 'rumor' | 'talks' | 'signed'; kind: OwnerKind; name: string; priceM: number; next: ISODate; forced: boolean }
 export interface Ultimatum { from: number; needPoints: number; by: ISODate; reason: string; rounds: number }
 export interface Warning { on: ISODate; reason: string }

@@ -11,6 +11,7 @@ import { acceptJob, becomeUnemployed, resign } from './career';
 import { reviewDecisions } from './decisions';
 import { expectedOrder } from './debrief';
 import { expirePenaltyPoints } from './penalties';
+import { compact } from './save';
 import { checkScenario } from './scenarios';
 import { announceCalendar, startNewYear } from './season';
 import { dispatchEvent, runHook } from './subsystems';
@@ -18,7 +19,7 @@ import { setDayPasser, simulateWeekend } from './weekend';
 
 /** Un día completo de trabajo, sin mirar si hay carrera. */
 export function passDay(s: GameState): void {
-  s.date = addDays(s.date, 1); if (yearOf(s.date) > s.year) startNewYear(s);
+  s.date = addDays(s.date, 1); if (yearOf(s.date) > s.year) { startNewYear(s); compact(s); }
   const due = s.events.filter(e => e.date <= s.date).sort((a, b) => a.date.localeCompare(b.date)); if (due.length) { const ids = new Set(due.map(e => e.id)); s.events = s.events.filter(e => !ids.has(e.id)); for (const e of due) if (!own(s, e) && !dispatchEvent(s, e)) log(s, 'eventos', `sin dueño: ${e.type}`); }
   runHook(s, 'onDay'); testDay(s);
   if (isMonday(s.date)) { runHook(s, 'onWeek'); weeklyReport(s); }

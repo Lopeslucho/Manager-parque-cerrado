@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext,  useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 export type Cls = string | false | null | undefined;
 export const cx = (...c: Cls[]): string => c.filter(Boolean).join(' ');
@@ -33,3 +33,6 @@ export const useSize = <T extends HTMLElement>(): [React.RefObject<T | null>, { 
 };
 export const hash = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 export const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+/** verdadero dentro de una fila que ya es un botón: los nombres con ficha se dibujan sin botón propio */
+export const InButton = createContext(false);

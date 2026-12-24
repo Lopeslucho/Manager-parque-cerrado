@@ -118,7 +118,6 @@ export function sessionPress(s: GameState, r: SessionResult): void {
   if (typeof today === 'string' && diffDays(today, s.date) <= 3 && !(r.kind === 'RACE' && best === 1 && first)) return;
   if (r.kind === 'Q') { if (best === 1 && since(s) >= 2 && chance(s, 0.4)) openPress(s, 'postQuali', 2); return; } if (r.kind !== 'RACE') return;
   const pts = sum(mine.map(c => c.points)), exp = expectedPoints(s, t), clash = r.events.some(e => e.type === 'contact' && mine.some(c => c.idx === e.car) && mine.some(c => c.idx === e.other)), out = mine.length === 2 && mine.every(c => c.status !== 'finished');
-  if (best === 1) s.flags[`world:n.win.${t.id}`] = numFlag(s, `world:n.win.${t.id}`) + 1;
   const strong = best === 1 || clash || out || pts > exp * 2 + 10 || (exp >= 15 && pts <= exp * 0.2); if (strong && (since(s) >= 2 || clash || (best === 1 && first))) openPress(s, 'postRace', 2);
 }
 /** Butaca que cambia de dueño: ¿habías dicho que estaba confirmado? */

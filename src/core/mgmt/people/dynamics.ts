@@ -33,7 +33,7 @@ export function setHouseRules(s: GameState, r: RuleSet): ActionResult {
   const first = firstOf(s, t), bias = (r.pitPriority === 'first' ? 1 : 0) + (r.newParts === 'first' ? 1 : 0);
   for (const id of t.drivers) if (id) { const d = s.drivers[id]!; if (late) { moraleEvent(s, id, -2.5 * changed.length * ego(d), 'mor.rulesChanged'); d.relTeam = clamp(d.relTeam - 3 * changed.length, -100, 100); } if (bias && id !== first) moraleEvent(s, id, -3 * bias * ego(d), 'mor.statusSecond'); else if (!late) moraleEvent(s, id, 2, 'mor.rulesSigned'); }
   if (late) clampUnity(s, -2 * changed.length); else clampUnity(s, 2);
-  logDecision(s, { kind: 'other', summaryKey: 'dec.houseRules', vars: { reglas: changed.length || 4 }, expected: { metric: 'people:rulesBroken', value: 0, hi: 1 }, reviewOn: `${s.year}-12-15` }); return ok();
+  logDecision(s, { kind: 'other', summaryKey: 'dec.houseRules', vars: { reglas: changed.length || 4 }, expected: { metric: 'people:rulesKept', value: 100, lo: 75, hi: 100 }, reviewOn: `${s.year}-12-15` }); return ok();
 }
 /** Romper una regla firmada cuesta más que no haberla tenido. `by` = equipo si fue decisión del muro o del jefe; si no, el piloto. */
 export function breakRule(s: GameState, team: TeamId, rule: RuleKey, victim: DriverId | null, by: string): void {

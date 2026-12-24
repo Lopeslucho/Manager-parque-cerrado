@@ -18,7 +18,7 @@ import { applyRecords } from './records';
 import { archiveSeason, setupFor } from './season';
 import { raceLaps, rookiePerCar, sessionRules, sprintLaps } from './regs';
 import { awardPoints, clinched, isClassified, recomputeStandings } from './standings';
-import { runHook, SUBSYSTEMS } from './subsystems';
+import { runHook, subsystems } from './subsystems';
 
 export const NORMAL: SessionKey[] = ['FP1', 'FP2', 'FP3', 'Q', 'RACE'];
 export const SPRINT: SessionKey[] = ['FP1', 'SQ', 'SPRINT', 'Q', 'RACE'];
@@ -103,15 +103,17 @@ function rookieFor(s: GameState, t: Team): DriverId | null {
 }
 function planRookies(s: GameState, r: RoundState): void {
   for (const k of Object.keys(s.flags)) if (k.startsWith('core:fp1:')) delete s.flags[k];
-  const left = s.season.rounds.length - s.season.current;
+  const left = s.season.rounds.length - s.season.current, mine = player(s), need = [rookiePending(s, mine.id, 0), rookiePending(s, mine.id, 1)] as const, tot = need[0] + need[1];
+  // un aviso cuando empieza a apretar y otro cuando ya no hay margen
+  const step = !tot ? 0 : left <= tot ? 2 : left <= tot + 3 ? 1 : 0;
+  if (step && !s.manager.unemployed && numFlag(s, `core:rkMail:${s.year}`) < step) {
+    flag(s, `core:rkMail:${s.year}`, step); const where = need.map((n, i) => (n ? `${n} en el auto ${i + 1}` : '')).filter(Boolean).join(' y ');
+    addInbox(s, { kind: 'fia', from: 'Director deportivo', fromRole: 'Equipo', urgent: step === 2, subject: tot === 1 ? 'Falta una práctica de novato' : `Faltan ${tot} prácticas de novato`, body: `El reglamento pide ${rookiePerCar(s.regs)} primeras prácticas con un novato en cada auto. Nos faltan ${where} y quedan ${left} fechas. Elegí quién sube desde la pantalla del fin de semana.${step === 2 ? ' Si no elegís, pongo yo a uno para que no nos multen.' : ''}`, link: { screen: 'weekend' } });
+  }
   for (const t of allTeams(s)) for (const c of [0, 1] as const) {
-    const p = rookiePending(s, t.id, c); if (!p || (r.sprint && left > p + 1)) continue;
-    if (t.isPlayer && !s.manager.unemployed) {
-      if (left <= p + 3) addInbox(s, { kind: 'fia', from: 'Director deportivo', fromRole: 'Equipo', urgent: left <= p, subject: `Faltan prácticas de novato en el auto ${c + 1}`, body: `El reglamento pide ${rookiePerCar(s.regs)} primeras prácticas con un novato en cada auto. Al auto ${c + 1} le faltan ${p} y quedan ${left} fechas. Elegí quién sube desde la pantalla del fin de semana.${left <= p ? ' Si no elegís, lo resuelve el director deportivo.' : ''}`, link: { screen: 'weekend' } });
-      if (left > p) continue;
-    }
-    // la IA las reparte en circuitos donde el viernes pesa menos y no las deja para el final
-    const want = left <= p + 1 || hashSeed(s.seed, s.year, t.id, c, r.round) % 100 < 14 + (s.season.current / s.season.rounds.length) * 16, d = want ? rookieFor(s, t) : null;
+    const p = rookiePending(s, t.id, c); if (!p || (r.sprint && left > p + 1)) continue; const human = t.isPlayer && !s.manager.unemployed; if (human && left > tot) continue;
+    // la IA las reparte y no las deja para el final
+    const want = left <= p + 1 || human || hashSeed(s.seed, s.year, t.id, c, r.round) % 100 < 14 + (s.season.current / s.season.rounds.length) * 16, d = want ? rookieFor(s, t) : null;
     if (d && ![0, 1].some(o => s.flags[`core:fp1:${t.id}:${o}`] !== undefined)) flag(s, `core:fp1:${t.id}:${c}`, d);
   }
 }
@@ -183,7 +185,7 @@ export function applySession(s: GameState, r: SessionResult): void {
   nightWork(s, rd, r); if (r.kind === 'Q') makeGrid(s, rd, 'RACE'); if (r.kind === 'SQ') makeGrid(s, rd, 'SPRINT');
   if (r.kind === 'FP1') for (const t of allTeams(s)) for (const k of [0, 1] as const) if (s.flags[`core:fp1:${t.id}:${k}`] !== undefined) { flag(s, rookieKey(t.id, k), numFlag(s, rookieKey(t.id, k)) + 1); unflag(s, `core:fp1:${t.id}:${k}`); }
   if (r.kind === 'RACE') { explain(s, roundRef(s, rd.round), debriefRound(s, rd)); for (const k of [0, 1] as const) explain(s, `${roundRef(s, rd.round)}:${k}`, debriefRound(s, rd, k)); afterFlag(s, rd, r); }
-  for (const [, x] of SUBSYSTEMS) x.onSessionDone?.(s, r);
+  for (const [, x] of subsystems()) x.onSessionDone?.(s, r);
   w.stage = nx ? 'garage' : 'debrief';
 }
 /** Adelanta el calendario dentro del fin de semana corriendo los ganchos diarios. advance.ts lo reemplaza por el paso de día completo. */

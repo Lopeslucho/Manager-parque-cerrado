@@ -175,7 +175,7 @@ function awards(s: GameState): Record<string, string> {
 export function startNewYear(s: GameState): void {
   const y = s.year + 1, cal = announcedCalendar(s) ?? buildCalendar(s, y, s.season.rounds);
   s.year = y; s.regs = s.nextRegs.year === y ? s.nextRegs : buildRegs(s, y, s.regs); s.nextRegs = buildRegs(s, y + 1, s.regs);
-  unflag(s, 'core:nextCal'); for (const k of Object.keys(s.flags)) if (k.startsWith('core:gridDrop:') || k.startsWith('core:rk:') || k.startsWith('core:venue:') || k.startsWith('core:launched:')) delete s.flags[k];
+  unflag(s, 'core:nextCal'); for (const k of Object.keys(s.flags)) if (k.startsWith('core:gridDrop:') || k.startsWith('core:rk:') || k.startsWith('core:rkMail:') || k.startsWith('core:venue:') || k.startsWith('core:launched:')) delete s.flags[k];
   for (const k of Object.keys(s.flags)) if (k.startsWith('core:keepVenue:')) flag(s, `core:venue:${k.slice(15)}`, true); // sedes fijas del desafío
   s.season = createSeason(s, y, cal); s.weekend = null;
   for (const m of Object.values(s.puMakers)) if (!m.active && m.entryYear <= y) {

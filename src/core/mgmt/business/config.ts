@@ -65,8 +65,14 @@ export const CAP = {
 // ───────────── Costos recurrentes (EST, sobre balances publicados en Companies House) ─────────────
 /** Costo anual por ingeniero: Williams ~£85.500 de media (2023), McLaren ~£105.000 (2025). */
 export const engineerCostM = (year: number, reputation: number): number => (0.105 + 0.03 * clamp(reputation / 100, 0, 1)) * infl(year);
+/**
+ * Personal de apoyo por ingeniero (producción, control, pista, administración), según el tamaño de fábrica, oficina y sede.
+ * Ajuste sobre plantillas publicadas: McLaren 1.246, Aston Martin 996, Williams 845; Haas ronda las 400 porque terceriza.
+ */
+export const supportPerEngineer = (level: number): number => 0.35 + 0.27 * level;
+export const SUPPORT_WAGE = 0.8;
 /** Parte de cada partida que cuenta para el tope. */
-export const CAP_SHARE = { support: 0.58, logistics: 0.55, facilities: 0.65 } as const;
+export const CAP_SHARE = { support: 0.72, logistics: 0.55, facilities: 0.65 } as const;
 export const LOGISTICS = { baseM: 0.42, perThousandKm: 0.055, backToBack: 0.85 } as const;
 /** Margen que le queda al equipo de fábrica por cada motor vendido; el resto es costo de la división de motores. */
 export const ENGINE_MARGIN = 0.25;

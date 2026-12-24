@@ -75,8 +75,8 @@ export function marketStaff(s: GameState, role?: StaffRole): { staff: Staff; int
 export function reviewDecisions(s: GameState, seen: (id: DriverId) => number | null, staff: (id: string) => number | null): void {
   for (const r of s.decisions) {
     if (r.actual !== undefined || !r.expected.metric.startsWith('people:') || r.reviewOn > addDays(s.date, 7)) continue; const [, m, id = ''] = r.expected.metric.split(':');
-    const v = m === 'driver' || m === 'potential' ? seen(id) : m === 'staff' ? staff(id) : m === 'rulesBroken' ? player(s).houseRules?.broken.length ?? 0 : m === 'release' ? numFlag(s, `people:eval:${id}`) : null; if (v === null) { if (m !== 'commit') { r.actual = r.expected.value; r.causeKey = 'dec.gone'; } continue; }
-    r.actual = Math.round(v); const lo = r.expected.lo ?? r.expected.value - 2, hi = r.expected.hi ?? r.expected.value + 2; r.causeKey = m === 'rulesBroken' ? (v > hi ? 'dec.rulesBroken' : 'dec.rulesHeld') : v < lo ? 'dec.scoutHigh' : v > hi ? 'dec.scoutLow' : 'dec.asExpected';
+    const v = m === 'driver' || m === 'potential' ? seen(id) : m === 'staff' ? staff(id) : m === 'rulesKept' ? Math.max(0, 100 - 25 * (player(s).houseRules?.broken.length ?? 0)) : m === 'release' ? numFlag(s, `people:eval:${id}`) : null; if (v === null) { if (m !== 'commit') { r.actual = r.expected.value; r.causeKey = 'dec.gone'; } continue; }
+    r.actual = Math.round(v); const lo = r.expected.lo ?? r.expected.value - 2, hi = r.expected.hi ?? r.expected.value + 2; r.causeKey = m === 'rulesKept' ? (v < lo ? 'dec.rulesBroken' : 'dec.rulesHeld') : v < lo ? 'dec.scoutHigh' : v > hi ? 'dec.scoutLow' : 'dec.asExpected';
   }
 }
 export { logDecision };

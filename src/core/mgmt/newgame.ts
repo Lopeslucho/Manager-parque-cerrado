@@ -15,7 +15,7 @@ import { buildRegs } from './regs';
 import { applyScenario, scenarioById } from './scenarios';
 import { createSeason, fillSeats, scheduleSeason } from './season';
 import { recomputeStandings } from './standings';
-import { SUBSYSTEMS } from './subsystems';
+import { subsystems } from './subsystems';
 
 export const START_DATE = '2026-01-05';
 const FACILITIES: FacilityKey[] = ['windTunnel', 'cfd', 'simulator', 'factory', 'designOffice', 'pitTraining', 'academy', 'hq'];
@@ -123,7 +123,7 @@ export function newGame(o: NewGameOptions): GameState {
   // en la carrera real, vos sos el jefe: el titular del cargo pasa a ser parte del plantel sólo en los rivales
   for (const id of [...s.teams[me.id]!.staff]) if (s.staff[id]!.role === 'teamPrincipal') { s.teams[me.id]!.staff = s.teams[me.id]!.staff.filter(x => x !== id); const p = s.staff[id]!; delete p.team; delete p.contract; }
   seedKnowledge(s); fillSeats(s);
-  const ctx: InitContext = { opts: o, raw, ...(custom ? { customTeam: custom.id } : {}) }; for (const [, x] of SUBSYSTEMS) x.init(s, ctx);
+  const ctx: InitContext = { opts: o, raw, ...(custom ? { customTeam: custom.id } : {}) }; for (const [, x] of subsystems()) x.init(s, ctx);
   fillSeats(s); recomputeStandings(s); scheduleSeason(s);
   if (custom && o.newTeam) enterNewTeam(s, s.teams[custom.id]!, o.newTeam.budget); if (sc) applyScenario(s, sc);
   return s;

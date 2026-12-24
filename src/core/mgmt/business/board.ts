@@ -104,7 +104,7 @@ export function reviewGoals(s: GameState): void {
 
 // ───────────── Confianza ─────────────
 function delta(s: GameState, team: TeamId, d: number, key: string): void {
-  const p = biz(s).owners[team]?.patience ?? 50, v = d < 0 ? d * (1.35 - 0.7 * p / 100) : d; if (Math.abs(v) >= 0.05) boardEvent(s, team, round(v, 2), key);
+  const p = biz(s).owners[team]?.patience ?? 50, v = d < 0 ? d * (1.35 - 0.7 * p / 100) : d * clamp(1.65 - (T(s, team).board.confidence) / 70, 0.2, 1); if (Math.abs(v) >= 0.05) boardEvent(s, team, round(v, 2), key);
 }
 /** Resultado contra lo esperado, en puestos: positivo = mejor. Lo comparten directorio, patrocinadores y afición. */
 export function relativeResult(s: GameState, team: TeamId): number | null {
@@ -120,7 +120,7 @@ export function boardAfterRound(s: GameState): void {
     if (mine.length > 1 && mine.every(c => c.status !== 'finished')) delta(s, t.id, -1.2, 'board.dnf');
     const pos = teamStanding(s, t.id)?.pos; if (pos && n >= 4) { const gap = target - pos; if (gap) delta(s, t.id, clamp(gap * 0.4, -1.5, 1), gap > 0 ? 'board.standingsAbove' : 'board.standingsBelow'); }
     // el tiempo cura: vuelve despacio hacia un punto medio
-    const c = t.board.confidence; t.board.confidence = clamp(c + (56 - c) * 0.018, 0, 100);
+    const c = t.board.confidence; t.board.confidence = clamp(c + (56 - c) * 0.025, 0, 100);
     if (biz(s).ultimatums[t.id]) judgeUltimatum(s, t.id); else checkTrust(s, t.id);
   }
 }

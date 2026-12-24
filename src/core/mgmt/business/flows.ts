@@ -3,7 +3,7 @@ import type { CircuitId, Driver, GameState, LedgerCat, RoundState, Staff, Team, 
 import { CIRCUIT_BY_ID } from '../../data';
 import { clamp, sum } from '../../util/math';
 import { diffDays, monthOf } from '../../util/dates';
-import { CAP, CAP_SHARE, ENGINE_MARGIN, LOGISTICS, OVERDRAFT_SHARE, PARTS_MARGIN, RESERVE_SHARE, engineerCostM, infl } from './config';
+import { CAP, CAP_SHARE, ENGINE_MARGIN, LOGISTICS, OVERDRAFT_SHARE, PARTS_MARGIN, RESERVE_SHARE, SUPPORT_WAGE, engineerCostM, infl, supportPerEngineer } from './config';
 import { biz } from './state';
 import { upkeepM } from './neighbors';
 import { ytdM } from './books';
@@ -25,6 +25,10 @@ export function staffPay(s: GameState, team: TeamId): { totalM: number; inCapM: 
   return { totalM, top3M, inCapM: totalM - top3M };
 }
 export const engineersM = (s: GameState, team: TeamId): number => { const t = T(s, team); return t.engineers * engineerCostM(s.year, t.reputation) * wageFactor(t); };
+
+/** Personas que no son ingenieros: producción, control de calidad, logística, administración. */
+export const supportHeads = (t: Team): number => Math.round(t.engineers * supportPerEngineer(((t.facilities.factory?.level ?? 5) + (t.facilities.hq?.level ?? 5) + (t.facilities.designOffice?.level ?? 5)) / 3));
+export const headcount = (s: GameState, team: TeamId): number => T(s, team).engineers + supportHeads(T(s, team)) + namedStaff(s, team).length;
 
 // ───────────── Patrocinio, tienda, motores ─────────────
 export const activeDeals = (s: GameState, team: TeamId, year = s.year) => T(s, team).finance.deals.filter(d => d.from <= year && d.until >= year);
@@ -65,7 +69,7 @@ export type PlanCat = (typeof PLAN_CATS)[number];
 export function needs(s: GameState, team: TeamId): Record<'salStaff' | 'facilities' | 'logistics' | 'hospitality' | 'marketing' | 'academy', number> {
   const t = T(s, team), sp = sponsorsM(s, team), k = infl(s.year);
   return {
-    salStaff: (8 + t.engineers * 0.08) * k * wageFactor(t), facilities: upkeepM(s, team), logistics: logisticsNeedM(s, team),
+    salStaff: supportHeads(t) * engineerCostM(s.year, t.reputation) * SUPPORT_WAGE * wageFactor(t), facilities: upkeepM(s, team), logistics: logisticsNeedM(s, team),
     hospitality: 4 * k + 0.05 * sp, marketing: 2.5 * k + 0.055 * sp, academy: (0.8 + 0.25 * t.academy.length) * k,
   };
 }

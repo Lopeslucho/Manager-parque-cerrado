@@ -1,0 +1,6 @@
+# Encargo: pantallas-auto (`auto`, `desarrollo`, `fabrica`, `motor`)
+Primero `docs/encargos/pantallas-comun.md`. Motor: `src/core/mgmt/tech/` (dueño: tecnica).
+- **auto:** ¿dónde pierdo tiempo? Déficit en segundos por tipo de curva y recta contra la parrilla (con incertidumbre para rivales), piezas montadas en cada auto, estado, repuestos y especificación, historial de mejoras previsto/real, celos entre pilotos por piezas distintas, montar y sacar. Imagen del auto (`CarImage`) como protagonista, con las zonas tocables.
+- **desarrollo:** ¿en qué gasto las horas de túnel y CFD? ATR por período con lo usado, proyectos por etapa (concepto, túnel, diseño, fabricación, validación), previsto con rango y riesgo de correlación, elegir área/ambición/fecha de llegada, foco auto actual contra el siguiente, concepto del auto nuevo (I7), línea de tiempo con las carreras. Es la pantalla más importante de este grupo.
+- **fabrica:** cola de fabricación y capacidad, qué llega a qué carrera, instalaciones con nivel, obra, costo y efecto real, apuro contra confiabilidad.
+- **motor:** elementos por auto, kilómetros y riesgo, cupo del año y sanción de cambiar uno, plan de motores por circuito, motorista y contrato, modos y consumo.

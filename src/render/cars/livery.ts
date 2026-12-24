@@ -5,7 +5,7 @@
  */
 import {
   BufferGeometry, CanvasTexture, Color, DoubleSide, GLSL3, LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, NoColorSpace, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace,
-  Texture, Vector3, Vector4, Matrix4, WebGLArrayRenderTarget, type WebGLRenderer,
+  Texture, Vector2, Vector3, Vector4, Matrix4, WebGLArrayRenderTarget, type WebGLRenderer,
 } from 'three';
 import type { CarVisual } from './types';
 import { LIVERIES } from '../liveries';
@@ -97,7 +97,7 @@ export class LiveryPainter {
     this.mat = new ShaderMaterial({
       glslVersion: GLSL3, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide, depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false,
       uniforms: {
-        uOff: { value: new Vector3() }, A: { value: new Color() }, B: { value: new Color() }, C: { value: new Color() }, TX: { value: new Color() }, uPat: { value: 0 }, uMaskOn: { value: 0 }, uMask: { value: null },
+        uOff: { value: new Vector2() }, A: { value: new Color() }, B: { value: new Color() }, C: { value: new Color() }, TX: { value: new Color() }, uPat: { value: 0 }, uMaskOn: { value: 0 }, uMask: { value: null },
         uAtlas: { value: this.atlas }, uNd: { value: 0 }, uDM: { value: arr(() => new Matrix4()) }, uDN: { value: arr(() => new Vector3()) }, uDR: { value: arr(() => new Vector4()) }, uDC: { value: arr(() => new Vector4()) }, uDP: { value: arr(() => new Vector3()) },
       },
     });
@@ -143,7 +143,7 @@ export class LiveryPainter {
     r.setRenderTarget(rt, layer); r.autoClear = false; const cc = r.getClearColor(new Color()), ca = r.getClearAlpha(); r.setClearColor(new Color(v.colors.primary), 1); r.clear(true, false, false);
     // márgenes: primero desplazado, al final en su lugar
     const px = 2 / rt.width; const off: [number, number][] = [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]];
-    off.forEach(([a, b], k) => { (u.uOff!.value as Vector3).set(a * px, b * px, 0); if (k === off.length - 1) tex.generateMipmaps = mips; r.render(this.scene, this.cam); });
+    off.forEach(([a, b], k) => { (u.uOff!.value as Vector2).set(a * px, b * px); if (k === off.length - 1) tex.generateMipmaps = mips; r.render(this.scene, this.cam); });
     r.setClearColor(cc, ca); r.setRenderTarget(prev, pf, pm); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
   }
   dispose(): void { this.mat.dispose(); this.atlas.dispose(); this.masks.forEach((t) => t?.dispose()); }

@@ -125,7 +125,7 @@ def build(cid, verbose=True):
         lim = w / 2 - 1.0
         over = np.maximum(np.abs(off) - lim, 0)
         info['over'] = float(over.max())
-        e = geom.raceline(X, wl, wr, margin=.95, ref=np.clip(off, -lim, lim), mu=cfg.get('mu', 3e-7), iters=14)
+        e = geom.raceline(X, wl, wr, margin=.95, ref=np.clip(off, -lim, lim), mu=cfg.get('mu', 1.5e-7), iters=14)
     else:
         e = geom.raceline(X, wl, wr, margin=.95, iters=14)
     Q = X + N * e[:, None]
@@ -224,7 +224,16 @@ def build(cid, verbose=True):
     if cfg.get('zones'):
         zones = [dict(s0=a, s1=b) for a, b in cfg['zones']]
     # boxes
-    side = cfg['side']; sg = 1 if side == 'L' else -1
+    side = cfg['side']
+    if has:
+        o_ = {}
+        for q_ in 'LR':
+            o_[q_] = len(pit_from_ref(cfg, R, X, N, Loff, ds, w, 1 if q_ == 'L' else -1, 0)[0])
+        auto = max(o_, key=o_.get)
+        if o_[auto] >= 3 and auto != side:
+            warn.append(f'boxes del lado {auto} según las paradas {o_} (config {side})')
+            side = auto
+    sg = 1 if side == 'L' else -1
     PIT = build_pit(cfg, R, X, N, Loff, ds, w, sg, y, ybase, s, warn, k)
     # escapatorias
     ro = runoff(cfg, X, N, w, v, cor, PIT, sg, s, ds, Loff, rk)
@@ -247,11 +256,12 @@ def build(cid, verbose=True):
             if len(sp) > 8:
                 sp = np.array(sorted(sp)); fit = np.median(sp[:, 1] + (sp[:, 0] - 1) * 8.0)
                 info['grid_ref'] = float(fit); info['grid_n'] = len(sp)
-                if abs(wrap(slot0 - fit, Loff)) > 25:
-                    warn.append(f'grilla: pole real en {fit:.0f}, config {wrap(slot0, Loff):.0f}')
-                    slot0 = fit % Loff
-                else:
-                    slot0 = (fit + 2) % Loff
+                if abs(wrap(slot0 - 2.5 - fit, Loff)) > 60:
+                    warn.append(f'grilla: pole medida en {fit:.0f}, config {wrap(slot0, Loff):.0f}; se usa config')
+                elif abs(wrap(slot0 - 2.5 - fit, Loff)) > 14:
+                    warn.append(f'grilla: pole medida en {fit:.0f}, config {wrap(slot0, Loff):.0f}; se usa la medida')
+                    slot0 = (fit + 2.5) % Loff
+                    cfg['so'] = round(wrap(slot0, Loff) + 8)
     i = int(np.argmax(v))
     lastc = cor[-1] if cor else dict(s0=Loff - 300, s1=Loff - 200)
     det = cfg.get('detect', wrap(lastc['s0'] - 60, Loff) % Loff)
@@ -309,16 +319,25 @@ def mv_corners(cid, R, X, ds, sk):
     D = np.full((m + 1, q + 1), INF); D[0, :] = 0
     B = np.zeros((m + 1, q + 1), int)
     for a in range(1, m + 1):
-        for b in range(1, q + 1):
-            v = D[a - 1, b - 1] + cost(a - 1, b - 1)
-            D[a, b], B[a, b] = (v, 1) if v < D[a, b - 1] else (D[a, b - 1], 0)
+        for b in range(0, q + 1):
+            op = [(D[a - 1, b] + 4.5, 2)]                 # curva sin pico propio
+            if b:
+                op += [(D[a - 1, b - 1] + cost(a - 1, b - 1), 1), (D[a, b - 1], 0)]
+            D[a, b], B[a, b] = min(op)
     out, a, b = [], m, q
-    while a > 0 and b > 0:
-        if B[a, b]:
-            i = pk[b - 1]
-            out.append((cs[a - 1]['number'], float((i * ds) % L), 'L' if sk[i % n] > 0 else 'R'))
-            a -= 1
-        b -= 1
+    used = set()
+    while a > 0:
+        o = B[a, b]
+        if o == 0:
+            b -= 1
+            continue
+        i = pk[b - 1] if o == 1 else int(round(sc[a - 1] / ds))
+        if i % n in used:
+            i = int(round(sc[a - 1] / ds))
+        used.add(i % n)
+        out.append((cs[a - 1]['number'], float((i * ds) % L), 'L' if sk[i % n] > 0 else 'R'))
+        a -= 1
+        b -= o == 1
     return out[::-1]
 
 

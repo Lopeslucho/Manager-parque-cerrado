@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json, math, os
 import numpy as np
+import scipy.sparse as sp
 from pyproj import Transformer
 from scipy.spatial import cKDTree
 import geom, of1, ref
@@ -196,32 +197,27 @@ def build(cfg, pr, tol=6.0):
     return P, tw, info
 
 
-def contain(A, Ln, w, sharp=1 / 160., iters=12):
-    """Corre el eje lo mínimo para que la línea real quede dentro de la pista y toque los ápices."""
+def contain(A, Ln, w, iters=3, mu=1.0, wave=110.):
+    """Corre el eje lo mínimo (corrección suave) para que la línea real quede dentro de la pista."""
     n = len(A)
     fine = geom.resample_poly(Ln, .5)
+    tr = cKDTree(fine)
+    tot = 0.0
     for it in range(iters):
-        T, N, k = geom.frame(A)
-        X = A
-        d, j = cKDTree(fine).query(X)
-        off = ((fine[j] - X) * N).sum(1)                # offset de la línea respecto del eje
-        lim = w / 2 - 1.0
-        sh = np.sign(off) * np.maximum(np.abs(off) - lim, 0)
-        kl = geom.smooth(k, 2)
-        pk = [i for i in range(n) if abs(kl[i]) > sharp and abs(kl[i]) == np.abs(np.take(kl, range(i - 6, i + 7), mode='wrap')).max()]
-        for i in pk:
-            sg = np.sign(kl[i])
-            g = (lim[i] - 1.1) - sg * off[i]             # falta para rozar el interior
-            if g > 0:
-                r = (np.arange(n) - i + n / 2) % n - n / 2
-                sh = sh - sg * min(g, 2.5) * np.exp(-.5 * (r / 4.5) ** 2)
-        sh = geom.smooth(sh, 3.0)
-        A = A + N * (.7 * sh)[:, None]
-        A = geom.fair(A, np.full(n, .8), A, 2500., h=3.0, iters=1)
-        A, _ = geom.resample_spline(A, n)
-        if np.abs(sh).max() < .15:
+        _, N, _ = geom.frame(A)
+        ds = geom.arclen(A)[-1] / n
+        off = ((fine[tr.query(A)[1]] - A) * N).sum(1)
+        lim = w / 2 - 1.05
+        if np.all(np.abs(off) <= lim + .08):
             break
-    return A, float(np.abs(sh).max())
+        D = geom._D(n, 2) / ds ** 2
+        H = (mu * (wave / (2 * np.pi)) ** 4) * D.T @ D + mu * sp.identity(n)
+        x = geom._box_qp(H.tocsc(), -(H @ off), -lim, lim, np.clip(off, -lim, lim))
+        sh = off - x                                     # corrimiento del eje
+        tot = max(tot, float(np.abs(sh).max()))
+        A = A + N * sh[:, None]
+        A, _ = geom.resample_spline(A, n)
+    return A, tot
 
 
 def from_line(A, Ln, w, n, iters=2, lam=3500.):

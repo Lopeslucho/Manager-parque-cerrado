@@ -1,0 +1,9 @@
+# Encargo: pantallas-carrera (`finde`, `carrera`)
+Primero `docs/encargos/pantallas-comun.md`, y con especial cuidado `docs/DISENO-JUEGO.md` §5. Es el corazón del juego: tomate el tiempo.
+Motor: `src/core/engine/` (motor-fisica y motor-estrategia), `src/app/raceLoop.ts` (ui-base), 3D: `src/render/` (render-circuito y render-autos; `RaceView`), audio: `src/audio` (en espera).
+- **finde:** el recorrido completo jueves a domingo: huecos del jefe (M8), novedades de la parrilla, puesta a punto con conocimiento que se gana en prácticas, programa de cada práctica, clasificación en vivo con decisiones (cuándo salir, tráfico, pista que mejora), sprint cuando toca, plan de carrera con tarjetas «si pasa…» (I2), simulacro de muro (I10), documentos FIA y resultado provisorio, informe final con causas.
+- **carrera:** el muro de boxes. Pantalla completa con 3D o mapa táctico 2D como protagonista (alternables y combinables), torre de tiempos, tus dos autos con gomas, energía, combustible, temperatura y órdenes, radio con texto, estrategia con ventana de parada y reingreso previsto, clima con radar, decisiones con cuenta regresiva física y valores honestos, velocidades y dirección automática, momentos repetibles, teclado completo.
+- **Mapa 2D:** es tuyo. Trazado real de `public/tracks/<id>/track.json`, autos fluidos (interpolados), sectores, banderas, zonas mojadas, boxes, distancias; 60 cuadros por segundo con 22 autos (canvas).
+- La vista 3D se carga sola cuando `RaceView` exista; hasta entonces funciona todo con el mapa. No bloquees por el 3D.
+- La carrera tiene que ser entendible en diez segundos para quien mira una transmisión, y profunda para quien juega 200 horas. Compará tu pantalla con gráficos reales de TV y con programas de muro, y con las quejas sobre F1 Manager.
+- Mientras `createSession` no corra completa, trabajá con una sesión grabada o un guion de prueba dentro de tu scratchpad, sin dejarlo en el repo.

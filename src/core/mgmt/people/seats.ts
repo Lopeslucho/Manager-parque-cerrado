@@ -4,11 +4,19 @@ import { ageAt, diffDays } from '../../util/dates';
 import { clamp } from '../../util/math';
 import { rndInt } from '../../util/rng';
 import { addInbox, addLedger, allTeams, boardEvent, fail, flag, log, moraleEvent, numFlag, ok, player, relTeamsDelta, unflag } from '../common';
-import { notifySeatChange } from '../subsystems';
+import type { Subsystem } from '../hooks';
+import * as tech from '../tech';
+import * as business from '../business';
+import * as world from '../world';
+import * as people from './index';
 import { contractIn, grudgeKey, has, hasSeat, isRaceRole, marketSalary, overall, priceIndex, roundSalary, superLicenceOk } from './model';
 import { bestAvailable } from './market';
 import { breakPromise, keepPromise, voidPromises } from './commitments';
 
+/** Aviso a los cuatro subsistemas, en el orden de siempre. Se resuelven al llamar: importar `subsystems.ts` acá arma un ciclo al cargar los módulos. */
+function notifySeatChange(s: GameState, team: TeamId, car: 0 | 1, out: DriverId | null, inn: DriverId | null): void {
+  for (const m of [tech, people, business, world] as { subsystem: Subsystem }[]) m.subsystem.onSeatChange?.(s, team, car, out, inn);
+}
 export const fullName = (d: Driver): string => `${d.first} ${d.last}`;
 export type MoveKind = 'sign' | 'renew' | 'release' | 'retire' | 'comeback' | 'promote' | 'academy' | 'loan' | 'swap' | 'staffSign' | 'staffLeave' | 'staffRelease';
 export function logMove(s: GameState, who: string, kind: MoveKind, o: { from?: TeamId; to?: TeamId; salaryM?: number } = {}): void {

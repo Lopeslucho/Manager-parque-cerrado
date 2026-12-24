@@ -25,3 +25,6 @@ El reinicio automático de las 4:55 quedó desactivado: se retoma cuando el usua
 
 ## Retomado (24-12-2026, 06:40 hora argentina)
 En marcha los 15 frenados a las 00:00. En espera: audio, render-circuito, arte-fabrica, arte-pista (de HERRAMIENTAS.md), guion-prensa (de cupo).
+- pantallas-auto: a392ac5b82c5e5a3d · ver encargo docs/encargos/pantallas-auto.md
+- pantallas-gente: a324e20473e517143 · ver encargo docs/encargos/pantallas-gente.md
+- pantallas-carrera: a06c98649cf1f3a9f · ver encargo docs/encargos/pantallas-carrera.md

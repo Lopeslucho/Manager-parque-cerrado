@@ -14,7 +14,7 @@ import { brandName, counter, dropDeal, initialDeals, rejectOffer, renewals, sett
 import { askOwner, boardAfterRound, boardMonth, boardSeasonEnd, boardView, goalsMail, initBoard, newBoss, reviewGoals, setGoals } from './board';
 import { careerSeasonEnd, contractEnd, contractTalk, dueJob, jobMarket, settleIn } from './career';
 import { capProjection, capRumors, capVerdicts, capWarning, fileReports, openCapYear, payFine } from './cap';
-import { adjustPlan, budgetMail, dividends, planYear, setBudget } from './plan';
+import { adjustPlan, budgetMail, dividends, planYear, setBudget, underfunding } from './plan';
 import { fansAfterRound, fansMonth, reputationYear } from './fans';
 import { forecastFor, prizeEstimate } from './forecast';
 import { crisisWeek } from './crisis';
@@ -68,7 +68,7 @@ function onWeek(s: GameState): void {
     const kept = c.status === 'kept'; if (c.metric === 'biz:sponsorEvent') sponsorSat(s, s.playerTeam, kept ? 4 : -9, c.to.id, kept ? 'spo.eventDone' : 'spo.eventSkipped'); else if (['biz:seat', 'biz:staffOut', 'biz:spendCut'].includes(c.metric)) demandSettled(s, c.to.id, kept, themeOf(c));
   }
 }
-function onMonth(s: GameState): void { closeMonth(s); boardMonth(s); sponsorsMonth(s); fansMonth(s); for (const t of allTeams(s)) adjustPlan(s, t.id); capWarning(s); demandsMonth(s); }
+function onMonth(s: GameState): void { closeMonth(s); boardMonth(s); sponsorsMonth(s); fansMonth(s); for (const t of allTeams(s)) adjustPlan(s, t.id); underfunding(s); capWarning(s); demandsMonth(s); }
 function onSeasonEnd(s: GameState): void {
   seasonBonuses(s); settleObjectives(s); boardSeasonEnd(s); careerSeasonEnd(s); reputationYear(s); const order = s.season.teams.map(r => r.id); recordHeritage(s, s.year, order); order.forEach((id, i) => { biz(s).lastPos[id] = i + 1; }); saleSeason(s);
 }
@@ -102,7 +102,7 @@ export { takeJob, leaveJob } from './career';
 export { handleBusinessAction, onAgenda } from './actions';
 export { sponsorSat, brandName } from './sponsors';
 export { addReputation, addFanbase } from './fans';
-export { projectedCapM } from './flows';
+export { projectedCapM, headcount } from './flows';
 export { techBudget, canSpend, salaryBudget } from './plan';
 export { renegotiateCommitment } from './commitments';
 export { relativeResult, expectedPos } from './board';

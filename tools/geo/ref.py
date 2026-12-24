@@ -18,6 +18,9 @@ def rigid(src, dst, w=None):
     return R, my - R @ mx
 
 
+LAT = .25        # s: retraso medido entre los tiempos de vuelta y la posición (contra la grilla)
+
+
 class Ref:
     def __init__(self, cid, cache, axis_pts, nq=6):
         o = of1.fetch(cid, cache, nq)
@@ -83,7 +86,7 @@ class Ref:
             for i, (_, l) in enumerate(self.laps):
                 t = f(l)
                 if t is not None:
-                    v.append(tr.query(self.at_time(i, t))[1][0])
+                    v.append(tr.query(self.at_time(i, t - LAT))[1][0])
             if v:
                 a = np.angle(np.exp(2j * np.pi * np.array(v) / n))
                 c = np.angle(np.mean(np.exp(1j * a)))

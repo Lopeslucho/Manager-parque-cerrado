@@ -117,7 +117,7 @@ export class Sim implements EngineCtx {
     const T = this.track; const side = this.cfg.geom.grid.poleSide === 'L' ? 1 : -1;
     this.order.forEach((i, k) => {
       const c = this.cars[i]!; if (c.retired) return; c.zone = Z.grid; c.status = 'grid'; c.pitS = -1; c.v = 0; c.yaw = 0; c.dist = c.gridDist - (phase === 'formation' ? T.L : 0); c.s = this.wrap(c.dist); c.mark = Math.floor(c.dist / this.markLen);
-      const ni = Math.min(T.n - 1, (c.s / T.ds) | 0); c.d = (k % 2 === 0 ? side : -side) * Math.min(3.6, (T.wl[ni]! + T.wr[ni]!) * 0.24); c.off = c.d - this.rlAt(c.s); c.offT = c.off; c.offV = 0; c.launchT = -1; c.launch = 1; c.cornerI = this.cornerAt(c.s); c.secI = T.sectorOf(c.s);
+      const ni = Math.min(T.n - 1, (c.s / T.ds) | 0); c.d = (k % 2 === 0 ? side : -side) * Math.min(3.6, (T.wl[ni]! + T.wr[ni]!) * 0.24); c.gridD = c.d; c.off = c.d - this.rlAt(c.s); c.offT = c.off; c.offV = 0; c.launchT = -1; c.launch = 1; c.cornerI = this.cornerAt(c.s); c.secI = T.sectorOf(c.s);
       if (c.entry.pitLaneStart && c.lapTimes.length === 0 && phase === 'grid') this.toPitStart(c);
     });
     this.phase = phase; this.phaseT = this.t; this.lights = 0;
@@ -256,14 +256,14 @@ export class Sim implements EngineCtx {
     let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s);
     if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
     // ── autos adelante ──
-    let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const calm = noOv || formation || c.finished; let first = -1; let gap1 = 1e9; const nr = this.nRing;
+    let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const toSlot = formation && c.gridDist - c.dist < 160; const calm = !toSlot && (noOv || formation || c.finished); let first = -1; let gap1 = 1e9; const nr = this.nRing;
     for (let e = 1; e < nr; e++) {
       const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - c.s; if (gp < 0) gp += L; if (gp > 45 + v * 1.3 || gp > L * 0.6) break; if (first < 0) { first = o.idx; gap1 = gp; }
       const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const clear = dd >= 2.02; if (clear && !(calm && gp > CAR_LEN)) continue; if (o.errKind >= ERR.wide && dd > 1.6) continue;
       const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028); const vv = o.v + (gp - CAR_LEN - g0) / (calm ? 0.8 : 0.55); if (vv < vf) vf = vv; if (!clear) break;
     }
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 160) { const vv = sc.v + (gs - 14) / 1.1; if (vv < vf) vf = vv; } } }
-    if (formation) { const rem = c.gridDist - c.dist; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
+    if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
     if (c.wantIn || c.pitRequest !== null || (this.busy ? false : race && this.control.mustPit(c.idx))) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;
     if (first >= 0 && gap1 < 14 + v * 0.75 && !c.finished && !formation) fight(this, c, cars[first]!, gap1, i, noOv); else if (c.atk >= 0) endAttack(this, c);
     if (c.atk >= 0) vmax *= c.atkWin === 1 ? 1.03 : c.atkLeft < c.clearT ? 0.955 : 1.008;
@@ -288,7 +288,7 @@ export class Sim implements EngineCtx {
     if (nv > tgt) {
       const ab = (vf < vmax ? 0.95 : p.brk * 1.12) * capA * (ell > 0.3 ? ell : 0.3) + drag; const low = v - ab * DT; nv = tgt > low ? tgt : low; if (nv < 0) nv = 0; a = (nv - v) / DT; const need = (a + drag) * m * v;
       if (need < 0) { used = need * 0.85 > -350e3 ? need * 0.85 : -350e3; burn = p.pIce * 0.06; thr = 0; brk = -a / 42; if (brk > 1) brk = 1; c.brkE += (-need / 1e6) * 0.6; }
-      else { const sp = (pI - need) * 0.5; used = -(sp < 0 ? 0 : sp > this.er.partW ? this.er.partW : sp); burn = Math.min(p.pIce, need - used); thr = Math.min(1, 0.15 + need / p.pIce); }
+      else { const sp = (pI - need) * 0.5; used = -(sp < 0 ? 0 : sp > this.er.partW ? this.er.partW : sp); burn = v < 4 ? 9e3 : Math.min(p.pIce, need - used); thr = Math.min(1, 0.15 + need / p.pIce); }
       if (c.soc >= 0.995 || c.harvLap >= this.er.harvestJ) used = 0;
     } else if (isTr) { const pt = tr * m * v; if (kw > 0) used = Math.max(0, pt - pI); burn = Math.min(pI, pt); thr = Math.min(1, 0.45 + (0.55 * tr) / aP); }
     if (used > 0) { const J = (used * DT) / p.kEff; c.soc -= J / this.er.capJ; if (over) c.overLeft -= J; if (c.soc < 0) c.soc = 0; } else if (used < 0) { const J = -used * DT * p.hEff; c.soc += J / this.er.capJ; c.harvLap += J; if (c.soc > 1) c.soc = 1; }

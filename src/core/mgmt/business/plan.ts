@@ -8,7 +8,7 @@ import { addLedger, aiQuality, allTeams, fail, ok } from '../common';
 import { infl } from './config';
 import { biz } from './state';
 import { KINDS } from './owners';
-import { PLAN_CATS, T, annualCostsM, committedCapM, crashLeftM, fixedCostsM, needs, ownIncomeM, payDriversM, planM, reserveM, sponsorsM, techSpentM, type PlanCat } from './flows';
+import { PLAN_CATS, T, annualCostsM, committedCapM, crashLeftM, fixedCostsM, funding, needs, ownIncomeM, payDriversM, planM, reserveM, sponsorsM, techSpentM, type PlanCat } from './flows';
 import { SLOTS } from './config';
 import { slotFree, slotValueM } from './sponsors';
 import { nextPrizeM, restOfYear } from './forecast';
@@ -71,6 +71,13 @@ export function adjustPlan(s: GameState, team: TeamId): void {
   const b = techBudget(s, team), spent = techSpentM(s, team), left = Math.max(0, Math.min(b.capRoomM, b.cashRoomM)) - crashLeftM(s, team), want = spent + Math.max(0, left), plan = planM(s, team, 'development') + planM(s, team, 'manufacture');
   const noise = 1 + (1 - aiQuality(s)) * rndRange(s, -0.05, 0.12), next = clamp(plan + (want * noise - plan) * 0.6, spent, Math.max(spent, plan * 1.25)); f.budgetPlan.development = round(next * 0.5, 2); f.budgetPlan.manufacture = round(next * 0.5, 2);
   if (b.cashRoomM < 0) for (const [c, q] of [['marketing', 0.92], ['hospitality', 0.9]] as [PlanCat, number][]) f.budgetPlan[c] = round(planM(s, team, c) * q, 2);
+}
+/** Día 1: recortar personal de apoyo o logística se paga en otra parte. Sin esto, bajar esas partidas sería gratis. */
+export function underfunding(s: GameState): void {
+  for (const t of allTeams(s)) {
+    const st = 1 - funding(s, t.id, 'salStaff'), lo = 1 - funding(s, t.id, 'logistics'); if (st > 0.06) { t.engineers = Math.max(60, t.engineers - Math.round(t.engineers * st * 0.025)); if (t.isPlayer && !s.manager.unemployed) s.climate.factoryMorale = clamp(s.climate.factoryMorale - st * 14, 0, 100); }
+    const tired = Math.max(0, st - 0.06) * 14 + Math.max(0, lo - 0.06) * 26; if (tired > 0) t.pit.fatigue = clamp(t.pit.fatigue + tired, 0, 100);
+  }
 }
 /** 31 de diciembre: los dueños retiran parte de lo que sobra por encima de la reserva. */
 export function dividends(s: GameState): void {

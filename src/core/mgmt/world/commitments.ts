@@ -8,7 +8,7 @@ import { addDays, diffDays, fechaLarga } from '../../util/dates';
 import { rnd } from '../../util/rng';
 import * as business from '../business/commitments';
 import * as people from '../people/commitments';
-import { addInbox, addMoment, boardEvent, fail, lastDoneRound, newId, ok, player } from '../common';
+import { addInbox, addMoment, boardEvent, fail, lastDoneRound, newId, numFlag, ok, player } from '../common';
 import { doneRounds, managerSkill, roundsLeft, teamPos } from './ctx';
 import { applyEffects } from './effects';
 import { practice } from './manager';
@@ -43,7 +43,7 @@ function measure(s: GameState, c: Commitment): { progress: number; ok: boolean; 
   }
 }
 function settle(s: GameState, c: Commitment, kept: boolean): void {
-  c.status = kept ? 'kept' : 'broken'; const text = commitText(c), team = c.to.kind === 'team' ? c.to.id : null;
+  c.status = kept ? 'kept' : 'broken'; s.flags['world:n.keptRun'] = kept ? numFlag(s, 'world:n.keptRun') + 1 : 0; if (kept) s.flags['world:n.kept'] = numFlag(s, 'world:n.kept') + 1; const text = commitText(c), team = c.to.kind === 'team' ? c.to.id : null;
   if (c.metric === 'world.vote') return; // la relación y el favor los mueve politics.ts al contar los votos
   if (team) remember(s, team, kept ? 6 : -15, kept ? `Cumpliste: ${text}` : `No cumpliste: ${text}`);
   if (c.to.kind === 'press') { applyEffects(s, kept ? [{ type: 'reputation', value: 2 }, { type: 'fanbase', value: 1.5 }] : [{ type: 'reputation', value: -2 }, { type: 'flag', target: 'climate.pressure', value: 4 }], { text }); boardEvent(s, s.playerTeam, kept ? 1.5 : -2, kept ? 'board.promiseKept' : 'board.promiseBroken'); }

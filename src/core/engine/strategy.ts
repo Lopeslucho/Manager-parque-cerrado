@@ -20,7 +20,7 @@ export type Why = 'plan' | 'tyres' | 'undercut' | 'cover' | 'sc' | 'vsc' | 'rain
 export interface Eval { now: OptPlan | null; later: OptPlan | null; /** < 0 conviene parar ya */ delta: number; set: string | null; kind: TyreSet; why: Why; loss: number; pos: number }
 export interface RainCall { kind: TyreSet; set: string; /** s que se ganan cambiando ya */ gain: number; toCross: number }
 interface TeamSt { order: 'free' | 'hold' | 'swap'; front: number; back: number; until: number; owed: boolean; dummy: boolean; bluffs: number }
-interface Save { wall: unknown; hes: number[]; hesRain: number[]; next: number[]; fear: number[]; hold: number[]; react: { car: number; at: number }[]; opp: number[]; manual: number[]; team: TeamSt[]; guest: string; asked: boolean; told: number[]; sec: number; dec: DecSave; grid: boolean }
+interface Save { wall: unknown; hes: number[]; hesRain: number[]; next: number[]; fear: number[]; hold: number[]; react: { car: number; at: number }[]; opp: number[]; manual: number[]; team: TeamSt[]; guest: string; asked: boolean; told: number[]; laps: number[]; sec: number; dec: DecSave; grid: boolean }
 
 const MAN = { pace: 1, ers: 2, fight: 4, lift: 8, over: 16 } as const;
 export const ruleOf = (ctx: EngineCtx, c: CarState): HouseView => {
@@ -33,7 +33,7 @@ export class Brain implements StrategyBrain {
   private st: Save;
   constructor(readonly ctx: EngineCtx) {
     this.wall = new Wall(ctx); this.dec = new Decisions(this); this.caches = ctx.cars.map((c) => new TableCache(this.wall.m, c.entry)); const z = (v = 0): number[] => ctx.cars.map(() => v);
-    this.st = { wall: null, hes: z(), hesRain: z(), next: z(2), fear: z(-1), hold: z(-1), react: [], opp: z(-1), manual: z(), team: [], guest: '', asked: false, told: z(-1), sec: 0, dec: this.dec.save(), grid: false };
+    this.st = { wall: null, hes: z(), hesRain: z(), next: z(2), fear: z(-1), hold: z(-1), react: [], opp: z(-1), manual: z(), team: [], guest: '', asked: false, told: z(-1), laps: [], sec: 0, dec: this.dec.save(), grid: false };
     for (let k = 0; k < this.wall.nTeams; k++) this.st.team.push({ order: 'free', front: -1, back: -1, until: -1, owed: false, dummy: false, bluffs: 0 });
   }
   private r() { return this.ctx.rng('strategy'); }
@@ -242,8 +242,12 @@ export class Brain implements StrategyBrain {
   }
   onLapDone(car: number, info: LapInfo): void {
     if (!this.ctx.isRace) return; const c = this.ctx.cars[car]!; this.wall.onLap(c, info); if (c.retired || c.finished) return;
+    this.st.laps.push(car); // se atiende en el próximo segundo, ya con la vuelta nueva en curso
+  }
+  private newLap(c: CarState): void {
+    const car = c.idx; if (c.retired || c.finished || c.pitS >= 0) return;
     if (this.mine(c)) {
-      const s = c.plan?.stints[c.stops]; if (s && s.endLap === c.lap + 1 && c.plan!.stints.length > c.stops + 1 && this.st.told[car] !== s.endLap) { this.st.told[car] = s.endLap; this.ctx.emit('message', { car, weight: 2, data: { textKey: 'radio.box.nextLap', kind: c.plan!.stints[c.stops + 1]!.kind, lap: s.endLap } }); }
+      const s = c.plan?.stints[c.stops]; if (s && s.endLap === c.lap && c.plan!.stints.length > c.stops + 1 && !c.pitRequest && this.st.hold[car]! < c.lap && this.st.told[car] !== s.endLap) { this.st.told[car] = s.endLap; this.ctx.emit('message', { car, weight: 2, data: { textKey: 'radio.box.thisLap', kind: c.plan!.stints[c.stops + 1]!.kind, lap: s.endLap } }); }
       this.dec.onLap(c);
     }
     this.teamwork(c); this.bluff(c);
@@ -258,7 +262,8 @@ export class Brain implements StrategyBrain {
   }
   /** orden de cambiar posiciones entre compañeros; devuelve si el de adelante aceptó */
   orderSwap(front: CarState, back: CarState, owed = false): boolean {
-    const ts = this.st.team[front.team]!, no = this.r().chance(this.refusal(front) * (owed ? 0.6 : 1)); this.ctx.emit(no ? 'teamOrderRefused' : 'teamOrderObeyed', { car: front.idx, other: back.idx, weight: front.entry.isPlayer ? 4 : 3, data: { order: 'swap', textKey: no ? 'radio.order.refused' : 'radio.order.obeyed', owed, reason: owed ? 'badStop' : 'pace' } });
+    const ts = this.st.team[front.team]!, no = this.r().chance(this.refusal(front) * (owed ? 0.6 : 1)); this.ctx.emit(no ? 'teamOrderRefused' : 'message', { // el motor emite teamOrderObeyed cuando el cambio se concreta
+      car: front.idx, other: back.idx, weight: front.entry.isPlayer ? 4 : 3, data: { order: 'swap', textKey: no ? 'radio.order.refused' : 'radio.order.obeyed', owed, reason: owed ? 'badStop' : 'pace' } });
     if (no) { ts.order = 'free'; ts.until = front.lap + 6; return false; }
     Object.assign(ts, { order: 'swap', front: front.idx, back: back.idx, until: front.lap + 3, owed: false }); this.engineSwap(front, back.idx); return true;
   }
@@ -299,6 +304,7 @@ export class Brain implements StrategyBrain {
     if (ph === 'pre') { if (st.sec % 20 === 0) this.gridRain((c) => !c.entry.isPlayer); this.dec.tick(); return; }
     if (!st.grid) { st.grid = true; const n: Record<string, number> = {}; for (const c of this.ctx.cars) n[c.tyre.kind] = (n[c.tyre.kind] ?? 0) + 1; this.ctx.emit('message', { weight: 2, data: { textKey: 'grid.tyres', ...n } }); }
     this.dec.tick(); if (ph !== 'running') return;
+    if (st.laps.length) { const l = st.laps; st.laps = []; for (const i of l) this.newLap(this.ctx.cars[i]!); }
     if (st.react.length) {
       const due = st.react.filter((x) => this.ctx.t >= x.at); st.react = st.react.filter((x) => this.ctx.t < x.at);
       for (const x of due) { const c = this.ctx.cars[x.car]!; if (c.retired || c.finished) continue; if (this.mine(c)) this.dec.neutral(c); else { const e = this.wall.toEntry(c); if (e > 2.5 && e < 11 && !c.pitRequest) this.think(c); } }

@@ -3,7 +3,8 @@
  *   {var}                  valor de la variable (los números usan coma decimal)
  *   {^var}                 igual, con mayúscula inicial
  *   {g:piloto|o|a}         según el género en vars.piloto_g ('m' | 'f'); sin dato, la primera forma
- *   {n:puntos|punto|puntos} según la cantidad en vars.puntos (1 = primera forma)
+ *   {n:puntos|punto|puntos} sólo la palabra, según la cantidad en vars.puntos (1 = primera forma); también {puntos#punto|puntos}
+ *   {puntos|punto|puntos}  número y palabra: «3 puntos»
  *   {?var|si está|si no}   según haya o no valor (vacío, 0 o ausente = no está)
  * Después de completar se corrigen «de el», «a el» y la mayúscula inicial de cada frase.
  */
@@ -18,6 +19,13 @@ export const MISSING = '—';
 const show = (v: string | number): string =>
   typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100).replace('.', ',')) : v;
 const capital = (x: string): string => (x ? x.charAt(0).toLocaleUpperCase('es') + x.slice(1) : x);
+
+/** {^var} y {Var} piden mayúscula inicial. */
+const keyOf = (raw: string, vars?: Vars): { key: string; up: boolean } => {
+  if (raw.startsWith('^')) return { key: raw.slice(1), up: true };
+  const low = raw.charAt(0).toLowerCase() + raw.slice(1);
+  return low !== raw && vars?.[raw] === undefined ? { key: low, up: true } : { key: raw, up: false };
+};
 
 /** Completa una plantilla. Las variables que faltan salen como «—» y, si se pasa `missing`, quedan anotadas ahí. */
 export function fill(tpl: string, vars: Vars = {}, missing?: Set<string>): string {
@@ -38,7 +46,13 @@ export function fill(tpl: string, vars: Vars = {}, missing?: Set<string>): strin
       const v = vars[k];
       return v === undefined || v === '' || v === 0 ? no : yes;
     }
-    const up = raw.startsWith('^'), k = up ? raw.slice(1) : raw, v = vars[k];
+    if (raw.includes('|')) {
+      const word = raw.includes('#'), [k = '', one = '', many = ''] = raw.split(/[#|]/), v = vars[k];
+      if (v === undefined) return lack(k);
+      const w = Math.abs(Number(v)) === 1 ? one : many;
+      return word ? w : `${show(v)} ${w}`;
+    }
+    const { key: k, up } = keyOf(raw, vars), v = vars[k];
     if (v === undefined) return lack(k);
     return up ? capital(show(v)) : show(v);
   }));
@@ -86,7 +100,8 @@ export function varsIn(tpl: string): string[] {
     if (raw.startsWith('g:')) out.add(`${raw.slice(2).split('|')[0]}_g`);
     else if (raw.startsWith('n:')) out.add(raw.slice(2).split('|')[0]!);
     else if (raw.startsWith('?')) out.add(raw.slice(1).split('|')[0]!);
-    else out.add(raw.replace(/^\^/, ''));
+    else if (raw.includes('|')) out.add(raw.split(/[#|]/)[0]!);
+    else out.add(keyOf(raw).key);
   }
   return [...out];
 }

@@ -30,6 +30,8 @@ export class Sim implements EngineCtx {
   t = 0; tick = 0; phase: Phase = 'pre'; segment = 0; timeLeft = 0; lap = 0; totalLaps = 0; lights = 0;
   cars: Car[] = []; order: number[] = []; frame: SessionFrame = null as unknown as SessionFrame;
   weather!: WeatherModel; control!: RaceControl; brain!: StrategyBrain; planner!: RunPlanner; setup!: SetupModel;
+  /** copia con otro azar; la pone session.ts */
+  fork: ((salt: number) => { sim: Sim; runToEnd(): void }) | null = null;
   readonly act: EngineActions; readonly streams: Record<RngStream, Rng>;
   events: SimEvent[] = []; drained = 0; nextEv = 1;
   ring: Int32Array; nRing = 0; pass: Float64Array; readonly markLen: number;

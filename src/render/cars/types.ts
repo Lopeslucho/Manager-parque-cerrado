@@ -18,6 +18,8 @@ export interface CarVisual {
   /** segundo auto del equipo: T-cam amarilla */
   second?: boolean;
   isPlayer?: boolean;
+  /** patrocinadores vigentes, del principal al menor; se pintan como leyendas propias (sin logos reales) */
+  sponsors?: string[];
 }
 /** baja = celular; ultra = PC con placa dedicada */
 export type Quality = 'baja' | 'media' | 'alta' | 'ultra';

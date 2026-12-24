@@ -116,7 +116,7 @@ export function ownCrew(s: GameState, driver: DriverId): void { const p = staffO
 /** Recibe el trofeo del equipo. No lo olvida: moral, lealtad y una foto para siempre. */
 export function podiumGuest(s: GameState, id: StaffId, r?: SessionResult): boolean {
   const p = s.staff[id]; if (!p || p.team !== s.playerTeam) return false; const n = numFlag(s, `people:podium:${id}`); flag(s, `people:podium:${id}`, n + 1); p.morale = clamp(p.morale + (n ? 6 : 16), 0, 100); if (!n && !p.traits.includes('loyal') && chance(s, 0.5)) p.traits.push('loyal');
-  addMoment(s, n ? 5 : 7, 'mom.podiumGuest', { staff: p.name, gp: r ? CIRCUIT_BY_ID[r.circuit]?.gp ?? r.circuit : '' }, r?.round); clampUnity(s, 1.5); return true;
+  addMoment(s, n ? 5 : 7, 'mom.podiumGuest', { staff: p.name, gp: r ? CIRCUIT_BY_ID[r.circuit]?.shortName ?? r.circuit : '' }, r?.round); clampUnity(s, 1.5); return true;
 }
 export function podiumSession(s: GameState, r: SessionResult): void {
   const w = r.classification[0]; if (r.kind !== 'RACE' || s.manager.unemployed || w?.teamId !== s.playerTeam) return; let pick: string | undefined;

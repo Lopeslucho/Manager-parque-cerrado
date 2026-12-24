@@ -51,5 +51,6 @@ export const voz = (r: VoiceRole): From => ({ from: `{${VOICE_VAR[r]}}`, fromRol
 export const PIL: From = { from: '{piloto}', fromRole: 'Piloto' }, PIL2: From = { from: '{companero}', fromRole: 'Piloto' }, STF: From = { from: '{staff}', fromRole: '{area}' };
 export const DT: From = { from: '{dt}', fromRole: 'Dirección técnica' }, AERO: From = { from: '{jefeAero}', fromRole: 'Aerodinámica' }, DISENO: From = { from: '{disenador}', fromRole: 'Diseño' };
 export const RENDI: From = { from: '{jefeRendimiento}', fromRole: 'Rendimiento en pista' }, ESTRAT: From = { from: '{estratega}', fromRole: 'Estrategia' }, DEPOR: From = { from: '{directorDeportivo}', fromRole: 'Dirección deportiva' };
+export const BOXES: From = { from: '{jefeBoxes}', fromRole: 'Equipo de paradas' };
 export const COMER: From = { from: '{comercial}', fromRole: 'Área comercial' }, ACAD: From = { from: '{directorAcademia}', fromRole: 'Academia' }, MOTOR: From = { from: '{motorista}', fromRole: 'Motorista' };
 export const RIVAL: From = { from: '{jefeRival}', fromRole: 'Jefatura de {rival}' }, DIRECT: From = { from: 'Secretaría del directorio', fromRole: 'Directorio' };

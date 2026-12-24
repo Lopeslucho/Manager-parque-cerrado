@@ -199,6 +199,14 @@ export class Brain implements StrategyBrain {
     const nw = next.stints[c.stops + 1]; c.plan = next;
     if (c.entry.isPlayer && (old?.kind !== nw?.kind)) this.ctx.emit('planChange', { car: c.idx, weight: 2, data: { textKey: 'plan.change', label: next.label, endLap: next.stints[c.stops]!.endLap } });
   }
+  /** tras elegir parar por una decisión, el plan se rehace al salir de boxes (pitOut) */
+  replanLater(c: CarState): void { this.planCache.delete(c.idx); this.st.hold[c.idx] = -1; }
+  /** plan completo que arranca con un juego dado */
+  startPlan(c: CarState, set: string): StrategyPlan {
+    const s = c.tyreSets.find((x) => x.id === set)!; if (!isSlick(s.kind)) return this.wetPlan(c, s.kind, set, Math.max(2, this.wall.rainView(c.team).toSlick));
+    const p = racePlans(this.ctx.cfg, { ...c.entry, startSet: set, tyreSets: c.tyreSets }, this.wall.bel[c.team], { ...this.wall.cond(), water: 0 }, this.wall.m)[0]; if (p) return { ...p, stints: [{ ...p.stints[0]!, set }, ...p.stints.slice(1)] };
+    return { id: 'p1', label: planLabel([s.kind]), stints: [{ set, kind: s.kind, endLap: this.wall.m.N, pace: 3 }] };
+  }
   replan(c: CarState): void {
     if (!isSlick(c.tyre.kind)) { const v = this.wall.rainView(c.team); c.plan = { ...this.wetPlan(c, c.tyre.kind, c.tyre.set, c.lap + v.toSlick) }; c.plan.stints = [...Array.from({ length: c.stops }, () => c.plan!.stints[0]!), ...c.plan.stints]; return; }
     const p = optimise(this.wall.m, this.input(c), this.caches[c.idx])[0]; if (p) this.setPlan(c, p);
@@ -229,6 +237,7 @@ export class Brain implements StrategyBrain {
       this.st.next[c.idx] = c.lap + 5; this.st.fear[c.idx] = -1; this.rehes(c); const want = c.plan?.stints[c.stops]; if (!want || want.set !== c.tyre.set || !this.mine(c)) this.replan(c);
     } else if (ev.type === 'pitError' && Number(ev.data?.lost ?? 0) > 2) { const m = this.mate(c); if (m && ruleOf(this.ctx, c).swapBackAfterBadStop) this.st.team[c.team]!.owed = true; }
     else if (ev.type === 'damage' && this.mine(c)) this.dec.wing(c);
+    else if (ev.type === 'finish' && c.entry.isPlayer) this.dec.outcome(c);
     else if (ev.type === 'penalty' && this.mine(c)) this.dec.penalty(c, String(ev.data?.kind ?? ''));
   }
   onLapDone(car: number, info: LapInfo): void {

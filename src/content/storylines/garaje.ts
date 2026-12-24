@@ -1,7 +1,7 @@
 /** Historias del box: pilotos que no se hablan, mecánicos al límite, herramientas que se heredan. */
 import { BOXES, DEPOR, PIL, PIL2, STF, de, voz } from '../cast';
-import { binomio, contraMeta, esNuestro, faltan, hechas, historia, junto, nadie, pareja, paradaLenta, pilotos, player, relacion, si, siguenLosDos, temporada, titular } from '../cond';
-import { D, D2, S, az, board, cash, conf, fab, fat, leak, mates, mor, op, pit, pres, relD, rep, uni } from '../fx';
+import { binomio, esNuestro, faltan, hechas, historia, nadie, pareja, paradaLenta, pilotos, player, relacion, si, siguenLosDos, temporada, titular } from '../cond';
+import { D2, S, az, cash, conf, fab, fat, leak, mates, mor, op, pit, pres, relD, rep, uni } from '../fx';
 import type { StorylineDef } from '../types';
 
 const dosLados = historia({
@@ -254,7 +254,7 @@ const tuerca: StorylineDef = {
 
 const torquimetro: StorylineDef = historia({
   id: 'torquimetro', title: 'El último torquímetro', cooldownDays: 1400, first: 'carta',
-  weight: s => si(temporada(s) && faltan(s) <= 12 && faltan(s) >= 5, 0.5), actors: junto(titular()),
+  weight: s => si(temporada(s) && faltan(s) <= 12 && faltan(s) >= 5, 0.5), actors: titular(),
   stages: {
     carta: {
       delayDays: [1, 4], kind: 'staff', ...DEPOR, subject: ['Uno de los viejos se va a fin de año'],
@@ -302,4 +302,3 @@ const torquimetro: StorylineDef = historia({
 }, siguenLosDos);
 
 export const GARAJE: StorylineDef[] = [dosLados, mudos, manos, tuerca, torquimetro];
-void contraMeta; void board; void D; void cash;

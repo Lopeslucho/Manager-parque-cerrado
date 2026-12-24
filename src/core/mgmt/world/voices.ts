@@ -92,7 +92,7 @@ export function weeklyVoices(s: GameState): void {
 /** Con el vínculo por el piso, pide hablar; si no lo arreglás, se va. */
 function leavers(s: GameState): void {
   if (s.inbox.some(m => isPending(m) && m.choices!.some(c => c.action?.startsWith('w:voice')))) return;
-  const v = s.voices.filter(x => !x.gone && x.bond < 20 && diffDays(String(s.flags[`world:voiceTalk.${x.id}`] ?? '2000-01-01'), s.date) > 90).sort((a, b) => a.bond - b.bond)[0]; if (!v) return; s.flags[`world:voiceTalk.${v.id}`] = s.date;
+  const v = s.voices.filter(x => !x.gone && x.bond < 15 && diffDays(String(s.flags[`world:voiceTalk.${x.id}`] ?? '2000-01-01'), s.date) > 90).sort((a, b) => a.bond - b.bond)[0]; if (!v) return; s.flags[`world:voiceTalk.${v.id}`] = s.date;
   const why = v.memory.filter(m => signOf(m.key) < 0).slice(0, 2).map(m => memoryText(m.key)); if (!why.length) return;
   addInbox(s, { kind: 'staff', urgent: true, from: v.name, fromRole: VOICE_AREA[v.role], subject: 'Tengo una oferta para irme', body: `Prefiero que te enteres por mí. Me llamaron de otro lado y esta vez escuché hasta el final. Lo que me pesa es ${why.join(' y ')}.\n\nSi querés hablar, hoy me quedo hasta tarde.`, expires: addDays(s.date, 5), defaultChoice: 'go', link: { screen: 'voices', id: v.id }, vars: { voice: v.role },
     choices: [{ id: 'talk', label: 'Ir a hablar esta noche', hint: 'Te consume una ranura. Puede alcanzar o no.', action: `w:voice:${v.id}:talk` }, { id: 'raise', label: 'Ofrecerle un aumento y hablar', hint: 'Más chances. Cuesta algo de plata y se entera el resto.', action: `w:voice:${v.id}:raise` }, { id: 'go', label: 'Desearle suerte', hint: 'Se va esta semana.', action: `w:voice:${v.id}:go` }] });

@@ -16,13 +16,15 @@ import { BASE, G, V_HIGH, V_LOW, V_MID, carPhys } from './physics';
 import { drivePit, pitApproach, pitMap, toGarage, tryPitEntry } from './pits';
 import type { TrackTables } from './track';
 import { TUNE } from './tune';
-import { PACE_WEAR, axleGrip, carWear, circuitWear, condWear, mountTyre, specOf, stepTyre, type TyreStep } from './tyres';
+import { PACE_WEAR, QUALI_PACE, axleGrip, carWear, circuitWear, condWear, mountTyre, specOf, stepTyre, type TyreStep } from './tyres';
 
 export const DT = 0.1;
 export const MARKS = 100;           // marcas de paso por vuelta para medir diferencias
 export const PASS = MARKS * 3;      // memoria de 3 vueltas
 export const GEAR = [0, 126, 92, 72, 59, 49.5, 43, 38.2, 34.2]; // rpm por km/h
 const W0 = 800 * G;
+/** segundos en la grilla antes de la vuelta de formación, sólo con autos del jugador */
+export const PRE_S = 90;
 const STREAMS: RngStream[] = ['weather', 'control', 'strategy', 'quali', 'setup', 'phys', 'fight', 'incident', 'pit'];
 
 export class Sim implements EngineCtx {
@@ -58,7 +60,7 @@ export class Sim implements EngineCtx {
     this.eRefLat = eL / tt; this.eRefLon = eX / tt;
     this.ovF = (Math.pow(cfg.circuit.overtaking / 50, 1.15) + 0.02) / Math.max(0.3, tr.corners.reduce((a, c) => a + c.opp, 0));
     let s = tr.pitEntryS; const pe = tr.tRef(s); for (let q = 0; q < tr.n; q++) { s = (s - tr.ds + L) % L; if ((((pe - tr.tRef(s)) % tr.lapRef) + tr.lapRef) % tr.lapRef >= 9) break; } this.decS = s;
-    this.k = { dt: 0.5, eLat: 1, eLon: 1, side: 0, v: 50, trackTemp: 35, airTemp: 25, water: 0, thermal: (cfg.circuit.tyreThermal - 50) * 0.16, warmMul: 1, wearLap: 0.03, lapRef: this.cal.refLap, dirty: 0, balance: 0, sens: this.cal.sens, braking: 0 };
+    this.k = { dt: 0.5, eLat: 1, eLon: 1, side: 0, v: 50, trackTemp: 35, airTemp: 25, water: 0, thermal: (cfg.circuit.tyreThermal - 50) * 0.16, warmMul: 1, wearLap: 0.03, lapRef: this.cal.refLap, dirty: 0, balance: 0, sens: this.cal.sens, braking: 0, paceMul: 1 };
     this.act = this.actions();
     this.weather = mods.weather(this); this.setup = mods.setup(this); this.control = mods.control(this); this.planner = mods.planner(this); this.brain = mods.brain(this);
     if (!restoring) { for (const c of this.cars) this.rebuild(c); this.init(); }
@@ -107,9 +109,14 @@ export class Sim implements EngineCtx {
     });
     this.ranksFromOrder(); this.leaders = [{ idx: this.order[0]!, from: start, to: start }]; this.lap = start;
     this.brain.init();
-    for (const c of grid) { const want = c.entry.startSet ?? c.plan?.stints[0]?.set; const set = c.tyreSets.find((s) => s.id === want) ?? c.tyreSets.find((s) => s.kind === 'M' && s.wear < 0.05) ?? c.tyreSets[0]!; this.mount(c, set.id, start); if (start > 1 && c.tyre.wear < 0.05) { c.tyre.wear = 0.25; c.tyre.wheelWear.fill(0.25); } }
-    this.toGrid(cfg.rules.formationLaps > 0 && !cfg.drill ? 'formation' : 'grid');
+    const walk = cfg.rules.formationLaps > 0 && !cfg.drill; this.toGrid(walk ? 'formation' : 'grid');
+    // con autos del jugador hay un rato en la grilla para cambiar de goma antes de la vuelta de formación
+    if (walk && this.cars.some((c) => c.entry.isPlayer)) { this.phase = 'pre'; for (const c of this.cars) mountTyre(c.tyre, this.startSet(c), this.weather.now.air); } else this.mountStart();
   }
+  private startSet(c: Car): Car['tyreSets'][0] { const want = c.entry.startSet ?? c.plan?.stints[0]?.set; return c.tyreSets.find((s) => s.id === want) ?? c.tyreSets.find((s) => s.kind === 'M' && s.wear < 0.05) ?? c.tyreSets[0]!; }
+  private mountStart(): void { const start = this.lap; for (const c of this.cars) { this.mount(c, this.startSet(c).id, start); if (start > 1 && c.tyre.wear < 0.05) { c.tyre.wear = 0.25; c.tyre.wheelWear.fill(0.25); } } }
+  /** corta la espera en la grilla (el jugador ya decidió, o se corre hasta el final) */
+  skipPre(): void { if (this.phase === 'pre' && this.isRace) this.phaseT = -1e9; }
   private slot0(): number { const s = this.cfg.geom.grid.slot0; return s > this.track.L / 2 ? s - this.track.L : s; }
   private ranksFromOrder(): void { this.order.forEach((i, k) => { this.cars[i]!.pos = k + 1; }); }
   /** coloca a todos en su cajón de grilla (o una vuelta antes, para la formación) */
@@ -118,7 +125,7 @@ export class Sim implements EngineCtx {
     this.order.forEach((i, k) => {
       const c = this.cars[i]!; if (c.retired) return; c.zone = Z.grid; c.status = 'grid'; c.pitS = -1; c.v = 0; c.yaw = 0; c.dist = c.gridDist - (phase === 'formation' ? T.L : 0); c.s = this.wrap(c.dist); c.mark = Math.floor(c.dist / this.markLen);
       const ni = Math.min(T.n - 1, (c.s / T.ds) | 0); c.d = (k % 2 === 0 ? side : -side) * Math.min(3.6, (T.wl[ni]! + T.wr[ni]!) * 0.24); c.gridD = c.d; c.off = c.d - this.rlAt(c.s); c.offT = c.off; c.offV = 0; c.launchT = -1; c.launch = 1; c.cornerI = this.cornerAt(c.s); c.secI = T.sectorOf(c.s);
-      if (c.entry.pitLaneStart && c.lapTimes.length === 0 && phase === 'grid') this.toPitStart(c);
+      if (c.entry.pitLaneStart && c.lapTimes.length === 0) this.toPitStart(c);
     });
     this.phase = phase; this.phaseT = this.t; this.lights = 0;
   }
@@ -129,7 +136,7 @@ export class Sim implements EngineCtx {
     if (this.done) return; this.tick++; this.t = this.tick / 10; const cars = this.cars;
     if (this.tick % 10 === 0) {
       let on = 0; for (const c of cars) if (c.zone === Z.track && c.v > 25) on++; this.weather.step(this.t, 1, on);
-      if (!this.isRace) { this.planner.step(); if (this.done) return; } else if (this.phase === 'running' || this.phase === 'suspended') this.brain.step();
+      if (!this.isRace) { this.planner.step(); if (this.done) return; } else if (this.phase === 'running' || this.phase === 'suspended' || this.phase === 'pre') this.brain.step();
       if (this.tick % 600 === 0) this.checkAir();
     }
     const live = this.phase === 'running' || this.phase === 'suspended' || this.phase === 'segmentBreak';
@@ -145,9 +152,10 @@ export class Sim implements EngineCtx {
   }
   private stepPhase(): void {
     const dt = this.t - this.phaseT;
-    if (this.phase === 'formation') {
-      for (const c of this.cars) if (!c.retired && !(c.zone === Z.grid && c.dist > c.gridDist - 1)) return;
-      for (const c of this.cars) if (c.entry.pitLaneStart && !c.retired) this.toPitStart(c); this.phase = 'grid'; this.phaseT = this.t;
+    if (this.phase === 'pre') { if (dt >= PRE_S) { this.phase = 'formation'; this.phaseT = this.t; this.brain.step(); this.mountStart(); } }
+    else if (this.phase === 'formation') {
+      for (const c of this.cars) if (!c.retired && !c.entry.pitLaneStart && !(c.zone === Z.grid && c.dist > c.gridDist - 1)) return;
+      this.phase = 'grid'; this.phaseT = this.t;
     } else if (this.phase === 'grid') { if (dt > 4) { this.phase = 'lights'; this.phaseT = this.t; this.lightsHold = this.streams.phys.range(0.4, 2.8); } }
     else if (this.phase === 'lights') { this.lights = Math.min(5, Math.floor(dt)); if (dt >= 5 + this.lightsHold) this.lightsOut(); }
     else if (this.phase === 'running' && this.chequeredAt >= 0) { if (this.t < this.chequeredAt + 260) for (const c of this.cars) if (!c.retired && !c.finished) return; this.endRace(); }
@@ -204,7 +212,7 @@ export class Sim implements EngineCtx {
     c.aeroLoss += (aero * (1 - (e.car.following - 62) * 0.008) - c.aeroLoss) * 0.5; c.slip += (Math.min(0.32, slip) - c.slip) * 0.6;
     // neumático
     const water = w.wetness > 0.004 ? w.wetAt(c.s) : 0; const k = this.k; const ty = c.tyre; const eT = c.eT || 0.1; const quali = !race && c.lapType === 'push' && c.run?.program !== 'longRun' && c.run?.program !== 'tyreTest'; const pm = paceModeDelta[c.paceMode];
-    k.eLat = c.eLat / eT / this.eRefLat; k.eLon = c.eLon / eT / this.eRefLon; k.side = c.eLat > 0 ? c.eSide / c.eLat : 0; k.v = c.v; k.trackTemp = now.track; k.airTemp = now.air; k.water = water; k.warmMul = 1 + (e.car.tyreWarm - 70) * 0.0022; k.dirty = c.aeroLoss / 0.08; k.balance = c.setupFx.balance;
+    k.eLat = c.eLat / eT / this.eRefLat; k.eLon = c.eLon / eT / this.eRefLon; k.side = c.eLat > 0 ? c.eSide / c.eLat : 0; k.v = c.v; k.trackTemp = now.track; k.airTemp = now.air; k.water = water; k.warmMul = 1 + (e.car.tyreWarm - 70) * 0.0022; k.dirty = c.aeroLoss / 0.08; k.balance = c.setupFx.balance; k.paceMul = quali ? QUALI_PACE : 1;
     k.wearLap = specOf(ty.kind, ty.compound).wear * this.wearC * carWear(e.car, e.attrs) * condWear(ty.kind, now.track, water, c.fuelKg) * (quali ? 1.9 : PACE_WEAR[c.paceMode]) * c.setupFx.wearMult * (1 + 1.5 * c.aeroLoss);
     stepTyre(ty, k); c.eLat = c.eLon = c.eSide = c.eT = 0;
     // agarre de fondo

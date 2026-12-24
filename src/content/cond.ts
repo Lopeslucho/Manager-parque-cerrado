@@ -49,6 +49,8 @@ export const alLimite = (s: GameState): PartDesign | undefined => player(s).desi
 export const lesionado = (s: GameState): Driver | undefined => pilotos(s).find(d => d.injury && d.injury.until > s.date);
 export const rivalCerca = (s: GameState): string => closestRival(s).id;
 
+/** la próxima carrera cae entre `a` y `b` días */
+export const daysOk = (s: GameState, a: number, b: number): boolean => { const d = daysToNextRace(s); return d >= a && d <= b; };
 /** 1 si se cumple, 0 si no; con `w` el peso */
 export const si = (c: boolean, w = 1): number => (c ? w : 0);
 /** ¿sigue siendo titular nuestro? */

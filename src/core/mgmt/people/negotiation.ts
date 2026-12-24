@@ -3,7 +3,7 @@ import type { ActionResult, Contract, Driver, GameState, Id, Negotiation, Staff,
 import { addDays, ageAt, diffDays, monthOf } from '../../util/dates';
 import { dinero } from '../../util/format';
 import { clamp } from '../../util/math';
-import { chance, normal, pick, rndInt } from '../../util/rng';
+import { chance, hashSeed, normal, pick, rndInt } from '../../util/rng';
 import { addInbox, allTeams, fail, flag, logDecision, moraleEvent, newId, numFlag, ok, player, requestStop, unflag } from '../common';
 import { ageOf, buyoutPrice, contractIn, freeToLeave, grudgeKey, has, hasSeat, interestIn, isRaceRole, marketSalary, overall, priceIndex, roundSalary, superLicenceOk, teamOutlook, teamRank } from './model';
 import { isRetiring } from './drivers';
@@ -122,9 +122,19 @@ export function judge(s: GameState, n: Negotiation, t: Terms): number {
   if (a.promiseFp1 && !t.promiseFp1) r -= 0.06; if (t.promiseEqualParts) r += 0.035 * word; if (t.promiseFirst && d?.wants.roleFirst) r += 0.06 * word; if (num(t, 'promiseTopCarYear')) r += 0.05 * word * (d ? d.wants.winning : 1);
   return lowBuyout(n, t) ? Math.min(r, 0.9) : r;
 }
+/** Desde qué relación oferta/pedido dicen que sí: baja con buen clima y cuando el piloto no tiene otra butaca. */
+const acceptBar = (s: GameState, n: Negotiation, noSeat: boolean, late: boolean): number => 0.975 - (n.mood - 50) / 520 - (noSeat ? 0.07 : 0) - (noSeat && late ? 0.08 : 0) - (skill(s) - 45) / 1400 + (n.rivals.length ? 0.02 : 0);
+export interface OfferReading { band: 'insult' | 'far' | 'close' | 'likely'; sure: number; missing: { key: string; weight: number }[] }
+/** Lectura previa de una oferta: cómo caería y qué es lo que más falta. Se equivoca más cuanto menos negocia el jefe, y el error no cambia por volver a mirar. */
+export function offerReading(s: GameState, negId: Id, raw: Terms): OfferReading {
+  const n = s.market.negotiations.find(x => x.id === negId); if (!n) return { band: 'far', sure: 0, missing: [] }; const t = clean(raw, n.ask), d = n.kind === 'driver' ? s.drivers[n.target] : undefined, noSeat = d ? !hasSeat(s, d.id) && !d.contract : false, r = judge(s, n, t);
+  const sure = Math.round(clamp(0.3 + skill(s) * 0.0062 + Math.min(n.round, 4) * 0.05, 0.3, 0.97) * 100) / 100, err = (((hashSeed(s.seed, n.id, n.round) >>> 0) % 2001) / 1000 - 1) * (1 - sure) * 0.2, x = r + err - acceptBar(s, n, noSeat, monthOf(s.date) >= 10);
+  const missing = Object.keys(n.ask).filter(k => k !== 'forYear' && k !== 'sponsorM').map(k => ({ key: k, weight: Math.round((judge(s, n, { ...t, [k]: n.ask[k]! }) - r) * 1000) / 1000 })).filter(m => m.weight > 0.008 + (1 - sure) * 0.03).sort((a, b) => b.weight - a.weight); if (lowBuyout(n, t) && !missing.some(m => m.key === 'buyoutM')) missing.unshift({ key: 'buyoutM', weight: 0.1 });
+  return { band: r + err < 0.55 ? 'insult' : lowBuyout(n, t) || x < -0.1 ? 'far' : x < 0 ? 'close' : 'likely', sure, missing: missing.slice(0, 5) };
+}
 function reply(s: GameState, n: Negotiation): void {
   delete n.replyOn; const t = n.lastOffer; if (!t) return; const d = n.kind === 'driver' ? s.drivers[n.target] : undefined, r = judge(s, n, t), noSeat = d ? !hasSeat(s, d.id) && !d.contract : false, late = monthOf(s.date) >= 10, low = lowBuyout(n, t); requestStop(s, 'negotiation', n.id);
-  const bar = 0.975 - (n.mood - 50) / 520 - (noSeat ? 0.07 : 0) - (noSeat && late ? 0.08 : 0) - (skill(s) - 45) / 1400 + (n.rivals.length ? 0.02 : 0);
+  const bar = acceptBar(s, n, noSeat, late);
   if (r >= bar && !low) { n.status = 'agreed'; n.mood = clamp(n.mood + 8, 0, 100); flag(s, `people:agr:${n.id}`, addDays(s.date, 7)); say(n, s, 'them', r > 1.12 ? 'neg.agreeFast' : 'neg.agree', { monto: dinero(num(t, 'salaryM')) }); return; }
   if (low) say(n, s, 'them', 'neg.buyoutLow', { monto: dinero(num(n.ask, 'buyoutM')) });
   const cut = r < 0.55 ? 38 : r < 0.72 ? 24 : r < 0.85 ? 15 : 9; n.patience = clamp(n.patience - cut - Math.max(0, n.round - 3) * 4 + (skill(s) - 45) * 0.08, 0, 100); n.mood = clamp(n.mood + (r - 0.88) * 55, 0, 100); if (r < 0.55) say(n, s, 'them', 'neg.insult');

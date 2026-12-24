@@ -89,6 +89,15 @@ export async function sampleGame(player = 'alpine', until = '2026-04-07'): Promi
       for (const m of s.inbox) if (m.choices?.length && !m.chosen) tryIt(() => api.chooseInbox(s, m.id, m.choices![0]!.id));
       if (s.press && !s.press.done) tryIt(() => api.skipPress(s));
     }
+    // dos correos armados a mano, para que siempre haya una decisión y un documento de los comisarios
+    const extra = devState(s.playerTeam).inbox.filter((m) => m.id === 'm1' || m.id === 'm2').map((m) => ({ ...m, date: m.id === 'm1' ? s.date : m.date }));
+    s.inbox.unshift(...extra);
     return s;
   } catch (e) { console.warn('muestra: el motor falló, va la armada a mano.', e); return devState(player); }
+}
+
+/** Copia ya jugada (npx tsx src/app/muestra.mts alpine ferrari…): abre al instante. Si no está, se juega en el momento. */
+export async function openSample(player = 'alpine', fresh = false): Promise<GameState> {
+  if (!fresh) { try { const r = await fetch(`/node_modules/.cache/parque/muestra-${player}.json`); if (r.ok && r.headers.get('content-type')?.includes('json')) return (await r.json()) as GameState; } catch { /* se juega ahora */ } }
+  return sampleGame(player);
 }

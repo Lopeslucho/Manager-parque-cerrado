@@ -2,7 +2,7 @@
 import type { ActionResult, GameState, LedgerCat, TeamId } from '../../types';
 import { clamp, round } from '../../util/math';
 import { monthOf } from '../../util/dates';
-import { rndRange } from '../../util/rng';
+import { chance, rndRange } from '../../util/rng';
 import { dinero } from '../../util/format';
 import { addLedger, aiQuality, allTeams, fail, ok } from '../common';
 import { infl } from './config';
@@ -12,7 +12,7 @@ import { PLAN_CATS, T, annualCostsM, committedCapM, crashLeftM, fixedCostsM, fun
 import { SLOTS } from './config';
 import { slotFree, slotValueM } from './sponsors';
 import { nextPrizeM, restOfYear } from './forecast';
-import { mail } from './texts';
+import { bizNews, mail } from './texts';
 import { cutEngineers } from './neighbors';
 
 const TECH_FLOOR = 14;
@@ -26,7 +26,7 @@ export function planYear(s: GameState, team: TeamId): void {
   const t = T(s, team), f = t.finance, o = biz(s).owners[team]!, k = infl(s.year), n = needs(s, team), p = f.budgetPlan = {} as Partial<Record<LedgerCat, number>>;
   for (const c of ['salStaff', 'facilities', 'logistics', 'hospitality', 'marketing', 'academy'] as const) p[c] = round(n[c], 2);
   p.scouting = round(0.8 * k, 2); p.politics = round(0.4 * k, 2); p.development = 0; p.manufacture = 0;
-  const income = ownIncomeM(s, team) + 0.55 * openSlotsM(s, team), room = Math.max(TECH_FLOOR, capRoomM(s, team) + techSpentM(s, team)), spare = (f.cashM - reserveM(s, team)) * 0.5;
+  const income = ownIncomeM(s, team) + 0.55 * openSlotsM(s, team), room = Math.max(TECH_FLOOR, capRoomM(s, team) + techSpentM(s, team)), spare = (f.cashM - reserveM(s, team)) * (f.cashM > reserveM(s, team) ? 0.75 : 0.5);
   const capex = clamp(4 + (t.aiProfile.spend - 0.5) * 18, 2, 16) * k, fixed = fixedCostsM(s, team) + 3, gap = fixed + room + capex - income - Math.max(0, spare);
   // el dueño cubre el hueco hasta donde se comprometió; los más ambiciosos no dejan plata sin usar
   f.ownerBudgetM = round(clamp(gap, 0, o.commitM * infl(s.year) * (0.8 + o.ambition / 350)), 1);
@@ -72,6 +72,18 @@ export function adjustPlan(s: GameState, team: TeamId): void {
   const noise = 1 + (1 - aiQuality(s)) * rndRange(s, -0.05, 0.12), next = clamp(plan + (want * noise - plan) * 0.6, spent, Math.max(spent, plan * 1.25)); f.budgetPlan.development = round(next * 0.5, 2); f.budgetPlan.manufacture = round(next * 0.5, 2);
   if (b.cashRoomM < 0) for (const [c, q] of [['marketing', 0.92], ['hospitality', 0.9]] as [PlanCat, number][]) f.budgetPlan[c] = round(planM(s, team, c) * q, 2);
 }
+/**
+ * Los dueños también tienen malos años: una crisis en su propio negocio recorta el aporte en plena temporada.
+ * Antecedentes: Honda, BMW y Toyota se fueron en 2008-2009; Force India quebró en 2018 por los problemas de su dueño.
+ */
+export function ownerShock(s: GameState): void {
+  const m = monthOf(s.date); if (m < 3 || m > 9) return;
+  for (const t of allTeams(s)) {
+    const o = biz(s).owners[t.id]!; if (t.finance.ownerBudgetM < 8 || biz(s).crisis[t.id] || !chance(s, (0.005 + (100 - o.wealth) / 9000) * (1 + 0.35 * o.missedYears))) continue;
+    const k = rndRange(s, 0.15, 0.6), was = t.finance.ownerBudgetM; t.finance.ownerBudgetM = round(was * k, 1); o.commitM = Math.round(o.commitM * rndRange(s, 0.45, 0.8)); o.wealth = clamp(o.wealth - 12, 10, 98); bizNews(s, 'ownerCut', t.id, { monto: dinero(was * (1 - k)) }, -0.5);
+    if (t.isPlayer && !s.manager.unemployed) mail(s, 'ownerCut', { antes: dinero(was), ahora: dinero(was * k), mensual: dinero(was * (1 - k) / 12) }, { kind: 'board', from: KINDS[o.kind].from, urgent: true, link: { screen: 'finance' } });
+  }
+}
 /** Día 1: recortar personal de apoyo o logística se paga en otra parte. Sin esto, bajar esas partidas sería gratis. */
 export function underfunding(s: GameState): void {
   for (const t of allTeams(s)) {
@@ -82,7 +94,7 @@ export function underfunding(s: GameState): void {
 /** 31 de diciembre: los dueños retiran parte de lo que sobra por encima de la reserva. */
 export function dividends(s: GameState): void {
   for (const t of allTeams(s)) {
-    const o = biz(s).owners[t.id]!, over = t.finance.cashM - reserveM(s, t.id) * 1.6 - 12; if (over < 4 || biz(s).crisis[t.id]) continue; const v = round(over * clamp(KINDS[o.kind].extract + 0.25, 0.3, 0.85), 1);
+    const o = biz(s).owners[t.id]!, over = t.finance.cashM - reserveM(s, t.id) * 1.6 - 12; if (over < 4 || biz(s).crisis[t.id]) continue; const v = round(over * clamp(KINDS[o.kind].extract + 0.25, 0.45, 0.85), 1);
     addLedger(s, t.id, 'other_out', -v, { inCap: false, noteKey: 'led.dividend' }); if (t.isPlayer && !s.manager.unemployed) mail(s, 'dividend', { monto: dinero(v) }, { kind: 'board', from: KINDS[o.kind].from });
   }
 }

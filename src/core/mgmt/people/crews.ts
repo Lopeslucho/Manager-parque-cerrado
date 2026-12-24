@@ -22,7 +22,7 @@ export function pitCrews(s: GameState, team: TeamId): { car: 0 | 1; people: Crew
     car, people: CREW_ROLES.map((role, i): CrewMember => {
       const since = joined(s, team, car, i), g = new Rng(hashSeed(s.seed, team, car, role, since)), who = nameFor(g, t.nat), own = gauss(g) * 5, green = clamp(2 - (s.year - since), 0, 2) * 2.5, skill = clamp((p.skill + p.consistency) / 2 + own - green, 15, 99);
       // errores del año por cada cien paradas, según la regularidad del equipo y lo exigido del puesto
-      return { name: who.name, nat: who.nat, role, since, skill: Math.round(skill), fatigue: Math.round(clamp(p.fatigue * (0.85 + g.next() * 0.3), 0, 100)), errors: Math.round(clamp((104 - p.consistency) * 0.055 * (LOAD[role] ?? 0.3) - own * 0.05, 0, 9) * 10) / 10 };
+      return { name: who.name, nat: who.nat, role, since, skill: Math.round(skill), fatigue: Math.round(clamp(p.fatigue * (0.85 + g.float() * 0.3), 0, 100)), errors: Math.round(clamp((104 - p.consistency) * 0.055 * (LOAD[role] ?? 0.3) - own * 0.05, 0, 9) * 10) / 10 };
     }),
   }));
 }

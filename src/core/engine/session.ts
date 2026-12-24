@@ -26,7 +26,7 @@ export class Session implements SessionSim {
   whatIf(car: number, q: Parameters<WhatIf>[1]): ReturnType<WhatIf> {
     const b = this.sim.brain as StrategyBrain & { whatIf?: WhatIf }; if (b.whatIf) return b.whatIf(car, q); const p = this.sim.cars[car]!.pos; return { pos: [Math.max(1, p - 1), p + 1], likely: p, risk: 0.5 };
   }
-  runToEnd(): void { for (const c of this.sim.cars) c.auto = true; let guard = 0; while (!this.sim.done && guard++ < 200000) this.sim.step(); }
+  runToEnd(): void { for (const c of this.sim.cars) c.auto = true; this.sim.skipPre(); let guard = 0; while (!this.sim.done && guard++ < 200000) this.sim.step(); }
   result(): SessionResult { return buildResult(this.sim); }
   save(): unknown { return { sim: this.sim.save(), acc: this.acc }; }
   /** copia independiente con otros flujos de azar (para «¿y si…?» y la autopsia del lunes): nunca ve el futuro real */

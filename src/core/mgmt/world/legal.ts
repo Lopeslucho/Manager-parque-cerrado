@@ -10,12 +10,15 @@ import { hasPerk, managerSkill } from './ctx';
 import { fittedDesigns } from './effects';
 import { emitNews, teamVars } from './news';
 import { practice } from './manager';
+import { tec } from './neighbors';
 import { factContradicts } from './press';
 import { remember } from './rivals';
 import { PART } from './vars';
 
 /** Depósito de 20.000 € y 5.000 € administrativos (2026), en M USD. Si se pierde, cuenta en el tope de gastos. */
 export const DEPOSIT = 0.0235, ADMIN = 0.006;
+/** Por debajo de esto una pieza es discutible (la mediana de la grilla ronda 84). */
+export const DOUBT = 74;
 const PARTS: readonly PartType[] = ['frontWing', 'rearWing', 'floor', 'sidepods', 'suspension', 'brakes', 'gearbox', 'chassis'];
 export const isPart = (x: string): x is PartType => (PARTS as readonly string[]).includes(x);
 
@@ -39,7 +42,7 @@ export function openInvestigation(s: GameState, o: { accused: TeamId; by: TeamId
   log(s, 'world', `investigación ${o.subject} contra ${o.accused} por ${o.by}`); return v;
 }
 function askDefense(s: GameState, v: Investigation): void {
-  const part = isPart(v.subject), d = part ? riskiest(player(s), v.subject as PartType) : null, risky = d ? d.legality < 55 : v.evidence > 50, by = v.by === 'fia' ? null : s.teams[v.by];
+  const part = isPart(v.subject), d = part ? riskiest(player(s), v.subject as PartType) : null, risky = d ? d.legality < DOUBT - 8 : v.evidence > 50, by = v.by === 'fia' ? null : s.teams[v.by];
   addInbox(s, {
     kind: 'fia', urgent: true, from: 'Comisarios deportivos', fromRole: 'FIA', subject: `Audiencia por ${subjectText(v.subject)}`, link: { screen: 'politics', id: v.id }, expires: addDays(v.resolvesOn, -1), defaultChoice: 'argue',
     body: `${by ? `${by.name} presentó una protesta` : 'La FIA abrió una investigación'} sobre ${subjectText(v.subject)} de ${player(s).name}. La audiencia es el ${fechaLarga(v.resolvesOn)}.\n\n${part ? `Tu gente dice que ${d ? d.name : 'la pieza'} ${risky ? 'está muy al límite y que los planos pueden jugar en contra' : 'es defendible con los planos en la mano'}.` : 'Tu gente está juntando los papeles.'}\n\nSi no contestás, va tu abogado a discutir la letra del reglamento.`,
@@ -53,7 +56,7 @@ function askDefense(s: GameState, v: Investigation): void {
 export function defend(s: GameState, id: Id, how: string): string {
   const v = s.politics.investigations.find(x => x.id === id); if (!v || v.status !== 'open') return 'El caso ya estaba cerrado.';
   const t = player(s), d = isPart(v.subject) ? riskiest(t, v.subject) : null, L = d?.legality ?? 100 - v.evidence, key = `world:def.${id}`; practice(s, 'politics', 1);
-  if (how === 'open') { s.flags[key] = (L - 55) * 0.8 + (hasPerk(s, 'aval') ? 10 : 0); return 'Los comisarios tienen los planos completos.'; }
+  if (how === 'open') { s.flags[key] = (L - 64) * 0.8 + (hasPerk(s, 'aval') ? 10 : 0); return 'Los comisarios tienen los planos completos.'; }
   if (how === 'argue') { s.flags[key] = (managerSkill(s, 'politics') - 45) * 0.45 + t.relFIA * 0.12 + (hasPerk(s, 'aval') ? 12 : 0); return 'Tu abogado y vos van a discutir el texto.'; }
   v.status = 'settled'; v.penaltyKey = 'pen.settled'; if (d) makeLegal(d, 0.3); unflag(s, `world:invRound.${id}`); t.relFIA = clamp(t.relFIA + 2, -100, 100);
   return `Retiraste ${subjectText(v.subject)} tal como estaba. No hay sanción.`;
@@ -62,8 +65,8 @@ export function defend(s: GameState, id: Id, how: string): string {
 function punish(s: GameState, v: Investigation, t: Team, d: PartDesign | null, roundNo: number): string {
   const fine = (a: number, b: number, dec: number): string => { const f = round(a + rnd(s) * b, dec); addLedger(s, t.id, 'fines', -f, { inCap: false, noteKey: 'led.fine' }); return dinero(f); };
   if (isPart(v.subject)) {
-    const L = d?.legality ?? 100, r = s.season.rounds.find(q => q.round === roundNo && q.status === 'done'); if (d) makeLegal(d);
-    if (L < 38 && r) {
+    const L = d?.legality ?? 100, r = s.season.rounds.find(q => q.round === roundNo && q.status === 'done'); const ban = L < 50 && !!tec('banDesign')?.(s, t.id, v.subject); if (d && !ban) makeLegal(d);
+    if (L < 42 && r) {
       const ids = (r.results.RACE?.classification ?? []).filter(c => c.teamId === t.id && c.status !== 'dsq').map(c => c.driverId);
       if (ids.length && disqualify(s, r.round, ids, 'world.protest').ok) { v.penaltyKey = 'pen.dsq'; if (t.isPlayer) addMoment(s, 8, 'mom.dsq', { gp: r.gpName, pieza: PART[v.subject] }, r.round); return `descalificación en el ${r.gpName} y pieza prohibida`; }
     }
@@ -80,7 +83,7 @@ function punish(s: GameState, v: Investigation, t: Team, d: PartDesign | null, r
 function resolve(s: GameState, v: Investigation): void {
   const t = s.teams[v.accused]; if (!t) { v.status = 'cleared'; return; }
   const part = isPart(v.subject), d = part ? riskiest(t, v.subject as PartType) : null, L = d?.legality ?? 100 - v.evidence, def = numFlag(s, `world:def.${v.id}`), at = numFlag(s, `world:invRound.${v.id}`); unflag(s, `world:def.${v.id}`); unflag(s, `world:invRound.${v.id}`);
-  const x = (55 - L) * 1.3 + (v.evidence - 30) * 0.5 - def - t.relFIA * 0.06, guilty = rnd(s) < 1 / (1 + Math.exp(-x / 14)); v.status = guilty ? 'guilty' : 'cleared';
+  const x = (64 - L) * 1.1 + (v.evidence - 30) * 0.5 - def - t.relFIA * 0.06, guilty = rnd(s) < 1 / (1 + Math.exp(-x / 14)); v.status = guilty ? 'guilty' : 'cleared';
   const by = v.by !== 'fia' ? s.teams[v.by] ?? null : null, what = subjectText(v.subject), sanction = guilty ? punish(s, v, t, d, at) : '';
   if (guilty) { t.relFIA = clamp(t.relFIA - 4, -100, 100); if (by) addLedger(s, by.id, 'other_in', DEPOSIT - ADMIN, { noteKey: 'led.deposit' }); }
   else if (by) { by.finance.capSpentM += DEPOSIT; by.politicalCapital = clamp(by.politicalCapital - 4, 0, 100); }
@@ -130,9 +133,9 @@ export function protest(s: GameState, team: TeamId, part: PartType): ActionResul
 export function aiProtests(s: GameState): void {
   const r = lastDoneRound(s), res = r?.results.RACE?.classification; if (!r || !res || s.politics.investigations.some(v => v.status === 'open')) return;
   for (const t of allTeams(s)) {
-    const d = riskiest(t), best = Math.min(99, ...res.filter(c => c.teamId === t.id).map(c => c.pos)); if (!d || d.legality >= 62 || best > 10) continue;
+    const d = riskiest(t), best = Math.min(99, ...res.filter(c => c.teamId === t.id).map(c => c.pos)); if (!d || d.legality >= DOUBT + 2 || best > 10) continue;
     const foes = aiTeams(s).filter(o => o.id !== t.id && res.some(c => c.teamId === o.id && c.pos > best && c.pos <= best + 6)); if (!foes.length) continue;
-    const by = weighted(s, foes, o => Math.max(0.1, 1 - (o.relTeams[t.id] ?? 0) / 60) * (0.4 + (o.aiProfile?.risk ?? 0.5))), p = 0.045 * ((62 - d.legality) / 20) * (1 - (by.relTeams[t.id] ?? 0) / 120);
+    const by = weighted(s, foes, o => Math.max(0.1, 1 - (o.relTeams[t.id] ?? 0) / 60) * (0.4 + (o.aiProfile?.risk ?? 0.5))), p = 0.05 * ((DOUBT + 6 - d.legality) / 14) * (1 - (by.relTeams[t.id] ?? 0) / 120);
     if (!chance(s, clamp(p, 0, 0.16))) continue;
     addLedger(s, by.id, 'fines', -DEPOSIT, { inCap: false, noteKey: 'led.deposit' }); openInvestigation(s, { accused: t.id, by: by.id, subject: d.type, evidence: 22 + rnd(s) * 30, days: rndInt(s, 3, 9) });
     emitNews(s, 'pol.protest', { ...teamVars(s, by.id), rival: t.name, pieza: PART[d.type] }, [by.id, t.id], true); return;
@@ -150,11 +153,11 @@ const thisYear = (s: GameState): GameState['politics']['directives'] => s.politi
 /** Una directiva sale cuando alguien está de verdad al límite; casi nunca por prevención. */
 export function monthlyDirective(s: GameState): void {
   if (s.season.phase !== 'season' || thisYear(s).length >= 3) return;
-  const low = PARTS.filter(p => !thisYear(s).some(d => d.affects.includes(p))).map(p => ({ p, L: Math.min(100, ...allTeams(s).map(t => riskiest(t, p)?.legality ?? 100)) })).filter(x => x.L < 70); if (!low.length) return;
-  const { p, L } = weighted(s, low, x => 72 - x.L); if (chance(s, clamp((62 - L) / 70 + 0.08, 0.02, 0.45))) issueDirective(s, p);
+  const low = PARTS.filter(p => !thisYear(s).some(d => d.affects.includes(p))).map(p => ({ p, L: Math.min(100, ...allTeams(s).map(t => riskiest(t, p)?.legality ?? 100)) })).filter(x => x.L < DOUBT + 4); if (!low.length) return;
+  const { p, L } = weighted(s, low, x => DOUBT + 6 - x.L); if (chance(s, clamp((DOUBT + 4 - L) / 45, 0.02, 0.5))) issueDirective(s, p);
 }
 export function issueDirective(s: GameState, p: PartType): void {
-  const [title, body] = DIRECTIVE[p], on = addDays(s.date, 28), mine = riskiest(player(s), p), hit = !!mine && mine.legality < 60, n = thisYear(s).length + 18;
+  const [title, body] = DIRECTIVE[p], on = addDays(s.date, 28), mine = riskiest(player(s), p), hit = !!mine && mine.legality < 72, n = thisYear(s).length + 18;
   s.politics.directives.unshift({ date: s.date, key: `td.${p}`, title: `DT${String(n).padStart(3, '0')}: ${title}`, body: `${body} Rige desde el ${fechaLarga(on)}.`, affects: [p] }); if (s.politics.directives.length > 20) s.politics.directives.length = 20;
   schedule(s, on, 'world:directive', { part: p });
   addInbox(s, {
@@ -162,19 +165,19 @@ export function issueDirective(s: GameState, p: PartType): void {
     ...(hit ? { expires: addDays(s.date, 6), defaultChoice: 'wait', choices: [
       { id: 'adapt', label: 'Adaptar la pieza ahora', hint: 'Cuesta plata, pero se pierde menos rendimiento.', action: `w:directive:${p}:adapt` }, { id: 'argue', label: 'Discutir la redacción', hint: 'Si convencés a la FIA, te afecta menos. Si no, perdiste tiempo.', action: `w:directive:${p}:argue` }, { id: 'wait', label: 'Exprimirla hasta la fecha', hint: 'Cuatro semanas más de ventaja y después el recorte entero.' }] } : {}),
   });
-  const target = allTeams(s).map(t => ({ t, L: riskiest(t, p)?.legality ?? 100 })).sort((a, b) => a.L - b.L)[0]!; emitNews(s, 'tech.directive', { pieza: PART[p], equipo: target.t.name }, [target.L < 60 ? target.t.id : null], true);
+  const target = allTeams(s).map(t => ({ t, L: riskiest(t, p)?.legality ?? 100 })).sort((a, b) => a.L - b.L)[0]!; emitNews(s, 'tech.directive', { pieza: PART[p], equipo: target.t.name }, [target.L < 72 ? target.t.id : null], true);
 }
 export function directiveChoice(s: GameState, p: PartType, how: string): string {
   const t = player(s), d = riskiest(t, p); if (!d) return '';
   if (how === 'adapt') { addLedger(s, t.id, 'development', -0.4, { noteKey: 'led.directive' }); makeLegal(d, 0.12); practice(s, 'technical', 0.6); return `${d.name} ya cumple. Perdiste algo de rendimiento, menos que esperando.`; }
-  practice(s, 'politics', 1); if (rnd(s) * 100 < 18 + managerSkill(s, 'politics') * 0.45 + t.relFIA * 0.25) { d.legality = Math.max(d.legality, 62); return 'La FIA aceptó cambiar una frase. Tu pieza queda del lado bueno, por ahora.'; } return 'La FIA escuchó y no movió una coma. El recorte llega igual.';
+  practice(s, 'politics', 1); if (rnd(s) * 100 < 18 + managerSkill(s, 'politics') * 0.45 + t.relFIA * 0.25) { d.legality = Math.max(d.legality, 74); return 'La FIA aceptó cambiar una frase. Tu pieza queda del lado bueno, por ahora.'; } return 'La FIA escuchó y no movió una coma. El recorte llega igual.';
 }
-export function applyDirective(s: GameState, p: PartType): void { for (const t of allTeams(s)) for (const d of t.designs) if (d.type === p && d.legality < 60) makeLegal(d, clamp((60 - d.legality) / 60 * 0.4 + 0.1, 0.1, 0.4)); }
+export function applyDirective(s: GameState, p: PartType): void { const f = tec('applyDirective'); if (f) { f(s, [p], 1); return; } for (const t of allTeams(s)) for (const d of t.designs) if (d.type === p && d.legality < 60) makeLegal(d, clamp((60 - d.legality) / 60 * 0.4 + 0.1, 0.1, 0.4)); }
 /** Consulta voluntaria: preguntás a la FIA antes de que pregunte otro. */
 export function selfReport(s: GameState): string {
   const t = player(s), d = riskiest(t); t.relFIA = clamp(t.relFIA + 4, -100, 100); if (!d) return 'La FIA no tenía nada que objetar.';
-  if (d.legality >= 70) { d.legality = clamp(d.legality + 10, 0, 100); return `La FIA miró ${PART[d.type]} y lo dio por bueno.`; }
-  if (rnd(s) * 100 < 30 + d.legality * 0.5 + t.relFIA * 0.2) { d.legality = Math.max(d.legality, 78); return `La FIA dio por buena la interpretación de ${PART[d.type]}. Ahora la tenés por escrito.`; }
+  if (d.legality >= 80) { d.legality = clamp(d.legality + 8, 0, 100); return `La FIA miró ${PART[d.type]} y lo dio por bueno.`; }
+  if (rnd(s) * 100 < 30 + d.legality * 0.5 + t.relFIA * 0.2) { d.legality = Math.max(d.legality, 84); return `La FIA dio por buena la interpretación de ${PART[d.type]}. Ahora la tenés por escrito.`; }
   makeLegal(d, 0.2); return `La FIA pidió cambiar ${PART[d.type]}. Sin sanción, porque preguntaste vos.`;
 }
 export function dailyLegal(s: GameState): void { for (const v of s.politics.investigations) if (v.status === 'open' && v.resolvesOn <= s.date) resolve(s, v); }

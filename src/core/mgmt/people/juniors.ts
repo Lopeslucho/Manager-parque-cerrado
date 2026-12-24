@@ -90,7 +90,7 @@ export function juniorsSeasonEnd(s: GameState): void {
 }
 /** IndyCar, Super Formula, WEC y compañía: reparten puntos de superlicencia entre los que corren ahí. */
 function otherSeries(s: GameState): void {
-  const l = Object.values(s.drivers).filter(d => d.series === 'OTHER').map(d => ({ d, v: overall(d) + normal(s, 0, 4) })).sort((a, b) => b.v - a.v), tables = ['IndyCar', 'Super Formula', 'WEC'].map(k => JUNIOR.superLicence.table[k] ?? [30, 24, 20, 16, 12, 10, 8, 6, 4, 2]);
+  const l = Object.values(s.drivers).filter(d => d.series === 'OTHER' && ageOf(s, d) >= 20).map(d => ({ d, v: overall(d) + normal(s, 0, 4) })).sort((a, b) => b.v - a.v), tables = ['IndyCar', 'Super Formula', 'WEC'].map(k => JUNIOR.superLicence.table[k] ?? [30, 24, 20, 16, 12, 10, 8, 6, 4, 2]);
   l.slice(0, 30).forEach((x, i) => { const p = tables[i % 3]![Math.floor(i / 3)] ?? 0; if (p) x.d.superLicence.push({ year: s.year, points: p }); }); for (const id in s.drivers) { const d = s.drivers[id]!; if (d.superLicence.length > 8) d.superLicence = d.superLicence.slice(-8); }
 }
 
@@ -112,7 +112,7 @@ export function juniorsSeasonStart(s: GameState): void {
   seatAll(s, 'F2', wantF2);
   // F3: los que quedan y la camada nueva
   const keep = f3Now.map(okNow).filter((d): d is Driver => !!d && !inF2.has(d.id) && !isChampion(d, 'F3') && (!!d.academy || !!s.flags[placeKey(d.id)] || (years(d, 'F3') < 2 && ageOf(s, d) < 21 && chance(s, lastPos(s, d, 'F3') <= 20 ? 0.75 : 0.45)))).slice(0, 17); seatAll(s, 'F3', keep);
-  const js = s.juniors.f3, need = js.teams.reduce((a, t) => a + DATA.F3.carsPerTeam - t.drivers.length, 0), fresh = cohort(s, need); seatAll(s, 'F3', [...keep, ...fresh]);
+  const js = s.juniors.f3, need = js.teams.reduce((a, t) => a + DATA.F3.carsPerTeam - t.drivers.length, 0), climbing = feeders(s, Math.round(need * 0.7)), fresh = [...climbing, ...cohort(s, need - climbing.length)]; seatAll(s, 'F3', [...keep, ...fresh]);
   for (const k of ['F2', 'F3'] as const) { topUp(s, k); enlist(seriesOf(s, k)); }
   const racing = new Set([...s.juniors.f2.teams, ...s.juniors.f3.teams].flatMap(t => t.drivers)); for (const id of [...f2Now, ...f3Now]) { const d = s.drivers[id]; if (d && !racing.has(id) && (d.series === 'F2' || d.series === 'F3')) { d.series = overall(d) > 66 || isChampion(d, 'F2') ? 'OTHER' : 'FREE'; delete d.seriesTeam; } }
   for (const k of Object.keys(s.flags)) if (k.startsWith('people:place:')) unflag(s, k); prune(s);
@@ -127,7 +127,11 @@ function seatAll(s: GameState, k: SeriesKey, l: Driver[]): void {
 /** Si el nivel de la F1 se aleja del de 2026, la camada nueva lo corrige de a poco. */
 function calibrateTalent(s: GameState): void {
   const top = allTeams(s).flatMap(t => t.drivers).filter((x): x is DriverId => !!x).map(x => overall(s.drivers[x]!)), now = avg(top); let ref = numFlag(s, 'people:refLevel'); if (!ref) { ref = now; flag(s, 'people:refLevel', ref); }
-  flag(s, 'people:talentShift', Math.round(clamp((ref - now) * 0.9, -3.5, 3.5) * 100) / 100);
+  flag(s, 'people:talentShift', Math.round(clamp((ref - now) * 1.5, -5, 4) * 100) / 100);
+}
+/** Los juveniles reales de categorías regionales que ya están listos para la F3. */
+function feeders(s: GameState, n: number): Driver[] {
+  return Object.values(s.drivers).filter(d => d.series === 'OTHER' && !d.fictional && !d.career.starts && !d.contract?.role.match(/first|second|equal|reserve/) && ageOf(s, d) >= 16 && ageOf(s, d) <= 19 && overall(d) < 66 && !d.injury && !d.seasons.some(x => x.series === 'F2')).map(d => ({ d, v: juniorValue(s, d) + (d.potential - 74) * 0.25 })).filter(x => x.v > 50).sort((a, b) => b.v - a.v).slice(0, n).map(x => x.d);
 }
 function cohort(s: GameState, n: number): Driver[] {
   const out: Driver[] = []; for (let i = 0; i < n; i++) { const d = createDriver(s, { series: 'F3' }); if (chance(s, 0.12)) flag(s, `people:backing:${d.id}`, Math.round(rndRange(s, 3, 12))); out.push(d); }

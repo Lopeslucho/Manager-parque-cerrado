@@ -21,7 +21,7 @@ export const COMMIT_TEXT: Record<string, string> = {
 };
 export const commitText = (c: Commitment): string => (COMMIT_TEXT[c.textKey] ?? c.textKey).replace(/\{(\w+)\}/g, (_, k: string) => String(c.vars[k] ?? '—'));
 export function addCommitment(s: GameState, c: Omit<Commitment, 'id' | 'madeOn' | 'progress' | 'status'> & { progress?: number }): Commitment {
-  const old = s.commitments.find(x => x.status === 'open' && x.metric === c.metric && x.to.kind === c.to.kind && x.to.id === c.to.id); if (old) old.status = 'void';
+  const old = s.commitments.find(x => x.status === 'open' && x.metric === c.metric && x.to.kind === c.to.kind && x.to.id === c.to.id && x.vars.driverId === c.vars.driverId); if (old?.target === c.target && old.due === c.due) return old; if (old) old.status = 'void';
   const n: Commitment = { progress: 0, ...c, id: newId(s, 'c'), madeOn: s.date, status: 'open' }; s.commitments.push(n);
   if (s.commitments.length > 90) s.commitments = s.commitments.filter((x, i) => x.status === 'open' || i > s.commitments.length - 70); return n;
 }

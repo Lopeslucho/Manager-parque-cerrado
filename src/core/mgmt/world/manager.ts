@@ -31,7 +31,7 @@ export const PERKS: readonly Perk[] = [
 /** Suma práctica a una habilidad. `pts` 1 = una actividad común. Cuesta cada vez más. */
 export function practice(s: GameState, skill: Skill, pts: number): void {
   const m = s.manager, cur = clamp(m.skills[skill] ?? 45, 0, 100);
-  m.skills[skill] = clamp(cur + pts * 0.42 * Math.pow(1 - cur / 104, 0.9), 0, 100); m.xp += Math.max(0, Math.round(pts * 10));
+  m.skills[skill] = clamp(cur + pts * 0.3 * Math.pow(1 - cur / 104, 0.9), 0, 100); m.xp += Math.max(0, Math.round(pts * 10));
   for (const p of PERKS) if (p.skill === skill && m.skills[skill] >= p.at && !m.perks.includes(p.id)) {
     m.perks.push(p.id);
     addInbox(s, { kind: 'info', from: 'Tu cuaderno', fromRole: player(s).name, subject: `Oficio: ${p.title}`, body: `${SKILL_LABEL[skill]} llegó a ${Math.floor(m.skills[skill])}. ${p.desc}` });

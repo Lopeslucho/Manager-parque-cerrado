@@ -14,7 +14,7 @@ import { brandName, counter, dropDeal, initialDeals, rejectOffer, renewals, sett
 import { askOwner, boardAfterRound, boardMonth, boardSeasonEnd, boardView, goalsMail, initBoard, newBoss, reviewGoals, setGoals } from './board';
 import { careerSeasonEnd, contractEnd, contractTalk, dueJob, jobMarket, settleIn } from './career';
 import { capProjection, capRumors, capVerdicts, capWarning, fileReports, openCapYear, payFine } from './cap';
-import { adjustPlan, budgetMail, dividends, planYear, setBudget, underfunding } from './plan';
+import { adjustPlan, budgetMail, dividends, ownerShock, planYear, setBudget, underfunding } from './plan';
 import { fansAfterRound, fansMonth, reputationYear } from './fans';
 import { forecastFor, prizeEstimate } from './forecast';
 import { crisisWeek } from './crisis';
@@ -24,7 +24,8 @@ import { resolveDecisions, reviewCommitments } from './commitments';
 import { sponsorAsks } from './actions';
 import { takeLoan } from './loans';
 import { replaceBoss } from './neighbors';
-import { mail, type MailOpts } from './texts';
+import { bizNews, bossName, mail, type MailOpts } from './texts';
+import { chance } from '../../util/rng';
 
 // ───────────── Partida nueva ─────────────
 /** Piezas que un equipo le compra a otro en 2026 (cajas y suspensiones). Montos estimados. */
@@ -68,9 +69,13 @@ function onWeek(s: GameState): void {
     const kept = c.status === 'kept'; if (c.metric === 'biz:sponsorEvent') sponsorSat(s, s.playerTeam, kept ? 4 : -9, c.to.id, kept ? 'spo.eventDone' : 'spo.eventSkipped'); else if (['biz:seat', 'biz:staffOut', 'biz:spendCut'].includes(c.metric)) demandSettled(s, c.to.id, kept, themeOf(c));
   }
 }
-function onMonth(s: GameState): void { closeMonth(s); boardMonth(s); sponsorsMonth(s); fansMonth(s); for (const t of allTeams(s)) adjustPlan(s, t.id); underfunding(s); capWarning(s); demandsMonth(s); }
+function onMonth(s: GameState): void { closeMonth(s); boardMonth(s); sponsorsMonth(s); fansMonth(s); for (const t of allTeams(s)) adjustPlan(s, t.id); underfunding(s); ownerShock(s); capWarning(s); demandsMonth(s); }
 function onSeasonEnd(s: GameState): void {
-  seasonBonuses(s); settleObjectives(s); boardSeasonEnd(s); careerSeasonEnd(s); reputationYear(s); const order = s.season.teams.map(r => r.id); recordHeritage(s, s.year, order); order.forEach((id, i) => { biz(s).lastPos[id] = i + 1; }); saleSeason(s);
+  seasonBonuses(s); settleObjectives(s); boardSeasonEnd(s); careerSeasonEnd(s); reputationYear(s); const order = s.season.teams.map(r => r.id); recordHeritage(s, s.year, order); order.forEach((id, i) => { biz(s).lastPos[id] = i + 1; }); bossMoves(s); saleSeason(s);
+}
+/** Jefes que se van por voluntad propia: ciclos largos, retiros, cansancio. */
+function bossMoves(s: GameState): void {
+  for (const t of allTeams(s)) { if (t.isPlayer && !s.manager.unemployed) continue; const yrs = diffDays(biz(s).bossSince[t.id] ?? s.date, s.date) / 365; if (!chance(s, clamp(0.02 + 0.012 * yrs + (60 - t.board.confidence) / 500, 0.01, 0.16))) continue; bizNews(s, 'bossLeft', t.id, { jefe: bossName(s, t.id) }, 0); replaceBoss(s, t.id); newBoss(s, t.id); }
 }
 function onSeasonStart(s: GameState): void {
   openYear(s); const a = s.archive.find(x => x.year === s.year - 1); bookPrizes(s, s.year, a ? a.teams.map(r => r.id) : [...s.teamOrder].sort((x, y) => (biz(s).lastPos[x] ?? 99) - (biz(s).lastPos[y] ?? 99)));

@@ -12,20 +12,20 @@ import type { CarTyre } from './internal';
 export interface CompoundSpec { pace: number; wear: number; lo: number; hi: number; cliff: number; warm: number; grain: number }
 /** pace: fracción del tiempo de vuelta respecto de C3 nuevo a ritmo de carrera (a fondo la diferencia crece, ver QUALI_PACE); wear: desgaste 0-1 por vuelta con abrasión media; lo/hi: ventana °C */
 export const COMPOUNDS: Record<Compound, CompoundSpec> = {
-  C1: { pace: 0.0060, wear: 0.0154, lo: 102, hi: 138, cliff: 0.82, warm: 1.75, grain: 0.5 },
-  C2: { pace: 0.0030, wear: 0.0192, lo: 100, hi: 134, cliff: 0.80, warm: 1.4, grain: 0.7 },
-  C3: { pace: 0, wear: 0.0240, lo: 96, hi: 130, cliff: 0.77, warm: 1.1, grain: 1 },
-  C4: { pace: -0.0030, wear: 0.0300, lo: 90, hi: 122, cliff: 0.74, warm: 0.85, grain: 1.3 },
-  C5: { pace: -0.0060, wear: 0.0375, lo: 86, hi: 116, cliff: 0.70, warm: 0.65, grain: 1.7 },
+  C1: { pace: 0.0034, wear: 0.0144, lo: 102, hi: 138, cliff: 0.82, warm: 1.75, grain: 0.5 },
+  C2: { pace: 0.0018, wear: 0.0162, lo: 100, hi: 134, cliff: 0.80, warm: 1.4, grain: 0.7 },
+  C3: { pace: 0, wear: 0.0182, lo: 96, hi: 130, cliff: 0.77, warm: 1.1, grain: 1 },
+  C4: { pace: -0.0022, wear: 0.0205, lo: 90, hi: 122, cliff: 0.74, warm: 0.85, grain: 1.3 },
+  C5: { pace: -0.0046, wear: 0.0230, lo: 86, hi: 116, cliff: 0.70, warm: 0.65, grain: 1.7 },
 };
-/** a una vuelta el escalón entre compuestos es ~0,5 %; en carrera, cuidando la goma, ~0,3 % */
-export const QUALI_PACE = 1.75;
+/** a una vuelta el escalón entre compuestos es ~0,5 %; en carrera, cuidando la goma, ~0,2 % */
+export const QUALI_PACE = 2.4;
 const INTER: CompoundSpec = { pace: 0, wear: 0.020, lo: 55, hi: 92, cliff: 0.80, warm: 0.6, grain: 0.3 };
 const WET: CompoundSpec = { pace: 0, wear: 0.015, lo: 45, hi: 80, cliff: 0.85, warm: 0.5, grain: 0.2 };
 export const specOf = (kind: TyreSet, compound?: Compound): CompoundSpec => (kind === 'I' ? INTER : kind === 'W' ? WET : COMPOUNDS[compound ?? 'C3']);
 
 /** pérdida por desgaste: casi lineal, con primer mordisco de goma nueva y caída */
-export const WEAR_LOSS = 0.0255;
+export const WEAR_LOSS = 0.0435;
 export function wearLoss(kind: TyreSet, compound: Compound | undefined, wear: number): number {
   const c = specOf(kind, compound).cliff; const x = wear - c;
   return WEAR_LOSS * (0.86 * wear + 0.14 * Math.min(1, wear * 8) * 0.55) + (x > 0 ? 1.25 * x * x + 0.02 * x : 0);
@@ -52,7 +52,7 @@ export function tyrePace(p: TyrePaceIn): number {
 const SENS0 = 0.45;
 
 export const PACE_WEAR: Record<PaceMode, number> = { 1: 0.72, 2: 0.85, 3: 1, 4: 1.2, 5: 1.45 };
-export const circuitWear = (c: Pick<RawCircuit, 'tyreWear'>): number => 0.42 + 1.16 * (c.tyreWear / 100);
+export const circuitWear = (c: Pick<RawCircuit, 'tyreWear'>): number => 0.304 + 1.392 * (c.tyreWear / 100);
 export function carWear(car: Pick<CarRatings, 'tyreDeg'>, attrs: Pick<DriverAttrs, 'tyreMgmt'>): number {
   return (1 - (car.tyreDeg - 70) * 0.006) * (1 - (attrs.tyreMgmt - 78) * 0.0055);
 }
@@ -102,6 +102,8 @@ export interface TyreStep {
   v: number; trackTemp: number; airTemp: number; water: number; thermal: number; warmMul: number;
   /** desgaste por vuelta ya con auto, piloto, circuito, modo y combustible */
   wearLap: number; lapRef: number; dirty: number; balance: number; sens: number; braking: number;
+  /** multiplica la diferencia de ritmo entre compuestos (vuelta a fondo) */
+  paceMul: number;
 }
 /** avanza térmica, desgaste y agarre por eje de un juego */
 export function stepTyre(t: CarTyre, k: TyreStep): void {
@@ -128,7 +130,7 @@ export function stepTyre(t: CarTyre, k: TyreStep): void {
   if (t.graining > 0) t.graining = Math.max(0, t.graining - 0.0011 * k.dt * e);
   t.wear = sum / 4; const wf = (t.wheelWear[0]! + t.wheelWear[1]!) / 2; const wr = (t.wheelWear[2]! + t.wheelWear[3]!) / 2;
   t.cliff = Math.max(0, Math.min(1, (t.wear - (sp.cliff - 0.06)) / 0.14));
-  const base = sp.pace + waterLoss(t.kind, k.water) + 0.010 * t.blister + 0.006 * t.flat + (t.puncture ? 0.35 : 0);
+  const base = sp.pace * k.paceMul + waterLoss(t.kind, k.water) + 0.010 * t.blister + 0.006 * t.flat + (t.puncture ? 0.35 : 0);
   const lf = base + wearLoss(t.kind, t.compound, wf) + 0.012 * t.graining; const lr = base + wearLoss(t.kind, t.compound, wr) + 0.003 * t.graining;
   t.gripF = f * Math.exp(-lf / k.sens); t.gripR = r * Math.exp(-lr / k.sens);
 }

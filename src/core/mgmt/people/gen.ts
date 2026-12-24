@@ -3,7 +3,7 @@ import type { Driver, DriverAttrs, GameState, RawDriver, RawStaff, Staff, StaffA
 import { NAMES } from '../../data';
 import { addDays } from '../../util/dates';
 import { clamp } from '../../util/math';
-import { chance, normal, pick, rnd, rndInt, rndRange, weighted } from '../../util/rng';
+import { chance, normal, pick, rnd, rndInt, rndRange, weighted, type RngHost } from '../../util/rng';
 import { flag, numFlag } from '../common';
 import { ATTR_KEYS, ageExact, has, overall, overallOf, type AttrKey } from './model';
 
@@ -35,6 +35,10 @@ export function makeName(s: GameState, nat: string, female: boolean): { first: s
   for (let i = 0; i < 24; i++) { first = pick(s, female && b.firstF.length ? b.firstF : b.firstM); last = pick(s, b.last); if (!taken.has(last) && !taken.has(`${first} ${last}`)) break; }
   return { first, last };
 }
+/** Nombre suelto para personal de taller: no reserva apellidos ni toca el azar de la partida. */
+export function nameFor(g: RngHost, home: string): { name: string; nat: string } {
+  const u = rnd(g), b = (u < 0.45 ? BANK.find(x => x.nat === home) : u < 0.7 ? BANK.find(x => x.nat === 'GB') : undefined) ?? weighted(g, BANK, x => x.weight), f = chance(g, 0.12) && b.firstF.length > 0; return { name: `${pick(g, f ? b.firstF : b.firstM)} ${pick(g, b.last)}`, nat: b.nat };
+}
 function codeFor(s: GameState, last: string): string {
   const L = slug(last).replace(/-/g, '').toUpperCase().padEnd(3, 'X'), used = new Set(Object.values(s.drivers).filter(d => d.series !== 'RETIRED').map(d => d.code));
   const c = [L.slice(0, 3)]; for (let i = 2; i < L.length; i++) c.push(L.slice(0, 2) + L[i]); for (let i = 3; i < L.length; i++) c.push(L[0]! + L[2] + L[i]);
@@ -64,8 +68,8 @@ export function shiftTo(a: DriverAttrs, target: number): void { for (let i = 0; 
 export function rollPotential(s: GameState, shift = 0): number {
   const u = rnd(s);
   if (u < 0.006) return clamp(rndRange(s, 94, 98.5), 0, 99);                     // prodigio: uno cada ~10 años
-  if (u < 0.075) return clamp(rndRange(s, 87.5, 93.5) + shift * 0.6, 60, 95);    // futura figura
-  if (u < 0.27) return clamp(rndRange(s, 80, 87.5) + shift, 55, 93);             // titular de F1
+  if (u < 0.05) return clamp(rndRange(s, 87.5, 93.5) + shift * 0.7, 60, 95);    // futura figura
+  if (u < 0.21) return clamp(rndRange(s, 79.5, 87) + shift, 55, 93);             // titular de F1
   return clamp(normal(s, 71, 5) + shift, 55, 83);                                // la mayoría no llega
 }
 
@@ -94,7 +98,7 @@ export function createDriver(s: GameState, o: GenOpts): Driver {
   const nat = o.nat ?? pickNation(s), female = o.female ?? chance(s, 0.05), n = makeName(s, nat, female), age = o.age ?? rndRange(s, 16.6, 18.6);
   const potential = o.potential ?? rollPotential(s, numFlag(s, 'people:talentShift')), raw = clamp(o.overall ?? 0, 0, 99);
   // a los 17 un gran talento ya se nota, pero no del todo
-  const target = raw || clamp(47 + (potential - 71) * 0.32 + (age - 17.5) * 2.2 + normal(s, 0, 2.6), 38, potential - 1);
+  const target = raw || clamp(49 + (potential - 71) * 0.32 + (age - 17.5) * 2.2 + normal(s, 0, 2.6), 38, potential - 1);
   const traits = rollTraits(s, rnd(s) < 0.35 ? 2 : 1);
   let id = slug(`${n.first} ${n.last}`); if (s.drivers[id]) id = `${id}-${(numFlag(s, 'people:seq') + 1).toString(36)}`; flag(s, 'people:seq', numFlag(s, 'people:seq') + 1);
   const d: Driver = {

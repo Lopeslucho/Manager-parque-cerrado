@@ -38,7 +38,7 @@ function decalsFor(v: CarVisual): DecalDef[] {
     out.push({ text: S(4 % Math.max(1, sp.length)), c: [sx * 0.6, 0.62, -2.28], n, up, w: 0.32, h: 0.075, depth: 0.2, style: 'word' });
   };
   side(1); side(-1);
-  out.push({ text: num, c: [0, 0.4, 2.42], n: [0, 1, 0], up: [0, 0, 1], w: 0.22, h: 0.2, depth: 0.45, style: 'num' });
+  out.push({ text: num, c: [0, 0.4, 2.42], n: [0, 1, 0], up: [0, 0, -1], w: 0.22, h: 0.2, depth: 0.45, style: 'num' });
   out.push({ text: S(0), c: [0, 0.87, -2.35], n: [0, 0.35, -1], up: [0, 1, 0], w: 0.86, h: 0.12, depth: 0.35, style: 'word' });
   out.push({ text: S(0), c: [0, 0.87, -2.2], n: [0, 0.45, 1], up: [0, 1, 0], w: 0.86, h: 0.12, depth: 0.35, style: 'word' });
   return out;

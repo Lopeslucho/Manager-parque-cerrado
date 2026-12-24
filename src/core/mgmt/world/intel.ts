@@ -8,7 +8,7 @@ import { addInbox, addLedger, addMoment, aiTeams, boardEvent, fail, newId, numFl
 import { hasPerk, managerSkill } from './ctx';
 import { applyEffects } from './effects';
 import { emitNews, teamVars } from './news';
-import { openInvestigation, riskiest } from './legal';
+import { DOUBT, openInvestigation, riskiest } from './legal';
 import { practice } from './manager';
 import { remember } from './rivals';
 import { PART } from './vars';
@@ -51,7 +51,7 @@ function finish(s: GameState, op: IntelOp): void {
     text = op.type === 'photos' ? `Las fotos de ${d ? PART[d.type] : 'el auto'} de ${t.name} le ahorraron semanas a tu oficina técnica.` : op.type === 'poach' ? `Seis ingenieros de ${t.name} firman con vos. Empiezan después del receso obligatorio, pero ya se nota qué preguntas hacer.` : `El contacto de ${t.name} habló. Tus ingenieros saben por dónde ir y nadie dejó nada por escrito.`;
   }
   if (op.type === 'poach') { me.engineers += 6; remember(s, t.id, -12, 'Le sacaste seis ingenieros'); }
-  if (d && d.legality < 65) { const k = `world:evid.${t.id}.${d.type}`; s.flags[k] = clamp(Math.round(numFlag(s, k) + { photos: 26, gps: 14, poach: 38, leak: 45 }[op.type] * (1 + (65 - d.legality) / 65)), 0, 90); text += ` Además, ${PART[d.type]} huele raro: con esto podrías sostener una protesta.`; }
+  if (d && d.legality < DOUBT) { const k = `world:evid.${t.id}.${d.type}`; s.flags[k] = clamp(Math.round(numFlag(s, k) + { photos: 26, gps: 14, poach: 38, leak: 45 }[op.type] * (1 + (DOUBT - d.legality) / 60)), 0, 90); text += ` Además, ${PART[d.type]} huele raro: con esto podrías sostener una protesta.`; }
   mail(`${i.title}: lo que sabemos de ${t.name}`, text);
 }
 export function dailyIntel(s: GameState): void { for (const op of s.politics.intel) if (op.status === 'running' && op.endsOn <= s.date) finish(s, op); }

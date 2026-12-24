@@ -1,7 +1,7 @@
 # datos-juveniles
 **Hecho:** names.json, juniors.json (22 F2 + 30 F3 + otras), juniorSeries.json; validados y con typecheck.
-**En curso:** pasada de mejora contra el Top 50 de Formula Scout; research y créditos.
-**Después:** informe final.
+**En curso:** nada; entregado.
+**Después:** si se retoma, sumar menores de 16 como llegadas de 2027 y verificar colores de equipo.
 **Decisiones**
 - Grillas, nacimientos, academias y resultados verificados contra Wikipedia (dic-2026). Colnaghi corre con bandera argentina.
 - `calendar2026` de F2/F3 = calendario anunciado (con Baréin y Yeda), igual que calendar2026.json de F1; `calendar2026Real` = el corrido.

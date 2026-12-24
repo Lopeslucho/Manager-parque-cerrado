@@ -28,7 +28,7 @@ export function expectedPos(s: GameState, team: TeamId): number {
 export function targetFor(s: GameState, team: TeamId): number {
   const a = biz(s).owners[team]?.ambition ?? 60, e = expectedPos(s, team); return clamp(Math.round(e + (a >= 80 ? -0.7 : a < 52 ? 0.6 : 0)), 1, s.teamOrder.length);
 }
-export const isRookieTeam = (s: GameState, team: TeamId): boolean => { const t = T(s, team); return !!t.custom && t.history.length === 0; };
+export const isRookieTeam = (s: GameState, team: TeamId): boolean => { const t = T(s, team); return !!t.custom && !t.history.some(h => h.year >= 2026); };
 /** Puntos por fecha que suele sumar cada puesto de constructores (101 por carrera más los sprints). */
 const PPR = [30, 23, 19, 15, 6, 4.5, 3.5, 2.8, 2.1, 1.3, 0.6, 0.4, 0.3, 0.2];
 export function pointsPerRound(pos: number): number { const i = clamp(pos, 1, PPR.length) - 1, a = Math.floor(i), f = i - a; return PPR[a]! * (1 - f) + (PPR[a + 1] ?? PPR[a]!) * f; }
@@ -61,7 +61,8 @@ export function setGoals(s: GameState, team: TeamId, o: { fresh?: boolean } = {}
 /** Los tres equipos más accesibles: últimos en ritmo. */
 export const rivals = (s: GameState, team: TeamId): TeamId[] => (carOrder(s) ?? [...s.teamOrder].sort((a, b) => (biz(s).lastPos[a] ?? 99) - (biz(s).lastPos[b] ?? 99))).filter(x => x !== team).slice(-3).reverse();
 function goalCommitments(s: GameState): void {
-  const id = s.playerTeam, t = T(s, id), due = `${s.year}-12-31`; for (const c of s.commitments) if (c.status === 'open' && ['biz:constructorsPos', 'biz:finishRate', 'biz:beatTeam'].includes(c.metric)) c.status = 'void';
+  const id = s.playerTeam, t = T(s, id), due = `${s.year}-12-31`; const goal = (c: (typeof s.commitments)[number]): boolean => ['biz:constructorsPos', 'biz:finishRate', 'biz:beatTeam'].includes(c.metric);
+  s.commitments = s.commitments.filter(c => !(goal(c) && c.status === 'open' && c.madeOn === s.date)); for (const c of s.commitments) if (goal(c) && c.status === 'open') c.status = 'void';
   if (t.board.targetKey === 'goal.newTeam') {
     const r = String(s.flags[`biz.rival.${id}`] ?? ''); commit(s, { kind: 'board', id, textKey: 'com.finishRate', vars: { n: 70, anio: s.year }, metric: 'biz:finishRate', target: 70, due });
     if (r) commit(s, { kind: 'board', id, textKey: 'com.beatTeam', vars: { rivalId: r, rival: s.teams[r]?.name ?? r, anio: s.year }, metric: 'biz:beatTeam', target: 1, due });
@@ -116,7 +117,7 @@ export function boardAfterRound(s: GameState): void {
   for (const t of allTeams(s)) {
     const mine = r.classification.filter(c => c.teamId === t.id); if (!mine.length) continue; const best = Math.min(...mine.map(c => c.pos)), rel = relativeResult(s, t.id) ?? 0, target = t.board.targetPos;
     if (best === 1) delta(s, t.id, target > 3 ? 7 : target > 1 ? 2.6 : 1.4, 'board.win'); else if (best <= 3 && target > 3) delta(s, t.id, target > 6 ? 5 : 2.4, 'board.podium');
-    else delta(s, t.id, clamp(rel * 0.3, -1.6, 2.2), rel >= 0 ? 'board.resultAbove' : 'board.resultBelow');
+    else delta(s, t.id, clamp(rel * 0.34, -1.9, 2.2), rel >= 0 ? 'board.resultAbove' : 'board.resultBelow');
     if (mine.length > 1 && mine.every(c => c.status !== 'finished')) delta(s, t.id, -1.2, 'board.dnf');
     const pos = teamStanding(s, t.id)?.pos; if (pos && n >= 4) { const gap = target - pos; if (gap) delta(s, t.id, clamp(gap * 0.4, -1.5, 1), gap > 0 ? 'board.standingsAbove' : 'board.standingsBelow'); }
     // el tiempo cura: vuelve despacio hacia un punto medio
@@ -136,7 +137,7 @@ export function mainReason(s: GameState, team: TeamId): string {
   return [...m.entries()].sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'board.standingsBelow';
 }
 const reasonWords = (k: string): string => REASON[k] ?? REASON['board.standingsBelow']!;
-const mood = (s: GameState, team: TeamId): { warnAt: number; lastAt: number } => { const p = biz(s).owners[team]?.patience ?? 50; return { warnAt: 41 - 0.12 * p, lastAt: 31 - 0.14 * p }; };
+const mood = (s: GameState, team: TeamId): { warnAt: number; lastAt: number } => { const p = biz(s).owners[team]?.patience ?? 50; return { warnAt: 47 - 0.12 * p, lastAt: 37 - 0.14 * p }; };
 /** Escalera: primero aviso con motivo; al menos cuatro semanas y dos carreras después, plazo con meta y fecha. */
 export function checkTrust(s: GameState, team: TeamId): void {
   const b = biz(s), t = T(s, team), c = t.board.confidence, lim = mood(s, team); if (b.crisis[team]?.stage === 'admin' || (t.isPlayer && s.manager.unemployed)) return;
@@ -180,7 +181,7 @@ export function boardSeasonEnd(s: GameState): void {
   for (const t of allTeams(s)) {
     const pos = teamStanding(s, t.id)?.pos ?? s.teamOrder.length, before = t.board.confidence, o = b.owners[t.id]!; let met = pos <= t.board.targetPos;
     if (t.board.targetKey === 'goal.newTeam') { const rv = String(s.flags[`biz.rival.${t.id}`] ?? ''); let n = 0, f = 0; for (const r of s.season.rounds) for (const c of r.results.RACE?.classification ?? []) if (c.teamId === t.id) { n++; if (c.status === 'finished') f++; } met = (n ? f / n >= 0.7 : true) && pos < (teamStanding(s, rv)?.pos ?? 99); }
-    const gap = t.board.targetPos - pos; delta(s, t.id, met ? 9 + clamp(gap, 0, 4) * 3 : clamp(-5 + gap * 3, -17, -5), met ? 'board.standingsAbove' : 'board.standingsBelow'); o.missedYears = met ? 0 : o.missedYears + 1;
+    const gap = t.board.targetPos - pos; delta(s, t.id, met ? 6 + clamp(gap, 0, 4) * 2.5 : clamp(-6 + gap * 3, -18, -6), met ? 'board.standingsAbove' : 'board.standingsBelow'); o.missedYears = met ? 0 : o.missedYears + 1;
     t.board.longTerm = t.board.longTerm.filter(g => {
       const hit = reached(s, t.id, g); if (hit) { delta(s, t.id, 10, 'board.longTermMet'); return false; } if (g.by <= s.year) { delta(s, t.id, -9, 'board.longTermMissed'); return false; } return true;
     });

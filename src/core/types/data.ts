@@ -13,7 +13,7 @@ export type PuId = string;        // 'mercedes','ferrari','rbpt-ford','honda','a
 export type Compound = 'C1' | 'C2' | 'C3' | 'C4' | 'C5';
 export type TyreSet = 'S' | 'M' | 'H' | 'I' | 'W';
 
-/** Atributos de piloto 0-100. 50 = nivel F2 medio, 75 = F1 sólido, 90+ = élite. */
+/** Atributos de piloto 0-100. 60-66 = nivel F2 medio, 75 = F1 sólido, 90+ = élite. */
 export interface DriverAttrs {
   pace: number;          // vuelta de clasificación
   racePace: number;      // ritmo en stint largo

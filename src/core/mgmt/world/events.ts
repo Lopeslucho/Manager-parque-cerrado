@@ -12,8 +12,8 @@ import { actorVars } from './vars';
 
 /** Correos con decisión que admite la semana, contando los de todos los subsistemas. */
 export function decisionBudget(s: GameState): number {
-  const k = weekKind(s); const base = { race: 2, tour: 2, normal: 3, quiet: 2, shutdown: 1 }[k];
-  return Math.min(4, base + (k === 'normal' && (inCrisis(s) || sillySeason(s)) ? 1 : 0));
+  const k = weekKind(s); const base = { race: 2, tour: 1, normal: 2, quiet: 1, shutdown: 1 }[k];
+  return Math.min(3, base + (k === 'normal' && (inCrisis(s) || sillySeason(s)) ? 1 : 0));
 }
 const INFO_MAX = 2;
 const infoThisWeek = (s: GameState): number => { const m = mondayOf(s.date); return s.flags['world:infoWeek'] === m ? numFlag(s, 'world:info') : 0; };
@@ -45,7 +45,7 @@ export function dailyEvents(s: GameState): void {
   const wd = weekday(s.date), k = weekKind(s), racing = k === 'race' || k === 'tour'; if ((wd === 0 || wd === 6) && !racing) return; if (wd === 0) return;
   const evs = content().events, left = Math.max(1, 6 - wd), room = decisionBudget(s) - weekDecisions(s), seeded = s.flags['world:seed'] === mondayOf(s.date);
   if (room > 0 && chance(s, Math.min(0.85, room / (left + 1.4) + (seeded ? 0.3 : 0)) * (k === 'quiet' ? 0.6 : 0.8))) { if (draw(s, evs.filter(e => e.choices?.length)) && seeded) delete s.flags['world:seed']; return; }
-  if (infoThisWeek(s) < INFO_MAX && chance(s, k === 'shutdown' ? 0.1 : 0.24)) draw(s, evs.filter(e => !e.choices?.length));
+  if (infoThisWeek(s) < INFO_MAX && chance(s, k === 'shutdown' ? 0.08 : 0.15)) draw(s, evs.filter(e => !e.choices?.length));
 }
 
 /** Resuelve la definición y la respuesta de una opción de suceso; storylines.ts agrega las suyas. */

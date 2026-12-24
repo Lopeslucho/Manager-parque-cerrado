@@ -51,7 +51,7 @@ const COURSE: Record<OwnerKind, string> = {
 export function closeSale(s: GameState, x: SaleState): void {
   const b = biz(s), t = T(s, x.team), ask = String(s.flags[`biz.saleAsk.${x.team}`] ?? ''), o = makeOwner(s, x.kind, x.name, s.date), mine = isBoss(s, x.team);
   if (ask === 'money') { o.commitM = Math.round(o.commitM * 1.25); o.patience = clamp(o.patience - 12, 5, 98); } if (ask === 'time') { o.patience = clamp(o.patience + 15, 5, 98); o.commitM = Math.round(o.commitM * 0.88); }
-  b.owners[x.team] = o; const c = b.crisis[x.team], debt = (c?.owedM ?? 0) + (x.forced ? t.finance.loan?.principalM ?? 0 : 0), inject = round(Math.max(0, reserveM(s, x.team) * (o.wealth / 80) - Math.max(0, t.finance.cashM - debt)) + (x.kind === 'tycoon' || x.kind === 'manufacturer' ? 15 : 5), 1);
+  b.owners[x.team] = o; const c = b.crisis[x.team], debt = (c?.owedM ?? 0) + (x.forced ? t.finance.loan?.principalM ?? 0 : 0), inject = round(Math.max(0, reserveM(s, x.team) * (o.wealth / 80) - t.finance.cashM) + (x.kind === 'tycoon' || x.kind === 'manufacturer' ? 15 : 5), 1);
   addLedger(s, x.team, 'owner', inject + debt, { inCap: false, noteKey: 'led.newOwner' }); if (debt) addLedger(s, x.team, 'other_out', -debt, { inCap: false, noteKey: 'led.arrears' }); if (x.forced) delete t.finance.loan; if (c) { delete b.crisis[x.team]; }
   for (const k of [`biz.unpaid.${x.team}`, `biz.freeze.${x.team}`, `biz.admin.${x.team}`, `biz.saleAsk.${x.team}`]) unflag(s, k); t.bankruptRisk = 0; t.finance.ownerBudgetM = Math.max(t.finance.ownerBudgetM, round(o.commitM * 0.6, 1)); s.flags[`biz.owner.${x.team}`] = x.name; addReputation(s, x.team, x.forced ? -2 : 1);
   // dueños nuevos suelen traer a su gente; al jugador le dan su propia evaluación

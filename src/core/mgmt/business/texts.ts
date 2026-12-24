@@ -37,6 +37,7 @@ const MAIL: Record<string, [string, string]> = {
   fired: ['Fin de tu etapa en {equipo}', 'El directorio decidió terminar tu contrato: {motivo}.\n\nVas a cobrar la indemnización que corresponde. En las próximas semanas otros equipos van a llamar.'],
   budget: ['Presupuesto {anio} aprobado', 'Ingresos previstos: {ingresos}. Gastos fijos: {fijos}. Para desarrollo y piezas quedan {tecnica}.\n\n{aporte}. Podés mover plata entre áreas desde Finanzas.'],
   dividend: ['Retiro de utilidades', 'La caja quedó por encima de la reserva acordada. Los accionistas retiran {monto}. Queda en el equipo lo necesario para arrancar el año.'],
+  ownerCut: ['Los dueños recortan el aporte', 'El negocio principal de los dueños pasa por un mal momento. El aporte anual baja de {antes} a {ahora}, desde este mes: son {mensual} menos por mes.\n\nRevisá el pronóstico antes de comprometer gastos nuevos.'],
   // ── Tope de gastos
   capWarn: ['El cierre se pasa del tope', 'Al ritmo actual cerramos el año en {proyeccion} contra un tope de {limite}.\n\nPasarse menos de 2 % ya cuesta multa y horas de túnel. De 2 % para arriba hay quita obligatoria de puntos. Queda tiempo para frenar.'],
   capRumor: ['Preguntas sobre las cuentas de {anio}', 'La Administración del Tope de Gastos pidió documentación extra sobre {anio}. En el paddock ya se habla del tema.'],
@@ -110,6 +111,8 @@ const NEWS: Record<string, { key: string; h: string; b: string; big?: boolean }>
   admin: { key: 'fin.trouble', h: '{equipo} entra en administración', b: 'El equipo va a seguir corriendo mientras se busca un comprador.', big: true },
   layoffs: { key: 'fin.layoffs', h: '{equipo} reduce su plantel en {n} personas', b: 'La medida busca ordenar las cuentas.' },
   loan: { key: 'fin.loan', h: '{equipo} toma un préstamo de {monto}', b: 'El dinero cubre el funcionamiento hasta los próximos cobros.' },
+  ownerCut: { key: 'fin.ownerCut', h: 'Los dueños de {equipo} recortan su aporte', b: 'El equipo recibirá {monto} menos por año.' },
+  bossLeft: { key: 'boss.left', h: '{jefe} deja {equipo}', b: 'La salida fue de común acuerdo. El equipo ya busca reemplazo.', big: true },
   saleRumor: { key: 'rumor.sale', h: 'Hay interesados en comprar {equipo}', b: 'Por ahora son conversaciones preliminares.' },
   sale: { key: 'fin.sale', h: '{equipo} tiene nuevos dueños', b: '{comprador} se queda con el equipo. El precio informado es de {monto}.', big: true },
   capMinor: { key: 'pol.cap.minor', h: '{equipo} acepta una sanción por exceder el tope de gastos', b: 'Multa de {monto} y menos horas de túnel.', big: true },

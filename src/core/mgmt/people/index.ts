@@ -5,19 +5,21 @@ import { avg, clamp } from '../../util/math';
 import { chance, normal, rndRange } from '../../util/rng';
 import type { InitContext, Subsystem } from '../hooks';
 import { allTeams, fail, flag, log, numFlag, player, unflag, upcomingRound } from '../common';
-import { ageOf, contractIn, hasSeat, overall, superLicenceOk } from './model';
+import { ageOf, contractIn, hasSeat, overall, superLicenceOk, superPoints } from './model';
 import { createDriver, personalise, roleRating } from './gen';
-import { afterSession, checkExitClauses, comebacks, driversDay, driversMonth, driversRound, driversSeasonEnd, driversSeasonStart, driversWeek, settleRetirements } from './drivers';
+import { afterSession, checkExitClauses, comebacks, duelHeat, evalOf, expectedPos, driversDay, driversMonth, driversRound, driversSeasonEnd, driversSeasonStart, driversWeek, settleRetirements } from './drivers';
 import { closeMarket, marketWeek, reserveFor, resolveBid } from './market';
-import { closeNegotiation, negotiationsDay, offer, openNegotiation } from './negotiation';
-import { chemistryRound, pairEngineers, releaseStaff, replaceTeamPrincipal, staffDay, staffInit, staffMonth, staffWeek, staffYearEnd } from './staff';
+import { closeNegotiation, negotiationsDay, offer, offerReading, openNegotiation } from './negotiation';
+import { chemistry, chemistryRound, engineerRating, pairEngineers, personEffect, promoteStaff, releaseStaff, replaceTeamPrincipal, staffBuyout, staffDay, staffEffect, staffInit, staffInterest, staffMonth, staffReleaseCost, staffWeek, staffYearEnd } from './staff';
 import { crewFor, pitInit, pitRound, pitSeason, pitSession, pitWeek, setPitTraining } from './pit';
-import { juniorsDay, juniorsInit, juniorsSeasonEnd, juniorsSeasonStart } from './juniors';
-import { academiesMonth, academyInit, academySeasonStart, academySeatFees, academySession, placeJunior, readyMail, releaseAcademy, signAcademy } from './academy';
+import { juniorTeamLevel, juniorTeamName, juniorsDay, juniorsInit, juniorsSeasonEnd, juniorsSeasonStart } from './juniors';
+import { pitCrews } from './crews';
+import './augment';
+import { academiesMonth, academyCost, academyInit, academySeasonStart, academySeatFees, academySession, academySlots, placeJunior, readyMail, releaseAcademy, rookieEligible, rookieFP1Pending, seatPrice, signAcademy, tpcTest } from './academy';
 import { assignScout, scoutingWeek, visibleAttrs } from './scouting';
 import { podiumSession, rulesMail, rulesPreseason, rulesSession, seatBoard, setHouseRules, wallSession, wallWeek } from './dynamics';
-import { commitmentsWeek } from './commitments';
-import { releaseDriver, rollContracts, setDriverStatus, setSeat as setSeatCore, swapDrivers } from './seats';
+import { commitmentsWeek, promiseText } from './commitments';
+import { releaseCost, releaseDriver, rollContracts, setDriverStatus, setSeat as setSeatCore, swapDrivers } from './seats';
 import { marketDrivers, marketStaff, reviewDecisions } from './actions';
 
 function init(s: GameState, ctx: InitContext): void {
@@ -76,6 +78,8 @@ export const subsystem: Subsystem = {
 };
 export const peopleApi: PeopleApi = {
   visibleAttrs, overall, marketDrivers, marketStaff, openNegotiation, offer, closeNegotiation, releaseDriver, releaseStaff, swapDrivers, setDriverStatus, signAcademy, releaseAcademy, placeJunior, assignScout, seatBoard, setHouseRules, setPitTraining,
+  releaseCost, staffReleaseCost, staffBuyout, staffInterest, expectedPos, evalOf, duelHeat, chemistry, engineerRating, staffEffect, personEffect, crewFor, superLicenceOk, superPoints, academySlots, academyCost, seatPrice, juniorTeamName, juniorTeamLevel,
+  rookieEligible, rookieFP1Pending, promiseText, tpcTest: (s, id) => tpcTest(s, id), promoteStaff, offerReading, pitCrews,
 };
 /** Asiento de carrera. Lo usa el núcleo para suplentes y arranque de partida. */
 export const setSeat = setSeatCore;

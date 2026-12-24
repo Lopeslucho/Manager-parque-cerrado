@@ -125,6 +125,12 @@ export function promoteInternal(s: GameState, team: TeamId, role: StaffRole): St
   flag(s, `people:since:${p.id}`, addDays(s.date, -40)); unflag(s, `people:vac:${team}:${role}`); if (role === 'raceEngineer') pairEngineers(s, team); return p;
 }
 
+/** Promoción interna pedida por el jugador para un puesto vacante. */
+export function promoteStaff(s: GameState, role: StaffRole): ActionResult<{ staffId: StaffId }> {
+  if (s.manager.unemployed) return fail('Hoy no dirigís ningún equipo'); if (!(role in ROLE_ES) || role === 'teamPrincipal') return fail('Ese puesto no se cubre desde adentro'); if (role === 'headPU' && !player(s).pu.works) return fail('Sólo un equipo con motor propio tiene jefatura de motores');
+  if (roleStaff(s, s.playerTeam, role).length >= (PLANT.find(r => r[0] === role)?.[1] ?? 1)) return fail('Ese puesto ya está cubierto'); return ok({ staffId: promoteInternal(s, s.playerTeam, role).id });
+}
+
 // ───────────── Jefes de equipo de la IA ─────────────
 /** El directorio echó al jefe: receso de seis meses para el que sale; entra uno libre o asciende el director deportivo. */
 export function replaceTeamPrincipal(s: GameState, team: TeamId): Staff | null {

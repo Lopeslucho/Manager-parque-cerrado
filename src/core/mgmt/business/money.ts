@@ -47,7 +47,7 @@ export function payroll(s: GameState): void {
 export function clearArrears(s: GameState, team: TeamId): void {
   const b = biz(s), c = b.crisis[team]; if (!c || c.owedM <= 0) return;
   const spare = T(s, team).finance.cashM - overdraftM(s, team) * 0.5; if (spare < 0.5) return;
-  const v = Math.min(spare, c.owedM); c.owedM -= v; addLedger(s, team, 'salStaff', -v, { inCap: true, noteKey: 'led.arrears' });
+  const v = Math.min(spare, c.owedM); c.owedM -= v; split(s, team, 'salStaff', v, 0.6, 'led.arrears');
   if (c.owedM < 0.05) { c.owedM = 0; c.monthsUnpaid = 0; delete s.flags[`biz.unpaid.${team}`]; if (c.stage === 'arrears') delete b.crisis[team]; }
 }
 

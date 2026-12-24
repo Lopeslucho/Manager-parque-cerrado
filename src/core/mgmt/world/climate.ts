@@ -17,7 +17,7 @@ export function climateTarget(s: GameState, t: Team): TeamClimate {
   const mor = ds.length ? avg(ds.map(d => d!.morale)) : 60;
   const fight = seasonProgress(s) > 0.6 && ds.some(d => titleAlive(s, d!.id)) && s.season.drivers.slice(0, 3).some(r => ds.some(d => d!.id === r.id));
   const factoryMorale = clamp(58 + vs * 4 + (form - 1) * 10 + (staffMorale(s, t) - 60) * 0.35 - rush * 4 - (t.finance.cashM < 0 ? 12 : 0), 10, 95);
-  const pressure = clamp(38 - vs * 6 + (55 - conf) * 0.45 + (fight ? 18 : 0) + (inCrisis(s, t) ? 8 : 0) + (t.board.ultimatum ? 14 : 0), 5, 98);
+  const pressure = clamp((t.board.targetPos <= 2 ? 46 : 39) - vs * 4.5 + (55 - conf) * (conf < 55 ? 0.5 : 0.2) + (fight ? 18 : 0) + (inCrisis(s, t) ? 8 : 0) + (t.board.ultimatum ? 14 : 0), 5, 98);
   const unity = clamp(62 + mates * 0.18 + (mor - 60) * 0.3 + (factoryMorale - 58) * 0.35 - Math.max(0, pressure - 60) * 0.25, 5, 95);
   const leaks = clamp(12 + (60 - unity) * 0.7 + Math.max(0, pressure - 50) * 0.3, 2, 90);
   return { factoryMorale, pressure, unity, leaks };

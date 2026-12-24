@@ -60,7 +60,7 @@ export const dropCandidate = (s: GameState): string | null => {
 const venueDefs: ProposalDef[] = VENUES.map(v => ({
   key: `venue.${v.id}`, topic: 'venue', title: `Sumar ${placeOf(v.id)} al calendario`, body: v.why, lead: v.from > 2027 ? 2 : 1,
   weight: s => (raced(s, v.id) || s.year + (v.from > 2027 ? 2 : 1) < v.from ? 0 : v.base * (s.season.rounds.length >= 24 ? 0.7 : 1.2)),
-  interest: (s, t) => 18 + 30 * fans(s, t) - 14 * front(s, t) + (v.id === 'buenos-aires' && t.drivers.some(d => d && s.drivers[d]?.nat === 'AR') ? 45 : 0) + (v.id === 'hockenheim' && (t.nat === 'DE' || t.pu.pu === 'mercedes' || t.pu.pu === 'audi') ? 35 : 0),
+  interest: (s, t) => (s.season.rounds.length >= 24 ? -4 : 12) + 28 * fans(s, t) - 14 * front(s, t) + (v.id === 'buenos-aires' && t.drivers.some(d => d && s.drivers[d]?.nat === 'AR') ? 45 : 0) + (v.id === 'hockenheim' && (t.nat === 'DE' || t.pu.pu === 'mercedes' || t.pu.pu === 'audi') ? 35 : 0),
   fia: 25, fom: 45, impact: () => ({ 'extra.calendarAdd': v.id }),
 }));
 

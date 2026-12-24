@@ -512,8 +512,8 @@
   ]
  },
  {
-  "id": "nimbora",
-  "name": "Nimbora",
+  "id": "nimbarak",
+  "name": "Nimbarak",
   "sector": "ciberseguridad",
   "nat": "IL",
   "tier": "major",
@@ -1653,8 +1653,8 @@
   ]
  },
  {
-  "id": "carbolith",
-  "name": "Carbolith",
+  "id": "karbonori",
+  "name": "Karbonori",
   "sector": "fibra-de-carbono",
   "nat": "JP",
   "tier": "supplier",
@@ -1731,8 +1731,8 @@
   ]
  },
  {
-  "id": "frenova",
-  "name": "Frenova",
+  "id": "pinzari-brakes",
+  "name": "Pinzari Brakes",
   "sector": "frenos",
   "nat": "IT",
   "tier": "supplier",
@@ -1758,8 +1758,8 @@
   ]
  },
  {
-  "id": "gyrolab-sim",
-  "name": "Gyrolab Sim",
+  "id": "girovance-sim",
+  "name": "Girovance Sim",
   "sector": "simuladores",
   "nat": "NL",
   "tier": "supplier",
@@ -1911,8 +1911,8 @@
   ]
  },
  {
-  "id": "sensorium-labs",
-  "name": "Sensorium Labs",
+  "id": "captorix-labs",
+  "name": "Captorix Labs",
   "sector": "sensores",
   "nat": "CH",
   "tier": "supplier",

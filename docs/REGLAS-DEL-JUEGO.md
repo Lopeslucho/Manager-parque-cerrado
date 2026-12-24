@@ -13,6 +13,8 @@ Se pueden ajustar si mejora el juego, pero todo cambio se avisa.
 - Carreras en **3D con cámaras y mapa táctico** con tiempos.
 - Extras: **crear equipo propio**, **radio y prensa**, **academia con F2/F3**, **política y desafíos**.
 - La radio se **escucha en español**, además del texto, con sonido creíble.
+- **Sin apuro: cada fase, lo mejor posible.** Se toma el tiempo que haga falta. Ninguna fase se da por cerrada con una versión provisoria.
+- **Los mejores repos y herramientas para cada aspecto** (gráficos, sonido, voces, simulación, interfaz, datos, arte, pruebas), buscados y comparados, no elegidos por costumbre. Ver `docs/HERRAMIENTAS.md`.
 
 ## Las que sumamos
 - **Sin trampas**: los equipos de la IA usan las mismas reglas, presupuesto y física que el jugador. La dificultad cambia qué tan bien deciden, nunca les regala ritmo ni dinero.

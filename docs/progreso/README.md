@@ -6,8 +6,14 @@ main · datos-temporada a0c91d98afa7d536e · datos-juveniles a7b101e603df149b2 �
 
 Escribirle a un agente en pausa lo despierta y gasta cupo: hacelo sólo si es imprescindible. En pausa ahora (tandas B y C): tecnica, personas, negocio, mundo, guion-*, render-*, audio, arte-*. Los despierta main.
 
+- herramientas: a7444aa846ff4f496 (repos y herramientas → docs/HERRAMIENTAS.md)
+
 ## Pausa pedida por el usuario (23-12-2026, 19:05 hora argentina)
 Frenados con trabajo a medias (se reanudan por id): datos-temporada, datos-juveniles, datos-circuitos, geodatos, motor-fisica, motor-estrategia, nucleo, blender-auto, ui-base, mundo, personas, negocio, tecnica, guion-historias.
 Terminados: datos-historia, disenador-juego.
 Sin retomar desde la primera pausa: guion-prensa, render-circuito, render-autos, audio, arte-fabrica, arte-pista.
 Al reanudar: avisarles que lean docs/DISENO-JUEGO.md y los tipos ampliados (game.ts, session.ts, api.ts), y arrancar por tandas.
+
+## Retomado (23-12-2026, 23:52 hora argentina)
+En marcha: nucleo, motor-fisica, motor-estrategia, ui-base, tecnica, personas, negocio, mundo, datos-temporada, datos-juveniles, datos-circuitos, geodatos, blender-auto, herramientas.
+En espera de docs/HERRAMIENTAS.md: audio, render-circuito, render-autos, arte-fabrica, arte-pista. En espera de cupo: guion-historias, guion-prensa.

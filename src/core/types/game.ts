@@ -63,8 +63,26 @@ export interface PartDesign {
   expected: PartStats; correlated: boolean;
   legality: number;                               // 0-100; bajo = riesgo de directiva o protesta
   trackType?: 'high' | 'low';                     // pieza de circuito (baja carga Monza, alta Mónaco)
+  /** 0-1: cuánto se validó en pista. Con 1 hay veredicto. */
+  verified?: number;
+  /** resultado de la validación: anda, anda a medias, o no anda */
+  verdict?: 'ok' | 'partial' | 'fail';
+  /** lo medido en pista (aporte total, como `stats`). Es lo que se muestra cuando existe. */
+  measured?: PartStats;
+  /** enfoque con que se diseñó */
+  focus?: ProjectFocus;
+  /** ambición con que se diseñó */
+  ambition?: 'minor' | 'major' | 'concept';
+  /** fecha de homologación (ensayos de choque de trompa y monocasco) */
+  homologatedOn?: ISODate;
+  /** diseño retirado por ilegal u obsoleto: no se puede montar ni fabricar */
+  withdrawn?: boolean;
+  /** diseño del que evoluciona */
+  baseId?: Id;
+  /** se diseñó o fabricó apurado */
+  rushed?: boolean;
 }
-export interface PartUnit { id: Id; designId: Id; condition: number; km: number; fittedTo?: 0 | 1; readyOn?: ISODate }
+export interface PartUnit { id: Id; designId: Id; condition: number; km: number; fittedTo?: 0 | 1; readyOn?: ISODate; /** rota: no se puede montar hasta repararla */ broken?: boolean }
 
 export type ProjectFocus = 'peak' | 'balanced' | 'reliability' | 'weight' | 'following' | 'tyres';
 export interface DevProject {
@@ -73,6 +91,22 @@ export interface DevProject {
   startedOn: ISODate; stage: 'concept' | 'cfd' | 'tunnel' | 'design' | 'manufacture' | 'done';
   progress: number; workTotal: number; workDone: number; atrPerWeek: number; engineers: number;
   costM: number; spentM: number; expected: PartStats; confidence: number; eta: ISODate; rush: boolean; designId?: Id;
+  /** corridas de túnel ya consumidas */
+  runsUsed?: number;
+  /** cálculos de CFD ya consumidos */
+  cfdUsed?: number;
+  /** 0-1: cuánto se estira el reglamento */
+  legalityRisk?: number;
+  /** unidades que se fabrican al terminar el diseño */
+  qty?: number;
+  /** OCULTO: la verdad física del proyecto, fijada al empezar */
+  hidden?: { mult: number; corr: 'ok' | 'partial' | 'fail'; factor: number };
+  /** fecha para la que se apunta el estreno */
+  targetRound?: number;
+  /** motivo por el que está frenado hoy, si lo está */
+  blocked?: 'noRuns' | 'noCfd' | 'noMoney' | 'shutdown' | 'homologation';
+  /** día en que terminó o se canceló */
+  closedOn?: ISODate;
 }
 
 export interface FacilityState { level: number; condition: number; upgrading?: { to: number; doneOn: ISODate; costM: number } }
@@ -138,6 +172,8 @@ export interface Team {
   curfew: { used: number; allowed: number };
   /** datos fuera de temporada */
   bankruptRisk: number;
+  /** estado técnico extendido (tipos y reglas de lectura en mgmt/tech/augment.ts); lo crea tech.init */
+  tech?: import('../mgmt/tech/augment').TeamTech;
 }
 
 // ───────────── Temporada ─────────────
@@ -277,6 +313,8 @@ export interface GameState {
   scenario?: Scenario; achievements: Achievement[]; events: ScheduledEvent[]; flags: Record<string, number | string | boolean>;
   records: Record<string, { value: number; holder: string; date: ISODate }>;
   nextId: number;
+  /** rama del negocio: dueños, premios, contratos, libro. Tipos en mgmt/business/state.ts */
+  biz?: import('../mgmt/business/state').BizState;
 }
 
 // ───────────── Resultado de acciones y avance ─────────────

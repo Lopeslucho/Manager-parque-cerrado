@@ -11,7 +11,7 @@ import {
 } from './model';
 import { evalOf, isRetiring } from './drivers';
 import { createDriver } from './gen';
-import { fullName, releaseCost, releaseDriverCore, setSeat, signDriver, signedCount } from './seats';
+import { fullName, logMove, releaseCost, releaseDriverCore, setSeat, signDriver, signedCount } from './seats';
 
 export function addRumor(s: GameState, key: string, vars: Rumor['vars'], truth: number, about: string[]): void { s.market.rumors.unshift({ id: newId(s, 'r'), date: s.date, key, vars, truth, about }); if (s.market.rumors.length > 120) s.market.rumors.length = 120; }
 
@@ -191,7 +191,7 @@ function reconsider(s: GameState, t: Team, year: number): void {
     if (d.contract.until >= year && done > 9 && chance(s, 0.045)) { const alt = pool(s, year).map(x => teamScore(s, t, x, year)).sort((a, b) => b - a)[0] ?? 0; if (alt > teamScore(s, t, d, year) + 2.5) {
       // no sigue: cobra la mitad de lo que le quedaba firmado y termina la temporada sabiendo que se va
       const pay = Math.round(d.contract.salaryM * 50 * (d.contract.until - s.year)) / 100; d.contract.until = s.year; if (pay) addLedger(s, t.id, 'salDrivers', -pay, { inCap: false, noteKey: 'led.release', vars: { piloto: fullName(d) } });
-      flag(s, grudgeKey(d.id, t.id), 25); moraleEvent(s, d.id, -10, 'mor.contractRejected'); log(s, 'people', `no sigue ${d.id}`); return;
+      flag(s, grudgeKey(d.id, t.id), 25); moraleEvent(s, d.id, -10, 'mor.contractRejected'); logMove(s, d.id, 'release', { from: t.id }); return;
     } }
   }
 }

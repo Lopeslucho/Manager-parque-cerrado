@@ -1,6 +1,5 @@
 /**
  * Rama propia del negocio dentro de GameState. Es JSON puro.
- * Se agrega por ampliación de tipos (`biz?`) para no tocar types/game.ts; si main la suma al tipo oficial, se borra el `declare module`.
  */
 import type { GameState, Id, ISODate, LedgerCat, TeamId } from '../../types';
 
@@ -55,7 +54,6 @@ export interface BizState {
   market: number;
 }
 
-declare module '../../types/game' { interface GameState { biz?: BizState } }
 
 export const emptyBiz = (): BizState => ({
   v: 1, owners: {}, prizes: {}, heritage: [], deals: {}, offers: {}, parts: [], cases: [], carryM: {}, capCutM: {}, assets: [], crisis: {}, demands: [], sales: [], ultimatums: {}, warnings: {},

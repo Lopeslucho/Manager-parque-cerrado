@@ -14,7 +14,6 @@ import { chemistry, chemistryRound, engineerRating, pairEngineers, personEffect,
 import { crewFor, pitInit, pitRound, pitSeason, pitSession, pitWeek, setPitTraining } from './pit';
 import { juniorTeamLevel, juniorTeamName, juniorsDay, juniorsInit, juniorsSeasonEnd, juniorsSeasonStart } from './juniors';
 import { pitCrews } from './crews';
-import './augment';
 import { academiesMonth, academyCost, academyInit, academySeasonStart, academySeatFees, academySession, academySlots, placeJunior, readyMail, realArrivals, releaseAcademy, rookieEligible, rookieFP1Pending, seatPrice, signAcademy, tpcTest } from './academy';
 import { assignScout, scoutingWeek, visibleAttrs } from './scouting';
 import { podiumSession, rulesMail, rulesPreseason, rulesSession, seatBoard, setHouseRules, wallSession, wallWeek } from './dynamics';

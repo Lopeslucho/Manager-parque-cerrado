@@ -2,7 +2,6 @@
  * Subsistema técnico: piezas y proyectos, túnel (ATR), fábrica, instalaciones, unidades de potencia, auto del año próximo e IA técnica.
  * Los campos extra del estado están en augment.ts (se importa acá para que el typecheck los vea siempre).
  */
-import './augment';
 import type { SessionResult, TechApi } from '../../types';
 import type { GameState, PartType } from '../../types/game';
 import type { Subsystem } from '../hooks';

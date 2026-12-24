@@ -5,9 +5,11 @@
 import type { CarRatings, CircuitId, DriverId, PuId, SessionKey, StaffId, StaffRole, TeamId } from './data';
 import type { CarSetup, SessionConfig, SessionResult, StrategyPlan } from './session';
 import type {
-  ActionResult, AdvanceStop, AgendaActivity, DevProject, Driver, Explanation, FacilityKey, GameSettings, GameState, Id, IntelOp, Manager,
+  ActionResult, AdvanceStop, AgendaActivity, Commitment, DevProject, Driver, Explanation, FacilityKey, GameSettings, GameState, Id, IntelOp, Manager,
   Negotiation, PartDesign, PartType, ProjectFocus, RoundState, SponsorOffer, Staff, Team,
 } from './game';
+import type { CrewMember } from '../mgmt/people/crews';
+import type { OfferReading } from '../mgmt/people/negotiation';
 
 export interface NewGameOptions {
   mode: 'career' | 'newTeam' | 'scenario'; seed: number; saveName: string; createdOn: string;
@@ -15,6 +17,8 @@ export interface NewGameOptions {
   team?: TeamId; scenarioId?: string; settings: GameSettings;
   newTeam?: { name: string; fullName: string; shortCode: string; nat: string; base: { city: string; country: string; lat: number; lon: number }; colors: Team['colors']; livery: string; pu: PuId; budget: 'shoestring' | 'solid' | 'billionaire'; drivers: [DriverId, DriverId] | null; specialty: 'aero' | 'mechanical' | 'operations' | 'youth' };
 }
+
+export interface PuAllowanceRow { type: import('./session').PuElementState['type']; /** elementos usados en el año */ used: number; /** cupo del año */ limit: number; /** puestos de sanción si montás uno nuevo hoy */ nextPenalty: number }
 
 export interface CoreApi {
   newGame(o: NewGameOptions): GameState;
@@ -43,6 +47,11 @@ export interface CoreApi {
   acceptJob(s: GameState, team: TeamId): ActionResult;
   resign(s: GameState): ActionResult;
   updateSettings(s: GameState, p: Partial<GameSettings>): void;
+  /** cupo de la unidad de potencia del auto del jugador, por elemento */ puAllowance(s: GameState, car: 0 | 1): PuAllowanceRow[];
+  /** rompe el parque cerrado: libera la puesta a punto a cambio de largar desde boxes */ breakParcFerme(s: GameState, car: 0 | 1): ActionResult;
+  /** M6: publica el resultado definitivo y aplica las exclusiones técnicas */ finalizeResult(s: GameState): void;
+  /** I10: anota un simulacro terminado */ countDrill(s: GameState): void;
+  /** guarda la sesión en vivo dentro de la partida; sin dato, la borra */ setLiveSave(s: GameState, data?: unknown): void;
 }
 
 export interface TechApi {
@@ -91,6 +100,34 @@ export interface PeopleApi {
   /** M2 */ seatBoard(s: GameState, year: number): { team: TeamId; seat: 0 | 1; status: 'confirmed' | 'option' | 'rumor' | 'vacant'; driver?: DriverId; until?: number; rumors: { driver: DriverId; credibility: number; sourceKey: string }[] }[];
   /** M3 */ setHouseRules(s: GameState, r: Pick<import('./game').HouseRules, 'pitPriority' | 'swapBackAfterBadStop' | 'racing' | 'newParts'>): ActionResult;
   setPitTraining(s: GameState, t: Team['pit']['training']): ActionResult;
+  releaseCost(s: GameState, d: Driver): number;
+  staffReleaseCost(s: GameState, p: Staff): number;
+  staffBuyout(s: GameState, p: Staff): number;
+  staffInterest(s: GameState, p: Staff, team: TeamId): number;
+  expectedPos(s: GameState, id: DriverId): number;
+  /** evaluación del equipo, -100..100 */
+  evalOf(s: GameState, id: DriverId): number;
+  duelHeat(s: GameState, team: TeamId): number;
+  chemistry(s: GameState, driver: DriverId, staff: StaffId): number;
+  engineerRating(s: GameState, team: TeamId, car: 0 | 1): number;
+  staffEffect(s: GameState, team: TeamId, role: StaffRole): number;
+  personEffect(s: GameState, p: Staff, role?: StaffRole): number;
+  crewFor(s: GameState, team: TeamId): { stopMean: number; stopSigma: number; errorProb: number };
+  superLicenceOk(d: Driver, year: number, date?: string): { ok: boolean; reason?: string };
+  superPoints(d: Driver, year: number): number;
+  academySlots(t: Team): number;
+  academyCost(s: GameState, d: Driver): number;
+  seatPrice(s: GameState, series: 'F2' | 'F3', team: string): number;
+  juniorTeamName(id: string): string;
+  juniorTeamLevel(s: GameState, id: string): number;
+  rookieEligible(s: GameState, id: DriverId): { ok: boolean; reason?: string };
+  rookieFP1Pending(s: GameState, team: TeamId): number;
+  promiseText(c: Commitment): string;
+  /** un día de pista con un auto de años anteriores */
+  tpcTest(s: GameState, id: DriverId): ActionResult;
+  promoteStaff(s: GameState, role: StaffRole): ActionResult<{ staffId: StaffId }>;
+  offerReading(s: GameState, negId: Id, terms: Record<string, number | string | boolean>): OfferReading;
+  pitCrews(s: GameState, team: TeamId): { car: 0 | 1; people: CrewMember[] }[];
 }
 
 export interface BusinessApi {

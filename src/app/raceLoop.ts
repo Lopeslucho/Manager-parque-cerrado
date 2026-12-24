@@ -139,6 +139,8 @@ export class RaceLoop {
       const mine = this.own(e);
       if (e.type === 'redFlag') this.halt('redFlag'); else if (mine && e.type === 'retire' && e.car !== undefined && this.mine.has(e.car)) this.halt('retire'); else if (mine && e.type === 'penalty' && e.car !== undefined && this.mine.has(e.car)) this.halt('penalty');
       const why: WhyKey = /^(scStart|vscStart|yellow)$/.test(e.type) ? 'neutral' : /^(rainStart|rainHeavy|crossover)$/.test(e.type) ? 'rain' : /^(restart|scIn|green)$/.test(e.type) ? 'restart' : 'action';
+      // en prácticas no hay carrera que mirar: sólo frena lo malo de un auto propio
+      if (this.next.kind.startsWith('FP') && !(mine && /^(crash|spin|mechanical|puncture|contact)$/.test(e.type))) continue;
       if (e.weight >= 4 || (e.weight >= 3 && (mine || why !== 'action'))) this.hot = { until: this.real + 6000, why, car: e.car, view: 'tv' };
     }
     this.ui.setState((u) => ({ events: u.events.length > 4000 ? [...u.events.slice(-3000), ...ev] : [...u.events, ...ev] }));

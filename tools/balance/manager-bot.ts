@@ -7,7 +7,6 @@
 import type { Driver, GameState, Negotiation } from '../../src/core/types';
 import { api } from '../../src/core/mgmt/api';
 import { onAgenda, salaryBudget, techBudget } from '../../src/core/mgmt/business';
-import { spareTechM } from '../../src/core/mgmt/business/plan';
 import { player } from '../../src/core/mgmt/common';
 import { ageAt } from '../../src/core/util/dates';
 
@@ -51,13 +50,31 @@ function engine(s: GameState): void {
 /** Una pasada por semana (los lunes). */
 export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   if (s.manager.unemployed || kind === 'dejado' || s.weekend || new Date(`${s.date}T00:00:00Z`).getUTCDay() !== 1) return; const t = player(s), turn = flag(s, 'turn'); s.flags['bot:turn'] = turn + 1;
+  for (const n of s.market.negotiations) if (n.kind === 'staff' && n.team === s.playerTeam && !n.replyOn && (n.status === 'open' || n.status === 'agreed')) { if (n.status === 'agreed') api.closeNegotiation(s, n.id, true); else if (n.round > 3) api.closeNegotiation(s, n.id, true); else api.offer(s, n.id, { ...n.ask }); }
   const act = ROTA[turn % ROTA.length]!; onAgenda(s, { id: 'bot', activity: act, week: s.date, done: false }); s.flags[`world:ag.${act}`] = s.date;
   if (kind === 'manirroto') { if (t.nextCar.focusPct) api.setNextCarFocus(s, 0); seats(s, 2.2); engine(s); if (!(turn % 4)) for (const k of WORKS) if (api.upgradeFacility(s, k).ok) break; if (!(turn % 4)) api.hireEngineers(s, 8); return; }
   const f = focusPct(s); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
   if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, 'balanced');
-  engine(s); seats(s, 1); if (turn % 4) return;
-  const b = techBudget(s, t.id), free = b.cashRoomM - b.planM;
-  if (!WORKS.some(k => t.facilities[k].upgrading)) { const k = [...WORKS].sort((x, y) => t.facilities[x].level - t.facilities[y].level)[0]!, c = api.facilityInfo(s, k).next?.costM ?? 99; if (free > c * 1.1 && t.finance.cashM > c + 6) api.upgradeFacility(s, k); }
-  const x = spareTechM(s, t.id) * 0.8, p = t.finance.budgetPlan; if (x > 2) api.setBudget(s, { development: (p.development ?? 0) + x * 0.55, manufacture: (p.manufacture ?? 0) + x * 0.45 });
-  if (free > 6 && b.capRoomM > b.planM + 8) api.hireEngineers(s, 4);
+  engine(s); seats(s, 1); if (turn % 4 === 2) hireTalent(s); if (turn % 4) return;
+  // una vez por mes se miran la caja a doce meses y el tope: crecer sólo con plata que se repite
+  const fc = api.forecast(s), low = Math.min(...fc.map(x => x.cashM)), last = fc[fc.length - 1]!.cashM, year = fc.reduce((a, x) => a + x.outM, 0), safe = year * 0.06, b = techBudget(s, t.id), p = t.finance.budgetPlan;
+  if (month(s) >= 2 && month(s) <= 10) {
+    const room = Math.min(b.capRoomM, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
+  }
+  const k = [...WORKS].filter(x => x !== 'hq' || t.engineers > 170 + 22 * t.facilities.hq.level - 8).sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, k).next?.costM ?? 99;
+  if (!WORKS.some(x => t.facilities[x].upgrading) && low > safe && last > safe + c * 1.3 && t.finance.cashM > c + safe) api.upgradeFacility(s, k);
+  else if (last > safe * 3 && b.capRoomM > b.planM + 10) api.hireEngineers(s, 5); else if (last < 0 && t.engineers > 170) api.hireEngineers(s, -5);
+}
+/** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */
+const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1 } as const;
+const KEY_ROLES = ['headAero', 'technicalDirector', 'chiefDesigner', 'headPerformance'] as const;
+/** Un técnico mejor cuesta uno o dos millones por año y rinde como una obra: se sale a buscar de a uno. */
+function hireTalent(s: GameState): void {
+  const t = player(s), live = s.market.negotiations.filter(n => n.kind === 'staff' && n.team === s.playerTeam && (n.status === 'open' || n.status === 'agreed'));
+  if (live.length || Object.values(s.staff).some(p => p.next?.team === t.id)) return; const pay = t.staff.reduce((a, id) => a + (s.staff[id]?.contract?.salaryM ?? 0), 0), room = salaryBudget(s, t.id).staffM * 1.15 - pay;
+  for (const role of [...KEY_ROLES].sort((a, b) => api.staffEffect(s, t.id, a) - api.staffEffect(s, t.id, b))) {
+    const own = t.staff.map(id => s.staff[id]!).find(p => p?.role === role), now = own ? api.personEffect(s, own, role) : 40, saves = own?.contract?.salaryM ?? 0;
+    const best = api.marketStaff(s, role).filter(x => x.staff.team !== t.id && !x.staff.next && x.interest > 44 && x.askSalaryM - saves < room && api.staffBuyout(s, x.staff) < t.finance.cashM * 0.12).map(x => ({ x, v: api.personEffect(s, x.staff, role) })).sort((a, b) => b.v - a.v)[0];
+    if (best && best.v > now + 6) { if (api.openNegotiation(s, 'staff', best.x.staff.id, s.year, role).ok) return; }
+  }
 }

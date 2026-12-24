@@ -35,7 +35,7 @@ function Partida() {
       </section>
       <section><h2>Ritmo</h2>
         <Line title="Paso de los días" text="Cuánto tarda cada día cuando avanzás el calendario."><Segmented label="Paso de los días" value={p.advanceSpeed} onChange={(v) => p.set({ advanceSpeed: v })} options={[{ value: 1, label: 'Tranquilo' }, { value: 2, label: 'Rápido' }, { value: 3, label: 'Al toque' }]} /></Line>
-        <Switch label="Ayuda de tu jefa de gabinete" hint="Una frase cuando hay algo nuevo o cuando te trabás. No decide nada por vos." checked={s.settings.rookieHelp} onChange={(v) => { save({ rookieHelp: v }); if (v) usePrefs.getState().set({ seenTips: [] }); }} />
+        <Switch label="Ayuda de tu jefa de gabinete" hint="Una frase cuando te quedás sin saber qué hacer o cuando algo no sale. No decide nada por vos." checked={s.settings.rookieHelp} onChange={(v) => { save({ rookieHelp: v }); if (v) usePrefs.getState().set({ seenTips: [] }); }} />
         <Switch label="Guardar solo" hint={s.settings.autosave ? 'Se guarda después de cada cosa que hacés.' : 'Acordate de guardar con Ctrl+S antes de cerrar.'} checked={s.settings.autosave} onChange={(v) => save({ autosave: v })} />
       </section>
     </>

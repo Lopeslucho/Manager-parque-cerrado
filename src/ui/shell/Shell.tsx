@@ -11,6 +11,7 @@ import { AREAS, areaScreens, screenDef, warmScreen, type AreaId } from '@ui/scre
 import { ask, Button, cx, Flag, Icono, IconButton, KeyHint, Modal, sfx, Tabs, TeamMark, Tip, toast, useCompact, useMobile } from '@ui/kit';
 import { AdvanceButton, AdvancePanel } from './Advance';
 import { Finder, openFinder } from './Finder';
+import { Guide } from './Guide';
 
 const go = (id: string): void => { sfx('tab'); navigate(id); };
 const useBadge = (id: string): number => useSel((s) => screenDef(id)?.badge?.(s) ?? 0);
@@ -115,7 +116,7 @@ function BottomNav({ area }: { area?: AreaId }) {
 // ───────────── Atajos ─────────────
 function HotkeysHelp({ open, onClose }: { open: boolean; onClose: () => void }) {
   const list = open ? hotkeyList() : [], groups = [...new Set(list.map((h) => h.group))];
-  return <Modal open={open} onClose={onClose} title="Atajos de teclado">{groups.map((g) => <section key={g} className="atajos"><h3>{g}</h3><dl className="datos">{list.filter((h) => h.group === g).map((h) => <div key={h.k}><dt>{h.label}</dt><dd><KeyHint k={h.k.replace('ctrl', 'Ctrl').replace('espacio', 'Espacio').replace('escape', 'Esc').replace(/^(.)$/, (x) => x.toUpperCase())} /></dd></div>)}</dl></section>)}</Modal>;
+  return <Modal open={open} onClose={onClose} title="Atajos de teclado">{groups.map((g) => <section key={g} className="atajos"><h3>{g}</h3><dl className="datos">{list.filter((h) => h.group === g).map((h) => <div key={h.k}><dt>{h.label}</dt><dd><KeyHint k={h.k.replace('ctrl', 'Ctrl').replace('espacio', 'Espacio').replace('escape', 'Esc').replace('arrowdown', '↓').replace('arrowup', '↑').replace('arrowleft', '←').replace('arrowright', '→').replace(/^(.)$/, (x) => x.toUpperCase())} /></dd></div>)}</dl></section>)}</Modal>;
 }
 
 export async function leaveGame(): Promise<void> {
@@ -141,6 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <AdvancePanel />
+      <Guide />
       {mobile && <BottomNav area={area} />}
       <Finder /><HotkeysHelp open={help} onClose={() => setHelp(false)} />
     </div>

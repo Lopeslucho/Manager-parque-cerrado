@@ -330,10 +330,10 @@ export class Sim implements EngineCtx {
 
   /** lateral: sigue la línea más un desplazamiento objetivo, sin superponerse con quien esté al lado */
   private lateral(c: Car, i: number, s: number, v: number, q: number): void {
-    const T = this.track; const rl = this.rlAt(s); const cars = this.cars; const nr = this.nRing; const L = T.L; let dT = rl + c.offT; let hlo = -1e3; let hhi = 1e3; let lo = -(T.wr[i]! - 1.05); let hi = T.wl[i]! - 1.05;
+    const T = this.track; const rl = this.rlAt(s); const cars = this.cars; const nr = this.nRing; const L = T.L; let dT = rl + c.offT; let hlo = -1e3; let hhi = 1e3; const back = c.defBy >= 0 || c.atk >= 0 ? 7.2 : 3.6; /* el que va adelante elige la línea: sólo cuenta quien ya está bien a la par */ let lo = -(T.wr[i]! - 1.05); let hi = T.wl[i]! - 1.05;
     if ((c.errKind >= ERR.wide && c.errT > 0) || c.failing === 1) { lo = -80; hi = 80; } else {
       for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - s; if (gp < -L * 0.5) gp += L; if (gp > 8.5) break; if (gp < CAR_LEN + 0.2) { if (o.d > c.d) { if (o.d - 1.98 < hhi) hhi = o.d - 1.98; } else if (o.d + 1.98 > hlo) hlo = o.d + 1.98; } if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
-      for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q - e + nr) % nr]!]!; let gp = s - o.s; if (gp < -L * 0.5) gp += L; if (gp > 7.2) break; if (gp < CAR_LEN + 0.2) { if (o.d > c.d) { if (o.d - 1.98 < hhi) hhi = o.d - 1.98; } else if (o.d + 1.98 > hlo) hlo = o.d + 1.98; } if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
+      for (let e = 1; e < nr; e++) { const o = cars[this.ring[(q - e + nr) % nr]!]!; let gp = s - o.s; if (gp < -L * 0.5) gp += L; if (gp > back) break; if (gp < back - 0.6) { if (o.d > c.d) { if (o.d - 1.98 < hhi) hhi = o.d - 1.98; } else if (o.d + 1.98 > hlo) hlo = o.d + 1.98; } if (o.d > c.d) { if (o.d - 2.2 < hi) hi = o.d - 2.2; } else if (o.d + 2.2 > lo) lo = o.d + 2.2; }
       if (lo > hi) { lo = (lo + hi) / 2; hi = lo; }
     }
     if (dT < lo) dT = lo; else if (dT > hi) dT = hi; const w = c.errKind ? 2.6 : c.atk >= 0 || c.defBy >= 0 ? 3.2 : 1.9; let a = w * w * (dT - rl - c.off) - 2 * w * c.offV; const am = 4 + v * 0.12; if (a > am) a = am; else if (a < -am) a = -am;

@@ -16,8 +16,8 @@ import { sfx, type UiSound } from './audio';
 import { navigate } from './router';
 import { askPersistence, autosave, keepLatest, loadSave, SaveError, type SaveMeta } from './saves';
 
-interface AppState { game: GameState | null; rev: number; saving: boolean; lastSaved: SaveMeta | null; saveError: boolean; /** partida de muestra: no se guarda */ dev: boolean }
-export const useApp = create<AppState>()(() => ({ game: null, rev: 0, saving: false, lastSaved: null, saveError: false, dev: false }));
+interface AppState { game: GameState | null; rev: number; saving: boolean; lastSaved: SaveMeta | null; saveError: boolean; /** partida de muestra: no se guarda */ dev: boolean; /** última acción rechazada y cuántas veces seguidas: lo escucha la jefa de gabinete */ fail: { reason: string; n: number; at: number } | null }
+export const useApp = create<AppState>()(() => ({ game: null, rev: 0, saving: false, lastSaved: null, saveError: false, dev: false, fail: null }));
 export const game = (): GameState => { const g = useApp.getState().game; if (!g) throw new Error('No hay partida abierta'); return g; };
 export const bump = (): void => useApp.setState((s) => ({ rev: s.rev + 1 }));
 
@@ -82,7 +82,11 @@ export function run<T = undefined>(fn: (a: GameApi, s: GameState) => ActionResul
     const m = typeof o.ok === 'function' ? o.ok(r.value) : (o.ok ?? (r.messageKey ? say(r.messageKey) : ''));
     if (m) toast(m, { tone: 'ok', silent: !!o.sound });
     saveSoon();
-  } else if (!o.quiet) toast(say(r.reason), { tone: 'warn' });
+  } else {
+    const reason = say(r.reason), f = useApp.getState().fail, at = Date.now();
+    useApp.setState({ fail: { reason, at, n: f?.reason === reason && at - f.at < 90_000 ? f.n + 1 : 1 } });
+    if (!o.quiet) toast(reason, { tone: 'warn' });
+  }
   return r;
 }
 

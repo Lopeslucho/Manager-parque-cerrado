@@ -1,0 +1,11 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { createSession } from '/home/user/manager-parque-cerrado/src/core/engine/session.ts';
+const s = createSession(raceConfig('monza', { seed: 1, player: 'alpine' } as any));
+const me = s.config.entries.filter(e => e.isPlayer).map(e => e.idx); console.log('mine', me);
+console.log('pre plans', JSON.stringify(s.strategies(me[0]!)).slice(0, 900));
+s.step(1200); let f = s.frame(); console.log(f.phase, f.lap, f.cars[me[0]!]!.pos);
+const T = (n: string, fn: () => unknown) => { const t = performance.now(); const r = fn(); console.log(n, (performance.now() - t).toFixed(1), 'ms', JSON.stringify(r)?.slice(0, 700)); };
+T('insight', () => s.insight(me[0]!)); T('insight2', () => s.insight(me[1]!)); T('insight cached', () => s.insight(me[0]!)); T('plans', () => s.strategies(me[0]!)); T('sets', () => f.cars[me[0]!]!.tyre);
+const sets = s.config.entries[me[0]!]!.tyreSets; console.log(sets.map(x => x.id + x.kind + x.wear.toFixed(2) + (x.used ? 'u' : '')).join(' '));
+T('whatIf pit', () => s.whatIf(me[0]!, { type: 'pitNow', set: sets.find(x => x.kind === 'H')!.id })); T('whatIf pace', () => s.whatIf(me[0]!, { type: 'pace', mode: 5 })); T('whatIf lap', () => s.whatIf(me[0]!, { type: 'pitOnLap', lap: 24, set: sets.find(x => x.kind === 'H')!.id })); T('forecast', () => s.forecast().points.length); T('fc', () => s.forecast().points.slice(0, 3));
+T('save', () => JSON.stringify(s.save()).length); const e = s.drainEvents(); console.log(e.length, JSON.stringify(e.slice(0, 6)).slice(0, 500));

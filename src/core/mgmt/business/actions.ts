@@ -13,6 +13,7 @@ import { answerContract, answerJob } from './career';
 import { answerDemand } from './demands';
 import { answerSale, saleOf } from './sale';
 import { applyPlan, type PlanKey } from './crisis';
+import { answerSpare } from './plan';
 import { brandName, heat, sponsorSat } from './sponsors';
 import { commit, openWith } from './commitments';
 import { forecastFor } from './forecast';
@@ -34,6 +35,7 @@ export function handleBusinessAction(s: GameState, item: InboxItem, choice: Choi
     case 'contract': return say(answerContract(s, act));
     case 'cap': return say(answerCap(s, act, a, Number(b)));
     case 'sale': return say(answerSale(s, act));
+    case 'budget': return ok(undefined, answerSpare(s, act));
     case 'demand': return say(answerDemand(s, act, a));
     case 'plan': return act === 'wait' ? say('Por ahora no se toca nada. El lunes volvemos a mirar la caja.') : say(applyPlan(s, s.playerTeam, act as PlanKey));
     case 'event': return say(answerEvent(s, act, a));

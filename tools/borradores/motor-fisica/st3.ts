@@ -1,0 +1,5 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common.ts';
+import { Session } from '/home/user/manager-parque-cerrado/src/core/engine/session.ts';
+const s = new Session(raceConfig('monza', { seed: 2, weatherSeed: 2, dry: true, laps: 3 } as any)); const S = s.sim; while (S.phase !== 'running') S.step(); const c = S.order.slice(0, 6).map(i => S.cars[i]!);
+const p = (t: string) => { console.log(t); for (const x of c) console.log(' ', x.pos, x.entry.code, x.tyre.kind, 'launch', x.launch.toFixed(3), 'gSlow', x.gSlow.toFixed(3), 'grip', x.tyre.gripF.toFixed(3), x.tyre.gripR.toFixed(3), 'core', x.tyre.core[0]!.toFixed(0), x.tyre.core[2]!.toFixed(0), 'surf', x.tyre.surf[0]!.toFixed(0), x.tyre.surf[2]!.toFixed(0), 'v', x.v.toFixed(1), 'ax', x.ax.toFixed(1), 'aero', x.aeroLoss.toFixed(3), 'slip', x.slip.toFixed(2), 'pwr', x.pwrMul, 'cap', x.cap, 'trac', x.p.trac.toFixed(3), 'atk', x.atk, 'defBy', x.defBy); };
+p('t0'); while (S.t < S.raceStart + 2.5) S.step(); p('t2.5'); while (S.t < S.raceStart + 5) S.step(); p('t5');

@@ -6,7 +6,7 @@ Leé primero `AGENTS.md` (reglas) y después esto.
 ## 1. Qué es y en qué punto está
 «Parque Cerrado» es un simulador de jefe de equipo de F1 para navegador: gestión completa (fábrica, plata, gente, política, prensa, academia) y carreras en 3D con mapa táctico, a distancia completa y acelerables. Arranca en 2026 con datos reales.
 
-**Hoy no es un juego jugable todavía.** Están los datos, los motores de gestión y de carrera ya corren por separado y en pruebas, y la base visual está lista. Faltan la mayoría de las pantallas, el sonido, el 3D del circuito, y unir y equilibrar todo.
+**Ya anda un ciclo completo en PC con el motor real:** nueva partida → firmar → escritorio → decidir → avanzar días → fin de semana corrido por tu gente → informe con causas → siguiente fecha. **Todavía no se puede dirigir una carrera en vivo:** esa pantalla es un cartel, aunque el motor corre y el mapa 2D está escrito. Faltan pantallas, todo el sonido, el circuito en 3D, textos de prensa y equilibrar.
 
 ## 2. Estado por parte
 La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el encargo completo está en `docs/encargos/`.
@@ -15,33 +15,33 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 |---|---|---|
 | Datos 2026, historia, circuitos, F2/F3 | `src/core/data/json` | **Terminado** y validado |
 | Diseño de juego | `docs/DISENO-JUEGO.md` | **Terminado** |
-| Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Funciona; faltan rendimiento de pruebas, balance a 10 años y bots tramposos |
+| Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo y conectado; 7 temporadas seguidas sin errores. Falta correr todas las pruebas tras el último cambio, el balance a 10 años y `bots.ts` |
 | Técnica y fábrica | `src/core/mgmt/tech` | Funciona; en balance |
 | Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Funciona; en balance |
 | Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Funciona; en balance |
-| Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | Funciona; falta conectar los textos definitivos |
-| Motor de carrera: física | `src/core/engine` | Corre carreras completas; falta calibrar |
-| Motor de carrera: clima, estrategia, dirección, prácticas y clasificación | `src/core/engine` | Hecho; falta conectar `createPlanner` en `modules.ts` y ajustar sanciones y paradas |
-| Textos: historias y personajes | `src/content` | 32 historias; faltan sucesos, correos, cuaderno, compromisos, documental |
-| Textos: prensa y radio | `src/content/press`, `news`, `race` | Apenas empezado |
+| Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
+| Motor de carrera: física | `src/core/engine` | Corre carrera y clasificación completas; guardar y restaurar da idéntico (Monza, 14 vueltas). Falta calibrar y no tiene tests. Sin probar: sprint, lluvia completa, simulacro, `whatIf` |
+| Motor de carrera: clima, estrategia, dirección, prácticas y clasificación | `src/core/engine` | Escrito y conectado. Paradas altas; varias funciones para el jugador nunca probadas (ver `PENDIENTES.md`) |
+| Textos: historias y personajes | `src/content` | 32 historias, 54 de 130 sucesos, ocho voces. Faltan sucesos, correos, cuaderno, compromisos, documental |
+| Textos: prensa y radio | `src/content/press`, `news`, `race` | **Sin empezar:** hoy el juego no tiene conferencias |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
-| Pantallas | `src/ui/screens` | Ver §4; la mayoría son un cartel provisorio (`index.tsx` corto) |
+| Pantallas | `src/ui/screens` | Hechas: `titulo`, `nueva`, `escritorio`, `auto`, `desarrollo` (primera versión). A medias: `carrera` (mapa y conexión, sin `index.tsx`), pantallas de gente (ver su nota). El resto es un cartel o está en blanco; lo más urgente es `correo` |
 | Trazados | `public/tracks` | Los 24 circuitos de 2026 con trazado, altura, sectores y boxes; faltan escenas 3D (terreno, edificios, árboles) |
 | Auto 3D | `tools/blender`, `public/models/car.glb` | Modelo provisorio usable; falta la pasada de calidad, renders y safety car |
 | Render de autos | `src/render/cars` | Carga, decoración por equipo e instancias funcionan; faltan animación fina, cámaras y efectos |
 | Render del circuito | `src/render/world` | Sólo contratos; faltan `corridor` y `cameraSpots` (son los 2 únicos errores de `tsc`) |
 | Audio (motores, música, ambiente, radio hablada en español) | `src/audio` | Sin empezar en el repo |
 | Arte de fábrica y pista (retratos, fondos) | `public/img` | Sin empezar |
-| Herramientas y repos | `docs/HERRAMIENTAS.md` | Investigación en curso |
+| Herramientas y repos | `docs/HERRAMIENTAS.md` | Sólo gráficos, y a medias. Sonido y voces sin investigar |
 
 ## 3. Números para saber si anda bien
-Motor de carrera, última medición (muestra chica) contra 2026 real: sobrepasos 65 contra 47 (Mónaco 37 contra 4), abandonos 2,6 contra 4,0, paradas 1,86 contra 1,56, gana la pole 25 % contra 65 %, contactos 15 contra unos 3, ritmo limpio +6,1 % contra +6,25 %. **Lo que más falta:** que en Mónaco no se pase, que la pole valga más y menos contactos.
+Motor de carrera, última medición (sólo 12 carreras, mucho ruido) contra 2026 real: sobrepasos 69 contra 47 (Mónaco 34 contra 4), abandonos 3,1 contra 4,0, paradas 2,0 contra 1,56, victorias desde la pole 42 % contra 65 %, contactos unos 12 contra unos 3 (estimado). Cerca del real: accidentes 1,1 contra 1,2 y ritmo limpio. Se mide con `tools/balance/engine-*.ts`.
 `quickResult` (simulación rápida) ya está calibrada: pole gana 52 %, paradas 1,54, adelantamientos 44, SC 51 %.
 La fuente de comparación es `src/core/data/json/calib2026.json`.
 
 ## 4. Orden recomendado para seguir
-1. **Cerrar un ciclo jugable mínimo:** título → nueva partida → escritorio → avanzar días → fin de semana → carrera con mapa 2D → informe → siguiente fecha. Todo con el motor real. Es lo que más valor da: a partir de ahí se puede probar.
-2. **Calibrar el motor** con §3 y conectar prácticas y clasificación.
+1. **Completar el ciclo jugable:** `correo`, `opciones` y `cargar`; después `finde` y `carrera` en vivo con mapa 2D (`docs/progreso/pantallas-carrera.md` tiene el plan). Es lo que más valor da.
+2. **Calibrar el motor** con §3 y resolver `docs/progreso/PENDIENTES.md`, que junta lo que cada parte le pide a las otras.
 3. **Completar las pantallas** por área: `docs/encargos/pantallas-{auto,gente,negocio,temporada,carrera}.md` y `pantallas-comun.md`.
 4. **Textos:** sucesos, correos, prensa y radio (`docs/encargos/guion-*.md`).
 5. **3D:** `corridor` y `cameraSpots`, circuito, cámaras, clima; escenas de cada pista.
@@ -67,4 +67,4 @@ Conviene trabajar **de a pocos agentes y sin pausas**: cada uno que retoma relee
 2. Abrí `/?muestra#muestrario` y `/?muestra#auto` para ver el estilo ya aprobado.
 3. Primer pedido sugerido:
 
-> Leé AGENTS.md, docs/TRASPASO.md, docs/REGLAS-DEL-JUEGO.md, docs/DISENO-JUEGO.md y docs/UI-GUIA.md. Contame en diez líneas qué entendiste y qué está roto hoy, corriendo `npm run typecheck` y `npm test`. Después empezá por el punto 1 de la sección 4: el ciclo jugable mínimo de punta a punta con el motor real. Mostrame capturas antes de seguir con lo demás.
+> Leé AGENTS.md, docs/TRASPASO.md, docs/REGLAS-DEL-JUEGO.md, docs/DISENO-JUEGO.md y docs/UI-GUIA.md. Contame en diez líneas qué entendiste y qué está roto hoy, corriendo `npm run typecheck` y `npm test`. Después empezá por el punto 1 de la sección 4. Mostrame capturas antes de seguir con lo demás.

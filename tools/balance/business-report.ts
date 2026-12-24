@@ -9,7 +9,8 @@ import { advance } from '../../src/core/mgmt/advance';
 import { defaultSettings } from '../../src/core/mgmt/defaults';
 import { newGame } from '../../src/core/mgmt/newgame';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
-import { onAgenda, techBudget } from '../../src/core/mgmt/business';
+import { businessApi, onAgenda, techBudget } from '../../src/core/mgmt/business';
+import { spareTechM } from '../../src/core/mgmt/business/plan';
 import { techApi } from '../../src/core/mgmt/tech';
 import { heat } from '../../src/core/mgmt/business/sponsors';
 
@@ -28,6 +29,7 @@ let turn = 0;
 function bot(s: GameState): void {
   if (s.manager.unemployed || new Date(`${s.date}T00:00:00Z`).getUTCDay() !== 1) return; const t = s.teams[s.playerTeam]!, a = ROTA[turn++ % ROTA.length]!; onAgenda(s, { id: 'bot', activity: a, week: s.date, done: false }); s.flags[`world:ag.${a}`] = s.date; if (turn % 4) return;
   const b = techBudget(s, t.id), free = b.cashRoomM - b.planM; if (!WORKS.some(k => t.facilities[k].upgrading)) { const k = [...WORKS].sort((x, y) => t.facilities[x].level - t.facilities[y].level)[0]!, c = techApi.facilityInfo(s, k).next?.costM ?? 99; if (free > c * 1.1 && t.finance.cashM > c + 6) techApi.upgradeFacility(s, k); }
+  const x = spareTechM(s, t.id) * 0.8, p = t.finance.budgetPlan; if (x > 2) businessApi.setBudget(s, { development: (p.development ?? 0) + x * 0.55, manufacture: (p.manufacture ?? 0) + x * 0.45 });
   if (free > 6 && b.capRoomM > b.planM + 8) techApi.hireEngineers(s, 4);
 }
 interface Tally { sacked: number; crisis: Set<string>; admin: Set<string>; sales: number; caps: string[]; warnings: number; ultimatums: number; fired: number }

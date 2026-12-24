@@ -181,11 +181,12 @@ const logOption = (s: GameState, d: Driver): void => log(s, 'people', `opción e
 function reconsider(s: GameState, t: Team, year: number): void {
   const done = s.season.rounds.filter(r => r.status === 'done').length; if (done < 5) return;
   for (const c of [0, 1] as const) {
-    const id = t.drivers[c], d = id ? s.drivers[id] : undefined; if (!d || !d.contract || unavailableFor(d)) continue; const ev = evalOf(s, d.id), limit = -(20 + t.aiProfile.patience * 22); if (ev > limit) continue;
+    const id = t.drivers[c], d = id ? s.drivers[id] : undefined; if (!d || !d.contract || unavailableFor(d)) continue; const ev = evalOf(s, d.id), limit = -(8 + t.aiProfile.patience * 15); // referencia real: De Vries 2023, Sargeant y Ricciardo 2024, Lawson y Doohan 2025: cerca de un cambio por año
+    if (ev > limit) continue;
     const cost = releaseCost(s, d); if (cost > driverBudget(s, t.id) * 0.5) continue;
     addRumorOnce(s, 'rum.seatAtRisk', d, t);
     const inn = [t.reserve, ...t.academy].filter((x): x is DriverId => !!x && x !== d.id).map(x => s.drivers[x]!).filter(x => !x.injury && superLicenceOk(x, s.year, s.date).ok).sort((a, b) => teamScore(s, t, b, year) - teamScore(s, t, a, year))[0];
-    if (inn && done >= 6 && s.season.rounds.length - done >= 4 && teamScore(s, t, inn, year) > teamScore(s, t, d, year) - 1 && chance(s, 0.035 * (1.4 - t.aiProfile.patience))) { releaseDriverCore(s, d.id, { cost }); return; }
+    if (inn && done >= 6 && s.season.rounds.length - done >= 4 && teamScore(s, t, inn, year) > teamScore(s, t, d, year) - 3 && chance(s, 0.11 * (1.4 - t.aiProfile.patience))) { releaseDriverCore(s, d.id, { cost }); return; }
     if (d.contract.until >= year && done > 9 && chance(s, 0.045)) { const alt = pool(s, year).map(x => teamScore(s, t, x, year)).sort((a, b) => b - a)[0] ?? 0; if (alt > teamScore(s, t, d, year) + 2.5) {
       // no sigue: cobra la mitad de lo que le quedaba firmado y termina la temporada sabiendo que se va
       const pay = Math.round(d.contract.salaryM * 50 * (d.contract.until - s.year)) / 100; d.contract.until = s.year; if (pay) addLedger(s, t.id, 'salDrivers', -pay, { inCap: false, noteKey: 'led.release', vars: { piloto: fullName(d) } });

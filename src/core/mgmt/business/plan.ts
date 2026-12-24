@@ -1,7 +1,7 @@
 /** Presupuesto anual por áreas, fondos disponibles para técnica y para sueldos, y ajustes de la IA. */
 import type { ActionResult, GameState, LedgerCat, TeamId } from '../../types';
 import { clamp, round } from '../../util/math';
-import { monthOf } from '../../util/dates';
+import { addDays, monthOf } from '../../util/dates';
 import { chance, rndRange } from '../../util/rng';
 import { dinero } from '../../util/format';
 import { addLedger, aiQuality, allTeams, fail, ok } from '../common';
@@ -65,6 +65,19 @@ export function salaryBudget(s: GameState, team: TeamId): { driversM: number; st
 }
 
 // ───────────── Ajustes durante el año ─────────────
+/** Plata que entra en el tope y en la caja y que el presupuesto técnico todavía no usa. */
+export function spareTechM(s: GameState, team: TeamId): number { const b = techBudget(s, team); return round(Math.max(0, Math.min(b.capRoomM, b.cashRoomM) - crashLeftM(s, team) - b.planM), 1); }
+/** Abril, junio y agosto: a la IA la corrige adjustPlan; al jugador se lo avisa Finanzas y decide él. */
+export function spareMail(s: GameState): void {
+  if (s.manager.unemployed || ![4, 6, 8].includes(monthOf(s.date)) || biz(s).crisis[s.playerTeam]) return; const x = spareTechM(s, s.playerTeam); if (x < 8 * infl(s.year)) return;
+  mail(s, 'spareMoney', { monto: dinero(x), prudente: dinero(x * 0.6) }, { kind: 'report', expires: addDays(s.date, 14), defaultChoice: s.settings.rookieHelp ? 'some' : 'keep', link: { screen: 'finance' }, choices: [
+    { id: 'some', label: 'Sumar una parte a la técnica', hint: `${dinero(x * 0.6)} más para desarrollo y piezas`, action: 'biz:budget:some' }, { id: 'all', label: 'Poner todo en el auto', hint: 'Más mejoras, sin margen si se rompe algo o se cae un patrocinador', action: 'biz:budget:all' },
+    { id: 'keep', label: 'Guardarla en caja', hint: 'Sirve para una obra o para un año malo', action: 'biz:budget:keep' }] });
+}
+export function answerSpare(s: GameState, act: string): string {
+  const x = spareTechM(s, s.playerTeam) * (act === 'all' ? 1 : act === 'some' ? 0.6 : 0); if (x <= 0) return 'Queda en caja. El presupuesto no cambia.';
+  const p = T(s, s.playerTeam).finance.budgetPlan; p.development = round((p.development ?? 0) + x * 0.55, 2); p.manufacture = round((p.manufacture ?? 0) + x * 0.45, 2); return `Listo: ${dinero(x)} más para desarrollo y piezas este año.`;
+}
 /** Día 1 de cada mes: la IA frena o suelta según caja y tope. */
 export function adjustPlan(s: GameState, team: TeamId): void {
   const t = T(s, team), f = t.finance, m = monthOf(s.date); if (t.isPlayer && !s.manager.unemployed) return; if (m < 3) return;

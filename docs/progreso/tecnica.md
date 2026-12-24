@@ -1,11 +1,21 @@
-# tecnica (src/core/mgmt/tech/)
-Hecho: los 18 módulos compilan y `index.ts` ya exporta `subsystem` y `techApi` (dejó de ser stub). augment, circuits, lapgain, parts, level, facilities, finance, mails, atr, develop, factory, track, nextcar (I7), pu, ai, audit (I5), init, extras.
-En curso: calibración con temporadas simuladas. Primera corrida 2026: desarrollo 0,5-1,0 s por equipo y ~20 % de piezas que no correlacionan (bien); toda la IA elegía concepto audaz (mal, corrigiéndose).
-Próximo: pruebas en tests/mgmt/tech*.test.ts, tools/balance/tech-report.ts, docs/creditos/tecnica.md, pasada de mejora (regla 18), informe.
-Decisiones:
-- `stats` de una pieza = aporte total REAL (oculto); se muestra `measured ?? expected`. En proyectos y previsión, `expected` = delta.
-- La verdad del proyecto se sortea al empezar (`hidden`), no al terminar. La etapa se deduce de workDone (mundo lo empuja con devBoost).
-- Noticias: evento 'world:news' {key,vars,about}. Celos: `team.tech.asym`. Concepto: se revela al terminar los tests.
-- Reglas FIA usadas: ATR 320/2000 por período, ADUO 2-4 % = 1 mejora, >4 % = 2; motorista antes del 1/6; sin límite aparte de capex.
-- Mientras `business/index.ts` sea stub, finance.ts usa una cuenta propia equivalente.
-Arnés: /tmp/claude-0/s/446207330628/scratchpad/tecnica/sim (sync.sh copia src; t2.ts corre temporadas: semilla, años, equipo).
+# tecnica (src/core/mgmt/tech/) — COMPLETO, 24-12-2026
+Todo conectado en `index.ts` (`subsystem`, `techApi`). Typecheck limpio en la carpeta; `npx vitest run tests/mgmt/tech.test.ts`: 30 de 30 (16 a 60 s).
+**Módulos**: augment (campos extra del estado, comentados) · parts (tablas de piezas) · lapgain (s/vuelta por punto, medido por motor-fisica) · level (nivel real y mirada externa) · develop (proyectos) · factory (pedidos, montaje, repuestos) · track (validación, choques, directivas) · nextcar (auto nuevo, concepto I7) · pu · facilities · atr · ai · audit (I5) · views (consultas de pantallas) · init · finance (puente a business) · extras · mails · circuits.
+**Consultas** (`techApi`): carRatings, estimatedRatings, ranking, gridAudit, previewProject, facilityInfo, puOptions (trae exitFeeM), conceptOptions, lapValue, paceBreakdown, projectOutlook*, designReport*, atrView, workforce, factoryView, manufacturePreview*, repairPreview*, puRisk, puMode, puView. (* devuelve null si el id no existe o no corresponde.)
+**Acciones** (`techApi`, devuelven ok o motivo en español): startProject, updateProject, cancelProject, manufacture, fitPart, autoFit, repairUnit, setNextCarFocus, upgradeFacility, signPu, startOwnPuProgram, hireEngineers, chooseConcept (julio a diciembre; cambiarlo, hasta noviembre), setPuMode (0 a 1), setPuFocus (sólo equipo de fábrica).
+**Estado para mostrar**: `team.tech`: log (historial prometido/medido), asym (diferencia entre autos), trace (evolución por fecha), tally, launch, lessons, ownPu. `weekend.updates` = novedades del viernes. No mostrar nunca `project.hidden`, `design.stats` ni `tech.ceiling`/`concept`: son la verdad oculta.
+**Para otros subsistemas** (index.ts): puRatingsFor, puElementRisk, frontWingSpares, facilityEffect, facilityUpkeepM, legalise, applyDirective, banDesign, legalityOf, puRelation, techBoost, roundUpdates.
+**Perillas**: parts.ts GAIN (tamaño de mejora) y PARTS (costo, días, vida) · develop.ts failProb (0,15/0,23/0,33 por ambición) y headroomFactor · nextcar.ts CONCEPTS, FLOP_POINTS, CARRY_TOP 80 (nivel con que arranca el año el mejor), COPY 0,3 (cuánto se aprieta la parrilla por invierno), headroom · track.ts LAPS_FOR_VERDICT 95 · ai.ts WINDOWS, wantedFocus, devMoney · init.ts STYLE y firstCeiling · pu.ts ICE_PCT_PER_POINT 0,3, OWN_PU.
+**Ojo**: `design.stats` es el aporte TOTAL de la pieza, no la ganancia. Recortarlo en % saca décimas (así perdía 0,68 s el piso de Red Bull y Ferrari: era world/legal.ts makeLegal; ya usa `legalise`).
+**Medido** (`npx tsx tools/balance/tech-report.ts temporadas|parrilla|concepto [n] [equipo]`):
+- 2026, 8 partidas: error medio de cierre 0,16 puntos de brecha contra la realidad. Peores: Haas 2,02 (real 1,68; es el equipo del jugador, sin jugar), Racing Bulls 1,32 (1,01), Red Bull 0,50 (0,25). Mercedes campeón 8 de 8.
+- Piezas: 81 % cumplen, 13 % a medias, 6 % fracasan. Mejora por año de los rivales: 0,3 a 1,2 s. Desarrollo 30 a 46 M, piezas 17 a 45 M, choques 1 a 8 M.
+- Distancia del último rival: 3,2 % en 2026 y 2,0 % en 2029; el reglamento de 2030 vuelve a barajar (sorpresas de hasta 1,3 s).
+- Concepto (Alpine, 14 partidas, antes de conectar business): audaz arranca -0,18 y cierra -0,05 ± 0,28 s contra el promedio; equilibrado -0,17 / -0,16 ± 0,22; conservador -0,11 / -0,24 ± 0,10.
+**Pendiente**:
+1. Textos: ninguna clave `dev.* fac.* warn.* led.* upd.* concept.* dec.* moment.*` de tech está en src/content (unas 75). Listarlas: `grep -oh "'\(led\|upd\|concept\|warn\|dec\|moment\|fac\|dev\)\.[a-zA-Z.]*'" -r src/core/mgmt/tech | sort -u`.
+2. Tope de la IA: en la semilla 7 Aston Martin cerró 2026 en 223 de 215 M gastando en técnica lo mismo que Mercedes (64 contra 57 M). El exceso está en gastos de business; revisarlo ahí.
+3. Un equipo del jugador sin atender (sin patrocinios) se queda sin caja y deja de desarrollar desde 2028: es lo esperable, pero conviene avisarlo en pantalla.
+4. Novedades por año: 15 a 26 por equipo; los documentos reales de la FIA cuentan 32 a 61 porque separan subpiezas.
+5. No probado: programa de motor propio hasta el debut, sanciones de la FIA por falta de motorista, partida con equipo propio (12.º).
+Arnés propio: /tmp/claude-0/s/446207330628/scratchpad/tecnica/sim2 (sync.sh copia el repo; r2.ts busca equipos que validan mejoras y no ganan ritmo).

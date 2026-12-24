@@ -37,6 +37,7 @@ const MAIL: Record<string, [string, string]> = {
   fired: ['Fin de tu etapa en {equipo}', 'El directorio decidió terminar tu contrato: {motivo}.\n\nVas a cobrar la indemnización que corresponde. En las próximas semanas otros equipos van a llamar.'],
   budget: ['Presupuesto {anio} aprobado', 'Ingresos previstos: {ingresos}. Gastos fijos: {fijos}. Para desarrollo y piezas quedan {tecnica}.\n\n{aporte}. Podés mover plata entre áreas desde Finanzas.'],
   dividend: ['Retiro de utilidades', 'La caja quedó por encima de la reserva acordada. Los accionistas retiran {monto}. Queda en el equipo lo necesario para arrancar el año.'],
+  spareMoney: ['Hay {monto} sin usar en el presupuesto', 'Hice cuentas hasta diciembre. Entre lo que falta cobrar y lo que falta pagar sobran {monto}, y entran en el tope de gastos.\n\nMi consejo es pasar {prudente} a desarrollo y piezas y dejar el resto como margen. Si preferís guardarlos para una obra, también sirve.'],
   ownerCut: ['Los dueños recortan el aporte', 'El negocio principal de los dueños pasa por un mal momento. El aporte anual baja de {antes} a {ahora}, desde este mes: son {mensual} menos por mes.\n\nRevisá el pronóstico antes de comprometer gastos nuevos.'],
   // ── Tope de gastos
   capWarn: ['El cierre se pasa del tope', 'Al ritmo actual cerramos el año en {proyeccion} contra un tope de {limite}.\n\nPasarse menos de 2 % ya cuesta multa y horas de túnel. De 2 % para arriba hay quita obligatoria de puntos. Queda tiempo para frenar.'],

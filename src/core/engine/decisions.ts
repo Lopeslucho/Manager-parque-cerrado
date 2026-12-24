@@ -74,9 +74,13 @@ export class Decisions {
   settled(car: number): void { const st = this.st; if (st.cur?.car === car && st.cur.kind !== 'swap') st.cur = null; st.wait = st.wait.filter((x) => x.car !== car); }
   /** se fue la bandera: la pregunta ya no tiene sentido */
   flagGone(): void { const st = this.st, f = (x: Item | null): boolean => !!x && (x.kind === 'sc' || x.kind === 'vsc' || x.kind === 'red'); if (f(st.cur)) { this.ctx.emit('message', { car: st.cur!.car, weight: 1, data: { textKey: 'dec.gone', decision: st.cur!.d.id } }); st.cur = null; } st.wait = st.wait.filter((x) => !f(x)); }
-  /** I3: al terminar, si cada decisión salió mejor o peor de lo que prometía la recomendación */
-  outcome(c: CarState): void {
-    for (const p of this.st.past) if (p.car === c.idx) this.ctx.emit('message', { car: c.idx, weight: 1, data: { textKey: 'dec.outcome', decision: p.id, kind: p.kind, option: p.option, recommended: p.rec, by: p.by, overruled: p.by === 'player' && p.option !== p.rec, expected: Math.round(p.expect * 10) / 10, final: c.pos, good: c.pos <= p.expect + 0.6, lap: p.lap } }); this.st.past = this.st.past.filter((p) => p.car !== c.idx);
+  /** I3: al terminar, si cada decisión salió mejor o peor de lo que prometía la recomendación. Gestión lee el evento `decision` sin pregunta: `{choice, recommended, by, right?}` */
+  outcome(c: CarState, out = false): void {
+    for (const p of this.st.past) if (p.car === c.idx) {
+      const d = c.pos - p.expect, right = out ? null : d < -0.4 ? true : d > 0.6 ? false : null;
+      this.ctx.emit('decision', { car: c.idx, weight: 1, lap: p.lap, data: { choice: p.option, recommended: p.rec, by: p.by, kind: p.kind, id: p.id, ...(right === null ? {} : { right }) } });
+    }
+    if (!out) for (const p of this.st.past) if (p.car === c.idx) this.ctx.emit('message', { car: c.idx, weight: 1, data: { textKey: 'dec.outcome', decision: p.id, kind: p.kind, option: p.option, recommended: p.rec, by: p.by, overruled: p.by === 'player' && p.option !== p.rec, expected: Math.round(p.expect * 10) / 10, final: c.pos, good: c.pos <= p.expect + 0.6, lap: p.lap } }); this.st.past = this.st.past.filter((p) => p.car !== c.idx);
   }
 
   // ───────────── Armado de opciones ─────────────

@@ -100,14 +100,14 @@ export class Sim implements EngineCtx {
       const day = new Rng(hashSeed(cfg.weatherSeed, 'form', c.entry.teamId)).normal(0, TUNE.dayTeam) + new Rng(hashSeed(cfg.weatherSeed, 'form', c.entry.driverId)).normal(0, TUNE.dayDriver); c.dayForm = -day / 100 / this.cal.sens; }
     if (!this.isRace) { for (const c of this.cars) { c.zone = Z.garage; c.status = 'garage'; c.auto = !c.entry.isPlayer; } this.phase = 'running'; this.planner.init(); return; }
     const slot0 = this.slot0(); const start = Math.max(1, cfg.drill?.startLap ?? 1); const place = (c: Car): number => (c.entry.pitLaneStart ? 100 : 0) + (c.entry.gridPos ?? 50 + c.idx);
-    const grid = [...this.cars].sort((a, b) => place(a) - place(b)); this.order = grid.map((c) => c.idx); const dist = this.totalLaps * L; const share = this.totalLaps / (cfg.circuit.laps || 57);
-    const fuel = Math.min(cfg.rules.fuelMaxKg, this.cal.fuelLap * (this.totalLaps + 0.7)) - (start - 1) * this.cal.fuelLap;
+    const grid = [...this.cars].sort((a, b) => place(a) - place(b)); this.order = grid.map((c) => c.idx); const dist = this.totalLaps * L; const share = (this.totalLaps - start + 1) / (cfg.circuit.laps || 57);
+    const fuel = Math.min(cfg.rules.fuelMaxKg, this.cal.fuelLap * (this.totalLaps - start + 1.7));
     grid.forEach((c, k) => {
       c.pos = k + 1; c.gridDist = slot0 - k * cfg.geom.grid.spacing + (start - 1) * L; c.lap = start; c.fuelKg = fuel; c.lapType = 'race'; c.soc = 0.9; for (let q = 1; q < start; q++) { c.lapTimes.push(this.cal.refLap); c.positions.push(k + 1); }
       // fallas: probabilidad por carrera según confiabilidad y desgaste de la unidad; reparto uniforme en distancia
       const el = c.entry.pu.elements; const mw = el.length ? Math.max(...el.map((x) => x.wear)) : 0.3;
       const pF = Math.min(0.6, 0.036 * Math.exp((82 - c.entry.car.reliability) * 0.062)) * TUNE.mechRate * (0.75 + 1.1 * mw ** 3 + (c.entry.gearboxWear > 0.8 ? 0.3 : 0)) * share;
-      const hit = inc.float(); const where = inc.range(0.02, 1); c.failKind = inc.int(0, 99); if (hit < pF) c.failAt = where * dist; if (inc.chance(0.012 * share)) c.puncAt = inc.range(0.05, 1) * dist;
+      const hit = inc.float(); const where = inc.range(0.02, 1); c.failKind = inc.int(0, 99); const d0 = (start - 1) * L; if (hit < pF) c.failAt = d0 + where * (dist - d0); if (inc.chance(0.012 * share)) c.puncAt = d0 + inc.range(0.05, 1) * (dist - d0);
     });
     this.ranksFromOrder(); this.leaders = [{ idx: this.order[0]!, from: start, to: start }]; this.lap = start;
     this.brain.init();
@@ -160,6 +160,7 @@ export class Sim implements EngineCtx {
       this.phase = 'grid'; this.phaseT = this.t;
     } else if (this.phase === 'grid') { if (dt > 4) { this.phase = 'lights'; this.phaseT = this.t; this.lightsHold = this.streams.phys.range(0.4, 2.8); } }
     else if (this.phase === 'lights') { this.lights = Math.min(5, Math.floor(dt)); if (dt >= 5 + this.lightsHold) this.lightsOut(); }
+    else if (this.phase === 'running' && this.tick % 10 === 0 && this.cars.every((c) => c.retired || c.finished)) this.endRace();
     else if (this.phase === 'running' && this.chequeredAt >= 0) { if (this.t < this.chequeredAt + 260) for (const c of this.cars) if (!c.retired && !c.finished) return; this.endRace(); }
   }
   private lightsOut(): void {
@@ -189,12 +190,14 @@ export class Sim implements EngineCtx {
     for (let a = 1; a < n; a++) { const i = r[a]!; const s = cars[i]!.s; let b = a - 1; while (b >= 0 && cars[r[b]!]!.s > s) { r[b + 1] = r[b]!; b--; } r[b + 1] = i; }
   }
   private rank(): void {
-    const o = this.order; const cars = this.cars;
+    const o = this.order; const cars = this.cars; const over = this.chequeredAt >= 0;
+    // con la bandera a cuadros mandan las vueltas completas: un rezagado que cruza antes no queda adelante
+    const full = (c: Car): number => c.lapTimes.length + (c.finished ? 0 : 1);
     for (let k = o.length - 1; k > 0; k--) {
       const a = cars[o[k - 1]!]!; const b = cars[o[k]!]!; let sw: boolean;
-      if (a.retired) sw = !b.retired; else if (b.retired) sw = false; else if (a.finished) sw = b.finished && b.finPos < a.finPos; else sw = b.finished || b.dist > a.dist + 3.2;
+      if (a.retired) sw = !b.retired; else if (b.retired) sw = false; else if (over && (a.finished || b.finished)) { const d = full(b) - full(a); sw = d > 0 || (d === 0 && b.finished && (!a.finished || b.finPos < a.finPos)); } else sw = b.dist > a.dist + 3.2;
       if (!sw) continue; o[k - 1] = b.idx; o[k] = a.idx; b.pos = k; a.pos = k + 1;
-      if (this.phase !== 'running' || a.retired || b.finished || a.zone !== Z.track || b.zone !== Z.track || a.slow || a.errKind >= ERR.spin || a.failing) continue;
+      if (this.phase !== 'running' || a.retired || a.finished || b.finished || a.zone !== Z.track || b.zone !== Z.track || a.slow || a.errKind >= ERR.spin || a.failing) continue;
       b.overtakes++; a.overtaken++; a.lostTo = b.idx; a.lostT = this.t; const w = Math.min(5, (k <= 3 ? 4 : k <= 10 ? 3 : 2) + (a.entry.isPlayer || b.entry.isPlayer ? 1 : 0));
       this.emit('overtake', { car: b.idx, other: a.idx, weight: this.t - this.raceStart < 25 ? 1 : w, data: { pos: k } });
       if (a.swapTo === b.idx) { a.swapTo = -1; this.emit('teamOrderObeyed', { car: a.idx, other: b.idx, weight: 4 }); }
@@ -450,7 +453,7 @@ export class Sim implements EngineCtx {
   }
   /** al jugador se le consulta primero a los módulos; null = lo resuelve el motor */
   command(cmd: SessionCommand, by: 'ai' | 'player' | 'engineer'): CommandResult {
-    if (by === 'player') { const x = this.brain.onPlayerCommand(cmd) ?? this.planner.onPlayerCommand(cmd); if (x) return x; }
+    if (by === 'player') { const x = this.brain.onPlayerCommand(cmd) ?? this.planner.onPlayerCommand(cmd); if (x) { if (x.ok && cmd.type === 'teamOrder') this.teamOrder = cmd.order === 'hold' ? 'hold' : 'free'; return x; } }
     if (cmd.type === 'teamOrder') return this.orders(cmd.order); if (cmd.type === 'podiumGuest') return { ok: true }; const c = this.cars[cmd.car]; if (!c) return { ok: false, reason: 'noCar' }; if (c.retired || c.finished) return { ok: false, reason: 'out' };
     switch (cmd.type) {
       case 'pit': {

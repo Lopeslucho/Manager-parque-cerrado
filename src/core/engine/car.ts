@@ -44,7 +44,7 @@ export class Car implements CarState {
   boxT = 0; boxDur = 0; pitIn = 0; pitPhase = 0; pitErr = 0; wantIn = false; queue = 0; entryDist = 0; rejoin = 0;
   cTraffic = 0; cTyres = 0; cPit = 0; cErrors = 0; cDamage = 0; cSc = 0; cEnergy = 0; cStart = 0;
   plank = 0; brkT = new Float64Array(4).fill(350); iceT = 0; stints: { kind: TyreSet; compound?: Compound; from: number; to: number }[] = [];
-  segNo = 0; finishT = 0; finPos = 0; blue = false; swapTo = -1; lapTraffic = 0; lapOff = 0; yielded = 0; damageCost = 0; broken: string[] = []; pitLapT = 0; tyreLoss = 0; ghost = 0; noise = 0; head = 0.45;
+  segNo = 0; finishT = 0; finPos = 0; blue = false; swapTo = -1; /** regla de la casa: no atacar al compañero */ noMate = false; lapTraffic = 0; lapOff = 0; yielded = 0; damageCost = 0; broken: string[] = []; pitLapT = 0; tyreLoss = 0; ghost = 0; noise = 0; head = 0.45;
 
   constructor(e: SessionEntry, team: number) {
     this.idx = e.idx; this.entry = e; this.team = team; this.setup = { ...e.setup };

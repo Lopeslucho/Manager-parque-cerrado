@@ -24,8 +24,7 @@ interface Save { wall: unknown; hes: number[]; hesRain: number[]; next: number[]
 
 const MAN = { pace: 1, ers: 2, fight: 4, lift: 8, over: 16 } as const;
 export const ruleOf = (ctx: EngineCtx, c: CarState): HouseView => {
-  const all = (ctx.cfg as { houseRules?: Record<string, Partial<HouseView>> }).houseRules?.[c.entry.teamId];
-  return { pitPriority: 'ahead', swapBackAfterBadStop: true, racing: 'noContact', ...all };
+  return { pitPriority: 'ahead', swapBackAfterBadStop: true, racing: 'noContact', ...ctx.cfg.houseRules?.[c.entry.teamId] };
 };
 
 export class Brain implements StrategyBrain {
@@ -239,7 +238,7 @@ export class Brain implements StrategyBrain {
       this.st.next[c.idx] = c.lap + 5; this.st.fear[c.idx] = -1; this.rehes(c); const want = c.plan?.stints[c.stops]; if (!want || want.set !== c.tyre.set || !this.mine(c)) this.replan(c);
     } else if (ev.type === 'pitError' && Number(ev.data?.lost ?? 0) > 2) { const m = this.mate(c); if (m && ruleOf(this.ctx, c).swapBackAfterBadStop) this.st.team[c.team]!.owed = true; }
     else if (ev.type === 'damage' && this.mine(c)) this.dec.wing(c);
-    else if (ev.type === 'finish' && c.entry.isPlayer) this.dec.outcome(c);
+    else if (ev.type === 'finish' && c.entry.isPlayer) this.dec.outcome(c); else if (ev.type === 'retire' && c.entry.isPlayer) this.dec.outcome(c, true);
     else if (ev.type === 'penalty' && this.mine(c)) this.dec.penalty(c, String(ev.data?.kind ?? ''));
   }
   onLapDone(car: number, info: LapInfo): void {
@@ -328,6 +327,7 @@ export class Brain implements StrategyBrain {
     if (neutral) { pace = 2; ers = 'recharge'; } else if (c.soc < 0.16) ers = 'recharge'; else if (chase && (c.overtakeArmed || ahead < 1) && c.soc > 0.35) ers = 'attack'; else if (hunted && behind < 1 && c.soc > 0.25) ers = 'defend'; else if (R <= 2 && c.soc > 0.3) ers = 'push'; else if (!chase && !hunted && c.soc < 0.45) ers = 'recharge'; else if (c.soc > 0.8) ers = 'push';
     if (c.entry.aggression > 72 && (chase || hunted)) fight = 'aggressive'; else if (c.entry.aggression < 35 || c.damage.frontWing > 0.2) fight = 'safe';
     if (withMate || (m && Math.abs(m.pos - c.pos) === 1 && Math.abs(w.gap(m, c)) < 1.2)) { const h = ruleOf(this.ctx, c); if (h.racing !== 'free' || ts.order === 'hold') fight = 'safe'; if ((ts.order === 'hold' || (h.racing === 'holdAfterStops' && (c.plan?.stints.length ?? 1) - 1 <= c.stops)) && m && m.pos < c.pos) { pace = Math.min(pace, 2) as PaceMode; ers = 'balanced'; } }
+    (c as CarState & { noMate?: boolean }).noMate = !!m && (ts.order === 'hold' || (ts.order !== 'swap' && ruleOf(this.ctx, c).racing === 'holdAfterStops' && (c.plan?.stints.length ?? 1) - 1 <= c.stops && c.stops > 0));
     if (ts.order === 'swap') { if (c.idx === ts.front) { pace = 1; fight = 'safe'; ers = 'recharge'; } else if (c.idx === ts.back) { pace = 4; ers = 'attack'; fight = 'normal'; } }
     if (c.fuelDelta < -1.2) lift = 3; else if (c.fuelDelta < -0.6) lift = 2; else if (c.fuelDelta < -0.2) lift = 1; if (c.engineTemp > 128) lift = Math.max(lift, 2) as 2 | 3; else if (c.engineTemp > 121) lift = Math.max(lift, 1) as 1 | 2 | 3;
     const by = c.entry.isPlayer ? 'engineer' : 'ai', go = (cmd: SessionCommand): void => { this.ctx.command(cmd, by); };
@@ -379,7 +379,7 @@ export class Brain implements StrategyBrain {
       }
       case 'oppose': { const o = this.ctx.cars[cmd.rival]; if (!o || o.retired || o.team === c!.team) return { ok: false, reason: 'badRival' }; this.st.opp[cmd.car] = cmd.rival; this.ctx.emit('message', { car: cmd.car, other: cmd.rival, weight: 3, data: { textKey: 'radio.oppose' } }); return { ok: true }; }
       case 'dummyCall': return this.dummy(c!);
-      case 'podiumGuest': this.st.guest = cmd.staffId; this.ctx.emit('message', { weight: 3, data: { textKey: 'podium.guest', staffId: cmd.staffId } }); return { ok: true };
+      case 'podiumGuest': this.st.guest = cmd.staffId; this.ctx.emit('message', { weight: 3, data: { textKey: 'podium.guest', staffId: cmd.staffId, podiumGuest: cmd.staffId } }); return { ok: true };
       default: return null;
     }
   }

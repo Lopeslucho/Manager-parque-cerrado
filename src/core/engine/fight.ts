@@ -65,7 +65,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   const acc = (2.2 * (Math.max(0, tg) * co.vEntry + CAR_LEN + 1)) / (tb * tb); if (acc > TUNE.passAcc) return;
   if (tb > 6.5) return; c.atkCorner = co.i;
   if (S.isRace && S.t - S.phaseT < 12) return;
-  if (!S.isRace || (a.team === c.team && S.teamOrder === 'hold' && c.entry.isPlayer)) return;
+  if (!S.isRace || (a.team === c.team && (c.noMate || (S.teamOrder === 'hold' && c.entry.isPlayer)))) return;
   const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(4, a.estPace - c.estPace));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
   const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);

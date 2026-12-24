@@ -66,10 +66,11 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
     const room = Math.min(b.capRoomM, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
   }
   // primero un desarrollo digno, después gente (con su apoyo cuesta un tercio de millón por año cada uno) y, con la caja que sobra de la reserva, obras
-  const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), after = t.finance.cashM + Math.min(0, yearly), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
+  // (el plan técnico de este año puede venir inflado por la caja que sobraba: eso no se repite)
+  const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), steady = yearly + Math.max(0, tech - 58 * k), after = t.finance.cashM + Math.min(0, steady), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
   const w = full ? 'hq' : [...WORKS].filter(x => x !== 'hq').sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, w).next?.costM ?? 99;
-  if (tech > 40 * k && yearly > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(yearly)));
-  else if (after < safe * 0.3 && yearly < -5) api.hireEngineers(s, -5);
+  if (tech > 40 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
+  else if (low < -5 && steady < -5 && t.engineers > 170) api.hireEngineers(s, -5);
   if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * 1.3 && low > c * 0.5) api.upgradeFacility(s, w);
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */

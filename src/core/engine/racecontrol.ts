@@ -391,6 +391,8 @@ export class Control implements RaceControl {
     const st = this.st, lead = car === this.leader();
     if (st.sc) { st.sc.crossed[car] = (st.sc.crossed[car] ?? 0) + 1; if (lead) this.scLeaderLap(st.sc); }
     else if (!st.vsc && !st.red) for (const p of st.pens) if (p.car === car && !p.served && (p.kind === 'driveThrough' || p.kind === 'stopGo')) p.crossings++;
+    // simulacro de muro: el Safety Car del guion
+    const fsc = this.ctx.cfg.drill?.forceScLap; if (lead && fsc && !st.drill && this.ctx.cars[car]!.lapTimes.length >= fsc - 1) { st.drill = true; if (!st.sc && !st.red) this.deploySc('debris', this.t + this.r().range(130, 190)); }
     if (lead && st.timeUp === 1) { st.timeUp = 2; this.ctx.totalLaps = Math.min(this.ctx.totalLaps, this.ctx.cars[car]!.lap); }
     if (lead && this.ctx.isRace && this.ctx.cars[car]!.lapTimes.length >= this.ctx.totalLaps) st.over = true;
   }

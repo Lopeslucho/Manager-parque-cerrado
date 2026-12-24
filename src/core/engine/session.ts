@@ -7,10 +7,15 @@ import { buildResult } from './result';
 import { DT, Sim } from './sim';
 
 type WhatIf = SessionSim['whatIf'];
+/** simulacro (I10): `laps` son las vueltas que se corren y arranca en `startLap`; el motor cuenta vueltas de carrera completa */
+const drillLaps = (c: SessionConfig): SessionConfig => {
+  const d = c.drill?.startLap ?? 1, n = c.laps ?? c.circuit.laps; if (d <= 1 || n >= d) return c;
+  return { ...c, laps: d - 1 + n, drill: { ...c.drill, ...(c.drill?.forceScLap ? { forceScLap: c.drill.forceScLap < d ? d - 1 + c.drill.forceScLap : c.drill.forceScLap } : {}) } };
+};
 export class Session implements SessionSim {
   readonly config: SessionConfig; readonly sim: Sim; private readonly out: SessionFrame; private acc = 0; private readonly mods: EngineModules;
-  constructor(cfg: SessionConfig, mods: EngineModules = defaultModules, saved?: unknown) {
-    this.config = cfg; this.mods = mods; this.sim = new Sim(cfg, mods, saved !== undefined); if (saved !== undefined) { const s = saved as { sim: unknown; acc: number }; this.sim.load(s.sim); this.acc = s.acc; }
+  constructor(cfg0: SessionConfig, mods: EngineModules = defaultModules, saved?: unknown) {
+    const cfg = drillLaps(cfg0); this.config = cfg; this.mods = mods; this.sim = new Sim(cfg, mods, saved !== undefined); if (saved !== undefined) { const s = saved as { sim: unknown; acc: number }; this.sim.load(s.sim); this.acc = s.acc; }
     this.out = makeFrame(this.sim); this.sim.frame = this.out; this.sim.fork = (salt: number) => this.fork(salt);
   }
   get time(): number { return this.sim.t; }

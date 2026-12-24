@@ -40,8 +40,7 @@ export function PanelAuto({ i, parar }: { i: number; parar: (i: number) => void 
     <section className={cx('car-auto', foco && 'es-foco', fuera && 'es-fuera')} aria-label={`Auto de ${q}`} onPointerDown={() => { if (!foco) v.foco.setState({ car: i }); }}>
       <header>
         <PosBadge pos={c.pos} mine size="l" dnf={fuera} />
-        <div className="car-auto-q"><b className="u-corta">{q}</b><small className="u-corta">{fuera ? 'Abandonó' : f.phase === 'finished' || c.status === 'finished' ? 'Terminó' : `${c.pos < v.reg.largada[i]! ? `ganó ${v.reg.largada[i]! - c.pos}` : c.pos > v.reg.largada[i]! ? `perdió ${c.pos - v.reg.largada[i]!}` : 'igual'} desde la largada · ${aire(v, c)}`}</small></div>
-        {al && !fuera && <span className="car-alerta" data-tono={al.tono}>{al.texto}</span>}
+        <div className="car-auto-q"><b className="u-corta">{q}</b>{al && !fuera ? <small className="car-alerta" data-tono={al.tono}><Icono n={al.tono === 'bien' ? 'rayo' : 'alerta'} size={14} /><span className="u-corta">{al.texto}</span></small> : <small className="u-corta">{fuera ? 'Abandonó' : f.phase === 'finished' || c.status === 'finished' ? 'Terminó' : `${c.pos < v.reg.largada[i]! ? `Ganó ${v.reg.largada[i]! - c.pos}` : c.pos > v.reg.largada[i]! ? `Perdió ${c.pos - v.reg.largada[i]!}` : 'Igual'} desde la largada · ${aire(v, c)}`}</small>}</div>
         {!fuera && (c.pitPlanned ? <Button size="s" className="car-box es-si" onClick={() => m({ type: 'cancelPit', car: i }, `${q} sigue en pista`)}>Cancelar la parada</Button> : <Button size="s" kind="primary" className="car-box" disabled={enBoxes(c) || f.phase !== 'running' || c.status === 'finished'} onClick={() => parar(i)}>A boxes</Button>)}
       </header>
       <div className="car-vecs"><Vecino v={v} c={c} lado="adelante" /><Vecino v={v} c={c} lado="atras" /></div>

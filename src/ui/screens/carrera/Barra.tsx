@@ -29,7 +29,7 @@ function Tiempo() {
     <div className="car-tiempo">
       <div className="car-tiempo-fila">
         <button type="button" className="car-play" aria-label={juega ? 'Pausa' : 'Correr'} disabled={fin} onClick={() => L.toggle()}><Icono n={juega ? 'pausa' : 'play'} size={20} /></button>
-        <div className="car-vel" role="radiogroup" aria-label="Velocidad">{SPEEDS.slice(1).map((x) => <button key={x} type="button" role="radio" aria-checked={base === x} disabled={fin} className={cx(real && Math.round(vel) === x && 'es-ahora')} onClick={() => (auto ? L.setBase(x as Exclude<Speed, 0>) : L.setSpeed(x))}>{x}×</button>)}</div>
+        <div className="car-vel" role="radiogroup" aria-label="Velocidad">{SPEEDS.slice(1).map((x) => <button key={x} type="button" role="radio" aria-checked={base === x} disabled={fin} className={cx(real && Math.round(vel) === x && 'es-ahora')} title={`Velocidad ${x}×`} onClick={() => (auto && !real ? L.setBase(x as Exclude<Speed, 0>) : L.setSpeed(x))}>{x}×</button>)}</div>
         <button type="button" className="car-dir" role="switch" aria-checked={auto} title="Baja la velocidad sola cuando pasa algo y después vuelve" onClick={() => L.setAuto(!auto)}><Icono n="pizarra" size={16} />Dirección</button>
         <div className="car-salto"><IconButton size="s" icon="avanzar" label="Saltar" active={menu} aria-expanded={menu} disabled={fin} onClick={() => setMenu(!menu)} />{menu && <Saltos cerrar={() => setMenu(false)} />}</div>
       </div>

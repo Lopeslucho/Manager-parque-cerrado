@@ -20,7 +20,7 @@ const MODE: Record<SaveMeta['mode'], string> = { career: 'Carrera', newTeam: 'Eq
 const lugar = (gp: string): string => gp.replace(/^Gran Premio (de |del )?/i, '');
 const size = (b: number): string => (b > 1e6 ? `${num(b / 1e6, 1)} MB` : `${num(Math.max(1, b / 1e3))} KB`);
 const where = (m: SaveMeta): string => `${fechaLarga(m.date).replace(/^\S+ /, '')}. ${m.round ? `${m.round} de ${m.rounds} fechas corridas${m.pos ? `, ${m.pos}.º en constructores` : ''}` : 'Todavía no se corrió'}${m.nextGp ? `; sigue ${lugar(m.nextGp)}` : ''}.`;
-const kind = (m: SaveMeta): string => (m.kind === 'auto' ? 'Autoguardado' : m.kind === 'previo' ? 'Semana anterior' : m.name);
+const kind = (m: SaveMeta): string => (m.kind === 'auto' ? 'Autoguardado' : m.kind === 'previo' ? 'Copia automática' : m.name);
 
 export default function Cargar() {
   const [saves, setSaves] = useState<SaveMeta[] | null>(null), [cloud, setCloud] = useState<SaveMeta[] | null>(null), [busy, setBusy] = useState(''), [name, setName] = useState<string | null>(null), [risk, setRisk] = useState(false), [over, setOver] = useState(false), file = useRef<HTMLInputElement>(null);

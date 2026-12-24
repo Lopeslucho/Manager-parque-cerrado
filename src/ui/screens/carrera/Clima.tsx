@@ -4,7 +4,7 @@ import { usePulso, useVivo, type Vivo } from './sesion';
 import { chance, n1, vueltas } from './textos';
 
 /** agua en la línea a partir de la que conviene cada goma (aprox. del muro) */
-const CRUCE = { I: 0.1, W: 0.48 };
+export const CRUCE = { I: 0.1, W: 0.48 };
 export const agua = (w: number): string => (w < 0.03 ? 'seco' : w < CRUCE.I ? 'húmedo, para lisas' : w < CRUCE.W ? 'para intermedios' : 'para goma de lluvia');
 /** Lo que llega con el viento: los anillos son minutos, no kilómetros. Sale del pronóstico, con su duda. */
 function Radar({ v }: { v: Vivo }) {
@@ -23,8 +23,10 @@ function Radar({ v }: { v: Vivo }) {
 }
 export function Clima() {
   const v = useVivo(), f = usePulso(1000), p = v.sim.forecast(), T = v.reg.ritmo(v.orden[0] ?? 0) ?? v.cfg.circuit.lapRecord?.time ?? 90, sec = f.sectorWet ?? [f.wetness, f.wetness, f.wetness], prox = p.points.filter((x) => x.t >= f.t - 200 && x.t < f.t + 5400);
-  const falta = v.esCarrera ? Math.max(0, f.totalLaps - f.lap) * T : f.timeLeft, dentro = prox.filter((x) => x.t <= f.t + falta + 200), peor = dentro.reduce<(typeof prox)[number] | null>((m, x) => (!m || x.rainProb > m.rainProb ? x : m), null), llueve = f.weather.rain > 0.05, enV = peor ? Math.max(0, Math.round((peor.t - f.t) / T)) : 0;
-  const titular = llueve ? (dentro.some((x) => x.rainProb < 0.35) ? `Llueve. Puede parar en unos ${Math.round((dentro.find((x) => x.rainProb < 0.35)!.t - f.t) / 60)} minutos.` : 'Llueve y no se ve que pare.') : !peor || peor.rainProb < 0.12 ? (v.esCarrera ? 'Seco hasta la bandera, según el pronóstico.' : 'No se ve lluvia en la sesión.') : `Lluvia: ${chance(peor.rainProb)}, ${v.esCarrera ? `lo más probable en unas ${vueltas(enV)}` : `en unos ${Math.round((peor.t - f.t) / 60)} minutos`}.`;
+  const falta = v.esCarrera ? Math.max(0, f.totalLaps - f.lap) * T : f.timeLeft, dentro = prox.filter((x) => x.t <= f.t + falta + 200), peor = dentro.reduce<(typeof prox)[number] | null>((m, x) => (!m || x.rainProb > m.rainProb ? x : m), null), llueve = f.weather.rain > 0.05, 
+    // cuándo empieza, no cuándo es más probable: el primer tramo que ya se parece al peor
+    empieza = peor ? dentro.find((x) => x.t >= f.t - 60 && x.rainProb >= peor.rainProb * 0.7) ?? peor : null, enV = empieza ? Math.max(0, Math.round((empieza.t - f.t) / T)) : 0, enMin = empieza ? Math.max(0, Math.round((empieza.t - f.t) / 60)) : 0;
+  const titular = llueve ? (dentro.some((x) => x.rainProb < 0.35) ? `Llueve. Puede parar en unos ${Math.round((dentro.find((x) => x.rainProb < 0.35)!.t - f.t) / 60)} minutos.` : 'Llueve y no se ve que pare.') : !peor || peor.rainProb < 0.12 ? (v.esCarrera ? 'Seco hasta la bandera, según el pronóstico.' : 'No se ve lluvia en la sesión.') : `Lluvia: ${chance(peor.rainProb)}, ${v.esCarrera ? enV < 2 ? 'ya mismo' : `desde dentro de unas ${vueltas(enV)}` : enMin < 3 ? 'ya mismo' : `en unos ${enMin} minutos`}.`;
   const max = Math.max(3, ...prox.map((x) => x.rainHi));
   return (
     <div className="car-est u-scroll">

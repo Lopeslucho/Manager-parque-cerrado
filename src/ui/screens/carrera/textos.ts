@@ -82,7 +82,7 @@ export function decision(v: Vivo, d: Decision): TextoDecision {
   const T: Record<string, [string, string]> = {
     sc: [`Safety Car. ¿${yo} entra a boxes?`, `Parar ahora cuesta ${n1(loss)} s. ${age ? `Su goma tiene ${vueltas(age)}.` : ''}${a.mate ? ' El otro auto también entra: habría que esperar detrás.' : ''}`],
     vsc: [`Safety Car virtual. ¿${yo} entra a boxes?`, `Parar ahora cuesta ${n1(loss)} s y se puede terminar en cualquier momento. ${age ? `Su goma tiene ${vueltas(age)}.` : ''}`],
-    rain: [`Llueve. ¿Cambiás la goma de ${yo}?`, `${num(a.toCross) > 0 && num(a.toCross) < 30 ? `El muro calcula que en ${vueltas(Math.round(num(a.toCross)))} conviene goma de agua.` : 'La goma lisa ya pierde contra la de agua.'} La parada cuesta ${n1(loss)} s.`],
+    rain: [`${v.cuadro.weather.rain > 0.05 || v.cuadro.wetness > 0.03 ? 'Llueve' : 'Viene agua'}. ¿Cambiás la goma de ${yo}?`, `${num(a.toCross) > 0 && num(a.toCross) < 30 ? `El muro calcula que en ${vueltas(Math.round(num(a.toCross)))} conviene goma de agua.` : 'La goma lisa ya pierde contra la de agua.'} La parada cuesta ${n1(loss)} s.`],
     dry: [`Se está secando. ¿${yo} pasa a lisas?`, `${num(a.toCross) > 0 && num(a.toCross) < 30 ? `La pista queda para lisas en ${vueltas(Math.round(num(a.toCross)))}, según el muro.` : 'La línea seca ya da para lisas.'} La parada cuesta ${n1(loss)} s.`],
     cover: [`${rival} te quiere ganar el puesto en boxes`, `Está a ${n1(num(a.gap))} s de ${yo}. Si para antes que vos, con goma nueva te pasa.`],
     undercut: [`Le podés ganar el puesto a ${rival} en boxes`, `${yo} está a ${n1(num(a.gap))} s. Con goma nueva recupera unos ${n1(num(a.gain))} s antes de que ${rival} pueda contestar.`],

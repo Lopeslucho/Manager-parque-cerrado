@@ -26,6 +26,7 @@ describe('decisiones con autos del jugador', () => {
   it('Safety Car y bandera roja: pregunta y obedece', () => {
     for (const need of ['sc', 'red'] as const) { const s = make('silverstone', { seed: 2, player: TEAM }); s.sim.skipPre(); const got: SimEvent[] = []; while (s.sim.lap < 20) { s.step(1); s.drainEvents().forEach((e) => { if (e.decision) s.decide(e.decision.id, e.decision.recommended!); }); } force(s, need, 200);
       let set = ''; for (let i = 0; i < 400; i++) { s.step(1); for (const e of s.drainEvents()) if (e.decision && e.data!.kind === need) { got.push(e); const o = e.decision.options.find((x) => x.command?.type === 'pit'); if (o?.command?.type === 'pit' && !set) { set = o.command.set; expect(s.decide(e.decision.id, o.id).ok).toBe(true); } } }
+      for (let i = 0; i < 5000 && s.frame().phase === 'suspended'; i++) s.step(1); // con roja las gomas se montan al reanudar
       expect(got.length).toBeGreaterThan(0); expect(set).not.toBe(''); expect(s.sim.cars[got[0]!.car!]!.stints.length).toBeGreaterThan(1); expect(s.sim.cars[got[0]!.car!]!.tyreSets.find((x) => x.id === set)!.used).toBe(true); }
   });
 });

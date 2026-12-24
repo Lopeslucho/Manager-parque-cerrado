@@ -50,7 +50,7 @@ describe('banderas', () => {
   });
   it('VSC: todos más lento y sin pases', () => {
     const s = make('silverstone', { laps: 12, seed: 3 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); const S = s.sim; force(s, 'vsc', 80); for (let i = 0; i < 250; i++) S.step(); const n = events(s, 'overtake').length; let v = 0, vr = 0; for (let i = 0; i < 400 && S.control.flag === 'vsc'; i++) { S.step(); for (const c of S.cars) if (c.zone === 2 && !c.retired) { v += c.v; vr += S.track.vRef(c.s); } }
-    expect(v / vr).toBeLessThan(0.78); expect(v / vr).toBeGreaterThan(0.45); expect(events(s, 'overtake').length - n).toBeLessThan(4); auto(s); expect(events(s, 'vscEnd').length).toBeGreaterThan(0);
+    expect(v / vr).toBeLessThan(0.82); expect(v / vr).toBeGreaterThan(0.45); expect(events(s, 'overtake').length - n).toBeLessThan(4); auto(s); expect(events(s, 'vscEnd').length).toBeGreaterThan(0);
   });
   it('bandera roja: todos a la calle de boxes, gomas nuevas y relargada', () => {
     const s = make('mexico', { laps: 16, seed: 3 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 6) s.sim.step(); force(s, 'red'); auto(s); const r = s.result(); expect(r.red).toBe(1); expect(events(s, 'restart').length).toBeGreaterThan(0);

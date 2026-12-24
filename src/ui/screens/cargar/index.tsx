@@ -9,6 +9,7 @@ import { navigate } from '@app/router';
 import { deleteSave, exportSave, importFile, keepLatest, listSaves, loadSave, saveManual, type SaveMeta } from '@app/saves';
 import { errorText, openGame, openSaved, saveNow, useApp } from '@app/store';
 import { ask, Button, CarImage, cx, EmptyState, Icono, IconButton, Notice, Screen, TeamMark, TextInput, toast } from '@ui/kit';
+import { outside } from '../../shell/Outside';
 import './cargar.css';
 
 /** «hace 5 minutos», «hoy a las 14:32», «ayer», «3 de enero» */
@@ -22,7 +23,7 @@ const size = (b: number): string => (b > 1e6 ? `${num(b / 1e6, 1)} MB` : `${num(
 const where = (m: SaveMeta): string => `${fechaLarga(m.date).replace(/^\S+ /, '')}. ${m.round ? `${m.round} de ${m.rounds} fechas corridas${m.pos ? `, ${m.pos}.º en constructores` : ''}` : 'Todavía no se corrió'}${m.nextGp ? `; sigue ${lugar(m.nextGp)}` : ''}.`;
 const kind = (m: SaveMeta): string => (m.kind === 'auto' ? 'Autoguardado' : m.kind === 'previo' ? 'Copia automática' : m.name);
 
-export default function Cargar() {
+function Cargar() {
   const [saves, setSaves] = useState<SaveMeta[] | null>(null), [cloud, setCloud] = useState<SaveMeta[] | null>(null), [busy, setBusy] = useState(''), [name, setName] = useState<string | null>(null), [risk, setRisk] = useState(false), [over, setOver] = useState(false), file = useRef<HTMLInputElement>(null);
   const game = useApp((s) => s.game), dev = useApp((s) => s.dev), open = game && !dev ? game : null;
   const load = useCallback(async () => { setSaves(await listSaves().catch(() => [])); if (await cloudAvailable()) setCloud(await cloudList()); }, []);
@@ -79,3 +80,4 @@ export default function Cargar() {
     </Screen>
   );
 }
+export default outside(Cargar);

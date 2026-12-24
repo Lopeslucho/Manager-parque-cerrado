@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import type { GameState } from '@core/types';
+import { waiting } from '@ui/screens/correo/bandeja';
 import { addDays, dayOf, diffDays, fechaLarga, mesLargo, monthOf, weekday, yearOf } from '@core/util/dates';
 import { dinero } from '@core/util/format';
 import { useAdvance } from '@app/advance';
@@ -7,16 +9,17 @@ import { hotkeyList, useHotkeys } from '@app/hotkeys';
 import { faltan, milestones, nextRace } from '@app/milestones';
 import { navigate, useRouter } from '@app/router';
 import { closeGame, saveNow, useApp, useGame, useSel } from '@app/store';
-import { AREAS, areaScreens, screenDef, warmScreen, type AreaId } from '@ui/screens/registry';
+import { AREAS, areaScreens, screenDef, warmScreen, type AreaId, type ScreenDef } from '@ui/screens/registry';
 import { ask, Button, cx, Flag, Icono, IconButton, KeyHint, Modal, sfx, Tabs, TeamMark, Tip, toast, useCompact, useMobile } from '@ui/kit';
 import { AdvanceButton, AdvancePanel } from './Advance';
 import { Finder, openFinder } from './Finder';
 import { Guide } from './Guide';
 
 const go = (id: string): void => { sfx('tab'); navigate(id); };
-const useBadge = (id: string): number => useSel((s) => screenDef(id)?.badge?.(s) ?? 0);
+const count = (x: ScreenDef | undefined, s: GameState): number => (x?.id === 'correo' ? waiting(s) : (x?.badge?.(s) ?? 0));
+const useBadge = (id: string): number => useSel((s) => count(screenDef(id), s));
 const Badge = ({ id }: { id: string }) => { const n = useBadge(id); return n ? <span className="globo">{n > 99 ? '99+' : n}</span> : null; };
-const useAreaBadge = (a: AreaId): number => useSel((s) => areaScreens(a).reduce((n, x) => n + (x.badge?.(s) ?? 0), 0));
+const useAreaBadge = (a: AreaId): number => useSel((s) => areaScreens(a).reduce((n, x) => n + count(x, s), 0));
 const AreaDot = ({ a }: { a: AreaId }) => { const n = useAreaBadge(a); return n ? <span className="globo">{n > 99 ? '99+' : n}</span> : null; };
 
 // ───────────── Riel (PC) ─────────────
@@ -81,7 +84,7 @@ function TopBar() {
       {r && <button type="button" className="barra-dato barra-gp" onClick={() => go('calendario')}><span>{diffDays(s.date, r.from) <= 0 ? 'Este fin de semana' : `Próxima, ${faltan(r.days)}`}</span><b><Flag c={r.nat} w={18} /> {r.gp.replace(/^Gran Premio (de |del )?(la |los |las )?/i, '')}</b></button>}
       <button type="button" className="barra-dato" onClick={() => go('finanzas')}><span>Caja</span><b className={cx('u-num', s.teams[s.playerTeam]!.finance.cashM < 0 && 'u-mal')}>{dinero(s.teams[s.playerTeam]!.finance.cashM)}</b></button>
       <CapGauge />
-      <IconButton icon="correo" label="Correo" badge={screenDef('correo')!.badge!(s)} onClick={() => go('correo')} sound={null} />
+      <IconButton icon="correo" label="Correo" badge={waiting(s)} onClick={() => go('correo')} sound={null} />
       <AdvanceButton />
     </header>
   );
@@ -93,7 +96,7 @@ function MobileTop({ title }: { title: string }) {
       <button type="button" onClick={() => go('escritorio')} aria-label="Escritorio"><TeamMark team={t} size={32} /></button>
       <button type="button" className="u-crece" onClick={() => go('calendario')}><b className="u-corta">{title}</b><span className="u-corta">{dayOf(s.date)} {mesLargo(monthOf(s.date)).slice(0, 3)}{r ? `, ${r.days <= 0 ? 'hay carrera' : `${faltan(r.days)} para ${r.gp.replace(/^Gran Premio (de |del )?/i, '')}`}` : ''}</span></button>
       <button type="button" className="barra-m-caja u-num" onClick={() => go('finanzas')}>{dinero(t.finance.cashM).replace('US$ ', '')}</button>
-      <IconButton icon="correo" label="Correo" badge={screenDef('correo')!.badge!(s)} onClick={() => go('correo')} sound={null} />
+      <IconButton icon="correo" label="Correo" badge={waiting(s)} onClick={() => go('correo')} sound={null} />
     </header>
   );
 }
@@ -126,7 +129,7 @@ export async function leaveGame(): Promise<void> {
 
 export function Shell({ children }: { children: ReactNode }) {
   const screen = useRouter((s) => s.screen), mobile = useMobile(), compact = useCompact(), [help, setHelp] = useState(false), def = screenDef(screen), area = def?.area, tabs = compact && area ? areaScreens(area) : [];
-  const badges = useSel((s) => Object.fromEntries(tabs.map((x) => [x.id, x.badge?.(s) ?? 0])));
+  const badges = useSel((s) => Object.fromEntries(tabs.map((x) => [x.id, count(x, s)])));
   useHotkeys([
     { k: 'ctrl+k', label: 'Buscar', group: 'Moverse', run: openFinder, always: true }, { k: '/', label: 'Buscar', group: 'Moverse', run: openFinder },
     ...AREAS.map((a, i) => ({ k: String(i + 1), label: a.title, group: 'Moverse' as const, run: () => go(areaScreens(a.id)[0]!.id) })),

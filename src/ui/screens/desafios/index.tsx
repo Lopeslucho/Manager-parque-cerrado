@@ -11,6 +11,7 @@ import { openGame, saveNow, useApp } from '@app/store';
 import { applyTheme, Button, CarImage, cx, Field, Icono, Notice, PersonAvatar, Screen, Segmented, sfx, TeamMark, TextInput, useMobile } from '@ui/kit';
 import { LEVELS } from '../nueva/data';
 import { challenge, Goals, MEDAL, MedalMark, medalsOf, plazo, span } from './metas';
+import { outside } from '../../shell/Outside';
 import './desafios.css';
 
 const HARD = ['', 'Accesible', 'Exigente', 'Muy difícil'] as const;
@@ -59,7 +60,7 @@ function Running() {
   );
 }
 
-export default function Desafios({ param }: { param?: string }) {
+function Desafios({ param }: { param?: string }) {
   const mobile = useMobile(), medals = usePrefs((p) => p.medals), list = useMemo(() => [...SCENARIOS].sort((a, b) => a.difficulty - b.difficulty || a.deadline.localeCompare(b.deadline)), []);
   const d = challenge(param) ?? (mobile ? undefined : (list.find((x) => !medals[x.id]) ?? list[0])), n = Object.keys(medals).filter((k) => challenge(k)).length;
   useEffect(() => { void loadApi(); return () => { const g = useApp.getState().game; applyTheme(g ? g.teams[g.playerTeam]!.colors : null); }; }, []);
@@ -75,3 +76,4 @@ export default function Desafios({ param }: { param?: string }) {
     </Screen>
   );
 }
+export default outside(Desafios, true);

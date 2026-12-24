@@ -106,10 +106,10 @@ export const openSaved = async (m: SaveMeta): Promise<void> => {
 };
 export const closeGame = async (): Promise<void> => { await saveNow(); navigate('titulo', undefined, { force: true }); useApp.setState((s) => ({ game: null, rev: s.rev + 1, dev: false })); applyTheme(null); };
 /** Si el jugador cambia de equipo a mitad de la partida, la interfaz cambia de color. */
-export const watchTeam = (): void => { let last = ''; useApp.subscribe((s) => { const id = s.game ? `${s.game.id}${s.game.playerTeam}` : ''; if (id !== last) { last = id; applyTheme(s.game ? s.game.teams[s.game.playerTeam]!.colors : null); } }); };
+export const watchTeam = (): void => { watchMedals(); let last = ''; useApp.subscribe((s) => { const id = s.game ? `${s.game.id}${s.game.playerTeam}` : ''; if (id !== last) { last = id; applyTheme(s.game ? s.game.teams[s.game.playerTeam]!.colors : null); } }); };
 /** La medalla de un desafío queda anotada en el aparato apenas se gana. Una mejor reemplaza a la anterior. */
 const RANK = { gold: 3, silver: 2, bronze: 1 };
-export const watchMedals = (): void => { useApp.subscribe(({ game: g, dev }) => {
+const watchMedals = (): void => { useApp.subscribe(({ game: g, dev }) => {
   const c = g?.scenario; if (dev || c?.status !== 'won' || !c.medal) return;
   const { medals, set } = usePrefs.getState(), had = medals[c.id]; if (!had || RANK[c.medal] > RANK[had]) set({ medals: { ...medals, [c.id]: c.medal } });
 }); };

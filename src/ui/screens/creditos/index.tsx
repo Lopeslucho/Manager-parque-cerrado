@@ -1,9 +1,10 @@
 /** Créditos: qué es este juego, qué es real, qué es inventado y de dónde salió cada cosa. */
 import { Screen } from '@ui/kit';
 import { LICENSES, SOURCES } from './licencias';
+import { outside } from '../../shell/Outside';
 import './creditos.css';
 
-export default function Creditos() {
+function Creditos() {
   return (
     <Screen className="crd" title="Créditos">
       <section className="crd-aviso">
@@ -27,3 +28,4 @@ export default function Creditos() {
     </Screen>
   );
 }
+export default outside(Creditos, true);

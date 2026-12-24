@@ -49,3 +49,5 @@
 - **render / pantallas-carrera:** nadie lee `prefs.fpsCap`, `showFps`, `cameraShake`, `motionBlur` ni `subtitles`: por eso no se muestran en Opciones. Avisar cuando se usen.
 - **negocio (texto):** «cae cerca de Gran Premio de Japón» debería decir «del Gran Premio de Japón».
 - **guion / nucleo:** el primer correo dice «Bienvenido a Haas»: el juego no sabe el género del jugador. Alternativa: «Desde hoy, Haas es tuyo» o «Tu primer día en Haas».
+- **main (`src/ui/screens/registry.ts`):** `pend` cuenta como no leídos el «Parte semanal» y «Tu cuaderno». La cuenta buena es `waiting` de `correo/bandeja.ts`; hoy `Shell.tsx` la usa por su cuenta. Con cambiar `pend` por `waiting`, se borra ese caso especial.
+- **main (`src/main.tsx`):** sumar `run` a `window.pc` (sólo en desarrollo) para probar acciones rechazadas desde los guiones.

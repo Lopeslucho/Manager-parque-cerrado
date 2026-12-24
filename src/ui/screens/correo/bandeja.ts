@@ -61,3 +61,5 @@ export function people(s: GameState, i: InboxItem): { drivers: string[]; staff: 
 }
 /** ¿Lo firma una persona con nombre y apellido, o un área? */
 export const signed = (s: GameState, i: InboxItem): boolean => i.kind !== 'sponsor' && i.kind !== 'fia' && i.kind !== 'board' && (/^\p{Lu}\p{L}+( \p{Ll}+)* \p{Lu}/u.test(i.from) || s.voices.some((v) => v.name === i.from));
+/** Cuántos piden atención: sin contestar o sin leer. Los partes de lo delegado y el cuaderno no cuentan. */
+export const waiting = (s: GameState): number => s.inbox.reduce((n, i) => n + (i.choices?.length && !i.chosen ? 1 : i.read || i.fromRole === 'Parte semanal' || i.from === 'Tu cuaderno' ? 0 : 1), 0);

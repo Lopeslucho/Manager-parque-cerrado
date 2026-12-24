@@ -13,6 +13,7 @@ import { leaveGame } from '../../shell/Shell';
 import { ORIGIN } from '../correo/bandeja';
 import { LEVELS } from '../nueva/data';
 import { DELEGABLE, GROUPS, incharge, modeOf, ruleOf, type AreaDef, type Mode } from './delegar';
+import { outside } from '../../shell/Outside';
 import './opciones.css';
 
 type Tab = 'partida' | 'delegar' | 'avisos' | 'imagen' | 'acceso' | 'datos';
@@ -127,7 +128,7 @@ function Datos() {
   );
 }
 
-export default function Opciones({ param }: { param?: string }) {
+function Opciones({ param }: { param?: string }) {
   const playing = useApp((s) => !!s.game), asked = (param && (ALIAS[param] ?? param)) as Tab | undefined, list = playing ? TABS : TABS.filter((t) => !['partida', 'delegar', 'avisos'].includes(t.value)), tab = list.some((t) => t.value === asked) ? asked! : list[0]!.value;
   return (
     <Screen title="Opciones" className="opn" actions={playing ? <Button icon="salir" onClick={() => void leaveGame()}>Salir al menú</Button> : undefined}
@@ -136,3 +137,4 @@ export default function Opciones({ param }: { param?: string }) {
     </Screen>
   );
 }
+export default outside(Opciones);

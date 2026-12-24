@@ -8,7 +8,7 @@ import { navigate } from '@app/router';
 import { game, run } from '@app/store';
 import { Button, Causes, cx, DocPaper, PosBadge, Segmented, Slider, Table, TyreBadge, type Column } from '@ui/kit';
 import { causa, cron, gomas, n1, rango, vueltas } from '../carrera/textos';
-import { papel, pilotoDe } from './datos';
+import { papel, pilotoDe, rondaDe } from './datos';
 import { CintaPlan } from './Plan';
 
 export const auto = (r: { classification: SessionCarResult[] } | undefined, s: GameState, i: 0 | 1): SessionCarResult | undefined => r?.classification.find((c) => c.teamId === s.playerTeam && c.idx % 2 === i);
@@ -62,11 +62,11 @@ function YSi({ s, r }: { s: GameState; r: RoundState }) {
 }
 export function Papeles({ s }: { s: GameState }) {
   const p = s.weekend!.provisional; if (!p) return <p className="car-nota">Los documentos salen cuando termina la carrera.</p>;
-  const corte = p.docs.findIndex((d) => /summons|scrutineering/.test(d.key)), ult = p.docs.reduce((n, d, i) => (/summons/.test(d.key) ? i : n), corte), ver = p.final ? p.docs : p.docs.slice(0, ult + 1), citado = !p.final && ver.some((d) => /summons/.test(d.key));
+  const fecha = rondaDe(s)?.dates[1], corte = p.docs.findIndex((d) => /summons|scrutineering/.test(d.key)), ult = p.docs.reduce((n, d, i) => (/summons/.test(d.key) ? i : n), corte), ver = p.final ? p.docs : p.docs.slice(0, ult + 1), citado = !p.final && ver.some((d) => /summons/.test(d.key));
   return (
     <div className="fin-papeles">
       <header><div><h2>{p.final ? 'El resultado es definitivo' : citado ? 'Hay un auto citado: el resultado puede cambiar' : 'El resultado todavía es provisional'}</h2><p>{p.final ? 'Ya no se puede protestar.' : 'Entre la bandera y el definitivo pasan horas: revisan la plancha, el peso y el combustible.'}</p></div>{!p.final && <Button kind="primary" onClick={() => run((a, g) => a.finalizeResult(g))}>Esperar el definitivo</Button>}</header>
-      <div className="fin-hojas">{[...ver].reverse().map((d) => { const x = papel(d.key, d.vars); return <DocPaper key={d.no} kind="fia" number={d.no} from={x.de} to="Todos los equipos" date={d.time} title={x.titulo} className={cx(x.grave && 'es-grave')}><p>{x.cuerpo}</p></DocPaper>; })}</div>
+      <div className="fin-hojas">{[...ver].reverse().map((d) => { const x = papel(d.key, d.vars); return <DocPaper key={d.no} kind="fia" number={`${d.no}, ${d.time}`} from={x.de} to="Todos los equipos" date={fecha} title={x.titulo} className={cx(x.grave && 'es-grave')}><p>{x.cuerpo}</p></DocPaper>; })}</div>
     </div>
   );
 }

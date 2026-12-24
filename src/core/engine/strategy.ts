@@ -100,15 +100,15 @@ export class Brain implements StrategyBrain {
   livePos(c: CarState): number { const t = this.wall.T(c); let p = 1; for (const o of this.ctx.cars) if (o !== c && !o.retired && !o.finished && this.wall.T(o) > t) p++; return p; }
   /** valor en segundos de ganar o proteger un puesto parando ahora */
   private positional(c: CarState, rejoinPos: number): { v: number; why: Why } {
-    const w = this.wall, k = this.ctx.cfg.circuit, val = 1.4 + 3.4 * (1 - k.overtaking / 100), uc = w.undercutGain(c, c.team); let v = 0, why: Why = 'plan';
+    const w = this.wall, k = this.ctx.cfg.circuit, val = 1.4 + 3.4 * (1 - k.overtaking / 100), uc = w.undercutGain(c, c.team); const lead = c.pos === 1 ? 1.7 : c.pos <= 3 ? 1.25 : 1; let v = 0, why: Why = 'plan'; // la punta se defiende más: con pista libre vale más que los segundos
     for (const o of this.ctx.cars) {
       if (o === c || o.team === c.team || o.retired || o.finished || Math.abs(o.pos - c.pos) > 2) continue; const g = w.gap(o, c), fresh = c.lap - (w.pitLap[o.idx] ?? -99) <= 2;
       if (g > 0 && g < uc + 0.25 && o.pitS < 0 && !fresh && o.tyre.stintLaps > 6) { const x = val * (0.6 + 0.4 * this.q(c)); if (x > v) { v = x; why = 'undercut'; } }
       // el de atrás paró o amaga: cubrirlo si todavía alcanza
       if (g < 0) {
         const at = o.pitS >= 0 ? -g + w.m.loss.green * 0.5 : -g, still = at - w.m.loss.green;
-        if (fresh && still > -1.2 && still < 3.5) { const x = val * 0.95; if (x > v) { v = x; why = 'cover'; } }
-        else if (!fresh && -g < w.undercutGain(o, c.team) + 0.2 && o.tyre.stintLaps > 6) { const x = val * (0.35 + (this.st.fear[c.idx]! >= c.lap ? 0.8 : 0)); if (x > v) { v = x; why = this.st.fear[c.idx]! >= c.lap ? 'bluff' : 'cover'; } }
+        if (fresh && still > -1.2 && still < 3.5) { const x = val * 0.95 * lead; if (x > v) { v = x; why = 'cover'; } }
+        else if (!fresh && -g < w.undercutGain(o, c.team) + 0.2 && o.tyre.stintLaps > 6) { const x = val * lead * (0.35 + (this.st.fear[c.idx]! >= c.lap ? 0.8 : 0)); if (x > v) { v = x; why = this.st.fear[c.idx]! >= c.lap ? 'bluff' : 'cover'; } }
       }
     }
     return rejoinPos > c.pos + 9 ? { v: v * 0.6, why } : { v, why };

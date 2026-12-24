@@ -37,7 +37,7 @@ export default function Carrera({ param }: { param?: string }) {
       const [geom, motor] = await Promise.all([loadTrack(ronda?.circuit ?? 'bahrain'), cargarMotor()]); if (!vive) return;
       const cfg = sim ? api.buildDrill(g, geom) : api.buildSession(g, clave, geom), tr = g.weekend?.practiceGain.tyres ?? [0, 0];
       v = new Vivo(cfg, motor, g.teams, {
-        clave, programa: clave.startsWith('FP') ? leerPrograma(claveDe(clave as SessionKey, !!ronda?.sprint)) : undefined, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 60), Math.min(1, tr[1] / 60)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),
+        clave, programa: clave.startsWith('FP') ? leerPrograma(claveDe(clave as SessionKey, !!ronda?.sprint), cfg.circuit.refPole * 1.07) : undefined, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 1.3), Math.min(1, tr[1] / 1.3)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),
         alTerminar: () => { const r = v!.final(); run((a, st) => { if (sim) a.countDrill(st); else { a.setLiveSave(st); const g2 = v!.garaje.getState(); if (v!.esPractica) for (const i of v!.mios) if (g2.tocada[i]) a.setSetup(st, (i % 2) as 0 | 1, g2.puesta[i]!); a.applySession(st, r); } }, { quiet: true }); void saveNow(); },
       });
       if (!vive) { v.dispose(); return; }

@@ -17,7 +17,7 @@ export function Plan({ s }: { s: GameState }) {
   if (!c) return <p className="fin-espera" role="status">El muro está probando planes</p>;
   const N = c.vueltas, planes = c.planes[i], puesto = w.chosen[i], base = Math.min(...planes.map((p) => p.expectedTime ?? 1e9)), actual = puesto ?? planes[0] ?? null, trig = actual?.triggers ?? [];
   const guardar = (car: 0 | 1, p: StrategyPlan): boolean => { const r = run((a, g) => a.chooseStrategy(g, car, p), { quiet: true }); return (r as { ok?: boolean } | undefined)?.ok !== false; };
-  const elegir = (p: StrategyPlan): void => { if (guardar(i, { ...p, triggers: trig })) toast(`${pilotoDe(s, i)}: ${describe(p).toLowerCase()}`, { tone: 'ok' }); };
+  const elegir = (p: StrategyPlan): void => { if (guardar(i, { ...p, triggers: trig })) toast(`${describe(p)}. Es el plan de ${pilotoDe(s, i)}`, { tone: 'ok' }); };
   const responder = (when: PlanTrigger['when'], optionId: string | null, tramo?: [number, number]): void => {
     if (!actual) return; const q = SI_PASA.find((x) => x.when === when)!, viejo = trig.find((t) => t.when === when), [a, b] = tramo ?? (viejo ? [viejo.fromLap, viejo.toLap] : q.tramo(N, actual).map(Math.round) as [number, number]);
     guardar(i, { ...actual, triggers: [...trig.filter((t) => t.when !== when), ...(optionId ? [{ when, fromLap: a, toLap: b, optionId }] : [])] });

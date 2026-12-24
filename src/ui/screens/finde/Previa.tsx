@@ -8,21 +8,22 @@ import { PROGRAMAS, SESION, vueltas } from '../carrera/textos';
 import { esFP, pilotoDe, useConsulta } from './datos';
 
 const nombre = (p: RunProgram): string => PROGRAMAS.find((x) => x.v === p)?.nombre ?? '';
+const CORTO: Record<RunProgram, string> = { setup: 'Puesta a punto', longRun: 'Tanda larga', qualiSim: 'Una vuelta', tyreTest: 'Gomas', aeroTest: 'Aire', startPractice: 'Largar', installation: 'Control' };
 const HORA = 3600;
 /** La hora de práctica como una cinta por auto: cada tanda ocupa su lugar */
 function Hora({ s, r, k }: { s: GameState; r: RoundState; k: SessionKey }) {
-  const clave = claveDe(k, r.sprint), c = CIRCUIT_BY_ID[r.circuit]!, ref = c.refPole * 1.07, [p, setP] = useState<Programa>(() => leerPrograma(clave)), [sel, setSel] = useState<{ i: 0 | 1; id: string } | null>(null);
+  const clave = claveDe(k, r.sprint), c = CIRCUIT_BY_ID[r.circuit]!, ref = c.refPole * 1.07, [p, setP] = useState<Programa>(() => leerPrograma(clave, ref)), [sel, setSel] = useState<{ i: 0 | 1; id: string } | null>(null);
   const poner = (i: 0 | 1, l: Tanda[]): void => { const n: Programa = i === 0 ? [l, p[1]] : [p[0], l]; setP(n); guardarPrograma(clave, n); };
   const act = sel && p[sel.i].find((x) => x.id === sel.id), cambiar = (x: Partial<Tanda>): void => { if (sel) poner(sel.i, p[sel.i].map((t) => (t.id === sel.id ? { ...t, ...x } : t))); };
   const mover = (d: number): void => { if (!sel) return; const l = [...p[sel.i]], a = l.findIndex((t) => t.id === sel.id), b = a + d; if (b < 0 || b >= l.length) return; [l[a], l[b]] = [l[b]!, l[a]!]; poner(sel.i, l); };
-  const que = act && PROGRAMAS.find((x) => x.v === act.program), propio = JSON.stringify(p.map((l) => l.map((t) => [t.program, t.kind, t.laps]))) !== JSON.stringify(sugerido(clave).map((l) => l.map((t) => [t.program, t.kind, t.laps])));
+  const que = act && PROGRAMAS.find((x) => x.v === act.program), propio = JSON.stringify(p.map((l) => l.map((t) => [t.program, t.kind, t.laps]))) !== JSON.stringify(sugerido(clave, ref).map((l) => l.map((t) => [t.program, t.kind, t.laps])));
   return (
     <section className="fin-hora">
-      <header><h2>Qué hace cada auto en la hora</h2>{propio && <Button size="s" kind="ghost" onClick={() => { guardarPrograma(clave, null); setP(sugerido(clave)); setSel(null); }}>Volver al del ingeniero</Button>}</header>
+      <header><h2>Qué hace cada auto en la hora</h2>{propio && <Button size="s" kind="ghost" onClick={() => { guardarPrograma(clave, null); setP(sugerido(clave, ref)); setSel(null); }}>Volver al del ingeniero</Button>}</header>
       <div className="fin-hora-esc" aria-hidden>{[0, 10, 20, 30, 40, 50, 60].map((m) => <span key={m} style={{ left: `${(m / 60) * 100}%` }}>{m}</span>)}</div>
       {([0, 1] as const).map((i) => { let t = 0; const total = p[i].reduce((n, x) => n + dura(x, ref), 0); return (
         <div key={i} className="fin-hora-auto"><div className="fin-hora-q"><b>{pilotoDe(s, i)}</b><small className={cx(total > HORA && 'u-ojo')}>{total > HORA ? `Le sobran ${Math.ceil((total - HORA) / 60)} minutos de programa: lo último no entra` : `${p[i].reduce((n, x) => n + x.laps, 0)} vueltas lanzadas`}</small></div>
-          <ol className="fin-cinta">{p[i].map((x) => { const d = dura(x, ref), a = t; t += d; return a >= HORA ? null : <li key={x.id} style={{ left: `${(a / HORA) * 100}%`, width: `calc(${(Math.min(d, HORA - a) / HORA) * 100}% - 3px)` }}><button type="button" data-goma={x.kind} aria-pressed={sel?.id === x.id} title={`${nombre(x.program)}, ${vueltas(x.laps)}`} onClick={() => setSel(sel?.id === x.id ? null : { i, id: x.id })}><b>{nombre(x.program)}</b><small>{x.kind} · {x.laps} v</small></button></li>; })}</ol>
+          <ol className="fin-cinta">{p[i].map((x) => { const d = dura(x, ref), a = t; t += d; return a >= HORA ? null : <li key={x.id} style={{ left: `${(a / HORA) * 100}%`, width: `calc(${(Math.min(d, HORA - a) / HORA) * 100}% - 3px)` }}><button type="button" data-goma={x.kind} aria-pressed={sel?.id === x.id} title={`${nombre(x.program)}, ${vueltas(x.laps)}`} onClick={() => setSel(sel?.id === x.id ? null : { i, id: x.id })}><b>{CORTO[x.program]}</b><small>{x.kind} · {x.laps} v</small></button></li>; })}</ol>
           <IconButton icon="sumar" label={`Sumar una tanda a ${pilotoDe(s, i)}`} onClick={() => { const n = tanda('setup', 'M', 4); poner(i, [...p[i], n]); setSel({ i, id: n.id }); }} /></div>
       ); })}
       {act && sel && que ? <div className="fin-tanda">

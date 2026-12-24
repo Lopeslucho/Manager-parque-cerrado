@@ -17,7 +17,8 @@ import { chooseInbox, expireInbox } from '../../src/core/mgmt/world/mail';
 import { answerPress, openPress, say, skipPress } from '../../src/core/mgmt/world/press';
 import { lobby, NORMAL_VOTES, openProposal, vote } from '../../src/core/mgmt/world/politics';
 import { proposalDef } from '../../src/core/mgmt/world/proposals';
-import { bossMemory, remember } from '../../src/core/mgmt/world/rivals';
+import { pactUntil, rivalChoice, rivalMoves } from '../../src/core/mgmt/world/rivalMoves';
+import { bossMemory, favor, remember } from '../../src/core/mgmt/world/rivals';
 import { activeStories, dailyStories, startStory } from '../../src/core/mgmt/world/storylines';
 import { memoryText, voiceChoice, voiceEvent, weeklyVoices } from '../../src/core/mgmt/world/voices';
 import { game, TEST_EVENTS, testContent } from './world-fixture';
@@ -94,6 +95,14 @@ describe('política, legales e inteligencia', () => {
   });
   it('el lobby exige voto definido y gasta capital', () => { const s = fresh(), p = openProposal(s, proposalDef('cap.up')!, 'fom', addDays(s.date, 20)); player(s).politicalCapital = 50; expect(lobby(s, p.id, 'ferrari', 2).ok).toBe(false); vote(s, p.id, 'yes'); expect(lobby(s, p.id, 'ferrari', 2).ok).toBe(true); expect(player(s).politicalCapital).toBeLessThan(50); });
   it('los jefes rivales recuerdan con fecha y pesa en la relación', () => { const s = fresh(), r = player(s).relTeams.ferrari ?? 0; remember(s, 'ferrari', -20, 'Rompiste tu palabra'); expect(bossMemory(s, 'ferrari')[0]).toMatchObject({ delta: -20, text: 'Rompiste tu palabra', date: s.date }); expect(player(s).relTeams.ferrari).toBeLessThan(r); });
+  it('un jefe con motivos te contesta citando el hecho, y no insiste a la semana', () => {
+    const s = fresh(); for (const t of s.teamOrder) if (t !== s.playerTeam) { player(s).relTeams[t] = 0; remember(s, t, -30, 'Rompiste tu palabra en la votación del tope'); }
+    let n = 0; for (let i = 0; i < 12; i++) { rivalMoves(s); const m = s.inbox.find(x => x.choices?.some(c => c.action?.startsWith('w:rival')) && !x.chosen); if (m) { n++; expect(m.body).toContain('rompiste tu palabra'); expect(chooseInbox(s, m.id, m.choices!.at(-1)!.id).ok).toBe(true); } } expect(n).toBe(1);
+  });
+  it('deber un favor, pagarlo con el voto y el pacto de no llamarse la gente', () => {
+    const s = fresh(), p = openProposal(s, proposalDef('cap.up')!, 'fom', addDays(s.date, 25)); rivalChoice(s, 'haas', 'staff.sorry'); expect(favor(s, 'haas')).toBe(-1); rivalChoice(s, 'haas', `debt.pay.${p.id}.yes`); expect(favor(s, 'haas')).toBe(0); expect(s.commitments.some(c => c.metric === 'world.vote' && c.to.id === 'haas')).toBe(true);
+    for (let i = 0; i < 20 && !pactUntil(s, 'haas'); i++) rivalChoice(s, 'haas', 'staff.pact'); expect(pactUntil(s, 'haas')! > s.date).toBe(true);
+  });
   it('la inteligencia termina y deja un resultado', () => { const s = fresh(); expect(startIntel(s, { type: 'gps', target: 'ferrari' }).ok).toBe(true); expect(startIntel(s, { type: 'photos', target: 'ferrari' }).ok).toBe(false); for (let i = 0; i < 16; i++) api.advanceDay(s); expect(s.politics.intel[0]!.status).not.toBe('running'); if (s.politics.intel[0]!.status === 'success') expect(intelOn(s, 'ferrari')).toBeGreaterThan(10); });
 });
 

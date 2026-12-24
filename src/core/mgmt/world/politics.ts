@@ -8,6 +8,7 @@ import { daysSince, hasPerk, managerSkill, teamPos } from './ctx';
 import { applyImpact, PROPOSALS, proposalDef, type ProposalDef } from './proposals';
 import { emitNews } from './news';
 import { practice } from './manager';
+import { promiseVote } from './commitments';
 import { addFavor, favor, memoryWeight, remember } from './rivals';
 import { bossName } from './vars';
 
@@ -116,7 +117,7 @@ function offerFavor(s: GameState, list: RuleProposal[]): void {
 export function favorChoice(s: GameState, args: string[], trade: boolean): string {
   const [pid = '', tid = '', v = 'yes'] = args, p = s.politics.proposals.find(x => x.id === pid), t = s.teams[tid]; if (!p || !t) return '';
   if (trade && rnd(s) * 100 > 35 + managerSkill(s, 'politics') * 0.4 + (player(s).relTeams[tid] ?? 0) * 0.2) { relTeamsDelta(s, s.playerTeam, tid, -5); return `${bossName(s, tid)} se rio y cortó. Dice que ya te ofreció bastante.`; }
-  s.flags[`world:prom.${pid}`] = `${tid}:${v}`; relTeamsDelta(s, s.playerTeam, tid, 4);
+  promiseVote(s, pid, tid, v); relTeamsDelta(s, s.playerTeam, tid, 4);
   if (!trade) return `Quedó tu palabra con ${t.name}.`;
   player(s).politicalCapital = clamp(player(s).politicalCapital + 8, 0, 100); practice(s, 'politics', 0.6);
   return `${bossName(s, tid)} aceptó: va a hablar bien de vos en la Comisión. Ahora tenés que cumplir con el voto.`;

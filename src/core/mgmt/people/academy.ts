@@ -7,6 +7,7 @@ import { chance, gauss, hashSeed, normal, pick, Rng, rndInt } from '../../util/r
 import { addInbox, addLedger, aiQuality, allTeams, delegated, fail, flag, logDecision, moraleEvent, numFlag, ok, player, reportDelegated, unflag } from '../common';
 import { JUNIOR, ageOf, contractIn, has, hasSeat, isRaceRole, overall, priceIndex, superLicenceOk } from './model';
 import { bumpPromise, openFor, voidPromises } from './commitments';
+import { createReal } from './gen';
 import { juniorTeamLevel, juniorTeamName, placeKey, seriesOf, type SeriesKey } from './juniors';
 import { fullName, logMove, setSeat } from './seats';
 import { knowledgeOf, seenOverall, visibleAttrs } from './scouting';
@@ -139,6 +140,14 @@ export function autoPlace(s: GameState, t: Team = player(s), own: Driver[] = t.a
     if (!inJuniors(d) || contractInRace(s, d) || s.flags[placeKey(d.id)]) continue; const js = seriesOf(s, d.series), pos = js.standings.findIndex(x => x.id === d.id) + 1, champ = pos === 1, k: SeriesKey = d.series === 'F2' ? 'F2' : (champ || pos <= 8) && ageOf(s, d) >= 17 ? 'F2' : 'F3'; if (d.series === 'F2' && champ) continue;
     const opts = seriesOf(s, k).teams.map(x => x.id).sort((a, b) => juniorTeamLevel(s, b) - juniorTeamLevel(s, a)), from = overall(d) > (k === 'F2' ? 70 : 58) ? 0 : 3; for (const team of opts.slice(from)) if (placeJunior(s, d.id, k, team).ok) { if (delegated(s, 'scouting')) reportDelegated(s, 'scouting', `${fullName(d)} va a correr en ${k} con ${juniorTeamName(team)} el año que viene.`); break; }
   }
+}
+/** Juveniles nacidos en 2010 que ya tienen academia en la realidad: llegan a los monoplazas en 2027 (fuente en research/juveniles.md). */
+const BORN_2010: { first: string; last: string; nat: string; birth: string; potential: number; academy: TeamId }[] = [
+  { first: 'Dries', last: 'Van Langendonck', nat: 'BE', birth: '2010-08-30', potential: 87, academy: 'mclaren' }, { first: 'Christian', last: 'Costoya', nat: 'ES', birth: '2010-06-24', potential: 85, academy: 'mclaren' },
+  { first: 'Niccolò', last: 'Maccagnani', nat: 'IT', birth: '2010-08-28', potential: 84, academy: 'ferrari' }, { first: 'Kenzo', last: 'Craigie', nat: 'GB', birth: '2010-09-29', potential: 87, academy: 'mercedes' }, { first: 'Alp', last: 'Aksoy', nat: 'TR', birth: '2010-10-10', potential: 84, academy: 'ferrari' },
+];
+export function realArrivals(s: GameState): void {
+  if (s.year !== 2027) return; for (const x of BORN_2010) { const d = createReal(s, x), t = s.teams[x.academy]; if (d && t) joinAcademy(s, t, d, 0); }
 }
 /** Fin de año: vencen contratos de academia y se renueva a quien sigue interesando. */
 export function academySeasonStart(s: GameState): void {

@@ -277,6 +277,11 @@ export class Sim implements EngineCtx {
       if (v > o.v + 8) { const fr = gp - CAR_LEN - g0 * 0.6; const vb = Math.max(o.v + 8 * (fr > 3 ? 1 : 0), Math.sqrt(o.v * o.v + (calm ? 24 : 44) * (fr > 0 ? fr : 0))); if (vb < vv) vv = vb; }
       if (vv < vf) vf = vv; break;
     }
+    // a la par y sin maniobra en curso: cede el que está detrás en la clasificación, si no se alternarían sin fin
+    if (race && !opening && !formation && c.pos > 1 && nr > 1) for (let e = 0; e < 2; e++) {
+      const o = cars[this.ring[e ? (q + nr - 1) % nr : (q + 1) % nr]!]!; if (o.pos !== c.pos - 1 || c.atk === o.idx || o.errKind || o.slow || o.failing) continue; const ds = o.dist - c.dist;
+      if (ds < CAR_LEN + 1 && ds > -CAR_LEN) { vmax *= 0.955; break; }
+    }
     if (this.busy) { const sc = this.control.sc; if (sc.active && !sc.mayUnlap.has(c.idx)) { let gs = sc.s - c.s; if (gs < 0) gs += L; if (gs < 260) { const vv = Math.min(sc.v + (gs - 14) / 1.1, Math.sqrt(sc.v * sc.v + 24 * Math.max(0, gs - 14))); if (vv < vf) vf = vv; } } }
     if (formation) { const rem = c.gridDist - c.dist; c.offT = toSlot ? c.gridD - T.rl[i]! : 0; const vs = Math.sqrt(Math.max(0, 6.4 * (rem - 0.2))); if (vs < vf) vf = vs; if (rem < 0.35) { c.zone = Z.grid; c.status = 'grid'; c.v = 0; c.ax = 0; c.throttle = 0; c.brake = 0; return; } }
     if (c.wantIn || c.pitRequest !== null || (c.must && !this.busy)) { if (c.pitRequest === null && !c.wantIn) c.wantIn = true; const vp = pitApproach(this, c); if (vp < vf) vf = vp; } if (vf < 0) vf = 0;

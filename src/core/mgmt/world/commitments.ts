@@ -21,9 +21,14 @@ export const COMMIT_TEXT: Record<string, string> = {
 };
 export const commitText = (c: Commitment): string => (COMMIT_TEXT[c.textKey] ?? c.textKey).replace(/\{(\w+)\}/g, (_, k: string) => String(c.vars[k] ?? '—'));
 export function addCommitment(s: GameState, c: Omit<Commitment, 'id' | 'madeOn' | 'progress' | 'status'> & { progress?: number }): Commitment {
-  const old = s.commitments.find(x => x.status === 'open' && x.metric === c.metric && x.to.kind === c.to.kind && x.to.id === c.to.id && x.vars.driverId === c.vars.driverId); if (old?.target === c.target && old.due === c.due) return old; if (old) old.status = 'void';
+  const old = s.commitments.find(x => x.status === 'open' && x.metric === c.metric && x.to.kind === c.to.kind && x.to.id === c.to.id && x.vars.driverId === c.vars.driverId && x.vars.proposalId === c.vars.proposalId); if (old?.target === c.target && old.due === c.due) return old; if (old) old.status = 'void';
   const n: Commitment = { progress: 0, ...c, id: newId(s, 'c'), madeOn: s.date, status: 'open' }; s.commitments.push(n);
   if (s.commitments.length > 90) s.commitments = s.commitments.filter((x, i) => x.status === 'open' || i > s.commitments.length - 70); return n;
+}
+/** Palabra de voto dada a otro jefe: queda en el libro, medible y con fecha. */
+export function promiseVote(s: GameState, proposalId: Id, team: Id, side: string): void {
+  const p = s.politics.proposals.find(x => x.id === proposalId), t = s.teams[team]; if (!p || !t) return; s.flags[`world:prom.${proposalId}`] = `${team}:${side}`;
+  addCommitment(s, { to: { kind: 'team', id: team }, textKey: 'com.vote', vars: { voto: side === 'yes' ? 'a favor' : 'en contra', tema: p.title, equipo: t.name, proposalId, side }, metric: 'world.vote', target: 1, due: p.votesOn });
 }
 const seasonEnd = (s: GameState): ISODate => { const l = s.season.rounds.filter(r => r.status !== 'cancelled'); return l.length ? addDays(l[l.length - 1]!.dates[1], 1) : `${s.year}-12-10`; };
 export const seasonDue = seasonEnd;

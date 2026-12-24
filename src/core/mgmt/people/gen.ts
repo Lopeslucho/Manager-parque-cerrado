@@ -112,6 +112,12 @@ export function createDriver(s: GameState, o: GenOpts): Driver {
   personalise(s, d); s.drivers[id] = d; return d;
 }
 
+/** Alta de un juvenil real que por edad no estaba en los datos de 2026. Nombre, nacimiento y academia son hechos; el nivel es una estimación del juego. */
+export function createReal(s: GameState, o: { first: string; last: string; nat: string; birth: string; potential: number }): Driver | null {
+  const id = slug(`${o.first} ${o.last}`); if (s.drivers[id]) return null; const d = createDriver(s, { nat: o.nat, series: 'OTHER', age: 16.4, potential: clamp(normal(s, o.potential, 2), 70, 96) }), was = d.id;
+  d.id = id; d.first = o.first; d.last = o.last; d.code = codeFor(s, o.last); d.birth = o.birth; d.gender = 'm'; d.fictional = false; delete s.drivers[was]; s.drivers[id] = d; return d;
+}
+
 // ───────────── Staff ─────────────
 export const STAFF_KEYS: (keyof StaffAttrs)[] = ['aero', 'mech', 'innovation', 'leadership', 'strategy', 'communication', 'negotiation', 'scouting', 'reliability'];
 /** Qué pesa en cada puesto. */

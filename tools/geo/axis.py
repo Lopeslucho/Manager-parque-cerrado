@@ -172,13 +172,26 @@ def build(cfg, pr, tol=6.0):
         ko = ~use[cKDTree(Bd).query(od)[1]]
         data.append(od[ko]); w.append(ow[ko])
     keep = ~use[iv] & ~cov[iv]
+    if G is not None:                                    # vértices viejos o corridos: manda la línea medida
+        half = cfg.get('w', 12) / 2
+        tg = cKDTree(G)
+        dB = tg.query(Bd)[0]
+        far = np.convolve(np.tile(dB > half + .3, 3).astype(float), np.ones(13), 'same')[len(Bd):2 * len(Bd)] > 0
+        keep &= ~far[iv]
+        jg = cKDTree(Bd).query(G)[1]
+        mg = far[jg] & ~use[jg] & ~cov[jg]
+        data.append(G[mg][::3]); w.append(np.full(len(G[mg][::3]), .25))
+        info['pormedida'] = float(far.mean())
     data.append(B[keep]); w.append(np.full(keep.sum(), cfg.get('wvert', 1.2)))
     L = np.diff(s)
     Bc = np.vstack([B, B[:1]])
     for i in range(len(B)):                              # relleno en rectas sin vértices
         if L[i] > 45 and keep[i]:
             f = np.arange(15, L[i] - 14, 10) / L[i]
-            data.append(Bc[i] + f[:, None] * (Bc[i + 1] - Bc[i])); w.append(np.full(len(f), .12))
+            q = Bc[i] + f[:, None] * (Bc[i + 1] - Bc[i])
+            if G is not None:
+                q = q[tg.query(q)[0] < half + .3]
+            data.append(q); w.append(np.full(len(q), .12))
     data, w = np.vstack(data), np.concatenate(w)
     P = geom.fair(data, w, B, lam, h=3.0, iters=12)
     d, _ = cKDTree(geom.resample_poly(P, .5)).query(data[w > .3])

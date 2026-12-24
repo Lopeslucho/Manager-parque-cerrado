@@ -15,7 +15,7 @@ import { crewFor, pitInit, pitRound, pitSeason, pitSession, pitWeek, setPitTrain
 import { juniorTeamLevel, juniorTeamName, juniorsDay, juniorsInit, juniorsSeasonEnd, juniorsSeasonStart } from './juniors';
 import { pitCrews } from './crews';
 import './augment';
-import { academiesMonth, academyCost, academyInit, academySeasonStart, academySeatFees, academySession, academySlots, placeJunior, readyMail, releaseAcademy, rookieEligible, rookieFP1Pending, seatPrice, signAcademy, tpcTest } from './academy';
+import { academiesMonth, academyCost, academyInit, academySeasonStart, academySeatFees, academySession, academySlots, placeJunior, readyMail, realArrivals, releaseAcademy, rookieEligible, rookieFP1Pending, seatPrice, signAcademy, tpcTest } from './academy';
 import { assignScout, scoutingWeek, visibleAttrs } from './scouting';
 import { podiumSession, rulesMail, rulesPreseason, rulesSession, seatBoard, setHouseRules, wallSession, wallWeek } from './dynamics';
 import { commitmentsWeek, promiseText } from './commitments';
@@ -50,7 +50,7 @@ function onWeek(s: GameState): void {
 function onSessionDone(s: GameState, r: SessionResult): void { afterSession(s, r); pitSession(s, r); academySession(s, r); rulesSession(s, r); wallSession(s, r); podiumSession(s, r); }
 function onSeasonStart(s: GameState): void {
   const asked = new Map<DriverId, string>(); for (const k in s.flags) if (k.startsWith('people:place:')) asked.set(k.slice(13), String(s.flags[k]));
-  rollContracts(s); driversSeasonStart(s); academySeasonStart(s); juniorsSeasonStart(s); academySeatFees(s, asked); fillFree(s); pitSeason(s); rulesPreseason(s);
+  rollContracts(s); driversSeasonStart(s); academySeasonStart(s); realArrivals(s); juniorsSeasonStart(s); academySeatFees(s, asked); fillFree(s); pitSeason(s); rulesPreseason(s);
   for (const t of allTeams(s)) { pairEngineers(s, t.id); if (!t.isPlayer && !t.reserve) reserveFor(s, t, s.year); }
   s.market.rumors = s.market.rumors.filter(r => r.date >= `${s.year - 1}-10-01`); cleanFlags(s);
 }

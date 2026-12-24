@@ -35,3 +35,6 @@ Pedido del usuario: frenar solo cuando quede poco del límite de 5 h. Se mide co
 ## Pausa por límite de uso (24-12-2026, 06:55 hora argentina; motor-fisica sigue solo hasta ~96 %; todos retoman a las 11:45)
 Terminados: datos-historia, datos-temporada, datos-juveniles, disenador-juego.
 Frenados a medias: nucleo (temporada completa ya simula; hacía los bots tramposos I8), motor-fisica (carrera corre; corregía repases y banderas azules), motor-estrategia (revisaba el enganche con el bucle), ui-base (acento para equipos oscuros; después escritorio, título y nueva partida), tecnica (Red Bull 2028 pierde ritmo pese a 8 mejoras), personas, negocio (informes de balance), mundo, datos-circuitos (probabilidades oficiales de SC por GP), geodatos, blender-auto, herramientas, guion-historias, render-autos (auto con librea e instancias anda), pantallas-auto (auto: primera versión; sigue desarrollo), pantallas-gente y pantallas-carrera (por empezar a escribir).
+
+## Retomado (24-12-2026, 11:41 hora argentina)
+Los 17 a la vez, por pedido del usuario. Se vuelve a frenar cerca del 90 % del límite de 5 h.

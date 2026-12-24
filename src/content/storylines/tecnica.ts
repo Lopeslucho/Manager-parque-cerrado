@@ -194,7 +194,7 @@ const correlacion: StorylineDef = {
     },
     finSuerte: {
       delayDays: [20, 30], kind: 'staff', ...voz('telemetry'), end: true, outcome: 'era una pieza mala y nada más, o eso dijeron', subject: ['Dato: esta vez coincidió'],
-      body: ['Dato: la pieza que siguió dio lo que decía el túnel. Todos respiraron. Alguien dijo «ven, era una pieza mala».\n\nYo hice la cuenta: con la cantidad de piezas que probamos, que una coincida por casualidad es bastante probable. No lo dije en voz alta. Te lo escribo.'],
+      body: ['Dato: la pieza que siguió dio lo que decía el túnel. Todos respiraron. Alguien dijo «vieron, era una pieza mala».\n\nYo hice la cuenta: con la cantidad de piezas que probamos, que una coincida por casualidad es bastante probable. No lo dije en voz alta. Te lo escribo.'],
       effects: [dev(3)],
     },
     finCinta: {
@@ -442,7 +442,7 @@ const motorista: StorylineDef = {
       body: ['{motorista} estrena especificación nueva y la primera tanda no alcanza para todos. Nos avisaron que la nuestra se demora. «Un tema de producción.» Los demás la montan en {proximoLugar}.\n\nEl contrato dice trato igualitario. También dice «en la medida de lo razonable», que es la frase que pone uno cuando ya sabe que no va a cumplir.'],
       choices: [
         op('viajar', 'Ir a verlos en persona', 'Una tarde tuya. Los que arman motores atienden distinto a quien se sube a un avión.', [fat(4, 'manager')], 'banco', { action: 'spendHours:1' }),
-        op('abogada', 'Mandar una carta de {legales}', 'Queda constancia. Y queda el clima.', [pol(-1)], 'carta'),
+        op('abogada', 'Mandar una carta de Ifeoma Adeyemi', 'Queda constancia. Y queda el clima.', [pol(-1)], 'carta'),
         op('buscar', 'Empezar a hablar con otro motorista', 'En este ambiente eso se sabe en dos días. Puede ser justo la idea.', [leak(5)], 'celos'),
       ],
     },

@@ -1,6 +1,7 @@
 /** Auto en 3D para la interfaz. Mientras carga, o si el equipo no da, queda el dibujo o el render. */
 import { useEffect, useRef, useState } from 'react';
 import type { CarPreview, CarPreviewOptions, PreviewArea } from '@render/cars/preview';
+import { gpu } from '@app/gpu';
 import { usePrefs } from '@app/prefs';
 import { CarImage, type TeamLook } from './f1';
 import { cx, useSize } from './cx';
@@ -16,7 +17,7 @@ export function Car3D({ team, livery = 'real', number, code, helmet, background 
   const last = useRef(look); last.current = look;
   useEffect(() => {
     const el = cv.current; let dead = false;
-    if (!el || size.w < 40) return;
+    if (!el || size.w < 40 || gpu() !== 'ok') return;
     void import('@render/cars/preview').then((m) => (dead ? null : m.renderCarPreview(el, { ...last.current, background, autoRotate, quality: quality === 'low' ? 'low' : quality === 'medium' ? 'medium' : 'high' }))).then((p) => {
       if (!p) return; if (dead) { p.dispose(); return; }
       car.current = p; p.update(last.current); if (orbit) p.orbit(...orbit); setOk(true); onReady?.();

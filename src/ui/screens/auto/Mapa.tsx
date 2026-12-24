@@ -40,7 +40,7 @@ export function CarMap({ s, sel, lit, onPick }: { s: GameState; sel: Zone | null
     return (
       <button key={z} type="button" className={cx('aut-zona', on && 'es-elegida', w !== undefined && w >= 0.1 && 'es-pesa')} aria-pressed={on} style={{ '--i': i } as CSSProperties} onClick={() => { sfx('tap'); onPick(z); }}>
         <span className="aut-z-cab"><Icono n={icon} size={17} /><strong className="u-corta">{name}</strong>
-          {w !== undefined && w >= 0.1 ? <em className="u-dato">{num(w * 100)} %</em> : wait > 0 ? <em className="es-nueva">{wait === 1 ? '1 mejor en el box' : `${wait} mejores en el box`}</em> : null}</span>
+          {w !== undefined && w >= 0.1 ? <em className="u-dato">{num(w * 100)} %</em> : wait > 0 ? <em className="es-nueva" title="Unidades mejores esperando en el box">{wait === 1 ? '1 mejor' : `${wait} mejores`}</em> : null}</span>
         {lines}
       </button>
     );

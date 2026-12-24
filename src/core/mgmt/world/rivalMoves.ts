@@ -7,6 +7,7 @@ import { clamp } from '../../util/math';
 import { addDays, diffDays, fechaLarga } from '../../util/dates';
 import { chance, weighted } from '../../util/rng';
 import { addInbox, aiTeams, driverName, isPending, lastDoneRound, moraleEvent, numFlag, player, unflag } from '../common';
+import { promiseVote } from './commitments';
 import { daysSince, hasPerk, managerSkill, teamPos } from './ctx';
 import { applyEffects, summarize } from './effects';
 import { DOUBT, makeLegal, riskiest, selfReport } from './legal';
@@ -77,7 +78,7 @@ export function rivalChoice(s: GameState, team: TeamId, arg: string): string {
     case 'jab.joke': { practice(s, 'media', 0.6); const good = chance(s, clamp(0.25 + managerSkill(s, 'media') / 130 + (hasPerk(s, 'titular') ? 0.12 : 0), 0.2, 0.92)); return good ? `Se rieron hasta en ${t.name}. ${summarize(applyEffects(s, [{ type: 'fanbase', value: 1 }, { type: 'reputation', value: 1 }], {}))}` : `El chiste no cayó. ${summarize(applyEffects(s, [{ type: 'reputation', value: -1 }], {}))}`; }
     case 'jab.call': practice(s, 'politics', 0.6); if (chance(s, clamp(0.3 + managerSkill(s, 'politics') / 160, 0.3, 0.85))) { remember(s, team, 10, 'Llamaste en vez de contestar por la prensa'); return `${boss} no se lo esperaba. Quedaron en almorzar.`; } return `${boss} no atendió.`;
     case 'jab.silence': return summarize(applyEffects(s, [{ type: 'flag', target: 'climate.factoryMorale', value: -1 }, { type: 'flag', target: 'climate.pressure', value: -1 }], {}));
-    case 'debt.pay': addFavor(s, team, 1); s.flags[`world:prom.${x}`] = `${team}:${y}`; remember(s, team, 6, 'Pagaste lo que debías'); return `Quedaste a mano con ${t.name}. Ahora hay que votar como dijiste.`;
+    case 'debt.pay': addFavor(s, team, 1); promiseVote(s, x, team, y); remember(s, team, 6, 'Pagaste lo que debías'); return `Quedaste a mano con ${t.name}. Ahora hay que votar como dijiste.`;
     case 'debt.later': remember(s, team, -9, 'Te fue a cobrar un favor y no pagaste'); return `${boss} dijo que la próxima no va a llamar por teléfono.`;
     case 'tip.fia': return selfReport(s);
     case 'tip.pull': { const p = riskiest(player(s)); if (!p) return ''; makeLegal(p, 0.3); return `${p.name}: volvés a una versión sin discusión posible.`; }

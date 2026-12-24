@@ -75,8 +75,8 @@ export const lastF1Year = (d: Driver): number => { let y = 0; for (const x of d.
 // ───────────── Precio ─────────────
 /** Inflación del mercado: lenta y lineal, sigue la del tope de gastos. */
 export const priceIndex = (year: number): number => 1 + 0.015 * clamp(year - 2026, 0, 60);
-/** Salario de mercado por nivel puro (M USD, 2026). 77 ≈ 1,5; 85 ≈ 8; 91 ≈ 27; 96 ≈ 75. */
-export const salaryCurve = (o: number): number => clamp(1.5 * Math.exp(0.206 * (o - 77)), 0.5, 82);
+/** Salario de mercado por nivel puro (M USD, 2026), ajustado a los sueldos publicados: 80 ≈ 5; 86 ≈ 14; 90 ≈ 28; 96 ≈ 77. */
+export const salaryCurve = (o: number): number => clamp(28 * Math.exp(0.17 * (o - 90)), 0.5, 82);
 export function marketSalary(s: GameState, d: Driver): number {
   const o = overall(d), age = ageOf(s, d), up = age <= 24 ? clamp((d.potential - o) * 0.12, 0, 1.2) : 0;
   const exp = d.career.starts < 22 ? 0.42 : d.career.starts < 48 ? 0.7 : 1;

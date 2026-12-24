@@ -22,7 +22,8 @@ export interface CrisisState { stage: 'tight' | 'arrears' | 'admin'; since: ISOD
 export interface Demand { id: Id; team: TeamId; key: DemandKey; date: ISODate; due?: ISODate; vars: Record<string, string | number>; status: 'asked' | 'promised' | 'kept' | 'broken' | 'refused' }
 export type DemandKey = 'seat' | 'cut' | 'sellParts' | 'ownSponsor' | 'fireStaff' | 'showRun' | 'dividend' | 'homePress';
 export interface SaleState { team: TeamId; stage: 'rumor' | 'talks' | 'signed'; kind: OwnerKind; name: string; priceM: number; next: ISODate; forced: boolean }
-export interface Ultimatum { from: number; needPoints: number; by: ISODate }
+export interface Ultimatum { from: number; needPoints: number; by: ISODate; reason: string; rounds: number }
+export interface Warning { on: ISODate; reason: string }
 export interface JobTerms { salaryM: number; until: number; targetPos: number; from: 'now' | 'nextYear' }
 export type YearBook = { year: number; byCat: Partial<Record<LedgerCat, number>>; capM: number; limitM: number; endCashM: number; pos: number };
 
@@ -37,8 +38,10 @@ export interface BizState {
   /** obras del equipamiento que se amortizan dentro del tope */
   assets: { team: TeamId; year: number; annualM: number }[];
   crisis: Record<TeamId, CrisisState>;
-  demands: Demand[]; sales: SaleState[]; ultimatums: Record<TeamId, Ultimatum>;
+  demands: Demand[]; sales: SaleState[]; ultimatums: Record<TeamId, Ultimatum>; warnings: Record<TeamId, Warning>;
   jobTerms: Record<TeamId, JobTerms>; pendingJob?: { team: TeamId; on: ISODate };
+  /** último puesto de constructores de cada equipo: referencia comercial y del directorio */
+  lastPos: Record<TeamId, number>;
   /** desde cuándo está el jefe actual en cada equipo (para el período de gracia) */
   bossSince: Record<TeamId, ISODate>;
   books: Record<TeamId, YearBook[]>; openCash: Record<TeamId, number>;
@@ -52,8 +55,8 @@ export interface BizState {
 declare module '../../types/game' { interface GameState { biz?: BizState } }
 
 export const emptyBiz = (): BizState => ({
-  v: 1, owners: {}, prizes: {}, heritage: [], deals: {}, offers: {}, parts: [], cases: [], carryM: {}, capCutM: {}, assets: [], crisis: {}, demands: [], sales: [], ultimatums: {},
-  jobTerms: {}, bossSince: {}, books: {}, openCash: {}, ytd: {}, seen: {}, month: {}, mailWeek: { week: '', n: 0 }, market: 1,
+  v: 1, owners: {}, prizes: {}, heritage: [], deals: {}, offers: {}, parts: [], cases: [], carryM: {}, capCutM: {}, assets: [], crisis: {}, demands: [], sales: [], ultimatums: {}, warnings: {},
+  jobTerms: {}, lastPos: {}, bossSince: {}, books: {}, openCash: {}, ytd: {}, seen: {}, month: {}, mailWeek: { week: '', n: 0 }, market: 1,
 });
 /** Rama del negocio; se crea vacía si la partida es vieja. */
 export const biz = (s: GameState): BizState => (s.biz ??= emptyBiz());

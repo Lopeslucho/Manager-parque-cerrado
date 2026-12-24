@@ -7,6 +7,7 @@ import { addInbox, addLedger, allTeams, boardEvent, fail, flag, log, moraleEvent
 import { notifySeatChange } from '../subsystems';
 import { contractIn, grudgeKey, has, hasSeat, isRaceRole, marketSalary, overall, priceIndex, roundSalary, superLicenceOk } from './model';
 import { bestAvailable } from './market';
+import { breakPromise, keepPromise, voidPromises } from './commitments';
 
 export const fullName = (d: Driver): string => `${d.first} ${d.last}`;
 export type MoveKind = 'sign' | 'renew' | 'release' | 'retire' | 'comeback' | 'promote' | 'academy' | 'loan' | 'swap' | 'staffSign' | 'staffLeave' | 'staffRelease';
@@ -69,25 +70,6 @@ export function refreshCars(s: GameState): void {
   }
 }
 
-// ───────────── Promesas ─────────────
-export type PromiseKind = 'seat' | 'fp1' | 'equalParts' | 'topCar' | 'firstDriver';
-const PK = (id: DriverId, k: PromiseKind): string => `people:prom:${id}:${k}`;
-/** Promesa del jefe a un piloto. Vale hasta `byYear`; si no se cumple, cuesta moral, relación y fama en el mercado. */
-export function makePromise(s: GameState, id: DriverId, kind: PromiseKind, byYear: number): void { flag(s, PK(id, kind), byYear); }
-export const promises = (s: GameState, id: DriverId): { kind: PromiseKind; by: number }[] =>
-  (['seat', 'fp1', 'equalParts', 'topCar', 'firstDriver'] as const).flatMap(kind => { const by = numFlag(s, PK(id, kind)); return by ? [{ kind, by }] : []; });
-export function breakPromise(s: GameState, id: DriverId, kind: PromiseKind): void {
-  if (!numFlag(s, PK(id, kind))) return; unflag(s, PK(id, kind));
-  const d = s.drivers[id]; if (!d) return;
-  moraleEvent(s, id, -16, 'mor.promiseBroken', { promesa: kind }); d.relTeam = clamp(d.relTeam - 28, -100, 100);
-  const team = d.contract?.team; if (team) { const k = grudgeKey(id, team); flag(s, k, numFlag(s, k) + 12); if (team === s.playerTeam) flag(s, 'people:wordBroken', Math.min(40, numFlag(s, 'people:wordBroken') + 10)); }
-}
-export function keepPromise(s: GameState, id: DriverId, kind: PromiseKind): void {
-  if (!numFlag(s, PK(id, kind))) return; unflag(s, PK(id, kind)); const d = s.drivers[id]; if (!d) return;
-  moraleEvent(s, id, 9, 'mor.promiseKept', { promesa: kind }); d.relTeam = clamp(d.relTeam + 14, -100, 100); if (d.contract?.team === s.playerTeam) flag(s, 'people:wordBroken', Math.max(0, numFlag(s, 'people:wordBroken') - 5));
-}
-export const dropPromises = (s: GameState, id: DriverId): void => { for (const p of promises(s, id)) unflag(s, PK(id, p.kind)); };
-
 // ───────────── Firmar y rescindir ─────────────
 export interface DealTerms {
   salaryM: number; years: number; role: Contract['role']; forYear: number; bonusWinM?: number; bonusPodiumM?: number; bonusPointM?: number; bonusTitleM?: number;
@@ -122,7 +104,7 @@ export function signDriver(s: GameState, team: TeamId, id: DriverId, x: DealTerm
 export const signedCount = (s: GameState, team: TeamId, year: number): number => Object.values(s.drivers).filter(d => { const c = contractIn(d, year); return c?.team === team && isRaceRole(c.role) && d.series !== 'RETIRED'; }).length;
 
 function activate(s: GameState, d: Driver, c: Contract): void {
-  const old = d.contract; if (old && old.team !== c.team) { dropPromises(s, d.id); d.relTeam = clamp(d.academy === c.team ? 25 : 12, -100, 100); }
+  const old = d.contract; if (old && old.team !== c.team) { voidPromises(s, d.id); d.relTeam = clamp(d.academy === c.team ? 25 : 12, -100, 100); }
   if (d.nextContract === c || (d.nextContract && d.nextContract.from <= c.from)) delete d.nextContract;
   d.contract = c; const t = s.teams[c.team]!, pay = numFlag(s, `people:payNext:${d.id}`);
   if (pay) { flag(s, PAY(d.id), pay); unflag(s, `people:payNext:${d.id}`); } else if (!old || old.team !== c.team) unflag(s, PAY(d.id));
@@ -143,7 +125,7 @@ export function releaseDriverCore(s: GameState, id: DriverId, o: { cost?: number
   const d = s.drivers[id]!, c = d.contract; if (!c) return 0;
   const t = s.teams[c.team]!, cost = o.cost ?? releaseCost(s, d), wasRacing = t.drivers.includes(id), slot = t.drivers.indexOf(id) as 0 | 1 | -1;
   if (cost) addLedger(s, t.id, 'salDrivers', -cost, { inCap: false, noteKey: 'led.release', vars: { piloto: fullName(d) } });
-  delete d.contract; unflag(s, PAY(id)); dropPromises(s, id); unflag(s, `people:exit:${id}`);
+  delete d.contract; unflag(s, PAY(id)); voidPromises(s, id); unflag(s, `people:exit:${id}`);
   t.academy = t.academy.filter(x => x !== id); if (d.academy === t.id) delete d.academy;
   if (t.reserve === id) t.reserve = null;
   if (d.series === 'F1') d.series = 'FREE';
@@ -213,7 +195,7 @@ export function rollContracts(s: GameState): void {
     if (d.series === 'RETIRED') { delete d.contract; delete d.nextContract; continue; }
     const n = d.nextContract && d.nextContract.from <= y ? d.nextContract : undefined, old = d.contract;
     if (n || (old && old.until < y)) {
-      if (old) { const t = s.teams[old.team]; if (t && n?.team !== old.team) { t.academy = t.academy.filter(x => x !== d.id); if (d.academy === old.team && old.role === 'academy') delete d.academy; dropPromises(s, d.id); } unflag(s, PAY(d.id)); }
+      if (old) { const t = s.teams[old.team]; if (t && n?.team !== old.team) { t.academy = t.academy.filter(x => x !== d.id); if (d.academy === old.team && old.role === 'academy') delete d.academy; voidPromises(s, d.id); } unflag(s, PAY(d.id)); }
       if (n) { d.contract = n; delete d.nextContract; const pay = numFlag(s, `people:payNext:${d.id}`); if (pay) { flag(s, PAY(d.id), pay); unflag(s, `people:payNext:${d.id}`); } if (old?.team !== n.team) d.relTeam = d.academy === n.team ? 28 : 12; }
       else if (old?.loanFrom && s.teams[old.loanFrom] && y <= numFlag(s, `people:loanUntil:${d.id}`)) d.contract = { team: old.loanFrom, from: y, until: numFlag(s, `people:loanUntil:${d.id}`), salaryM: old.salaryM, role: 'reserve', signedOn: s.date };
       else delete d.contract;

@@ -5,9 +5,9 @@ import { SPONSORS, SPONSOR_BY_ID } from '../../data';
 import { clamp, round, sum } from '../../util/math';
 import { addDays, diffDays, monthOf } from '../../util/dates';
 import { chance, rnd, rndInt, rndRange, weighted } from '../../util/rng';
-import { addLedger, aiQuality, allTeams, boardEvent, fail, lastDoneRound, newId, ok, teamDrivers, teamStanding } from '../common';
+import { addLedger, aiQuality, allTeams, boardEvent, delegated, fail, lastDoneRound, logDecision, newId, ok, reportDelegated, teamDrivers, teamStanding } from '../common';
 import { EVENTS_PER_YEAR, SLOTS, SPONSOR_GROWTH, TIER_RANK, infl, type Tier } from './config';
-import { biz, type DealMeta } from './state';
+import { biz, type DealMeta, type OwnerKind } from './state';
 import { T, activeDeals, funding } from './flows';
 import { staffEffect } from './neighbors';
 import { bizNews, mail } from './texts';
@@ -19,7 +19,7 @@ export const brandName = (id: string): string => brand(id)?.name ?? id;
 // ───────────── Valor comercial ─────────────
 /** Posición de referencia: tabla actual mezclada con la del año pasado según lo avanzado de la temporada. */
 export function formPos(s: GameState, team: TeamId): number {
-  const h = T(s, team).history, last = h.length ? h[h.length - 1]!.pos : s.teamOrder.length, n = s.season.rounds.length || 24, done = s.season.rounds.filter(r => r.status === 'done').length;
+  const last = biz(s).lastPos[team] ?? s.teamOrder.length, n = s.season.rounds.length || 24, done = s.season.rounds.filter(r => r.status === 'done').length;
   const cur = teamStanding(s, team)?.pos ?? last, w = done < 3 ? 0 : clamp(done / n, 0, 1) * 0.8; return last * (1 - w) + cur * w;
 }
 /** Atractivo comercial 0-100. */
@@ -36,11 +36,17 @@ export function marketPotentialM(s: GameState, team: TeamId, year = s.year): num
 export const slotValueM = (s: GameState, team: TeamId, slot: number, year = s.year): number => marketPotentialM(s, team, year) * SLOTS[slot]!.share;
 
 // ───────────── Lugares y rubros ─────────────
+/** Rubros que compiten entre sí aunque lleven nombre distinto. */
+const GROUP: Record<string, string> = { 'pagos-digitales': 'dinero', 'finanzas-personales': 'dinero', banca: 'dinero', 'software-de-viajes': 'viajes', turismo: 'viajes', 'agua-mineral': 'agua', hidratacion: 'agua', bebidas: 'agua', calzado: 'ropa', 'ropa-deportiva': 'ropa', nube: 'nube', software: 'nube', videojuegos: 'juegos', simuladores: 'juegos', energia: 'energia', 'energia-renovable': 'energia' };
+const sectorOf = (id: string): string | undefined => { const x = brand(id)?.sector; return x ? GROUP[x] ?? x : undefined; };
+/** Marcas que el dueño no acepta: compiten con su propio negocio. */
+const OWNER_BLOCK: Partial<Record<OwnerKind, string[]>> = { energyDrink: ['bebida-energizante', 'agua'], manufacturer: ['movilidad-electrica', 'motocicletas'] };
+export const ownerBlocks = (s: GameState, team: TeamId, sponsorId: string): boolean => { const o = biz(s).owners[team], x = sectorOf(sponsorId); return !!o && !!x && (OWNER_BLOCK[o.kind] ?? []).includes(x); };
 export const slotFree = (t: Team, slot: number, from: number, until: number, except?: Id): boolean => !t.finance.deals.some(d => d.slot === slot && d.id !== except && d.from <= until && d.until >= from);
 /** Marca con la que choca por rubro, o null. */
 export function conflict(t: Team, sponsorId: string, from: number, until: number, except?: Id): string | null {
-  const sec = brand(sponsorId)?.sector;
-  const d = t.finance.deals.find(x => x.id !== except && x.from <= until && x.until >= from && (x.sponsorId === sponsorId || (!!sec && brand(x.sponsorId)?.sector === sec)));
+  const sec = sectorOf(sponsorId);
+  const d = t.finance.deals.find(x => x.id !== except && x.from <= until && x.until >= from && (x.sponsorId === sponsorId || (!!sec && sectorOf(x.sponsorId) === sec)));
   return d ? d.sponsorId : null;
 }
 const usage = (s: GameState, sid: string): { n: number; big: boolean } => {
@@ -51,8 +57,8 @@ const maxTeams = (): number => (SPONSORS.length >= 120 ? 2 : SPONSORS.length >= 
 function pickBrand(s: GameState, team: TeamId, tier: Tier, valueM: number, from: number, until: number): RawSponsor | null {
   const t = T(s, team), rank = TIER_RANK[tier], pool = SPONSORS.filter(b => {
     const r = TIER_RANK[b.tier]; if (tier === 'supplier' ? r > 1 : !(r === rank || r === rank + 1)) return false;
-    if (b.minReputation > t.reputation + 6 || conflict(t, b.id, from, until) || t.finance.offers.some(o => o.sponsorId === b.id)) return false;
-    const u = usage(s, b.id); return u.n < maxTeams() && !(rank >= 2 && u.big && rank === 3);
+    if (b.minReputation > t.reputation + 6 || ownerBlocks(s, team, b.id) || conflict(t, b.id, from, until) || t.finance.offers.some(o => o.sponsorId === b.id)) return false;
+    const u = usage(s, b.id); return u.n < maxTeams() && !(rank === 3 && u.big);
   });
   if (!pool.length) return null;
   return weighted(s, pool, b => {
@@ -128,11 +134,11 @@ export function weeklyOffers(s: GameState): void {
       if (chance(s, clamp(p, 0, 0.7))) { const of = makeOffer(s, t.id, o.slot, { from: o.from }); if (of && t.isPlayer) offerMail(s, of); }
     }
     if (hunt > 0) { const v = hunt - 0.25; if (v <= 0.01) delete s.flags[`biz.hunt.${t.id}`]; else s.flags[`biz.hunt.${t.id}`] = v; }
-    if (!t.isPlayer || s.settings.delegate.sponsors) autoSponsors(s, t.id);
+    autoSponsors(s, t.id);
   }
 }
 function offerMail(s: GameState, o: SponsorOffer): void {
-  if (s.settings.delegate.sponsors) return;
+  if (delegated(s, 'sponsors', { costM: o.annualM })) return;
   mail(s, 'sponsorOffer', { patrocinador: brandName(o.sponsorId), lugar: SLOTS[o.slot]!.name.toLowerCase(), monto: dinero(o.annualM), hasta: o.until, dias: diffDays(s.date, o.expires), eventos: o.demands }, { kind: 'sponsor', link: { screen: 'sponsors', id: o.id } });
 }
 function expireOffers(s: GameState, t: Team): void {
@@ -167,6 +173,7 @@ export function sign(s: GameState, team: TeamId, id: Id): ActionResult {
   // firma a mitad de trimestre: entra la parte proporcional
   if (o.from === s.year) { const q = `${s.year}-${String(Math.floor((monthOf(s.date) - 1) / 3) * 3 + 1).padStart(2, '0')}-15`, gone = diffDays(q, s.date); if (gone > 0) addLedger(s, team, 'sponsor', o.annualM / 4 * clamp(1 - gone / 91, 0, 1), { inCap: false, noteKey: 'led.sponsorQuarter' }); }
   if (o.tier === 'title' || o.tier === 'major') boardEvent(s, team, o.tier === 'title' ? 3.5 : 1.2, 'board.sponsorSigned');
+  if (t.isPlayer && (o.tier === 'title' || o.tier === 'major')) logDecision(s, { kind: 'sponsor', summaryKey: 'dec.sponsorSigned', vars: { patrocinador: brandName(o.sponsorId), monto: dinero(o.annualM), hasta: o.until }, expected: { metric: `biz:sponsorSat:${o.id}`, value: 60, lo: 45, hi: 80 }, reviewOn: addDays(s.date, 210) });
   if (o.tier === 'title') bizNews(s, m.renewalOf ? 'sponsorRenewed' : 'sponsorTitle', team, { patrocinador: brandName(o.sponsorId), n: o.until }, 0.3);
   return ok();
 }
@@ -177,10 +184,11 @@ export function autoSponsors(s: GameState, team: TeamId): void {
   const t = T(s, team), q = t.isPlayer ? staffEffect(s, team, 'commercialDirector') / 100 : aiQuality(s) * (0.7 + 0.3 * staffEffect(s, team, 'commercialDirector') / 100);
   for (const o of [...t.finance.offers].sort((a, b) => b.annualM - a.annualM)) {
     const m = biz(s).offers[o.id]; if (!m || !t.finance.offers.includes(o)) continue;
+    if (t.isPlayer && !delegated(s, 'sponsors', { costM: o.annualM })) continue;
     if (!m.counter) { m.counter = true; counter(s, team, o.id, round(o.annualM * (1.03 + 0.12 * q * rnd(s)), 2)); continue; }
     if (!t.finance.offers.includes(o)) continue;
     const want = m.renewalOf ? 0.55 : 0.68, short = t.finance.cashM < 0 ? 0.25 : 0;
-    if (o.annualM >= slotValueM(s, team, o.slot, o.from) * (want - short) || diffDays(s.date, o.expires) < 7) { const r = sign(s, team, o.id); if (!r.ok) drop(s, team, o.id); }
+    if (o.annualM >= slotValueM(s, team, o.slot, o.from) * (want - short) || diffDays(s.date, o.expires) < 7) { const r = sign(s, team, o.id); if (!r.ok) drop(s, team, o.id); else if (t.isPlayer) reportDelegated(s, 'sponsors', `Firmamos con ${brandName(o.sponsorId)}: ${dinero(o.annualM)} por año hasta ${o.until}.`); }
   }
 }
 
@@ -257,7 +265,7 @@ export function renewals(s: GameState): void {
     if (d.satisfaction < 48 || t.finance.deals.some(x => x.slot === d.slot && x.from > s.year)) { if (t.isPlayer) mail(s, 'sponsorNoRenew', { patrocinador: brandName(d.sponsorId), lugar: SLOTS[d.slot]!.name.toLowerCase() }, { kind: 'sponsor' }); continue; }
     const o = makeOffer(s, t.id, d.slot, { sponsorId: d.sponsorId, from: s.year + 1, days: 60, valueK: 0.93 + 0.14 * (d.satisfaction - 48) / 52, quality: 0.3 }); if (!o) continue;
     biz(s).offers[o.id]!.renewalOf = d.id; o.satisfaction = clamp(d.satisfaction, 50, 85);
-    if (t.isPlayer && !s.settings.delegate.sponsors) mail(s, 'sponsorRenew', { patrocinador: brandName(d.sponsorId), monto: dinero(o.annualM), antes: dinero(d.annualM), hasta: o.until }, { kind: 'sponsor', link: { screen: 'sponsors', id: o.id } });
+    if (t.isPlayer && !delegated(s, 'sponsors', { costM: o.annualM })) mail(s, 'sponsorRenew', { patrocinador: brandName(d.sponsorId), monto: dinero(o.annualM), antes: dinero(d.annualM), hasta: o.until }, { kind: 'sponsor', link: { screen: 'sponsors', id: o.id } });
   }
 }
 /** 1 de enero: salen los vencidos y los objetivos arrancan de cero. */

@@ -6,7 +6,8 @@ import { avg, clamp } from '../../util/math';
 import { chance, normal, pick, rnd, rndInt, rndRange } from '../../util/rng';
 import { addInbox, addLedger, allTeams, driverStanding, flag, isShutdown, lastDoneRound, log, moraleEvent, numFlag, player, teammate, unflag, upcomingRound } from '../common';
 import { ATTR_KEYS, ageExact, ageOf, contractIn, deserves, freeToLeave, has, hasSeat, marketSalary, overall, teamOutlook, teamRank, type AttrKey } from './model';
-import { breakPromise, fullName, keepPromise, logMove, promises, refreshCars, unavailable } from './seats';
+import { bumpPromise, keepPromise } from './commitments';
+import { fullName, logMove, refreshCars, unavailable } from './seats';
 
 // ───────────── Crecimiento y declive ─────────────
 /** Lo físico madura antes y se pierde antes; el oficio llega tarde y casi no se va. [aprendizaje joven, aprendizaje maduro, caída] */
@@ -209,7 +210,7 @@ function partsFairness(s: GameState, t: Team): void {
   const a = t.cars[0], b = t.cars[1]; if (Object.keys(a.fitted).length !== Object.keys(b.fitted).length) return; const va = ver(0), vb = ver(1); if (va === vb) { unflag(s, `people:uneven:${t.id}`); return; }
   const [up, down] = va > vb ? [t.drivers[0], t.drivers[1]] : [t.drivers[1], t.drivers[0]]; if (!up || !down) return; const n = numFlag(s, `people:uneven:${t.id}`) + 1; flag(s, `people:uneven:${t.id}`, n);
   const U = s.drivers[up]!, D = s.drivers[down]!; if (n === 1) mor(s, U, 1.5, 'mor.upgradeFirst'); if (D.contract?.role === 'second' && n < 3) return;
-  mor(s, D, -(1.6 + 0.6 * Math.min(n, 4)) * ego(D), 'mor.upgradeSecond', { companero: U.last }); D.relTeam = clamp(D.relTeam - 1.5 * n, -100, 100); if (n >= 2) breakPromise(s, down, 'equalParts');
+  mor(s, D, -(1.6 + 0.6 * Math.min(n, 4)) * ego(D), 'mor.upgradeSecond', { companero: U.last }); D.relTeam = clamp(D.relTeam - 1.5 * n, -100, 100); bumpPromise(s, down, 'equalParts');
 }
 
 // ───────────── Retiro y regreso ─────────────
@@ -254,11 +255,6 @@ export function comebacks(s: GameState): void {
 // ───────────── Cierre de año ─────────────
 export function driversSeasonEnd(s: GameState): void {
   const champ = s.season.drivers[0]; if (champ && s.drivers[champ.id]) mor(s, s.drivers[champ.id]!, 14, 'mor.title');
-  for (const t of allTeams(s)) for (const id of t.drivers) {
-    if (!id) continue; const d = s.drivers[id]!, rank = s.season.teams.find(x => x.id === t.id)?.pos ?? 99;
-    for (const p of promises(s, id)) if (p.by <= s.year) { if (p.kind === 'topCar') (rank <= 4 ? keepPromise : breakPromise)(s, id, 'topCar'); else if (p.kind === 'equalParts') keepPromise(s, id, 'equalParts'); else if (p.kind === 'firstDriver' && d.contract?.role !== 'first') breakPromise(s, id, 'firstDriver'); }
-  }
-  for (const id in s.drivers) for (const p of promises(s, id)) if ((p.kind === 'seat' || p.kind === 'fp1') && p.by <= s.year) { const c = contractIn(s.drivers[id]!, s.year + 1); if (p.kind === 'seat' && c && c.role !== 'academy' && c.role !== 'reserve') keepPromise(s, id, 'seat'); else breakPromise(s, id, p.kind); }
   settleRetirements(s);
 }
 export function driversSeasonStart(s: GameState): void {

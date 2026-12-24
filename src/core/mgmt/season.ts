@@ -30,7 +30,7 @@ const VENUES: Record<CircuitId, Venue> = {
   estoril: { until: 0, region: 'eu', pull: 30, name: 'Gran Premio de Portugal' }, mugello: { until: 0, region: 'eu', pull: 44, name: 'Gran Premio de la Toscana' }, 'magny-cours': { until: 0, region: 'eu', pull: 18, name: 'Gran Premio de Francia' },
   indianapolis: { until: 0, region: 'am', pull: 32, name: 'Gran Premio de Indianápolis' },
 };
-/** Alternancia pactada: Spa sale en 2028 y 2030, Barcelona en 2027 no corre como sede fija y vuelve en los pares (contratos reales de rotación). */
+/** Alternancia pactada: desde 2027 corre Spa en los años impares y Barcelona en los pares. */
 const ALTERNATE: { even: CircuitId; odd: CircuitId } = { even: 'barcelona', odd: 'spa' };
 const venueUntil = (s: GameState, id: CircuitId): number => { const f = s.flags[`core:venueUntil:${id}`]; return typeof f === 'number' ? f : VENUES[id]?.until ?? 0; };
 const listOf = (v: unknown): CircuitId[] => (typeof v === 'string' && v ? v.split(',').map(x => x.trim()).filter(x => CIRCUIT_BY_ID[x]) : []);
@@ -177,7 +177,10 @@ export function startNewYear(s: GameState): void {
   s.year = y; s.regs = s.nextRegs.year === y ? s.nextRegs : buildRegs(s, y, s.regs); s.nextRegs = buildRegs(s, y + 1, s.regs);
   unflag(s, 'core:nextCal'); for (const k of Object.keys(s.flags)) if (k.startsWith('core:gridDrop:') || k.startsWith('core:rk:') || k.startsWith('core:venue:') || k.startsWith('core:launched:')) delete s.flags[k];
   s.season = createSeason(s, y, cal); s.weekend = null;
-  for (const m of Object.values(s.puMakers)) if (!m.active && m.entryYear <= y) m.active = true;
+  for (const m of Object.values(s.puMakers)) if (!m.active && m.entryYear <= y) {
+    m.active = true; const w = m.worksTeam ? s.teams[m.worksTeam] : undefined; // p. ej. GM en 2029: su equipo de fábrica estrena motor propio
+    if (w && !w.nextPu && w.pu.pu !== m.id) { w.nextPu = { pu: m.id, until: y + 5, costM: 0, works: true }; if (w.isPlayer) addInbox(s, { kind: 'info', from: m.maker, fromRole: 'Unidad de potencia', subject: `Llega la unidad de potencia ${m.name}`, body: `Desde ${y} el equipo corre con motor propio. El primer año tenés un elemento extra de cada tipo antes de la primera sanción.` }); }
+  }
   for (const t of allTeams(s)) {
     if (t.nextPu) { t.pu = t.nextPu; delete t.nextPu; }
     t.finance.capSpentM = 0; t.finance.capLimitM = s.regs.costCapM;

@@ -8,8 +8,8 @@ import { PU_TYPES } from './defaults';
 
 const LAST_DATA = Math.max(...Object.keys(REGS.seasons).map(Number));
 const LAST_RULES = Math.max(...Object.keys(REGS.sessionRules).map(Number));
-/** Años con reglamento técnico nuevo de fondo: la parrilla se reacomoda. Después de 2031, cada 5. */
-export const isBigReset = (year: number): boolean => year >= 2031 && (year - 2031) % 5 === 0;
+/** Años con reglamento técnico nuevo de fondo: la parrilla se reacomoda. Los datos traen el de 2030 (V8); después, cada 5. */
+export const isBigReset = (year: number): boolean => year >= 2030 && (year - 2030) % 5 === 0;
 
 /** Reglamento de un año. Con datos reales mientras los hay; después evoluciona a partir del anterior. */
 export function buildRegs(s: GameState, year: number, prev?: Regulations): Regulations {
@@ -59,9 +59,17 @@ export function sessionRules(s: GameState, kind: SessionKey, c: RawCircuit, nCar
   };
 }
 
+/** Vueltas de carrera: menor cantidad que supera la distancia reglamentaria (305 km en 2026, 290 desde 2027, 260 en Mónaco). */
+export function raceLaps(regs: Regulations, c: RawCircuit): number {
+  const km = Number(regs.extra.raceKm ?? 305); if (c.id === 'monaco' || km === 305) return c.laps; return Math.floor((km * 1000) / c.lengthM) + 1;
+}
+export const sprintLaps = (c: RawCircuit): number => Math.floor(100_000 / c.lengthM) + 1;
+/** Novatos en FP1: el dato es por equipo (dos por auto). */
+export const rookiePerCar = (regs: Regulations): number => Math.ceil(regs.mandatoryRookieFP1 / 2);
+
 /** Cupo de elementos por piloto (B8.2.2 y B8.2.3): 3-3-3-2-2-2, uno más en 2026 y para un motorista en su primer año. */
 export function puAllocation(regs: Regulations): Partial<Record<PuElementState['type'], number>> {
-  const x = regs.extra, plus = (regs.year === 2026 ? 1 : 0) + Number(x.puExtraElements ?? 0);
+  const x = regs.extra, plus = (x.puExtraElement === true || regs.year === 2026 ? 1 : 0) + Number(x.puExtraElements ?? 0);
   const base: Record<PuElementState['type'], number> = { ICE: 3, TC: 3, EXH: 3, ES: 2, CE: 2, MGUK: 2 };
   return Object.fromEntries(PU_TYPES.map(t => [t, base[t] + plus]));
 }

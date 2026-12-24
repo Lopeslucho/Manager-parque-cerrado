@@ -14,7 +14,7 @@ import { facLevel } from './facilities';
 import { autoFitTeam, ensureFit, refreshAsym, restock } from './factory';
 import { lapValue } from './lapgain';
 import { believed, designOf, unitOf } from './level';
-import { mail, news, PART_NAME } from './mails';
+import { lugar, mail, news, PART_NAME } from './mails';
 import { addStats, PART_TYPES, PARTS, roundStats, type Area } from './parts';
 
 /** Vueltas equivalentes para dar un veredicto. */
@@ -93,14 +93,14 @@ export function giveVerdict(s: GameState, t: Team, d: PartDesign, circuit: strin
     if (i >= 0) tech.lessons[i] = { type: d.type, strength: Math.min(1, tech.lessons[i]!.strength + 0.3), latent, on: s.date }; else tech.lessons.push({ type: d.type, strength, latent, on: s.date });
   }
   log(s, 'tech', `${t.id}: veredicto ${d.name}: ${d.verdict} (prometía ${promised.toFixed(3)}, da ${real.toFixed(3)})`);
-  if (d.ambition !== 'minor' || t.isPlayer) news(s, d.verdict === 'fail' ? 'tech.upgrade.fails' : 'tech.upgrade.works', { equipo: t.name, pieza: PART_NAME[d.type], circuito: circuit, lugar: circuit }, [t.id]);
+  if (d.ambition !== 'minor' || t.isPlayer) news(s, d.verdict === 'fail' ? 'tech.upgrade.fails' : 'tech.upgrade.works', { equipo: t.name, pieza: PART_NAME[d.type], lugar: lugar(circuit) }, [t.id]);
   if (!t.isPlayer) return;
   mail.verdict(s, d, promised, real, circuit);
   // las piezas grandes entran en el cuaderno del jefe con su resultado
   const rec = s.decisions.find(x => x.kind === 'part' && x.vars.ref === d.id && x.actual === undefined);
   if (rec) { rec.actual = Math.round(real * 1000) / 1000; rec.causeKey = d.verdict === 'ok' ? 'dev.correlated' : 'dev.notCorrelated'; }
-  if (d.verdict === 'fail' && promised > 0.08) addMoment(s, 5, 'moment.upgradeFail', { pieza: PART_NAME[d.type], circuito: circuit });
-  else if (d.verdict === 'ok' && real > 0.15) addMoment(s, 5, 'moment.upgradeHit', { pieza: PART_NAME[d.type], circuito: circuit });
+  if (d.verdict === 'fail' && promised > 0.08) addMoment(s, 5, 'moment.upgradeFail', { pieza: PART_NAME[d.type], lugar: lugar(circuit) });
+  else if (d.verdict === 'ok' && real > 0.15) addMoment(s, 5, 'moment.upgradeHit', { pieza: PART_NAME[d.type], lugar: lugar(circuit) });
 }
 
 /** Una directiva técnica recorta a los que estiraron el reglamento en esas piezas. */

@@ -214,4 +214,11 @@
   .auto-img { position: relative; } .auto-img > * { width: 100%; height: auto; } .auto-img-side { aspect-ratio: 1120 / 276; display: grid; align-items: end; }
   .puesto { display: inline-grid; place-items: center; min-width: 28px; height: 24px; padding: 0 5px; font-weight: 680; font-stretch: 90%; font-size: var(--t-3); font-variant-numeric: tabular-nums; color: var(--txt-2); background: var(--asf-3); border-radius: 1px; } .puesto.es-podio { background: var(--txt); color: var(--asf-0); } .puesto.es-mio { background: var(--equipo); color: var(--sobre-equipo); }
   .puesto-s { min-width: 24px; height: 20px; font-size: var(--t-2); } .puesto-l { min-width: 52px; height: 44px; font-size: var(--t-7); }
+
+  /* ── Fichas ── */
+  .entidad { font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--linea-fuerte); text-decoration-thickness: 1px; text-underline-offset: 3px; text-align: left; } .entidad:hover { text-decoration-color: currentColor; }
+  .entidad-lisa { text-decoration: none; } .entidad-lisa:hover { text-decoration: underline; }
+  .celda { display: inline-flex; align-items: center; gap: 10px; min-width: 0; } .celda > span { display: grid; line-height: 1.25; } .celda small { color: var(--txt-3); font-size: var(--t-2); font-weight: 430; }
+  .ficha-caja { width: 330px; padding: 16px 18px 12px; } .ficha { display: grid; gap: 10px; } .ficha-cab { display: flex; gap: 14px; align-items: center; } .ficha-cab strong { display: block; font-size: var(--t-6); font-weight: 740; line-height: 1.15; font-stretch: 104%; } .ficha-cab .u-crece > span { color: var(--txt-2); font-size: var(--t-2); display: inline-flex; flex-wrap: wrap; gap: 0 5px; align-items: center; margin-top: 3px; }
+  .ficha-ico { width: 52px; height: 52px; display: grid; place-items: center; background: var(--asf-3); } .ficha-atr { padding: 4px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); } .ficha .datos > div { padding: 6px 0; }
 }

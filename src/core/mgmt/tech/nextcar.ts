@@ -184,7 +184,7 @@ export function revealCars(s: GameState): void {
     L.revealed = true; if (t.nextCar.concept) t.nextCar.concept.revealed = true;
     for (const d of t.designs) if (d.version === 1 && d.year === s.year) { d.verified = 1; d.measured = { ...d.stats }; d.verdict = 'ok'; }
     if (t.tech) t.tech.seasonStart = partsTotal(t);
-    if (!t.isPlayer) { if (Math.abs(L.lapS) > 0.25) news(s, L.lapS > 0 ? 'testing.top' : 'testing.trouble', { equipo: t.name }, [t.id]); continue; }
+    if (!t.isPlayer) { if (Math.abs(L.lapS) > 0.25) news(s, L.lapS > 0 ? 'testing.form' : 'testing.trouble', { equipo: t.name }, [t.id]); continue; }
     const up: PartStats = {}, down: PartStats = {}; for (const a of PACE_AREAS) { const v = L.surprise[a] ?? 0; if (v > 0.9) up[a] = v; else if (v < -0.9) down[a] = v; }
     mail.launch(s, t.chassis, Object.keys(up).length ? topAreas(up) : '', Object.keys(down).length ? topAreas(down) : '', L.lapS);
     const rec = s.decisions.find(x => x.kind === 'concept' && x.vars.ref === `concept.${s.year}` && x.actual === undefined); if (rec) { rec.actual = L.lapS; rec.causeKey = L.lapS >= 0 ? 'dev.breakthrough' : 'dev.notCorrelated'; }

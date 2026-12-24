@@ -96,8 +96,6 @@ export function applyStewards(s: GameState, r: SessionResult): void {
   for (const c of r.classification) {
     const d = s.drivers[c.driverId]; if (!d) continue;
     if (c.newPenaltyPoints > 0) d.penaltyPoints.push({ date: s.date, points: c.newPenaltyPoints });
-    // un castigo de tiempo que no se pudo cumplir por abandono se convierte en puestos de grilla
-    if (c.status === 'dnf' && c.penaltyS > 0 && r.kind === 'RACE') s.flags[`core:gridDrop:${d.id}`] = numFlag(s, `core:gridDrop:${d.id}`) + (c.penaltyS >= 10 ? 5 : 3);
     const speeding = r.events.filter(e => e.car === c.idx && e.type === 'penalty' && e.data?.reason === 'pitSpeeding').length;
     if (speeding) addLedger(s, c.teamId, 'fines', -0.001 * speeding * Math.round(rndRange(s, 1, 10)), { inCap: false, noteKey: 'led.pitSpeeding' });
   }

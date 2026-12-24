@@ -7,7 +7,7 @@ import type {
 } from '../types';
 import teamsJson from './json/teams.json'
 import driversJson from './json/drivers.json'
-import staffJson from '../../../tests/fixtures/data/staff.json'; // FIXTURE
+import staffJson from './json/staff.json';
 import puJson from './json/pu.json'
 import regsJson from './json/regs.json'
 import sponsorsJson from './json/sponsors.json'

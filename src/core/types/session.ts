@@ -98,6 +98,8 @@ export interface SessionConfig {
   /** I3: ancho de los rangos y demora de los consejos del muro, 0 normal – 1 muy degradado */
   wallDistrust?: number;
   heatHazard?: boolean;
+  /** M3 reglas internas firmadas por cada equipo; las respeta la estrategia en vivo */
+  houseRules?: Record<string, Pick<import('./game').HouseRules, 'pitPriority' | 'swapBackAfterBadStop' | 'racing'>>;
   assistPlayer?: boolean;     // el ingeniero toma decisiones por el jugador si no responde
 }
 

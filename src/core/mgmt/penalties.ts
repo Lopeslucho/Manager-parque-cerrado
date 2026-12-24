@@ -67,10 +67,10 @@ export function managePu(s: GameState, t: Team, car: 0 | 1): { type: PuElementSt
 
 /** Desgaste de la sesión sobre los elementos montados. Lo que se rompió queda en 1. */
 export function applyPuWear(s: GameState, r: SessionResult): void {
-  const K = { ICE: 'ice', TC: 'tc', ES: 'es', CE: 'ce', MGUK: 'mguk', EXH: 'exh' } as const;
+  const K = { ICE: 'ice', TC: 'tc', ES: 'es', CE: 'ce', MGUK: 'mguk', EXH: 'exh' } as const, len = CIRCUIT_BY_ID[r.circuit]?.lengthM ?? 5000;
   for (const c of r.classification) {
     const x = s.teams[c.teamId]?.cars.find(z => z.driverId === c.driverId) ?? s.teams[c.teamId]?.cars[(c.idx % 2) as 0 | 1]; if (!x) continue;
-    for (const t of PU_TYPES) { const e = active(x, t); if (!e) continue; const w = c.wear?.[K[t]] ?? 0; e.wear = clamp(e.wear + (Number.isFinite(w) ? w : 0), 0, 1); if (c.partsBroken.includes(t)) e.wear = 1; }
+    for (const t of PU_TYPES) { const e = active(x, t); if (!e) continue; const w = c.wear?.[K[t]] ?? 0; e.wear = clamp(e.wear + (Number.isFinite(w) ? w : 0), 0, 1); if (c.partsBroken.includes(t)) e.wear = 1; e.km = Math.round((e.km ?? 0) + (c.laps * len) / 1000); e.since ??= r.round; }
     x.gearboxWear = clamp(x.gearboxWear + (Number.isFinite(c.wear?.gearbox) ? c.wear.gearbox : 0), 0, 1); if (c.partsBroken.includes('gearboxInternals')) x.gearboxWear = 1;
   }
 }

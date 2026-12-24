@@ -3,7 +3,7 @@
  *   const p = await renderCarPreview(canvas, { colors, livery, number: 43, code: 'COL', autoRotate: true });
  */
 import {
-  ACESFilmicToneMapping, BoxGeometry, Color, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene,
+  ACESFilmicToneMapping, BoxGeometry, Color, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene,
   ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { loadCarModel, N } from './carModel';
@@ -49,7 +49,7 @@ export async function renderCarPreview(canvas: HTMLCanvasElement, opts: CarPrevi
   let o = { ...opts }; const q: Quality = ({ low: 'baja', medium: 'media', high: 'ultra' } as const)[o.quality ?? 'high'];
   const model = await loadCarModel();
   const r = new WebGLRenderer({ canvas, antialias: true, alpha: o.background === 'transparent', powerPreference: 'high-performance' });
-  r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 0.95; r.outputColorSpace = SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap;
+  r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 0.95; r.outputColorSpace = SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap;
   const scene = new Scene(); const env = studioEnvironment(r); scene.environment = env.texture; const root = new Group(); scene.add(root);
   const cam = new PerspectiveCamera(26, 1, 0.05, 80);
   const key = new DirectionalLight(0xffffff, 1.4); key.position.set(3, 7, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 16 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key);

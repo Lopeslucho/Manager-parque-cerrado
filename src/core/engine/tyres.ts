@@ -10,14 +10,16 @@ import type { PaceMode, SessionEntry } from '../types/session';
 import type { CarTyre } from './internal';
 
 export interface CompoundSpec { pace: number; wear: number; lo: number; hi: number; cliff: number; warm: number; grain: number }
-/** pace: fracción del tiempo de vuelta respecto de C3 nuevo; wear: desgaste 0-1 por vuelta con abrasión media; lo/hi: ventana °C */
+/** pace: fracción del tiempo de vuelta respecto de C3 nuevo a ritmo de carrera (a fondo la diferencia crece, ver QUALI_PACE); wear: desgaste 0-1 por vuelta con abrasión media; lo/hi: ventana °C */
 export const COMPOUNDS: Record<Compound, CompoundSpec> = {
-  C1: { pace: 0.0108, wear: 0.0185, lo: 102, hi: 138, cliff: 0.82, warm: 1.75, grain: 0.5 },
-  C2: { pace: 0.0056, wear: 0.0225, lo: 100, hi: 134, cliff: 0.80, warm: 1.4, grain: 0.7 },
-  C3: { pace: 0, wear: 0.0275, lo: 96, hi: 130, cliff: 0.77, warm: 1.1, grain: 1 },
-  C4: { pace: -0.0054, wear: 0.0345, lo: 90, hi: 122, cliff: 0.74, warm: 0.85, grain: 1.3 },
-  C5: { pace: -0.0098, wear: 0.0430, lo: 86, hi: 116, cliff: 0.70, warm: 0.65, grain: 1.7 },
+  C1: { pace: 0.0060, wear: 0.0154, lo: 102, hi: 138, cliff: 0.82, warm: 1.75, grain: 0.5 },
+  C2: { pace: 0.0030, wear: 0.0192, lo: 100, hi: 134, cliff: 0.80, warm: 1.4, grain: 0.7 },
+  C3: { pace: 0, wear: 0.0240, lo: 96, hi: 130, cliff: 0.77, warm: 1.1, grain: 1 },
+  C4: { pace: -0.0030, wear: 0.0300, lo: 90, hi: 122, cliff: 0.74, warm: 0.85, grain: 1.3 },
+  C5: { pace: -0.0060, wear: 0.0375, lo: 86, hi: 116, cliff: 0.70, warm: 0.65, grain: 1.7 },
 };
+/** a una vuelta el escalón entre compuestos es ~0,5 %; en carrera, cuidando la goma, ~0,3 % */
+export const QUALI_PACE = 1.75;
 const INTER: CompoundSpec = { pace: 0, wear: 0.020, lo: 55, hi: 92, cliff: 0.80, warm: 0.6, grain: 0.3 };
 const WET: CompoundSpec = { pace: 0, wear: 0.015, lo: 45, hi: 80, cliff: 0.85, warm: 0.5, grain: 0.2 };
 export const specOf = (kind: TyreSet, compound?: Compound): CompoundSpec => (kind === 'I' ? INTER : kind === 'W' ? WET : COMPOUNDS[compound ?? 'C3']);

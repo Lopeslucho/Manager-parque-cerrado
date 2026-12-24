@@ -7,7 +7,6 @@
 import type { PuId, PuRatings, TeamId } from '../../types/data';
 import type { PuElementState } from '../../types/session';
 import type { ActionResult, GameState, PuMaker, Team } from '../../types/game';
-import type { TechApi } from '../../types/api';
 import { diffDays } from '../../util/dates';
 import { clamp } from '../../util/math';
 import { hashSeed, normal, Rng, rndInt, rndRange } from '../../util/rng';
@@ -38,13 +37,20 @@ function priceFor(s: GameState, t: Team, m: PuMaker): number {
 }
 /** Año para el que se está negociando: el siguiente al fin del contrato, o el próximo si se sale antes. */
 const contractYear = (s: GameState, t: Team): number => (t.pu.until <= s.year ? s.year + 1 : t.pu.until + 1);
-export function puOptionsFor(s: GameState, t: Team): ReturnType<TechApi['puOptions']> {
+declare module '../../types/api' {
+  interface TechApi {
+    /** Como la original, con `exitFeeM`: lo que cuesta romper el contrato vigente para firmar con ese motorista. */
+    puOptions(s: GameState): { pu: PuId; costM: number; available: boolean; reason?: string; forYear: number; exitFeeM?: number }[];
+  }
+}
+type PuOption = { pu: PuId; costM: number; available: boolean; reason?: string; forYear: number; exitFeeM?: number };
+export function puOptionsFor(s: GameState, t: Team): PuOption[] {
   const forYear = s.year + 1, bound = t.pu.until >= forYear, late = s.date.slice(5) >= '06-01';
   return Object.values(s.puMakers).filter(m => m.entryYear <= forYear || m.active).map(m => {
     const has = supplied(s, m.id, forYear).filter(x => x !== t.id), same = m.id === t.pu.pu, works = m.worksTeam === t.id, costM = priceFor(s, t, m);
     const rival = m.worksTeam && m.worksTeam !== t.id ? s.teams[m.worksTeam] : undefined;
     const pos = teamStanding(s, t.id)?.pos || 6, wpos = rival ? teamStanding(s, rival.id)?.pos || 5 : 99;
-    const o = (available: boolean, reason?: string): ReturnType<TechApi['puOptions']>[number] => ({ pu: m.id, costM, available, ...(reason ? { reason } : {}), forYear: same ? contractYear(s, t) : forYear });
+    const o = (available: boolean, reason?: string): PuOption => ({ pu: m.id, costM, available, ...(reason ? { reason } : {}), forYear: same ? contractYear(s, t) : forYear, ...(available && !same && bound ? { exitFeeM: exitFee(s, t) } : {}) });
     if (t.nextPu) return o(false, t.nextPu.pu === m.id ? 'Ya está firmado para el año que viene.' : 'Ya firmaste con otro motorista para el año que viene.');
     if (same) return o(true, bound ? `Extiende el contrato actual, que vence en ${t.pu.until}.` : 'Renovación.');
     if (late) return o(false, 'El plazo de la FIA para cambiar de motorista venció el 1 de junio.');

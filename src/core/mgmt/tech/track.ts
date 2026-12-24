@@ -92,6 +92,8 @@ export function giveVerdict(s: GameState, t: Team, d: PartDesign, circuit: strin
     const i = tech.lessons.findIndex(l => l.type === d.type), strength = d.verdict === 'fail' ? 1 : 0.6;
     if (i >= 0) tech.lessons[i] = { type: d.type, strength: Math.min(1, tech.lessons[i]!.strength + 0.3), latent, on: s.date }; else tech.lessons.push({ type: d.type, strength, latent, on: s.date });
   }
+  const book = (tech.log ??= []); book.push({ designId: d.id, type: d.type, name: d.name, year: s.year, round: d.introducedRound ?? null, promisedS: Math.round(promised * 1000) / 1000, measuredS: Math.round(real * 1000) / 1000, verdict: d.verdict, ambition: d.ambition ?? 'minor' });
+  if (book.length > 60) book.splice(0, book.length - 60);
   log(s, 'tech', `${t.id}: veredicto ${d.name}: ${d.verdict} (prometía ${promised.toFixed(3)}, da ${real.toFixed(3)})`);
   if (d.ambition !== 'minor' || t.isPlayer) news(s, d.verdict === 'fail' ? 'tech.upgrade.fails' : 'tech.upgrade.works', { equipo: t.name, pieza: PART_NAME[d.type], lugar: lugar(circuit) }, [t.id]);
   if (!t.isPlayer) return;

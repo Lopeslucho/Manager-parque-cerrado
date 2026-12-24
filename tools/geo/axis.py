@@ -47,7 +47,8 @@ def tum_track(name, ref):
     N = np.c_[-d[:, 1], d[:, 0]] / np.hypot(*d.T)[:, None]
     ms = lambda a: geom.smooth(a, 3)
     wr, wl = ms(T[:, 2]), ms(T[:, 3])
-    return P + N * ((wl - wr) / 2)[:, None] * .7, wr + wl
+    sh = geom.smooth((wl - wr) / 2, 14)
+    return P + N * np.clip(sh, -2.5, 2.5)[:, None] * .7, wr + wl
 
 
 def osm_lines(cid, pr):

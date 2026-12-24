@@ -20,6 +20,7 @@ import { buildNextCar, chooseConceptFor, closeCar, conceptMonth, conceptOptionsF
 import { PART_NAME } from './mails';
 import { aduoReview, puDay, puOptionsFor, puSeasonStart, puUpgrade, puWeek, signPuFor, startOwnPuFor } from './pu';
 import { applyDirective, roundDone, sessionDone } from './track';
+import { views } from './views';
 
 /** Jueves de carrera: cierra la especificación de cada equipo y arma los documentos de novedades. */
 function raceWeek(s: GameState): void {
@@ -60,6 +61,7 @@ export const subsystem: Subsystem = {
 
 const me = (s: GameState): string => s.playerTeam;
 export const techApi: TechApi = {
+  ...views,
   carRatings, estimatedRatings, ranking, gridAudit,
   previewProject: (s, p) => previewFor(s, me(s), p),
   startProject(s, p) {
@@ -102,5 +104,6 @@ export { puElementRisk, elementRisk, puModeFor, puRelation, puEstimate, puCompar
 export { applyDirective, banDesign } from './track';
 export { knowledgeAvg, CONCEPTS } from './nextcar';
 export { roundUpdates, gridAudit };
+export type { TechViews, PaceKey } from './views';
 export type { TeamTech, UpgradeAsymmetry, PlannedPackage, Lesson, OwnPuProgram, CapexEntry } from './augment';
 export type { PartType };

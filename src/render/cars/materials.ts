@@ -183,12 +183,11 @@ else if (K == 15) { c = vec3(.09, .065, .045); kRough = .8; }
 else if (K == 16) { vec2 q = vUvB; c = vec3(.004); kRough = .15; kCC = 1.; kEmis = texture(uDashTex, vUvA).rgb * 1.6 * step(.5, carTex(${COL.dash}).w); }
 `;
 
-const NORMAL_POST = /* glsl */ `
+const NORMAL_SMEAR = /* glsl */ `
 if (kSmear > 0.) { // quita la componente tangencial de la normal en llantas que giran
   vec3 q = vec3(0., wl.y, wl.z) / max(wr, 1e-3); vec3 tg = vec3(0., -q.z, q.y); vec3 rn = vRestN; float tc = dot(normalize(rn), tg);
   vec3 T, B; frameOf(vec2(wr, wth), T, B); normal = normalize(normal - B * tc * kSmear * .9);
 }
-normal = normalize(normal + kNPert);
 `;
 
 const envChunk = ShaderChunk.envmap_physical_pars_fragment
@@ -218,7 +217,7 @@ export function makeCarMaterial(kind: CarMatKind, u: CarUniforms, q: Quality): M
       .replace('#include <map_fragment>', surf)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = kRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = kMetal;')
-      .replace('#include <normal_fragment_maps>', NORMAL_POST)
+      .replace('#include <normal_fragment_maps>', (kind === 'parts' ? NORMAL_SMEAR : '') + 'normal = normalize(normal + kNPert);')
       .replace('#include <clearcoat_normal_fragment_maps>', lite ? '' : 'clearcoatNormal = normalize(clearcoatNormal + kCCPert);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = kEmis;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat = kCC; material.clearcoatRoughness = clamp(kCCR + geometryRoughness, .0525, 1.);\n#endif')

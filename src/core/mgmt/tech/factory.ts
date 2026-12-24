@@ -12,6 +12,7 @@ import { lapValue } from './lapgain';
 import { believed, bestDesign, designOf, unitOf, usable } from './level';
 import { mail, PART_NAME, PART_SHORT } from './mails';
 import { addStats, PARTS, PART_TYPES } from './parts';
+import { repairQuote } from './views';
 
 export const unitDays = (t: Team, type: PartType, rush: boolean): number => PARTS[type].buildDays * (1.42 - 0.06 * facLevel(t, 'factory')) * (rush ? 0.6 : 1);
 export const unitCostM = (t: Team, type: PartType, rush: boolean): number => PARTS[type].unitCostM * (1.14 - 0.02 * facLevel(t, 'factory')) * (rush ? 1.45 : 1);
@@ -133,11 +134,10 @@ export function repairFor(s: GameState, team: TeamId, unitId: Id): ActionResult 
   if (u.readyOn && u.readyOn > s.date) return fail('Ya está en el taller.');
   if (!u.broken && u.condition >= 88) return fail('Está en buen estado: no hace falta tocarla.');
   if (u.condition < 6) return fail('No tiene arreglo: conviene fabricar otra.');
-  const cost = d.unitCostM * (0.1 + 0.4 * (1 - u.condition / 100));
+  const q = repairQuote(s, team, unitId)!, cost = q.costM;
   if (!biz.canSpend(s, team, cost, true)) return fail('No hay fondos para la reparación.');
   addLedger(s, team, 'crash', -cost, { inCap: true, noteKey: 'led.repair' });
-  const days = Math.max(2, Math.round(3 + PARTS[d.type].buildDays * 0.35 * (1 - u.condition / 100)));
-  u.readyOn = addDays(s.date, days); u.condition = Math.round(clamp(80 + u.condition * 0.12, 0, 92)); delete u.broken;
+  u.readyOn = addDays(s.date, q.days); u.condition = q.condition; delete u.broken;
   if (u.fittedTo !== undefined) { delete t.cars[u.fittedTo].fitted[d.type]; delete u.fittedTo; ensureFit(s, t); }
   return ok();
 }

@@ -92,6 +92,8 @@ export interface TeamTech {
   tally?: { year: number; ok: number; partial: number; fail: number };
   /** estilo de la dirección técnica, 0 a 1: riesgo, gasto, paciencia (pocos paquetes grandes o goteo) y apuro por el auto siguiente */
   style?: { risk: number; spend: number; patience: number; next: number };
+  /** una línea por mejora validada en pista (últimas 60): queda aunque el diseño viejo se descarte */
+  log?: { designId: Id; type: PartType; name: string; year: number; round: number | null; promisedS: number; measuredS: number; verdict: 'ok' | 'partial' | 'fail'; ambition: 'minor' | 'major' | 'concept' }[];
   /** piezas estrenadas en el año (los diseños viejos se descartan, esta cuenta no) */
   introduced?: { year: number; n: number };
 }

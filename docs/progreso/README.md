@@ -28,3 +28,6 @@ En marcha los 15 frenados a las 00:00. En espera: audio, render-circuito, arte-f
 - pantallas-auto: a392ac5b82c5e5a3d · ver encargo docs/encargos/pantallas-auto.md
 - pantallas-gente: a324e20473e517143 · ver encargo docs/encargos/pantallas-gente.md
 - pantallas-carrera: a06c98649cf1f3a9f · ver encargo docs/encargos/pantallas-carrera.md
+
+## Límite de uso
+Pedido del usuario: frenar solo cuando quede poco del límite de 5 h. Se mide con `list_events` de esta sesión, kind `rate_limit_event`, campo `five_hour.utilization`. Al llegar a ~0,90: frenar agentes, notas, guardar y avisar. El usuario pidió reanudar solo el 24-12 a las 11:40 (hay un aviso programado) y volver a frenar antes del tope.

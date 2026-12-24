@@ -1,4 +1,5 @@
 /** Todo lo que la interfaz puede pedirle a la gestión. Une el núcleo con los cuatro subsistemas. */
+import './augment';
 import type { ActionResult, CoreApi, GameApi, GameSettings, GameState } from '../types';
 import { fail } from './common';
 import { fromWorld } from './bridge';
@@ -11,6 +12,9 @@ import { acceptJob, resign } from './career';
 import { debriefRound, topCauses } from './debrief';
 import { horizon } from './horizon';
 import { newGame } from './newgame';
+import { newElementPenalty, usedCount } from './penalties';
+import { PU_TYPES } from './defaults';
+import { puLimit } from './regs';
 import { listScenarios } from './scenarios';
 import { applySession, buildSession, changePuElement, chooseStrategy, finishWeekend, nextRound, roundRef, setRookieFP1, setSetup, startWeekend } from './weekend';
 import { autopsy, buildDrill } from './whatif';
@@ -21,6 +25,7 @@ export const coreApi: CoreApi = {
   acceptJob: (s, t) => acceptJob(s, t),
   explainRound(s, round) { const rd = s.season.rounds.find(r => r.round === round); return topCauses(s.debriefs[roundRef(s, round)] ?? (rd ? debriefRound(s, rd) : [])); },
   autopsy: (s, round, car, ch, g) => autopsy(s, round, car, ch, g),
+  puAllowance: (s, car) => PU_TYPES.map(type => ({ type, used: usedCount(s.teams[s.playerTeam]!.cars[car], type), limit: puLimit(s, s.playerTeam, type), nextPenalty: newElementPenalty(s, s.playerTeam, car, type) })),
   // los huecos del fin de semana son del módulo mundo (M8)
   weekendSlots: s => fromWorld<(s: GameState) => Slots>('weekendSlots')?.(s) ?? [],
   useWeekendSlot: (s, a, t) => { if (!s.weekend) return fail('Sólo durante un fin de semana de carrera.'); return fromWorld<(s: GameState, a: string, t?: string) => ActionResult>('useWeekendSlot')?.(s, a, t) ?? fail('Esa actividad todavía no está disponible.'); },

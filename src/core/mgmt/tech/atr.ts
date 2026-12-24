@@ -16,6 +16,8 @@ const ENDS = ['03-01', '04-26', '06-30', '09-06', '10-31', '12-31'];
 export const periodIndex = (d: ISODate): number => { const i = ENDS.findIndex(e => d.slice(5) <= e); return i < 0 ? 5 : i; };
 export const periodEnd = (d: ISODate): ISODate => `${d.slice(0, 4)}-${ENDS[periodIndex(d)]!}`;
 
+export const periodSpan = (year: number, i: number): { from: ISODate; to: ISODate } => ({ from: i ? addDays(`${year}-${ENDS[i - 1]!}`, 1) : `${year}-01-01`, to: `${year}-${ENDS[i]!}` });
+
 /** Posición que define el cupo de hoy. */
 export function atrPosition(s: GameState, team: TeamId): number {
   const half = s.flags[`tech:atrPos.${team}`], seed = s.flags[`tech:atrSeed.${team}`];

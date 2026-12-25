@@ -35,7 +35,6 @@ export interface BizState {
   parts: PartsDeal[];
   cases: CapCase[]; carryM: Record<TeamId, number>; capCutM: Record<TeamId, number>;
   /** obras del equipamiento que se amortizan dentro del tope */
-  assets: { team: TeamId; year: number; annualM: number }[];
   crisis: Record<TeamId, CrisisState>;
   demands: Demand[]; sales: SaleState[]; ultimatums: Record<TeamId, Ultimatum>; warnings: Record<TeamId, Warning>;
   jobTerms: Record<TeamId, JobTerms>; pendingJob?: { team: TeamId; on: ISODate };
@@ -56,7 +55,7 @@ export interface BizState {
 
 
 export const emptyBiz = (): BizState => ({
-  v: 1, owners: {}, prizes: {}, heritage: [], deals: {}, offers: {}, parts: [], cases: [], carryM: {}, capCutM: {}, assets: [], crisis: {}, demands: [], sales: [], ultimatums: {}, warnings: {},
+  v: 1, owners: {}, prizes: {}, heritage: [], deals: {}, offers: {}, parts: [], cases: [], carryM: {}, capCutM: {}, crisis: {}, demands: [], sales: [], ultimatums: {}, warnings: {},
   jobTerms: {}, lastPos: {}, bossSince: {}, books: {}, openCash: {}, ytd: {}, seen: {}, month: {}, mailWeek: { week: '', n: 0 }, market: 1,
 });
 /** Rama del negocio; se crea vacía si la partida es vieja. */

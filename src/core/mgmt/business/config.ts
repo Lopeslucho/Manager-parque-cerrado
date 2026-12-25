@@ -63,8 +63,6 @@ export const CAP = {
   carryOverM: 2,
   /** D10.3: menos de 2 % es exceso menor; 2 % o más, material */
   minorPct: 0.02,
-  /** parte del equipamiento en una obra (lo demás es edificio, excluido) y años de amortización lineal: EST */
-  equipmentShare: 0.45, depreciationYears: 6,
   /** D6.1.1.o: el sobrecosto laboral del país no cuenta para el tope. Suiza paga ~30 % más: EST sobre salarios medios de la OCDE */
   wageFactor: { suiza: 1.3, switzerland: 1.3, ch: 1.3 } as Record<string, number>,
 } as const;
@@ -84,6 +82,14 @@ export const LOGISTICS = { baseM: 0.42, perThousandKm: 0.055, backToBack: 0.85 }
 /** Margen que le queda al equipo de fábrica por cada motor vendido; el resto es costo de la división de motores. */
 export const ENGINE_MARGIN = 0.25;
 export const PARTS_MARGIN = 0.4;
+/**
+ * Costo comercial de los contratos por encima de cierto volumen. Ajustado a los balances 2025: McLaren facturó £588 M y perdió 17, Mercedes £633 M y ganó 133;
+ * un equipo mediano (Williams, Alpine) gasta casi todo en el auto. EST.
+ */
+export const ACTIVATION = { fromM: 200, share: 0.6 } as const;
+/** Impuesto a las ganancias por país de la sede. En 2024 Mercedes ganó £164 M antes y £120 M después de impuestos. */
+export const TAX: Record<string, number> = { suiza: 0.18, switzerland: 0.18, italia: 0.28, italy: 0.28, 'estados unidos': 0.25, 'united states': 0.25, usa: 0.25 };
+export const TAX_DEFAULT = 0.25;
 /** Reserva de caja sana: parte del gasto anual. */
 export const RESERVE_SHARE = 0.16;
 /** Descubierto que toleran bancos y proveedores antes de cortar. */

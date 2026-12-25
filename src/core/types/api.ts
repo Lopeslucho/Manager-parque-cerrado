@@ -70,7 +70,7 @@ export interface TechApi {
   repairUnit(s: GameState, unitId: Id): ActionResult;
   setNextCarFocus(s: GameState, pct: number): ActionResult;
   upgradeFacility(s: GameState, key: FacilityKey): ActionResult;
-  facilityInfo(s: GameState, key: FacilityKey): { level: number; next?: { costM: number; days: number; inCap: boolean; effectKeys: string[] }; upkeepM: number; effect: string };
+  facilityInfo(s: GameState, key: FacilityKey): { level: number; next?: { costM: number; days: number; inCap: boolean; /** amortización que suma al tope cada año */ capYearM: number; effectKeys: string[] }; upkeepM: number; effect: string };
   /** I5 auditoría de la parrilla */
   gridAudit(s: GameState): { team: TeamId; partsIntroduced: number; atrPct: number; spendEstM: [number, number]; capLimitM: number; penalties: number; lastUpdates: { round: number; part: PartType; reasonKey: string }[] }[];
   /** I7 */ conceptOptions(s: GameState): { id: 'bold' | 'balanced' | 'safe'; titleKey: string; upside: number; risk: number; costM: number; weeks: number; noteKeys: string[] }[];

@@ -17,6 +17,8 @@ export function upkeepM(s: GameState, team: TeamId): number {
   if (typeof f === 'number' && Number.isFinite(f)) return f;
   return Object.values(s.teams[team]!.facilities).reduce((a, x) => a + 0.16 * x.level, 0) * infl(s.year);
 }
+/** Amortización anual del equipamiento, que cuenta para el tope. */
+export const equipmentM = (s: GameState, team: TeamId): number => fn<(s: GameState, t: TeamId) => number>(tech, 'facilityDepreciationM')?.(s, team) ?? 0;
 /** Efecto de un puesto, 0-100. */
 export function staffEffect(s: GameState, team: TeamId, role: StaffRole): number {
   const f = fn<(s: GameState, t: TeamId, r: StaffRole) => number>(people, 'staffEffect')?.(s, team, role);

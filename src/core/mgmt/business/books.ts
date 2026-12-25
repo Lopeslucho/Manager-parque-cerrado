@@ -1,6 +1,6 @@
 /** Contabilidad: acumulados por categoría y mes a partir del libro diario, cierre anual y poda del libro. */
 import type { GameState, LedgerCat, TeamId } from '../../types';
-import { addDays, yearOf } from '../../util/dates';
+import { addDays } from '../../util/dates';
 import { allTeams } from '../common';
 import { biz } from './state';
 
@@ -11,11 +11,9 @@ export function sync(s: GameState, team: TeamId): void {
   for (; i < l.length && l[i]!.date < s.date; i++) {
     const e = l[i]!; ytd[e.cat] = (ytd[e.cat] ?? 0) + e.amountM;
     if (e.amountM > 0) m.inM += e.amountM; else m.outM -= e.amountM;
-    if (e.cat === 'facilityBuild' && e.amountM < 0) addAsset(s, team, -e.amountM);
   }
   b.seen[team] = i;
 }
-function addAsset(s: GameState, team: TeamId, costM: number): void { biz(s).assets.push({ team, year: yearOf(s.date), annualM: costM }); }
 
 /** Total del año en una categoría, con los asientos de hoy incluidos. */
 export function ytdM(s: GameState, team: TeamId, cat: LedgerCat): number {

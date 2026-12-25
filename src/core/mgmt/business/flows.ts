@@ -3,9 +3,9 @@ import type { CircuitId, Driver, GameState, LedgerCat, RoundState, Staff, Team, 
 import { CIRCUIT_BY_ID } from '../../data';
 import { clamp, sum } from '../../util/math';
 import { diffDays, monthOf } from '../../util/dates';
-import { CAP, CAP_SHARE, ENGINE_MARGIN, LOGISTICS, OVERDRAFT_SHARE, PARTS_MARGIN, RESERVE_SHARE, SUPPORT_WAGE, engineerCostM, infl, supportPerEngineer } from './config';
+import { ACTIVATION, CAP, CAP_SHARE, ENGINE_MARGIN, LOGISTICS, OVERDRAFT_SHARE, PARTS_MARGIN, RESERVE_SHARE, SUPPORT_WAGE, engineerCostM, infl, supportPerEngineer } from './config';
 import { biz } from './state';
-import { upkeepM } from './neighbors';
+import { equipmentM, upkeepM } from './neighbors';
 import { ytdM } from './books';
 
 export const T = (s: GameState, id: TeamId): Team => s.teams[id]!;
@@ -67,10 +67,11 @@ export const PLAN_CATS = ['salStaff', 'development', 'manufacture', 'facilities'
 export type PlanCat = (typeof PLAN_CATS)[number];
 /** Lo que pide cada área para funcionar normal. */
 export function needs(s: GameState, team: TeamId): Record<'salStaff' | 'facilities' | 'logistics' | 'hospitality' | 'marketing' | 'academy', number> {
-  const t = T(s, team), sp = sponsorsM(s, team), k = infl(s.year);
+  // un socio grande compra actos, contenido, autos de exhibición y gente propia: cuanto más se factura, más se va en cumplir
+  const t = T(s, team), sp = sponsorsM(s, team), k = infl(s.year), big = ACTIVATION.share * Math.max(0, sp - ACTIVATION.fromM * k);
   return {
     salStaff: supportHeads(t) * engineerCostM(s.year, t.reputation) * SUPPORT_WAGE * wageFactor(t), facilities: upkeepM(s, team), logistics: logisticsNeedM(s, team),
-    hospitality: 4 * k + 0.05 * sp, marketing: 2.5 * k + 0.055 * sp, academy: (0.8 + 0.25 * t.academy.length) * k,
+    hospitality: 4 * k + 0.05 * sp + big * 0.45, marketing: 2.5 * k + 0.055 * sp + big * 0.55, academy: (0.8 + 0.25 * t.academy.length) * k,
   };
 }
 export const planM = (s: GameState, team: TeamId, c: PlanCat): number => {
@@ -100,9 +101,8 @@ export const reserveM = (s: GameState, team: TeamId): number => annualCostsM(s, 
 export const overdraftM = (s: GameState, team: TeamId): number => annualCostsM(s, team) * OVERDRAFT_SHARE;
 
 // ───────────── Tope ─────────────
-/** Amortización de equipamiento que cuenta este año. */
-export const depreciationM = (s: GameState, team: TeamId, year = s.year): number =>
-  sum(biz(s).assets.filter(a => a.team === team && year >= a.year && year < a.year + CAP.depreciationYears).map(a => a.annualM * CAP.equipmentShare / CAP.depreciationYears));
+/** Amortización de equipamiento que cuenta para el tope. No mueve caja. */
+export const depreciationM = (s: GameState, team: TeamId): number => equipmentM(s, team);
 /** Meses de sueldos que faltan pagar (se paga el 25) y meses de facturas (el 10). */
 export const monthsLeft = (s: GameState, payday: number): number => 12 - monthOf(s.date) + (Number(s.date.slice(8)) < payday ? 1 : 0);
 /** Gasto computable ya comprometido hasta fin de año, sin desarrollo, piezas ni choques. */

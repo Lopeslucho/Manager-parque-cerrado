@@ -12,17 +12,18 @@ interface FacSpec {
   /** costo de subir a nivel 6, M USD; crece con el cuadrado del nivel */ baseM: number; days: number;
   /** mantenimiento anual en nivel 5, M USD */ upkeepM: number;
   /** parte del costo que es equipamiento: amortiza dentro del tope */ equip: number;
+  /** años de uso de ese equipamiento */ life: number;
   name: string; effectKeys: string[];
 }
 const SPEC: Record<FacilityKey, FacSpec> = {
-  windTunnel: { baseM: 15, days: 330, upkeepM: 2.6, equip: 0.55, name: 'túnel de viento', effectKeys: ['fac.windTunnel.correlation', 'fac.windTunnel.quality', 'fac.windTunnel.runs'] },
-  cfd: { baseM: 4.5, days: 100, upkeepM: 1.6, equip: 0.95, name: 'centro de cálculo', effectKeys: ['fac.cfd.speed', 'fac.cfd.estimate'] },
-  simulator: { baseM: 7, days: 190, upkeepM: 1.3, equip: 0.9, name: 'simulador', effectKeys: ['fac.simulator.setup', 'fac.simulator.validation', 'fac.simulator.drivers'] },
-  factory: { baseM: 17, days: 300, upkeepM: 3.4, equip: 0.6, name: 'fábrica', effectKeys: ['fac.factory.time', 'fac.factory.cost', 'fac.factory.capacity'] },
-  designOffice: { baseM: 5, days: 140, upkeepM: 1.1, equip: 0.4, name: 'oficina técnica', effectKeys: ['fac.designOffice.speed', 'fac.designOffice.nextCar'] },
-  pitTraining: { baseM: 1.8, days: 70, upkeepM: 0.4, equip: 0.7, name: 'centro de paradas', effectKeys: ['fac.pitTraining.speed', 'fac.pitTraining.errors'] },
-  academy: { baseM: 2.6, days: 150, upkeepM: 0.9, equip: 0.2, name: 'academia', effectKeys: ['fac.academy.growth', 'fac.academy.attraction'] },
-  hq: { baseM: 11, days: 280, upkeepM: 2.2, equip: 0.05, name: 'sede', effectKeys: ['fac.hq.staff', 'fac.hq.sponsors', 'fac.hq.capacity'] },
+  windTunnel: { baseM: 15, days: 330, upkeepM: 2.6, equip: 0.55, life: 20, name: 'túnel de viento', effectKeys: ['fac.windTunnel.correlation', 'fac.windTunnel.quality', 'fac.windTunnel.runs'] },
+  cfd: { baseM: 4.5, days: 100, upkeepM: 1.6, equip: 0.95, life: 6, name: 'centro de cálculo', effectKeys: ['fac.cfd.speed', 'fac.cfd.estimate'] },
+  simulator: { baseM: 7, days: 190, upkeepM: 1.3, equip: 0.9, life: 10, name: 'simulador', effectKeys: ['fac.simulator.setup', 'fac.simulator.validation', 'fac.simulator.drivers'] },
+  factory: { baseM: 17, days: 300, upkeepM: 3.4, equip: 0.6, life: 15, name: 'fábrica', effectKeys: ['fac.factory.time', 'fac.factory.cost', 'fac.factory.capacity'] },
+  designOffice: { baseM: 5, days: 140, upkeepM: 1.1, equip: 0.4, life: 6, name: 'oficina técnica', effectKeys: ['fac.designOffice.speed', 'fac.designOffice.nextCar'] },
+  pitTraining: { baseM: 1.8, days: 70, upkeepM: 0.4, equip: 0.7, life: 10, name: 'centro de paradas', effectKeys: ['fac.pitTraining.speed', 'fac.pitTraining.errors'] },
+  academy: { baseM: 2.6, days: 150, upkeepM: 0.9, equip: 0.2, life: 10, name: 'academia', effectKeys: ['fac.academy.growth', 'fac.academy.attraction'] },
+  hq: { baseM: 11, days: 280, upkeepM: 2.2, equip: 0.05, life: 15, name: 'sede', effectKeys: ['fac.hq.staff', 'fac.hq.sponsors', 'fac.hq.capacity'] },
 };
 export const facilityName = (k: FacilityKey): string => SPEC[k].name;
 
@@ -46,6 +47,12 @@ export const facilityUpkeepM = (s: GameState, team: TeamId): number => { const t
 export const equipmentShare = (k: FacilityKey): number => SPEC[k].equip;
 
 export const upgradeCostM = (k: FacilityKey, to: number): number => round(SPEC[k].baseM * (0.45 + 0.55 * (to / 6) ** 2.2), 2);
+/**
+ * Amortización anual del equipamiento instalado, M USD. Desde 2026 no hay límite aparte para inversiones: máquinas, túnel y computadoras entran al tope
+ * por su desgaste contable (los edificios no). No mueve caja: reponerlas es parte del mantenimiento. Años de uso: estimación propia.
+ */
+export const equipmentYearM = (k: FacilityKey, level: number): number => { let v = 0; for (let i = 1; i <= level; i++) v += upgradeCostM(k, i); return round(v * SPEC[k].equip / SPEC[k].life, 3); };
+export const facilityDepreciationM = (s: GameState, team: TeamId): number => { const t = s.teams[team]; return t ? round(FACILITIES.reduce((a, k) => a + equipmentYearM(k, t.facilities[k]?.level ?? 1), 0), 3) : 0; };
 export const upgradeDays = (k: FacilityKey, to: number): number => Math.round(SPEC[k].days * (0.7 + 0.05 * to));
 
 const EFFECT: Record<FacilityKey, (l: number) => string> = {
@@ -67,11 +74,11 @@ export const factoryCapacity = (level: number): number => Math.round(8 + 2.4 * l
 /** Tope físico de ingenieros según la sede. */
 export const engineerCapacity = (level: number): number => Math.round(170 + 22 * level);
 
-export function facilityInfo(s: GameState, key: FacilityKey, team: TeamId = s.playerTeam): { level: number; next?: { costM: number; days: number; inCap: boolean; effectKeys: string[] }; upkeepM: number; effect: string } {
+export function facilityInfo(s: GameState, key: FacilityKey, team: TeamId = s.playerTeam): { level: number; next?: { costM: number; days: number; inCap: boolean; capYearM: number; effectKeys: string[] }; upkeepM: number; effect: string } {
   const t = s.teams[team]!, f = t.facilities[key], to = f.level + 1;
   return {
     level: f.level, upkeepM: upkeepM(key, f.level), effect: EFFECT[key](facLevel(t, key)),
-    ...(f.level < 10 && !f.upgrading ? { next: { costM: upgradeCostM(key, to), days: upgradeDays(key, to), inCap: false, effectKeys: SPEC[key].effectKeys } } : {}),
+    ...(f.level < 10 && !f.upgrading ? { next: { costM: upgradeCostM(key, to), days: upgradeDays(key, to), inCap: false, capYearM: round(equipmentYearM(key, to) - equipmentYearM(key, f.level), 2), effectKeys: SPEC[key].effectKeys } } : {}),
   };
 }
 

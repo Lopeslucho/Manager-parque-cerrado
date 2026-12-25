@@ -95,7 +95,7 @@ export const techApi: TechApi = {
 // ───────────── Para los otros subsistemas ─────────────
 export { believed, designOf, paceOf, puRatingsFor, specLevel, teamPace, unitOf } from './level';
 export { lapValue, puLapValue, SENS, PU_SENS, areaWeight, REF_LAP_S } from './lapgain';
-export { facilityEffect, facilityUpkeepM, upkeepM, equipmentShare, engineerCapacity, factoryCapacity, facilityName } from './facilities';
+export { facilityEffect, facilityUpkeepM, facilityDepreciationM, upkeepM, equipmentShare, engineerCapacity, factoryCapacity, facilityName } from './facilities';
 export { atrWeekly, atrPct, atrPosition } from './atr';
 export { designDelta, freeEngineers, partEngineers, usedRuns, designDays } from './develop';
 export { frontWingSpares, techBoost, legalityOf, legalise } from './extras';

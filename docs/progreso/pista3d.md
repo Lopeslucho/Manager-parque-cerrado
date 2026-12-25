@@ -5,8 +5,8 @@
 - `world/`: `corridor` (barreras, escapatorias, pianos, boxes), `cameraSpots` (41-57 por circuito), malla de pista, materiales (asfalto, suelo, pianos, boxes), `arch` (material único de lo construido + atlas de 32 marcas ficticias), `barriers`, `pit`, `stands`, `props`, `terrain`, y `TrackWorld` que arma todo.
 - Prueba: `tools/render/world.html`; varias cámaras con una sola carga: `node tools/render/world.mjs <carpeta> "id=monza&q=media" nombre "s=820&d=-24&h=7&at=70&fov=40" …`
 
-- `src/render/index.ts`: `RaceView` andando con `FakeSession` (TV, a bordo, persecución y helicóptero mirados). Falta probarlo con el motor real.
-- `world/fx.ts`: agua, humo, tierra, chispas, lluvia que cae y huellas (sin mirar todavía).
+- `src/render/index.ts`: `RaceView` andando con `FakeSession` (TV, a bordo, persecución y helicóptero mirados). 
+- `world/fx.ts`: agua, humo, tierra, chispas, lluvia que cae y huellas (mirado con lluvia en Spa).
 - Prueba con autos: `PAGE=tools/render/race.html node tools/render/world.mjs <carpeta> "id=monza&q=media" r1 "cam=tv&t=8" r2 "cam=onboard&auto=3&t=6"`.
 
 ## Cómo lo monta `carrera`
@@ -20,7 +20,7 @@ view.onPick((idx) => …); view.onShot = (s) => …;   // auto tocado; auto y to
 view.overlay(idx) → {x,y,dist,visible}   // para etiquetas HTML encima del canvas
 vivo.pintores.delete(view.pintor); view.dispose();
 ```
-El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. `setQuality('auto'|'baja'|'media'|'alta'|'ultra')`, `cameraState()` y `audioCars()` para el sonido.
+El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. `setQuality('auto'|'baja'|'media'|'alta'|'ultra')` (cambia resolución y posproceso; densidad, espejo y texturas se eligen al crear la vista), `setPrefs({ shake, blur, fpsCap })` para las opciones `cameraShake`, `motionBlur` y `fpsCap`, `cameraState()` y `audioCars()` para el sonido.
 
 ## Escenas reales
 - Los 25 circuitos + Imola tienen `public/tracks/<id>/{escena.bin,suelo.webp,foto.webp,lejos.webp}` (0,3 a 1,1 MB cada uno; 29 MB en total con lo común). Formato: `tools/geo/FORMATO.md`. Regenerar: `cd <scratch>/circuitos && . ./env.sh && python tools/geo/scene_src.py <id> && python tools/geo/scene.py <id>` (10-30 s con la caché).
@@ -31,6 +31,9 @@ El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. 
 - `world/night.ts`: máscara de luz de las torres (la luz direccional sólo llega cerca de la pista), halos y luces de ciudad. Ventanas, neón y resplandor de calle salen de `uNight` en `arch.ts` y `materials.ts`.
 - `world/mirror.ts`: reflejo real del piso mojado con cámara espejada en el plano local (niveles alta y ultra; `spec.mirror`). En baja y media refleja sólo el cielo.
 - La niebla sube con la lluvia y la bruma del estilo del circuito.
+
+## Hitos por circuito (`world/landmarks.ts`)
+Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands y Flyer), Bakú (Flame Towers), Austin (torre), Montreal (Biosphère), Bahréin (torre Sakhir), Yas Marina (malla del hotel), Shanghái (alas sobre la recta), Monza (peralte viejo sobre su trazado de OSM, `public/tracks/monza/peralte.json`). La orientación de las ruedas y las alas es aproximada. Falta la noria de Suzuka (OSM no trae su posición).
 
 **Trampas**
 - `d` positivo = izquierda de la marcha. `s=0` es la línea de cronometraje. `runoff` se mide desde el borde de pista.

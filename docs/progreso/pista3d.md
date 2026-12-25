@@ -57,6 +57,9 @@ Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands 
 - Prueba: `PAGE=tools/render/campus.html node tools/render/world.mjs <carpeta> "q=media" a "n=5&az=.5" b "n=10&obra=cfd&sel=hq&foco=hq"`; el componente, en `tools/render/sede.html`.
 - Falta conectarla en la pantalla de la fábrica: el código está en PENDIENTES. De noche la luz queda pobre; de día y al atardecer, bien.
 
+## Cámaras que no miran paredes (`world/sight.ts`)
+Al terminar de armar el mundo, `Sight` pasa los muros cercanos a la pista a una grilla (unos 70 ms por software) y `CameraRig` recorta cada emplazamiento al tramo que de verdad ve, o lo descarta. En Mónaco quedan 35 de 44 emplazamientos y cubren el 82 % de la vuelta (el resto va con helicóptero); en Singapur, 47 de 50 y 95 %.
+
 ## Niveles de calidad (`core/quality.ts`)
 Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluvia. Llamadas de dibujo / millones de triángulos por cuadro, sombras incluidas:
 

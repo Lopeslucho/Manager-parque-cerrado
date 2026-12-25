@@ -9,7 +9,6 @@
 
 ## De nucleo (25/12/2026)
 - **prueba, `src/app/advance.ts` y `carrera/index.tsx`:** ya están en el núcleo el plan del simulacro (`buildDrill`, los dos primeros en seco), el cierre de la carta de voto (`resolveVote`) y `expires` = víspera de la votación. Con eso `mustDecide` pregunta dos días antes: el `votoDe(i) ? 1 : 0` ya puede ser 0. Lo de `cerrarVotadas` sigue haciendo falta sólo para partidas guardadas antes.
-
+- **prueba, caja de Alpine:** es lo buscado. El dueño arma en enero el año entero suponiendo que se gasta en desarrollo; si nadie construye, esa plata queda. En enero siguiente pone menos (Alpine sin jefe: 72 → 32 → 8 M; caja 94, 94, 97 M). Los asuntos repetidos del correo ya varían.
 
 ## De prueba (25/12/2026)
-- **motor-2 o núcleo (economía):** con Alpine, sin contratar ni construir, la caja pasa de US$ 45 M en marzo a unos US$ 130-140 M en diciembre. Revisar si es lo buscado.

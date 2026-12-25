@@ -51,16 +51,16 @@ export function setBudget(s: GameState, team: TeamId, plan: Partial<Record<strin
 }
 
 // ───────────── Consultas para técnica y personas ─────────────
-/** Lo que queda este año para desarrollo, piezas y choques, por tope, por caja y por plan. */
+/** Lo que queda este año para desarrollo, piezas y choques, por tope, por caja y por plan. La IA ya descuenta del tope los choques que faltan; al jugador se le muestra entero. */
 export function techBudget(s: GameState, team: TeamId): { capRoomM: number; cashRoomM: number; planM: number } {
-  const t = T(s, team), y = restOfYear(s, team), cap = t.finance.capLimitM * 0.996 - t.finance.capSpentM - committedCapM(s, team), cash = t.finance.cashM + y.inM - y.outM - reserveM(s, team) * 0.35;
+  const t = T(s, team), y = restOfYear(s, team), cap = t.finance.capLimitM * 0.996 - t.finance.capSpentM - committedCapM(s, team) - (t.isPlayer ? 0 : 1.5 + 1.25 * crashLeftM(s, team)), cash = t.finance.cashM + y.inM - y.outM - reserveM(s, team) * 0.35;
   return { capRoomM: round(cap, 2), cashRoomM: round(cash, 2), planM: round(Math.max(0, planM(s, team, 'development') + planM(s, team, 'manufacture') - techSpentM(s, team) + crashLeftM(s, team)), 2) };
 }
 /** ¿Se puede gastar hoy? Caja con descubierto razonable y, en la IA, sin comerse el tope ni la reserva. */
 export function canSpend(s: GameState, team: TeamId, amountM: number, inCap: boolean): boolean {
   const t = T(s, team), f = t.finance; if (s.flags[`biz.freeze.${team}`]) return false; if (biz(s).crisis[team]?.stage === 'arrears' && amountM > 0.5) return false;
   if (f.cashM - amountM < -annualCostsM(s, team) * 0.02) return false; if (t.isPlayer) return true;
-  const b = techBudget(s, team); if (inCap && b.capRoomM - 1.5 - 1.25 * crashLeftM(s, team) < amountM) return false; return b.cashRoomM > amountM * (0.6 + 0.4 * aiQuality(s)) - 2;
+  const b = techBudget(s, team); if (inCap && b.capRoomM < amountM) return false; return b.cashRoomM > amountM * (0.6 + 0.4 * aiQuality(s)) - 2;
 }
 /** Techo anual de sueldos que el equipo puede sostener, comprometidos incluidos. */
 export function salaryBudget(s: GameState, team: TeamId): { driversM: number; staffM: number } {
@@ -70,7 +70,7 @@ export function salaryBudget(s: GameState, team: TeamId): { driversM: number; st
 
 // ───────────── Ajustes durante el año ─────────────
 /** Plata que entra en el tope y en la caja y que el presupuesto técnico todavía no usa. */
-export function spareTechM(s: GameState, team: TeamId): number { const b = techBudget(s, team); return round(Math.max(0, Math.min(b.capRoomM, b.cashRoomM) - crashLeftM(s, team) - b.planM), 1); }
+export function spareTechM(s: GameState, team: TeamId): number { const b = techBudget(s, team); return round(Math.max(0, Math.min(b.capRoomM - (T(s, team).isPlayer ? crashLeftM(s, team) : 0), b.cashRoomM - crashLeftM(s, team)) - b.planM), 1); }
 /** Abril, junio y agosto: a la IA la corrige adjustPlan; al jugador se lo avisa Finanzas y decide él. */
 export function spareMail(s: GameState): void {
   if (s.manager.unemployed || ![4, 6, 8].includes(monthOf(s.date)) || biz(s).crisis[s.playerTeam]) return; const x = spareTechM(s, s.playerTeam); if (x < 8 * infl(s.year)) return;

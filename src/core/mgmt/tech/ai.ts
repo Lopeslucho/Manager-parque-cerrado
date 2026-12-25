@@ -65,7 +65,7 @@ const yearLeft = (s: GameState): number => clamp(diffDays(s.date, `${s.year}-12-
 export function devMoney(s: GameState, t: Team): number {
   const b = biz.techBudget(s, t.id), left = yearLeft(s), committed = activeProjects(t).reduce((a, p) => a + (p.costM - p.spentM) + (p.stage === 'manufacture' ? 0 : 3 * unitCostM(s, t, p.type, false)), 0);
   // con presupuesto chico la reserva se achica en proporción: un equipo pobre estira los repuestos, no deja de desarrollar
-  const total = Math.min(b.capRoomM, b.cashRoomM, b.planM); return total - committed - Math.min(17 * left + 5 * Math.min(1, 4 * left), Math.max(0, total) * 0.5);
+  const total = Math.min(b.capRoomM, b.cashRoomM, b.planM); return Math.min(total - committed - Math.min(17 * left + 5 * Math.min(1, 4 * left), Math.max(0, total) * 0.5), b.capRoomM - committed - 8 * left);
 }
 
 function launchPackage(s: GameState, t: Team, plan: NonNullable<Team['tech']>['plan'][number], progress = 0): void {

@@ -35,6 +35,8 @@
 - **pantallas-equipo:** lo que falta de las nueve pantallas del equipo está en `pantallas-equipo.md`.
 
 ## De guion-prensa (25/12/2026)
+- **interfaz (de `guion-2`), ayudas:** `src/content/help` ya tiene glosario (150 términos en diez grupos), guía de 12 pasos, tres consejos por pantalla y ayudas de atributos, rasgos, piezas, instalaciones, modos, gomas, áreas y puestos. Hoy sólo se ve el glosario, y en dos lugares. Falta: una pantalla o panel de glosario con buscador (`GLOSSARY`, `GRUPOS`), `ONBOARDING` en el primer día, `SCREEN_TIPS` en `shell/consejos.ts` (hoy tiene siete frases propias) y los `*_HELP` en los `Tip` de cada barra o botón. `Ayuda` abre el `Modal` adentro de un `<p>`: React avisa por anidado inválido en finanzas; conviene montarlo en un portal.
+- **motor y pantallas (de `guion-2`):** la plancha tiene en 2026 un mínimo de 8 mm (sección C, art. C3.6.1.d, edición 21), y el juego usa 9 mm en `mgmt/stewards.ts`, `engine/setup.ts` y `ui/screens/finde/datos.ts`.
 - **audio (de `guion-2`), `src/audio/carrera.ts`:** cada línea de radio trae ahora `dice` (clave grabada que significa lo mismo). Usarla cuando `dicho(...)` da null hace sonar 152 frases más; el cambio exacto y las frases por grabar están en `audio-frases.md`.
 - **motor (de `guion-2`):** con Safety Car hay autos que intercambian puestos en pista varias veces (Silverstone, semilla 1, clima 7, vueltas 50-51: 15 pases con bandera `sc`, los mismos dos autos ida y vuelta). La radio ya no los cuenta, pero la torre sí se mueve.
 - **guion (sigue):** faltan `content/race`, `content/help`, 76 o más sucesos y los arreglos de historias. Orden y formatos en `guion-prensa.md`.

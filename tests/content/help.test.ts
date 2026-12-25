@@ -6,12 +6,12 @@ import regs from '../../src/core/data/json/regs.json';
 
 const src = readFileSync('src/ui/screens/registry.ts', 'utf8'), pantallas = [...new Set([...src.matchAll(/\{ id: '([a-z]+)', title: '[^']+', icon/g)].map((m) => m[1]!).filter((x) => x !== 'muestrario' && !['hoy', 'gente', 'negocio', 'paddock', 'temporada'].includes(x)))];
 const claves = (x: object): string[] => Object.keys(x), g = (id: string) => GLOSSARY.find((t) => t.id === id || t.key === id)!, texto = (id: string): string => `${g(id).short} ${g(id).long}`;
-const todos: string[] = [...GLOSSARY.flatMap((t) => [t.short, t.long]), ...ONBOARDING.map((p) => p.text), ...Object.values(SCREEN_TIPS).flat(), ...[ATTR_HELP, PART_HELP, FACILITY_HELP, COMPOUND_HELP, AREA_HELP, ROLE_HELP].flatMap((o) => Object.values(o)), ...Object.values(TRAIT_INFO).map((t) => t.text), ...Object.values(MODE_HELP).flatMap((o) => Object.values(o))];
+const todos: string[] = [...GLOSSARY.map((t) => t.long), ...ONBOARDING.map((p) => p.text), ...Object.values(SCREEN_TIPS).flat(), ...[ATTR_HELP, PART_HELP, FACILITY_HELP, COMPOUND_HELP, AREA_HELP, ROLE_HELP].flatMap((o) => Object.values(o)), ...Object.values(TRAIT_INFO).map((t) => t.text), ...Object.values(MODE_HELP).flatMap((o) => Object.values(o))];
 
 describe('ayudas', () => {
   it('glosario: 90 términos o más, completos y sin claves repetidas', () => {
     expect(GLOSSARY.length).toBeGreaterThanOrEqual(120); const ids = GLOSSARY.flatMap((t) => [t.id, ...(t.key ? [t.key] : [])]); expect(new Set(ids).size).toBe(ids.length); expect(new Set(GLOSSARY.map((t) => t.title)).size).toBe(GLOSSARY.length);
-    for (const t of GLOSSARY) { expect(GRUPOS[t.grupo]).toBeTruthy(); expect(t.title && t.short && t.long, t.id).toBeTruthy(); expect(t.short.length, t.id).toBeLessThanOrEqual(150); expect(t.long.length, t.id).toBeGreaterThan(80); expect(t.long.length, t.id).toBeLessThan(520); }
+    for (const t of GLOSSARY) { expect(GRUPOS[t.grupo]).toBeTruthy(); expect(t.title && t.short && t.long, t.id).toBeTruthy(); expect(t.short.length, t.id).toBeLessThanOrEqual(150); expect(t.long.length, t.id).toBeGreaterThan(80); expect(t.long.length, t.id).toBeLessThan(560); }
     for (const k of ['tope-gastos', 'costCap', 'atr', 'parque-cerrado']) expect(g(k), k).toBeTruthy();
     const ui = readFileSync('src/ui/kit/text.ts', 'utf8'); expect(ui).toContain('content/help/index.ts');
   });

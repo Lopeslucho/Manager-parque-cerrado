@@ -1,5 +1,5 @@
 /**
- * Glosario. Un término por renglón: `id | título | corto | largo`. El corto sale al pasar el mouse; el largo, al tocar. `id=clave` agrega otro nombre para el mismo término.
+ * Glosario. Un término por renglón: `id | título | corto | largo`. El corto sale al pasar el mouse; al tocar se ven los dos seguidos. `id=clave` agrega otro nombre para el mismo término.
  * Cifras del reglamento 2026 comprobadas en los documentos de la FIA (sección B, edición 9; sección C, edición 21; sección D 2027, edición 1). Lo que cambia con los años dice «en 2026».
  */
 export type GrupoTermino = 'finde' | 'pista' | 'gomas' | 'motor' | 'auto' | 'estrategia' | 'direccion' | 'fabrica' | 'negocio' | 'gente';
@@ -171,5 +171,5 @@ jefe-de-equipo | Jefatura de equipo | Tu trabajo: elegir a quién escuchar y hac
 
 export const GLOSSARY: Termino[] = (Object.keys(T) as GrupoTermino[]).flatMap((grupo) => T[grupo].split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
   const [cab, title, short, long] = l.split(' | ') as [string, string, string, string], [id, key] = cab.split('=') as [string, string?];
-  return { id, ...(key ? { key } : {}), grupo, title, short, long };
+  return { id, ...(key ? { key } : {}), grupo, title, short, long: `${short} ${long}` };
 }));

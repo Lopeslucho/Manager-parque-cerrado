@@ -316,7 +316,7 @@ export class Sim implements EngineCtx {
     if (nv > tgt) {
       const ab = (vf < vmax ? 0.95 : p.brk * 1.12) * capA * (ell > 0.3 ? ell : 0.3) + drag; const low = v - ab * DT; nv = tgt > low ? tgt : low; if (nv < 0) nv = 0; a = (nv - v) / DT; const need = (a + drag) * m * v;
       if (need < 0) { used = need * 0.85 > -350e3 ? need * 0.85 : -350e3; burn = p.pIce * 0.06; thr = 0; brk = -a / 42; if (brk > 1) brk = 1; c.brkE += (-need / 1e6) * 0.6; }
-      else { const sp = (pI - need) * 0.5; used = -(sp < 0 ? 0 : sp > this.er.partW ? this.er.partW : sp); burn = v < 4 ? 9e3 : Math.min(p.pIce, need - used); thr = Math.min(1, 0.15 + need / p.pIce); }
+      else { const sp = c.soc >= 0.995 || c.harvLap >= this.er.harvestJ ? 0 : (pI - need) * (cap < 0.9 ? 0.12 : 0.5); /* con la batería llena no se quema nafta para cargarla, y neutralizado se ahorra */ used = -(sp < 0 ? 0 : sp > this.er.partW ? this.er.partW : sp); burn = v < 4 ? 9e3 : Math.min(p.pIce, need - used); thr = Math.min(1, 0.15 + need / p.pIce); }
       if (c.soc >= 0.995 || c.harvLap >= this.er.harvestJ) used = 0;
     } else if (isTr) { const pt = tr * m * v; if (kw > 0) used = Math.max(0, pt - pI); burn = Math.min(pI, pt); thr = Math.min(1, 0.45 + (0.55 * tr) / aP); }
     if (used > 0) { const J = (used * DT) / p.kEff; c.soc -= J / this.er.capJ; if (over) c.overLeft -= J; if (c.soc < 0) c.soc = 0; } else if (used < 0) { const J = -used * DT * p.hEff; c.soc += J / this.er.capJ; c.harvLap += J; if (c.soc > 1) c.soc = 1; }

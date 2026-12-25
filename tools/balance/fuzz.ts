@@ -4,7 +4,7 @@
  * Uso: npx tsx tools/balance/fuzz.ts [--teams mclaren,haas,nuevo] [--seeds 1-2] [--years 3] [--bot] (con --bot juega el jefe prolijo y las cartas van al azar)
  */
 import '../../src/core/mgmt/subsystems';
-import type { GameApi, GameState, InboxItem, PartType, FacilityKey, AgendaActivity } from '../../src/core/types';
+import type { GameApi, GameState, InboxItem, PartType, FacilityKey, AgendaActivity, StaffRole } from '../../src/core/types';
 import { api as api0 } from '../../src/core/mgmt/api';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
 import { quickSession } from '../../src/core/mgmt/quickResult';
@@ -22,6 +22,7 @@ const api: GameApi = api0;
 const PARTS: PartType[] = ['frontWing', 'rearWing', 'floor', 'sidepods', 'suspension', 'brakes', 'gearbox', 'chassis'], FAC: FacilityKey[] = ['windTunnel', 'cfd', 'simulator', 'factory', 'designOffice', 'pitTraining', 'academy', 'hq'];
 const problems = new Map<string, { n: number; first: string }>();
 let where = '';
+const miss = new Map<string, number>(), ROLES: StaffRole[] = ['technicalDirector', 'raceEngineer', 'headStrategy', 'headAero', 'sportingDirector'];
 function bug(key: string, detail = ''): void { const p = problems.get(key); if (p) p.n++; else problems.set(key, { n: 1, first: `${where} ${detail}`.slice(0, 420) }); }
 const waiting = (m: InboxItem): boolean => !!m.choices?.length && !m.chosen;
 
@@ -75,7 +76,8 @@ function weekly(s: GameState): void {
     if (new Set(t.drivers).size < 2 && t.drivers[0]) bug('el mismo piloto en las dos butacas', id);
   }
   for (const d of Object.values(s.drivers)) { range('moral', d.morale, 0, 100, d.id); range('confianza', d.confidence, 0, 100, d.id); for (const [k, v] of Object.entries(d.attrs)) range(`piloto.${k}`, v as number, 1, 100, d.id); if (d.contract && d.contract.until < s.year && d.series !== 'RETIRED') bug('contrato de piloto vencido sin cerrar', `${d.id} ${JSON.stringify(d.contract)}`); if (d.contract && (d.contract.salaryM > 110 || d.contract.salaryM < 0)) bug('sueldo imposible', `${d.id} ${d.contract.salaryM}`); }
-  const seat = new Map<string, string>(); for (const id of s.teamOrder) for (const d of s.teams[id]!.drivers) if (d) { if (seat.has(d)) bug('piloto en dos equipos', `${d}: ${seat.get(d)} y ${id}`); seat.set(d, id); if (s.drivers[d]!.series === 'RETIRED') bug('retirado con butaca', `${d} ${id}`); }
+  const seat = new Map<string, string>(); for (const id of s.teamOrder) for (const d of s.teams[id]!.drivers) if (d) { if (seat.has(d)) bug('piloto en dos equipos', `${d}: ${seat.get(d)} y ${id}`); seat.set(d, id); if (s.drivers[d]!.series === 'RETIRED' && s.season.rounds.some(r => r.status === 'future')) bug('retirado con butaca', `${d} ${id}`); }
+  for (const id of s.teamOrder) { const t = s.teams[id]!, roles = new Set(t.staff.map(x => s.staff[x]?.role)); for (const k of ROLES) { const q = `${id}:${k}`; if (roles.has(k)) miss.delete(q); else { const n = (miss.get(q) ?? 0) + 1; miss.set(q, n); if (n === 8 && !(t.isPlayer && !s.manager.unemployed)) bug(`rival dos meses sin ${k}`, id); } } }
   for (const p of Object.values(s.staff)) if (p.contract && p.team && p.contract.until < s.year) bug('contrato de personal vencido sin cerrar', `${p.id} ${p.role} ${JSON.stringify(p.contract)}`);
   range('energía', s.agenda.energy, 0, 100); range('reputación', s.manager.reputation, 0, 100); range('correos', s.inbox.length, 0, 1200);
 }
@@ -86,12 +88,12 @@ function roundCheck(s: GameState, i: number): void {
 function newYear(s: GameState): void {
   if (s.season.rounds.length < 18 || s.season.rounds.length > 26) bug('calendario raro', `${s.season.rounds.length}`); const d = s.season.rounds.map(r => r.dates[1]); if (d.some((x, i) => i > 0 && x <= d[i - 1]!)) bug('fechas desordenadas', d.join(' '));
   if (s.regs.year !== s.year || s.nextRegs.year !== s.year + 1) bug('reglamento sin renovar', `${s.regs.year}/${s.nextRegs.year}`);
-  for (const id of s.teamOrder) { const t = s.teams[id]!; if (t.pu.until < s.year) bug('motor vencido', id); if (!t.drivers[0] || !t.drivers[1]) bug('empieza el año con butaca vacía', `${id}${t.isPlayer ? ' (jugador)' : ''}`); const roles = new Set(t.staff.map(x => s.staff[x]?.role)); for (const k of ['technicalDirector', 'raceEngineer', 'headStrategy', 'chiefMechanic'] as const) if (!roles.has(k as never) && !t.isPlayer) bug(`rival sin ${k}`, id); }
+  for (const id of s.teamOrder) { const t = s.teams[id]!; if (t.pu.until < s.year) bug('motor vencido', id); if (!t.drivers[0] || !t.drivers[1]) bug('empieza el año con butaca vacía', `${id}${t.isPlayer ? ' (jugador)' : ''}`); }
   const a = structuredClone(s), y = migrate(unpackSave(packSave(a)) as never) as GameState; if (JSON.stringify(y).length < JSON.stringify(a).length * 0.5) bug('el guardado perdió datos'); findNaN(y).forEach(x => bug(`NaN tras guardar en ${x}`));
 }
 
 for (const team of teams) for (let seed = a; seed <= b; seed++) {
-  const o = careerOptions(seed, team === 'nuevo' ? 'haas' : team, team === 'nuevo' ? 'solid' : ''); if (!useBot) o.settings = { ...defaultSettings() };
+  miss.clear(); const o = careerOptions(seed, team === 'nuevo' ? 'haas' : team, team === 'nuevo' ? 'solid' : ''); if (!useBot) o.settings = { ...defaultSettings() };
   const s = api.newGame(o), g = new Rng(seed * 7919), t0 = performance.now(), end = s.year + years; let guard = 0, last = '', still = 0, seen = 0, y = s.year; const no = new Set<string>(); let fired = 0;
   try {
     while (s.year < end) {

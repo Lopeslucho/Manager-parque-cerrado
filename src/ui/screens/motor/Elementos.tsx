@@ -4,10 +4,10 @@ import type { GameState } from '@core/types';
 import { CIRCUIT_BY_ID } from '@core/data';
 import { num } from '@core/util/format';
 import { run } from '@app/store';
-import { Button, cx, Flag, Meter, Notice, Panel, sfx, Slider, Switch, Tip } from '@ui/kit';
+import { ask as ask2, Button, cx, Flag, Meter, Notice, Panel, sfx, Slider, Switch, Tip } from '@ui/kit';
 import { ask } from '../pilotos/gente';
 import { gpShort, lastName, upcoming } from '../auto/comun';
-import { abandono, critico, EL, GRUPO, pasar, reparto, riesgoCon, type El, type Fila } from './datos';
+import { abandono, critico, EL, filas, GRUPO, pasar, reparto, riesgoCon, type El, type Fila } from './datos';
 
 const tono = (w: number): 'bad' | 'warn' | 'ok' => (w > 0.85 ? 'bad' : w > 0.65 ? 'warn' : 'ok'), pct = (v: number): string => `${num(v * 100, v < 0.1 ? 1 : 0)}\u00a0%`;
 export function Tabla({ rows, sel, onPick }: { rows: Fila[]; sel: El; onPick: (e: El) => void }) {
@@ -31,11 +31,17 @@ export function Plan({ s, rows }: { s: GameState; rows: Fila[] }) {
 }
 export function Cambio({ s, car, r }: { s: GameState; car: 0 | 1; r: Fila }) {
   const c = s.teams[s.playerTeam]!.cars[car], who = lastName(s, s.teams[s.playerTeam]!.drivers[car]), next = upcoming(s)[0], W = EL[r.type], pone = (i: number | 'new'): void => { run((a, g) => a.changePuElement(g, car, r.type, i), { ok: `Cambiado en el auto de ${who}`, sound: 'confirm' }); }, tot = c.gridPenalty + r.pen;
+  const todo = async (): Promise<void> => {
+    const al = filas(s, car), suma = c.gridPenalty + al.reduce((n, x) => n + x.pen, 0);
+    const k = await ask2({ title: `Seis elementos nuevos para ${who}`, body: `${suma > 15 ? 'Larga detrás de todos' : suma ? `Larga ${suma} puestos más atrás` : 'No suma sanción'}${next ? ` en ${gpShort(next)}. ${pasar(next)}` : ''}. A cambio, el motor queda entero para varias carreras.`, options: [{ id: 'si', label: 'Montar los seis', kind: 'danger' }, { id: 'no', label: 'Todavía no' }] });
+    if (k === 'si') al.forEach((x, i) => run((a, g) => a.changePuElement(g, car, x.type, 'new'), i ? { quiet: true } : { ok: `Motor nuevo completo para ${who}`, sound: 'confirm' }));
+  };
   return (
     <Panel strong title={`${W.n} de ${who}`} note={W.d} className="mot-cambio">
       <ul>{r.pool.map(({ u, i }) => { const k = i === r.act ? r.risk : riesgoCon(s, car, r.type, i), on = i === r.act; return <li key={i} className={cx(on && 'es-puesto')}><div><b>N.º {u.index}{on ? ', el que está puesto' : ''}</b><small>{u.km ? `${num(u.km)} km. ` : ''}{pct(k)} de riesgo en {next ? gpShort(next) : 'la próxima'}</small></div><Meter size="s" value={Math.max(0, 100 - u.wear * 100)} tone={tono(u.wear)} label="Vida" right={`${num(Math.max(0, 100 - u.wear * 100))} %`} />{!on && <Button size="s" disabled={u.wear >= 1} why="Está terminado" onClick={() => pone(i)}>Volver a este</Button>}</li>; })}
         <li className="es-nuevo"><div><b>Uno nuevo</b><small>{r.pen ? (tot > 15 ? 'Con esto larga detrás de todos' : `Larga ${tot} puestos más atrás`) : `Sin sanción: es el ${r.used + 1}.º de ${r.limit}`}. {pct(riesgoCon(s, car, r.type, 'new'))} de riesgo</small></div><Button size="s" kind={r.pen ? 'danger' : 'primary'} onClick={() => pone('new')}>{r.pen ? `Montar y pagar ${r.pen} puestos` : 'Montar uno nuevo'}</Button></li></ul>
       {r.pen > 0 && <p className="u-chico u-2">La primera vez son 10 puestos; las siguientes, 5. Si la suma pasa de 15, larga al fondo: ahí conviene cambiar todo de una.</p>}
+      {(r.pen > 0 || c.gridPenalty > 0) && <div><Button size="s" onClick={() => void todo()}>Cambiar los seis juntos</Button></div>}
       {c.gridPenalty > 0 && <Notice tone="warn">Ya arrastra {c.gridPenalty > 15 ? 'una largada desde el fondo' : `${c.gridPenalty} puestos de sanción`} para {next ? gpShort(next) : 'la próxima'}.</Notice>}
     </Panel>
   );

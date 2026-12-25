@@ -76,7 +76,7 @@ export const PREVIA2: Pregunta[] = [
     B('Va a ganar este año.', '«Va a ganar este año»: la promesa de {jefe} para {pilotoApellido}', mor(4, D), fans(1), pres(4)),
     H('Sí. El día que gane una va a ganar tres.', '{jefe}: el día que {pilotoApellido} gane una, «va a ganar tres»', mor(1, D), rep(0.5)),
   ], 'sinGanar>=15'),
-  p('sin-sumar', 'pre', 'd', 'previa chicana', 6, '{pilotoApellido} no suma hace cuatro carreras y {companero} sí. ¿Tiene plazo?', [
+  p('sin-sumar', 'pre', 'd', 'previa chicana', 6, '{pilotoApellido} no suma hace cuatro carreras y {companeroApellido} sí. ¿Tiene plazo?', [
     C('No hay plazo. Hay trabajo y hay contrato.', '{jefe} descartó un plazo para {pilotoApellido}', mor(4, D), flag('said.driverSafe', 1)),
     H('Tiene que reaccionar y él lo sabe mejor que yo.', '{jefe}: {pilotoApellido} «tiene que reaccionar»', mor(-4, D), rep(0.5), board(1)),
     E('Eso lo hablamos a fin de año con los dos.', '{equipo} posterga la charla sobre {pilotoApellido}', mor(-2, D), pres(1)),
@@ -101,9 +101,9 @@ export const PREVIA2: Pregunta[] = [
     B('Que lo comparen. Yo vi los datos.', '«Que lo comparen, yo vi los datos»', mor(4, D), fans(1.5), pres(3)),
     H('No. Le agrega un kilo a cada error.', '{jefe}: las comparaciones «le agregan un kilo a cada error»', rep(0.5), mor(1, D)),
   ], 'edad<=20 pPuntos'),
-  p('menos-que-mate', 'pre', 'd', 'tercera previa', 5, '{companero} le saca {menosPuntos|punto|puntos} a {pilotoApellido}. ¿Tienen el mismo auto?', [
+  p('menos-que-mate', 'pre', 'd', 'tercera previa', 5, '{companeroApellido} le saca {menosPuntos|punto|puntos} a {pilotoApellido}. ¿Tienen el mismo auto?', [
     C('El mismo. Hay {menosPuntos} puntos y por lo menos la mitad son abandonos y paradas nuestras.', '{jefe} reparte culpas por los puntos de {pilotoApellido}', mor(4, D), rep(0.5)),
-    H('Sí, tienen el mismo auto.', '{jefe} sobre {pilotoApellido} y {companero}: «Tienen el mismo auto»', mor(-6, D), mor(3, D2)),
+    H('Sí, tienen el mismo auto.', '{jefe} sobre {pilotoApellido} y {companeroApellido}: «Tienen el mismo auto»', mor(-6, D), mor(3, D2)),
     E('Hubo piezas que llegaron primero de un lado. Las fechas están en los documentos del viernes.', '{equipo} admite piezas a destiempo entre sus autos', mor(3, D), uni(-2), pres(1)),
   ], 'menosPuntos'),
   p('parejos', 'pre', '', 'vespertino', 3, '{piloto1Apellido} suma {piloto1Puntos} y {piloto2Apellido} {piloto2Puntos}. ¿Le conviene al equipo tenerlos así de cerca?', [

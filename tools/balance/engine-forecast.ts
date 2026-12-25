@@ -37,5 +37,5 @@ export function measure(list: [id: string, seed: number][], cars = 22, player?: 
 if (process.argv[1]?.includes('engine-forecast')) {
   const [a, b] = (process.argv[2] ?? '1-1').split('-').map(Number) as [number, number], ids = process.argv[3] ? process.argv[3].split(',') : circuitIds(), list: [string, number][] = []; for (let s = a; s <= (b ?? a); s++) for (const id of ids) list.push([id, s]);
   const r = measure(list), row = (n: string, c: Cut): void => console.log(`${n.padEnd(6)} n ${String(c.n).padStart(4)} · error: muro ${c.expected.toFixed(2)}, nadie se mueve ${c.same.toFixed(2)} · rango acierta ${(100 * c.inside).toFixed(0)} % con ${c.width.toFixed(1)} puestos de ancho`);
-  console.log(`${r.races} carreras`); r.cuts.forEach((c, i) => row(`${CUTS[i]! * 100} %`, c)); row('todo', r.all); for (const u of r.undercut) console.log(`undercut con chance ${u.from}+: dice ${(100 * u.said).toFixed(0)} %, sale ${(100 * u.won).toFixed(0)} % (n ${u.n})`);
+  console.log(`${r.races} carreras`); r.cuts.forEach((c, i) => row(`${Math.round(CUTS[i]! * 100)} %`, c)); row('todo', r.all); for (const u of r.undercut) console.log(`undercut con chance ${u.from}+: dice ${(100 * u.said).toFixed(0)} %, sale ${(100 * u.won).toFixed(0)} % (n ${u.n})`);
 }

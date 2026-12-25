@@ -18,12 +18,12 @@ export const MERCADO: Pregunta[] = [
     H('Tiene razón en pedirla. Estamos tardando.', '{jefe} admite demoras con {pilotoApellido}', mor(4, D), rep(0.5), board(-1)),
     A('Claridad es una palabra cara cuando la usa un representante.', '{jefe}: «Claridad es una palabra cara»', fans(2), mor(-4, D)),
   ], 'contratoVence'),
-  p('m-duelo-butaca', 'silly', 'd', 'tercera chicana', 6, '{pilotoApellido} tiene {pPuntos} puntos y {companero} {compPuntos}. ¿Con esos números se renueva?', [
+  p('m-duelo-butaca', 'silly', 'd', 'tercera chicana', 6, '{pilotoApellido} tiene {pPuntos} puntos y {companeroApellido} {compPuntos}. ¿Con esos números se renueva?', [
     C('Los números son una parte. Trabajo con él todos los días y ustedes ven dos horas cada quince días.', '{jefe} pide mirar más allá de los puntos de {pilotoApellido}', mor(5, D), pres(-1)),
     H('Con esos números se discute. No te voy a mentir.', '{jefe}: con los números de {pilotoApellido} «se discute»', mor(-6, D), board(2), rep(0.5)),
     B('Se renueva con lo que va a hacer, no con lo que hizo.', '{jefe} apuesta por {pilotoApellido}', mor(4, D), flag('said.driverSafe', 1), pres(2)),
   ], 'menosPuntos contratoVence'),
-  p('m-experiencia', 'silly season', '', 'vespertino escalon', 4, 'Para la butaca que se abre: ¿un veterano que no falla o un pibe que puede fallar?', [
+  p('m-experiencia', 'silly', '', 'vespertino escalon', 4, 'Para la butaca que se abre: ¿un veterano que no falla o un pibe que puede fallar?', [
     C('Depende del otro auto. Dos de lo mismo no funciona nunca.', '{jefe}: «Dos de lo mismo no funciona»', rep(0.5)),
     B('El pibe. Los errores se arreglan, la velocidad no se compra.', '{jefe} prefiere «al pibe que puede fallar»', fans(1.5), pres(1), mor(-1)),
     H('El veterano, si el año que viene hay reglas nuevas. Necesito a alguien que me diga la verdad del auto.', '{jefe} se inclina por la experiencia', board(1), rep(0.5)),

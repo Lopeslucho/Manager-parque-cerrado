@@ -12,6 +12,8 @@ import type { Actors, Vars } from './types';
 
 /** Última carrera corrida: cuenta desde que baja la bandera, aunque la fecha siga abierta. */
 export const ultima = (s: GameState): GameState['season']['rounds'][number] | null => [...s.season.rounds].reverse().find(r => r.results.RACE) ?? null;
+/** Cómo se nombra al motorista al hablar: «Ferrari», no «Ferrari Gestione Sportiva». */
+export const motorCorto = (s: GameState, pu: string): string => (s.puMakers[pu]?.maker ?? 'el motorista').split(' / ')[0]!.replace(/(-AMG)? (Gestione Sportiva|High Performance Powertrains|Racing Corporation|Formula Racing|Powertrains)$/, '');
 /** Nombre del área, sin género: firma cuando el puesto está vacante. */
 export const AREA: Record<StaffRole, string> = {
   teamPrincipal: 'Jefatura de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento en pista',
@@ -25,7 +27,7 @@ export function extraVars(s: GameState): Vars {
   const t = player(s), last = ultima(s), up = upcomingRound(s), ds = teamDrivers(s, t), res = last?.results.RACE?.classification.filter(c => c.teamId === t.id) ?? [];
   const best = res.filter(c => c.status === 'finished').sort((a, b) => a.pos - b.pos)[0], row = s.season.teams.find(r => r.id === t.id), i = last ? last.round - 1 : -1;
   const v: Vars = {
-    dt: nombre(s, 'technicalDirector'), jefeAero: nombre(s, 'headAero'), disenador: nombre(s, 'chiefDesigner'), jefeRendimiento: nombre(s, 'headPerformance'), estratega: nombre(s, 'headStrategy'),
+    motorista: motorCorto(s, t.pu.pu), dt: nombre(s, 'technicalDirector'), jefeAero: nombre(s, 'headAero'), disenador: nombre(s, 'chiefDesigner'), jefeRendimiento: nombre(s, 'headPerformance'), estratega: nombre(s, 'headStrategy'),
     directorDeportivo: nombre(s, 'sportingDirector'), jefeBoxes: nombre(s, 'pitCrewChief'), comercial: nombre(s, 'commercialDirector'), directorAcademia: nombre(s, 'academyDirector'), ojeador: nombre(s, 'scout'),
     chasis: t.chassis, anioProx: s.year + 1, objetivo: t.board.targetPos, puntos: row?.points ?? 0,
     ultimoGp: last?.gpName ?? 'la última carrera', ultimoLugar: last ? placeOf(last.circuit) : 'los ensayos', ultimosPuntos: (i >= 0 ? row?.perRound[i] : 0) ?? 0, mejorPos: best?.pos ?? 0, abandonos: res.filter(c => c.status === 'dnf').length,
@@ -43,7 +45,7 @@ function form(s: GameState, id: string | undefined, k: string): Vars {
 /** Todo junto: lo registra world/wire.ts y lo usan las historias, los sucesos y los correos. */
 export function actorVars(s: GameState, a: Actors): Vars {
   const mate = a.driver2 ?? (a.driver ? teammate(s, a.driver)?.id : undefined), p = a.staff ? s.staff[a.staff] : undefined, r = a.team ? s.teams[a.team] : undefined;
-  return { ...extraVars(s), ...form(s, a.driver, 'piloto'), ...form(s, mate, 'companero'), ...(p ? { area: AREA[p.role] } : {}), ...(r ? { sedeRival: r.base.city } : {}) };
+  return { ...extraVars(s), ...(a.pu ? { motorista: motorCorto(s, a.pu) } : {}), ...form(s, a.driver, 'piloto'), ...form(s, mate, 'companero'), ...(p ? { area: AREA[p.role] } : {}), ...(r ? { sedeRival: r.base.city } : {}) };
 }
 /** Para correos sueltos que no pasan por el motor del mundo. */
 export const mailVars = (s: GameState): Vars => ({ ...worldBase(s), ...extraVars(s) });

@@ -24,7 +24,7 @@ export const CLASIFICACION: Pregunta[] = [
     H('Que gastemos la batería de entrada. Nos pasó hace poco.', '{jefe} teme repetir un error de largada', rep(0.5)),
     B('Nada, si hace lo que hizo en los ensayos.', '{jefe}, sobre la largada: «Nada puede salir mal»', pres(3), mor(2)),
   ]),
-  p('q-companero', 'quali', 'd', 'chicana previa', 6, '{pilotoApellido} quedó a {detrasQ} de {companero}, que hizo la pole. ¿Qué le pasó?', [
+  p('q-companero', 'quali', 'd', 'chicana previa', 6, '{pilotoApellido} quedó a {detrasQ} de {companeroApellido}, que hizo la pole. ¿Qué le pasó?', [
     C('Tráfico en la última curva. Largando desde ahí, igual puede pelear el podio.', '{jefe} explicó la clasificación de {pilotoApellido}', mor(3, D)),
     H('No encontró la vuelta. Le va a doler esta noche y mañana se le pasa.', '{pilotoApellido} «no encontró la vuelta»', mor(-2, D), rep(0.5)),
     B('Ahora tiene un trabajo: cuidarle la espalda al que larga primero.', '{pilotoApellido} tendrá que «cuidar la espalda»', mor(-6, D), uni(-2), mor(2, D2)),

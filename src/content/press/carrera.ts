@@ -64,7 +64,7 @@ export const CARRERA: Pregunta[] = [
     C('Es {ultimoLugar} y es el trabajo del último mes. No sabría darles un porcentaje.', '{equipo} no se marea con los puntos', fab(3), pres(-3)),
     B('Es el auto. Van a verlo de nuevo.', '{jefe}: «Van a verlo de nuevo»', fans(1.5), pres(3), board(2)),
     H('Es la pista. Se parece mucho a la que nos gusta en el simulador, y quedan pocas así.', '{jefe} avisa que quedan pocas pistas como {ultimoLugar}', rep(1), board(-1)),
-  ], 'sumaron>=10'),
+  ], 'sorpresa sumaron>=4'),
   p('post-dos-puntos', 'post', '', 'previa', 4, 'Los dos autos en los puntos, {mejor}.º y {peor}.º. ¿Qué vale más, eso o un podio suelto?', [
     C('Eso. Los campeonatos de constructores se hacen con el segundo auto.', '{jefe}: el campeonato «se hace con el segundo auto»', uni(3), board(2)),
     H('Un podio lo recuerdan todos y esto lo recuerda el que paga los premios. Hoy me quedo con esto.', '{jefe} se queda con los dos autos en puntos', rep(0.5), spon(1)),
@@ -93,7 +93,7 @@ export const CARRERA: Pregunta[] = [
     H('Miré la repetición cuatro veces. Un setenta por ciento nuestra.', '{jefe} se hizo cargo del toque: «Setenta por ciento nuestra»', rep(1.5), mor(-4, D)),
     A('Del otro auto. Y el que paga el alerón soy yo.', '{jefe}: la culpa es del otro «y el alerón lo pago yo»', mor(5, D), fans(2), fia(-2), pres(1)),
   ], 'tocado'),
-  p('post-toque-interno', 'post', 'd', 'chicana horquilla', 14, ['{pilotoApellido} y {companero} se tocaron en la vuelta {tocadoVuelta}. ¿Qué pasó adentro del equipo en estas dos horas?', 'Se tocaron sus dos autos. ¿Hay un culpable o prefiere decir que hay dos?'], [
+  p('post-toque-interno', 'post', 'd', 'chicana horquilla', 14, ['{pilotoApellido} y {companeroApellido} se tocaron en la vuelta {tocadoVuelta}. ¿Qué pasó adentro del equipo en estas dos horas?', 'Se tocaron sus dos autos. ¿Hay un culpable o prefiere decir que hay dos?'], [
     C('Hay dos pilotos que quieren ganar y un jefe que tendría que haber hablado antes. Eso lo arreglo yo.', '{jefe}, tras el toque entre los suyos: «Tendría que haber hablado antes»', uni(4), mates(3), rep(1)),
     H('Fue {pilotoApellido}. Se tiró desde muy lejos y se lo dije delante del otro.', '{jefe} señaló a {pilotoApellido} por el toque interno', mor(-9, D), mor(4, D2), uni(-4), rep(0.5)),
     B('Va a haber reglas nuevas desde la próxima carrera, y no las van a escribir ellos.', '{equipo} tendrá reglas nuevas entre pilotos', board(3), mor(-3), uni(-1), flag('said.equalStatus', -0.5)),

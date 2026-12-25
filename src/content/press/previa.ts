@@ -53,7 +53,7 @@ export const PREVIA: Pregunta[] = [
   p('empate', 'pre', 't', 'vespertino previa', 7, 'Están empatados con {rival} en {empatados} puntos. ¿Quién de los dos tiene más para crecer?', [
     C('No sé qué tienen ellos en camino, y si lo supiera tendría un problema con la FIA.', '{jefe}, sobre {rival}: «No sé qué tienen en camino»', fia(2), pres(-2)),
     B('Nosotros. Trajimos poco hasta ahora y falta lo más grande.', '{equipo} promete lo más grande para la segunda mitad', fans(1), pres(3), fab(-1)),
-    H('Ellos tienen más túnel que nosotros este semestre. En el papel, ellos.', '{jefe} pone de favorito a {rival}', rep(1), relT(3), mor(-1)),
+    H('Ellos trajeron más piezas que nosotros en los últimos meses. En el papel, ellos.', '{jefe} pone de favorito a {rival}', rep(1), relT(3), mor(-1)),
   ], 'empatados'),
   p('abandonos-anio', 'pre', '', 'carga tercera', 7, 'Van {abandonosAnio} abandonos en {hechas} carreras y {roturasAnio} fueron roturas. ¿En qué parte del auto está el problema?', [
     H('No es una sola parte, y eso es lo que me preocupa. Son piezas distintas que fallan por apuro nuestro al fabricarlas.', '{jefe} apunta al apuro: «Fallan piezas distintas»', rep(1), fab(-3), board(-1)),
@@ -77,12 +77,12 @@ export const PREVIA: Pregunta[] = [
     B('Práctica. Y todavía les queda una décima, ya se lo dije a {jefeBoxes}.', '{jefe} les pide una décima más a los mecánicos', pit(1), fab(-1), pres(1)),
   ]),
   // ───────────── Técnica ─────────────
-  p('pieza-ok', 'pre', '', 'carga tercera', 7, ['Estrenaron {piezaNueva} en {piezaLugar} y anduvo. ¿Cuánto de lo que se vio es de la pieza y cuánto de la pista?', '{^piezaNueva} funcionó de entrada en {piezaLugar}. ¿Hay más por sacarle?'], [
+  p('pieza-ok', 'pre', '', 'carga tercera', 7, ['Estrenaron {piezaNueva} en {piezaLugar} y {?piezaPl|anduvieron|anduvo}. ¿Cuánto de lo que se vio es de la pieza y cuánto de la pista?', '{^piezaNueva} {?piezaPl|funcionaron|funcionó} de entrada en {piezaLugar}. ¿Hay más por sacarle?'], [
     C('Un poco de las dos cosas. La medimos en curvas de velocidad distinta y en las tres dio lo que esperábamos.', '{equipo} confirma que la mejora rinde en todos lados', fab(3), pres(-2)),
     E('Rindió. Los números me los guardo.', '{jefe} se guarda los números de la mejora', fab(1)),
     B('Hay más. Lo que vieron es la primera versión.', '«Es la primera versión»: {equipo} promete más', fans(1), pres(3), fab(-1)),
   ], 'pieza_ok'),
-  p('pieza-fail', 'pre', '', 'carga kurven', 8, '{^piezaNueva} que llevaron a {piezaLugar} no rindió como esperaban. ¿Vuelven a la versión anterior?', [
+  p('pieza-fail', 'pre', '', 'carga kurven', 8, '{^piezaNueva} que llevaron a {piezaLugar} no {?piezaPl|rindieron|rindió} como esperaban. ¿Vuelven a la versión anterior?', [
     H('Volvemos en un auto y seguimos probando en el otro. Prefiero perder un viernes que seguir a ciegas.', '{equipo} va a correr con dos versiones distintas del auto', rep(1), mor(-1), dev(1)),
     C('Todavía no lo decidimos. {dt} quiere una práctica más de datos y me parece bien.', '{equipo} le da un viernes más a la pieza nueva', fab(2)),
     A('La pieza está bien. Alguien midió mal, y ya sé en qué oficina.', '{jefe} señaló a su propia fábrica', fab(-8), uni(-3), fans(0.5)),
@@ -108,7 +108,7 @@ export const PREVIA: Pregunta[] = [
     H('Fue cambiando. Las horas de fábrica se mueven solas cuando llega octubre.', '{jefe} matizó su propia frase', rep(-0.5), pres(1)),
     E('Lo que dije en ese momento era cierto en ese momento.', '«Era cierto en ese momento»', pres(2)),
   ], 'faltan>=2'),
-  p('pieza-dudosa', 'pre', '', 'carga kurven', 6, 'En el paddock miran mucho {piezaDudosa} de su auto. ¿Tienen por escrito que es legal?', [
+  p('pieza-dudosa', 'pre', '', 'carga kurven', 6, 'En el paddock miran mucho {piezaDudosa} de su auto. ¿Tienen algo por escrito de la FIA?', [
     C('Le consultamos a la FIA antes de fabricarla. Si alguien tiene otra lectura, la mesa de consultas abre a las nueve.', '{equipo} dice que consultó a la FIA', flag('said.legal', 1), fia(2)),
     B('Es legal y es buena. Entiendo que moleste la segunda parte.', '«Es legal y es buena»', flag('said.legal', 1), fans(2), pres(3), fia(-1)),
     E('Pasó todas las verificaciones hasta hoy.', '{jefe}: «Pasó las verificaciones hasta hoy»', pres(2)),
@@ -129,7 +129,7 @@ export const PREVIA: Pregunta[] = [
     H('Es lo que dice el contrato. Yo tengo gente que lo verifica todos los viernes, por las dudas.', '{equipo} controla cada viernes el motor que recibe', flag('said.pu', -1), pres(1)),
     E('Esa pregunta es para {motorista}.', '{jefe} le pasó la pregunta a {motorista}', pres(0.5)),
   ], 'mismoMotor rivalArriba'),
-  p('tunel', 'pre season', '', 'tercera carga', 3, 'Por la tabla les tocan {tunel} de cada 100 horas de túnel. ¿Las están usando bien?', [
+  p('tunel', 'pre season', '', 'tercera carga', 3, 'Por la tabla les toca el {tunel} % de la cuota de túnel. ¿Están usando bien esas horas?', [
     C('Las usamos todas. Usarlas bien es otra discusión, y esa la tengo todos los lunes con {jefeAero}.', '{jefe} y la discusión de todos los lunes', fab(1)),
     H('Hasta mayo, no. Probamos demasiadas cosas a la vez y aprendimos poco de cada una.', '{jefe} admite horas de túnel mal gastadas', rep(1), fab(-2)),
     B('Mejor que los que tienen más.', '{jefe}: usan el túnel «mejor que los que tienen más»', fab(3), pres(1), fans(0.5)),
@@ -212,17 +212,17 @@ export const PREVIA: Pregunta[] = [
     H('Lo diría con un «casi» adelante.', 'El «casi» que agregó {jefe}', rep(0.5), uni(-1)),
     E('Lo que dije está grabado. Pónganlo de nuevo.', '«Está grabado, pónganlo de nuevo»', pres(1), fans(0.5)),
   ]),
-  p('se-pelean', 'pre', 'd', 'chicana horquilla', 7, ['Se nota que {pilotoApellido} y {companero} no se hablan. ¿Se sientan juntos en la reunión?', '¿Es cierto que {pilotoApellido} y {companero} piden reuniones separadas?'], [
+  p('se-pelean', 'pre', 'd', 'chicana horquilla', 7, ['Se nota que {pilotoApellido} y {companeroApellido} no se hablan. ¿Se sientan juntos en la reunión?', '¿Es cierto que {pilotoApellido} y {companeroApellido} piden reuniones separadas?'], [
     C('Se sientan en la misma mesa y miran los mismos datos. No les pido que se vayan de vacaciones juntos.', '{jefe}: «No les pido que vacacionen juntos»', uni(2), pres(-1), mates(2)),
     H('Está tirante, sí. Dos personas que quieren lo mismo y hay uno solo.', '{jefe} admite tensión entre sus pilotos', rep(1), uni(-2)),
     B('Me preocupaba más cuando se llevaban demasiado bien.', '{jefe} prefiere a sus pilotos con los dientes apretados', fans(1), mates(-3), pres(2)),
   ], 'pelea'),
-  p('barrido-clasi', 'pre', 'd', 'tercera previa', 6, '{companero} le gana a {pilotoApellido} {dueloP} a {dueloG} en clasificación. ¿Es una cuestión de auto?', [
+  p('barrido-clasi', 'pre', 'd', 'tercera previa', 6, '{companeroApellido} le gana a {pilotoApellido} {dueloP} a {dueloG} en clasificación. ¿Es una cuestión de auto?', [
     C('Es una vuelta. El domingo gana puestos y eso también vale.', '{jefe} defiende a {pilotoApellido}: «El domingo gana puestos»', mor(5, D), pres(-1)),
     H('No, el auto es el mismo. Le cuesta poner la goma en temperatura y estamos trabajando en eso con él.', '{jefe}: a {pilotoApellido} le cuesta la goma, no el auto', rep(0.5), mor(-2, D), conf(2, D)),
     B('Lo sabe él, lo sé yo y lo sabe el cronómetro. Tiene que mejorar.', '{jefe} le marcó la cancha a {pilotoApellido}', mor(-6, D), mor(2, D2), pres(1)),
   ], 'barrido'),
-  p('barre-clasi', 'pre', 'd', 'vespertino cordolo', 4, '{pilotoApellido} le gana {dueloG} a {dueloP} los sábados a {companero}. ¿Ya hay un número uno?', [
+  p('barre-clasi', 'pre', 'd', 'vespertino cordolo', 4, '{pilotoApellido} le gana {dueloG} a {dueloP} los sábados a {companeroApellido}. ¿Ya hay un número uno?', [
     C('Hay uno que está en un gran momento. El otro ya estuvo en ese lugar.', '{equipo} no nombra número uno', mor(2, D), mor(2, D2), uni(1)),
     B('En el cronómetro, sí.', '«En el cronómetro, sí»: {pilotoApellido}, número uno', mor(5, D), mor(-6, D2), uni(-3), flag('said.equalStatus', -1)),
     H('Los sábados, claramente. Los domingos la diferencia es mucho más chica.', '{jefe}: la ventaja de {pilotoApellido} es de los sábados', mor(2, D), rep(0.5)),

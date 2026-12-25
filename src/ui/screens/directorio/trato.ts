@@ -1,11 +1,10 @@
 /** Las cuentas del trato con los dueños: umbrales, efecto de cada puesto final y frases de la carta. */
-import { api } from '@core/mgmt/api';
+import '@core/mgmt/api';
 import type { GameState } from '@core/types';
 import { boardMercy } from '@core/mgmt/common';
 import { KINDS } from '@core/mgmt/business/owners';
 import { mio, outlook } from '../clasificacion/comun';
 
-void api;
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 /** Paciencia y escalones: mismos números que usa el directorio del motor. */
 export const paciencia = (s: GameState): number => clamp((s.biz?.owners[s.playerTeam]?.patience ?? 50) + boardMercy(s), 0, 100);

@@ -80,7 +80,7 @@ export class Wall {
    * Ajustado con los undercuts del motor completo: cuenta la goma nueva, el ritmo propio de cada auto y todo lo que no se controla (tráfico al volver, la parada, la goma del rival): por eso el margen pesa con suavidad.
    */
   undercut(c: CarState, o: CarState, viewer: number, g = this.gap(o, c), kind?: Slick): { margin: number; chance: number } {
-    const k = this.ctx.cfg.circuit.refPole / 85, margin = this.undercutGain(c, viewer, kind) + 0.4 + 2 * clamp((this.form[o.idx]! - this.form[c.idx]!) / k, -1.5, 1.5) - g; return { margin, chance: 1 / (1 + Math.exp(-1.1 * margin)) };
+    const k = this.ctx.cfg.circuit.refPole / 85, margin = this.undercutGain(c, viewer, kind) + 0.4 + 2 * clamp((this.form[o.idx]! - this.form[c.idx]!) / k, -1.5, 1.5) - g; return { margin, chance: Math.min(0.85, 1 / (1 + Math.exp(-0.75 * margin))) };
   }
 
   // ───────────── Huecos ─────────────

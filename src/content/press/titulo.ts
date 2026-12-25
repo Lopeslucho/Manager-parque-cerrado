@@ -13,10 +13,10 @@ export const TITULO: Pregunta[] = [
     B('Todas. Y puede.', '{jefe}: {pilotoApellido} «puede ganarlas todas»', flag('said.title', 1), mor(5, D), fans(2), pres(5)),
     H('No depende sólo de él. Necesitamos que el otro tenga un domingo malo, y casi no los tuvo.', '{jefe}: el título «no depende sólo de nosotros»', rep(1), mor(-2, D)),
   ], 'difLider<=60 pPos<=3'),
-  p('ti-companero-ayuda', 'title', 'd', 'chicana row', 8, 'Si {pilotoApellido} necesita el puesto de {companero} en la última vuelta, ¿lo va a tener?', [
+  p('ti-companero-ayuda', 'title', 'd', 'chicana row', 8, 'Si {pilotoApellido} necesita el puesto de {companeroApellido} en la última vuelta, ¿lo va a tener?', [
     C('Eso se habló en agosto, con los dos sentados. No hace falta decirlo por radio.', '{equipo} ya habló en agosto de la ayuda a {pilotoApellido}', uni(3), mates(1), pres(-2)),
-    B('Sí.', '{jefe} no dudó: {companero} ayudará a {pilotoApellido}', board(3), mor(4, D), mor(-5, D2), uni(-1), flag('said.equalStatus', -1)),
-    H('No sé si lo haría. Y no sé si yo lo haría en su lugar.', '{jefe} duda de que {companero} ceda el puesto', rep(1), uni(-3), mor(-2, D)),
+    B('Sí.', '{jefe} no dudó: {companeroApellido} ayudará a {pilotoApellido}', board(3), mor(4, D), mor(-5, D2), uni(-1), flag('said.equalStatus', -1)),
+    H('No sé si lo haría. Y no sé si yo lo haría en su lugar.', '{jefe} duda de que {companeroApellido} ceda el puesto', rep(1), uni(-3), mor(-2, D)),
   ], 'pPos<=3 compPuntos'),
   p('ti-dijo', 'title', '', 'vespertino chicana', 9, 'A principio de año dijiste «{dijo_title}». ¿Lo tienen pegado en alguna pared de la fábrica?', [
     C('En la mía, no. Los ingenieros sí, y le sacaron una foto a mi cara de ese día.', 'La frase de {jefe} que los ingenieros pegaron en la pared', fab(3), pres(-2)),
@@ -49,7 +49,7 @@ export const TITULO: Pregunta[] = [
     B('Que lo vaya a buscar.', '«Que lo vaya a buscar»: el mensaje para {pilotoApellido}', mor(5, D), fans(2.5), pres(3)),
     H('Que pase lo que pase el lunes hay asado y está invitado.', 'Pase lo que pase, {pilotoApellido} tiene asado el lunes', mor(6, D), fans(2), pres(-3)),
   ], 'faltan=1 pPos<=3'),
-  p('ti-legado', 'title', 'd', 'vespertino corde', 5, '{pilotoApellido} ya tiene {titulos|título|títulos}. ¿Este sería distinto?', [
+  p('ti-legado', 'title', 'd', 'vespertino corde', 5, '{pilotoApellido} ya sabe lo que es ser campeón. ¿Este título sería distinto?', [
     C('Todos son distintos. En éste, el auto no fue el mejor durante medio año.', '{jefe}: este título de {pilotoApellido} «sería distinto»', mor(3, D), fab(-1)),
     B('Sería el mejor de todos.', '«Sería el mejor de todos»', mor(4, D), fans(1.5), pres(2)),
     H('Para él, no sé. Para mí, sí.', '{jefe}: «Para mí sería distinto»', rep(1), fans(0.5)),

@@ -179,7 +179,7 @@ ESC = {k: v for k, v in globals().items() if k in ('oficina', 'muro', 'tunel', '
 EXPO = {'prensa': -1.1, 'directorio': -.4, 'tunel': -.25, 'simulador': -.5, 'cfd': -.4, 'oficina:noche': -.6, 'oficina:tarde': -.2}
 def trabajos():
     O = ['oficina:dia', 'muro', 'tunel', 'nave', 'directorio', 'prensa', 'simulador', 'montaje', 'garaje', 'cfd', 'oficina:tarde', 'oficina:noche']
-    return [('ambientes/%s.webp' % o.replace(':', '-'), 'ambientes.py', [o, '2000', '110'], 80) for o in O if o.split(':')[0] in ESC and o not in PENDIENTE]
+    return [('ambientes/%s.webp' % o.replace(':', '-'), 'ambientes.py', [o, '2000', '64'], 80) for o in O if o.split(':')[0] in ESC and o not in PENDIENTE]
 PENDIENTE = set()
 def auto_expo(sc, clave=.115):
     """pasada chica en coma flotante: devuelve la exposicion que deja la escena en la clave pedida"""

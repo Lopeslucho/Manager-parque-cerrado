@@ -7,16 +7,16 @@ TMP = os.environ.setdefault('ARTE_TMP', '/tmp/claude-0/s/446207330628/scratchpad
 EQ = ['mclaren', 'mercedes', 'redbull', 'ferrari', 'williams', 'racingbulls', 'astonmartin', 'haas', 'audi', 'alpine', 'cadillac']
 def trabajos():
     """(salida relativa a public/img, guion, argumentos, calidad webp)"""
-    J = [('car/%s-side.webp' % t, 'autos.py', [t, 'side', '1680', '160'], 86) for t in EQ]
-    J += [('car/title.webp', 'autos.py', ['muletto', 'title', '2400', '260'], 84)]
-    J += [('car/%s-34.webp' % t, 'autos.py', [t, '34', '1760', '160'], 86) for t in EQ]
+    J = [('car/%s-side.webp' % t, 'autos.py', [t, 'side', '1680', '90'], 86) for t in EQ]
+    J += [('car/title.webp', 'autos.py', ['muletto', 'title', '2400', '130'], 84)]
+    J += [('car/%s-34.webp' % t, 'autos.py', [t, '34', '1760', '90'], 86) for t in EQ]
     try: import ambientes; J += ambientes.trabajos()
     except ImportError: pass
-    trof = ['constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3']; J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '200'], 86) for n in trof]
-    J += [('cascos/%s-%s.webp' % (n, v), 'cascos.py', [n, v, '560', '200'], 90) for v in ('34', 'frente') for n in ('base', 'bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola')]
-    J += [('car/%s-side-studio.webp' % t, 'autos.py', [t, 'side', 'studio', '1680', '160'], 84) for t in EQ]
-    J += [('car/capa-%s-%s.webp' % (v, n), 'autos.py', [q, v, 'capa', '1680' if v == 'side' else '1760', '160'], 90) for v in ('side', '34') for n, q in [('base', 'negro')] + [(p, 'patron:%d' % i) for i, p in enumerate(['flecha', 'franjas', 'corte', 'clasica', 'ola', 'bloques', 'lomo', 'filo'])]]
-    J += [('car/title-m.webp', 'autos.py', ['muletto', 'title-m', '1080', '220'], 82)]
+    trof = ['constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3']; J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '120'], 86) for n in trof]
+    J += [('cascos/%s-%s.webp' % (n, v), 'cascos.py', [n, v, '560', '128'], 90) for v in ('34', 'frente') for n in ('base', 'bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola')]
+    J += [('car/%s-side-studio.webp' % t, 'autos.py', [t, 'side', 'studio', '1680', '90'], 84) for t in EQ]
+    J += [('car/capa-%s-%s.webp' % (v, n), 'autos.py', [q, v, 'capa', '1680' if v == 'side' else '1760', '90'], 90) for v in ('side', '34') for n, q in [('base', 'negro')] + [(p, 'patron:%d' % i) for i, p in enumerate(['flecha', 'franjas', 'corte', 'clasica', 'ola', 'bloques', 'lomo', 'filo'])]]
+    J += [('car/title-m.webp', 'autos.py', ['muletto', 'title-m', '1080', '130'], 82)]
     return J
 def indice():
     [_indice(c) for c in ('car', 'ambientes', 'cascos', 'trofeos')]

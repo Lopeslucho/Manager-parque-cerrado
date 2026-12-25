@@ -6,7 +6,7 @@ import type { GroundTextures } from './textures';
 
 export interface Shared { [k: string]: IUniform }
 export function makeShared(t: GroundTextures): Shared {
-  return { tGC: { value: t.color }, tGN: { value: t.normal }, tNoise: { value: t.noise }, uTime: { value: 0 }, uWet: { value: 0 }, uDry: { value: 0 }, uRain: { value: 0 }, uRubber: { value: 0.4 }, uNight: { value: 0 }, uMirror: { value: null as Texture | null }, uMirrorM: { value: new Matrix4() }, uMirrorOn: { value: 0 }, uMirrorP: { value: new Vector4(0, 1, 0, 0) }, tFlood: { value: null as Texture | null }, uFlood: { value: 0 }, uFloodBox: { value: new Vector4(0, 0, 1, 1) }, uExpo: { value: 1 } };
+  return { tCalle: { value: null as Texture | null }, tZona: { value: null as Texture | null }, uCalleBox: { value: new Vector4() }, uCalleOn: { value: 0 }, tGC: { value: t.color }, tGN: { value: t.normal }, tNoise: { value: t.noise }, uTime: { value: 0 }, uWet: { value: 0 }, uDry: { value: 0 }, uRain: { value: 0 }, uRubber: { value: 0.4 }, uNight: { value: 0 }, uMirror: { value: null as Texture | null }, uMirrorM: { value: new Matrix4() }, uMirrorOn: { value: 0 }, uMirrorP: { value: new Vector4(0, 1, 0, 0) }, tFlood: { value: null as Texture | null }, uFlood: { value: 0 }, uFloodBox: { value: new Vector4(0, 0, 1, 1) }, uExpo: { value: 1 } };
 }
 export interface Patch { uniforms: Record<string, IUniform>; vPars?: string; vMain?: string; fPars?: string; /** tras map_fragment */ color?: string; rough?: string; normal?: string; /** tras lights_fragment_maps */ lights?: string; emissive?: string; key: string; defines?: Record<string, string | number> }
 /** inserta código en un material estándar sin perder sombras, niebla ni entorno */
@@ -81,10 +81,10 @@ export const grassCol = (c: string): Color => { const k = new Color(c), l = k.r 
 export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean; land?: Texture | null; landBox?: number; photo?: Texture | null }): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }); const paint = [0, 1, 2].map((i) => hex(st.paint[i % Math.max(1, st.paint.length)] ?? '#888888')); const T = o.terrain;
   return patchMaterial(m, {
-    key: `suelo${T ? 't' : 'c'}${o.land ? 'l' : ''}${o.photo ? 'f' : ''}`, defines: { ...(T ? { TERRENO: 1 } : {}), ...(o.land ? { CLASES: 1 } : {}), ...(o.photo ? { FOTO: 1 } : {}) },
-    uniforms: { ...S, uGrass: { value: grassCol(st.grass) }, uDryG: { value: st.dry }, uBare: { value: st.bare === 'arena' ? 1 : st.bare === 'ciudad' ? 2 : 0 }, uPaint: { value: paint }, uPaintN: { value: st.paint.length }, uLand: { value: o.land ?? null }, uPhoto: { value: o.photo ?? null }, uBox: { value: o.landBox ?? 2500 } },
+    key: `suelo${T ? 't' : 'c'}${o.land ? 'l' : ''}${o.photo ? 'f' : ''}`, defines: { ...(T ? { TERRENO: 1 } : {}), CALLES: 1, ...(o.land ? { CLASES: 1 } : {}), ...(o.photo ? { FOTO: 1 } : {}) },
+    uniforms: { ...S, uAcera: { value: hex(st.acera ?? '#a5a29b') }, uRaya: { value: hex(st.raya ?? '#e2e0d8') }, uCiudad: { value: st.glow > 0.75 ? 1 : 0 }, uGrass: { value: grassCol(st.grass) }, uDryG: { value: st.dry }, uBare: { value: st.bare === 'arena' ? 1 : st.bare === 'ciudad' ? 2 : 0 }, uPaint: { value: paint }, uPaintN: { value: st.paint.length }, uLand: { value: o.land ?? null }, uPhoto: { value: o.photo ?? null }, uBox: { value: o.landBox ?? 2500 } },
     vPars: T ? VP : `${VP} attribute vec4 aG; attribute vec4 aMix; varying vec4 vG; varying vec4 vMix;`, vMain: T ? VM : `${VM} vG = aG; vMix = aMix;`,
-    fPars: `${GROUND_PARS} uniform vec3 uGrass; uniform float uDryG, uBare, uBox; uniform vec3 uPaint[3]; uniform float uPaintN; uniform sampler2D uLand, uPhoto; float gRough, gWater, gPud; vec3 gN, gE;
+    fPars: `${GROUND_PARS} uniform vec3 uGrass; uniform float uDryG, uBare, uBox; uniform vec3 uPaint[3]; uniform float uPaintN; uniform sampler2D uLand, uPhoto, tCalle, tZona; uniform vec4 uCalleBox; uniform float uCalleOn, uCiudad; uniform vec3 uAcera, uRaya; float gRough, gWater, gPud; vec3 gN, gE;
       #ifndef TERRENO
       varying vec4 vG; varying vec4 vMix;
       #endif`,
@@ -117,6 +117,17 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
           wc += g0 * pv * (1. - gen); ws += g0 * pv * gen * smoothstep(.35, .95, N1.b * .5 + N2.g * .35 + N3.r * .25) * .5; } ws += g0 * smoothstep(.35, .65, K.b + jag * .2); wg = max(0., wg - g0 * clamp(wf + wc + ws, 0., 1.)); openG = op;
       #endif
       if (uBare > .5) { float q = wg; if (uBare > 1.5) { wc += q; } else { ws += q * .92; } wg = uBare > 1.5 ? 0. : q * .08; }
+      // calles de verdad: cq = m hacia adentro del borde, desvío del eje, tipo y m hasta el cruce (streets.ts)
+      float wr = 0., cAce = 0., cPla = 0., fwC = max(length(dFdx(wp)), length(dFdy(wp))), ed = .04 + fwC * .75; vec4 cq = vec4(-16., 100., 3., 400.);
+      if (uCalleOn > .5) { vec2 cu0 = (wp - uCalleBox.xy) * uCalleBox.zw, cm = min(cu0, 1. - cu0); float cin = smoothstep(0., .012, min(cm.x, cm.y));
+        #ifndef TERRENO
+        cin *= smoothstep(.1, -.5, bd);
+        #endif
+        if (cin > .01) { cq = texture2D(tCalle, cu0); vec3 zo = texture2D(tZona, cu0).rgb; float tot = wg + wv + wc + wf + ws, gv = smoothstep(.35, .65, zo.r + jag * .12) * cin, ar = smoothstep(.4, .6, zo.b) * cin, mv = (wc + ws) * gv; wc *= 1. - gv; ws *= 1. - gv; wg += mv; mv = (wc + wg) * ar; wc *= 1. - ar; wg *= 1. - ar; ws += mv;
+          #ifdef FOTO
+          if (uBare > 1.5) { vec3 pq = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; mv = wc * .85 * cin * smoothstep(1.02, 1.22, pq.g / (max(pq.r, pq.b) + .002) + (N1.r - .5) * .12); wc -= mv; wg += mv; } // en la ciudad el fondo es pavimento: lo que el satélite ve verde, es verde
+          #endif
+          wr = smoothstep(-ed, ed, cq.x) * cin; float sw = 2.3 + 1.5 * smoothstep(1.3, .3, cq.z); cAce = uCiudad * smoothstep(-ed, ed, cq.x + sw) * step(cq.z, 1.6) * cin * (1. - wr); cPla = smoothstep(.4, .6, zo.g) * cin * (1. - wr) * (1. - cAce); mv = max(wr, max(cAce, cPla)); float kp = 1. - mv; wg *= kp; wv *= kp; wf *= kp; ws *= kp; wc = wc * kp + tot * mv; } }
       float sum = wa + wg + wv + wc + wf + ws + 1e-4; wa /= sum; wg /= sum; wv /= sum; wc /= sum; wf /= sum; ws /= sum;
       vec3 col = vec3(0.), n = vec3(0.); vec2 dx = dFdx(wp), dy = dFdy(wp); float ro = 0.;
       if (wa > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(0., wp / 2.3, far, dx / 2.3, dy / 2.3, c, k, 1.); vec3 b = vec3(1., .985, .96) * .135 * (.85 + .25 * N1.r + .1 * N2.g);
@@ -131,7 +142,14 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         #endif
         col += wg * b * mix(vec3(1.), c, .82 - .25 * far); n += wg * k * vec3(1.1, 1.1, 0.); ro += wg * .96; }
       if (wv > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(2., wp / 1.9, far, dx / 1.9, dy / 1.9, c, k, 1.); float rake = nz(vec2(e * .9, s * .03)).g; col += wv * vec3(.47, .405, .30) * (.8 + .2 * N2.r + .16 * rake) * mix(vec3(1.), c, .9); n += wv * k * 1.4; ro += wv * .97; }
-      if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(3., wp / 3.1, far, dx / 3.1, dy / 3.1, c, k, 1.); vec3 b = mix(vec3(.175, .17, .162), vec3(.115, .115, .117), smoothstep(.25, .75, N1.a * .6 + N2.b * .4)); { vec2 lz = wp / vec2(27., 19.) + (N1.rg - .5) * .025; float pa = hs2(floor(lz)); b *= .8 + .42 * pa; vec2 jt = abs(fract(lz) - .5); b *= 1. - .3 * smoothstep(.493, .499, max(jt.x, jt.y)) * (1. - far); float ol = nz(wp / 9.7).g; b *= 1. - .16 * smoothstep(.55, .95, ol); } col += wc * b * (.88 + .24 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
+      if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); { float lz = wr > .5 ? 1. / 2.3 : 1. / 3.1; layerS(wr > .5 ? 0. : 3., wp * lz, far, dx * lz, dy * lz, c, k, 1.); } vec3 b = mix(vec3(.175, .17, .162), vec3(.115, .115, .117), smoothstep(.25, .75, N1.a * .6 + N2.b * .4)); { vec2 lz = wp / vec2(27., 19.) + (N1.rg - .5) * .025; float pa = hs2(floor(lz)); b *= .8 + .42 * pa; vec2 jt = abs(fract(lz) - .5); b *= 1. - .3 * smoothstep(.493, .499, max(jt.x, jt.y)) * (1. - far); float ol = nz(wp / 9.7).g; b *= 1. - .16 * smoothstep(.55, .95, ol); } 
+        if (cAce + cPla > .01) { bool ac = cAce > cPla; float ts = ac ? .6 : 1.2; vec2 tu = (ac ? vec2(cq.x, cq.w) : rot2(wp, .37)) / ts, tg = abs(fract(tu) - .5); float tf = fwC / ts, det = 1. - smoothstep(.12, .5, tf), jn = smoothstep(.478 - tf, .49, max(tg.x, tg.y)) * det; vec3 bt = uAcera * (.80 + .16 * hs2(floor(tu)) * det + .30 * (N2.g - .3) + .10 * N1.r); bt *= 1. - .34 * jn; float co = smoothstep(-.19 - ed, -.19 + ed, cq.x) * step(.01, cAce); bt = mix(bt, vec3(.42, .41, .39) * (.85 + .2 * N3.r), co); b = mix(b, bt, max(cAce, cPla)); }
+        if (wr > .01) { float dl = cq.y, j = cq.w, hw = cq.x + abs(dl), sl = length(vec2(dFdx(dl), dFdy(dl))) / max(fwC, 1e-4); vec3 as = vec3(.094, .094, .098) * (.80 + .34 * N1.r + .2 * N2.g); vec2 pz = floor(vec2(j + 40., dl + 20.) / vec2(7.3, 2.4)); as *= 1. - .17 * step(.87, hs2(pz)) * smoothstep(3., .4, fwC); as *= 1. - .28 * smoothstep(.55, .05, cq.x);
+          float n = cq.z < .5 ? max(2., floor(hw / 1.65 + .3)) : 2., lw = 2. * hw / n, lp = (dl + hw) / lw, id = floor(lp + .5), dd = abs(lp - id) * lw, px = max(fwC, .012), cen = step(abs(id - n * .5), .25), ph = abs(fract(j / 9.) - .5) * 9.; float da = max(clamp((1.75 - ph) / px + .5, 0., 1.), cen * max(step(j, 15.), step(3.5, n)));
+          float ln = clamp((.07 - dd) / px + .5, 0., 1.) * min(1., .14 / px) * step(.5, id) * step(id, n - .5) * da; if (cq.z < .5) ln = max(ln, clamp((.065 - abs(cq.x - .4)) / px + .5, 0., 1.) * min(1., .13 / px)); ln *= smoothstep(5.6, 6., j) * step(cq.z, 1.5) * step(2.6, hw) * (1. - smoothstep(1.3, 1.8, sl));
+          float ze = smoothstep(1.4, 1.4 + px, j) * smoothstep(4.6, 4.6 - px, j) * mix(step(.5, fract(dl / 1.05)), .5, smoothstep(.2, .6, px)) * uCiudad * step(cq.z, 1.2) * step(.3, cq.x); ze = max(ze, smoothstep(5.2, 5.2 + px, j) * smoothstep(5.65, 5.65 - px, j) * step(0., dl) * uCiudad * step(cq.z, 1.2)); float us = .62 + .5 * N3.g;
+          as = mix(as, mix(vec3(.62, .61, .58), uRaya, cen * step(cq.x, 99.) * step(ze, .01)), clamp(max(ln, ze) * us, 0., .92)); b = mix(b, as, wr); }
+        col += wc * b * (.88 + .24 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
       if (wf > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(4., wp / 2.6, far, dx / 2.6, dy / 2.6, c, k, 1.); col += wf * mix(vec3(.095, .075, .042), uGrass * .42, smoothstep(.35, .7, N2.r)) * c; n += wf * k; ro += wf * .97; }
       if (ws > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(5., wp / 3.3, far, dx / 3.3, dy / 3.3, c, k, 1.); col += ws * mix(vec3(.45, .345, .215), vec3(.36, .29, .195), N1.g) * (.85 + .3 * N2.g) * mix(vec3(1.), c, .8); n += ws * k; ro += ws * .95; }
       { vec3 gn = normalize(cross(dFdx(vWp), dFdy(vWp))); float cu = smoothstep(.86, .72, abs(gn.y));
@@ -144,13 +162,13 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
           #endif
         } else b = mix(vec3(.17, .135, .09), uGrass * .7, smoothstep(.4, .62, N2.g + N3.r * .25)); col = mix(col, b * mix(vec3(1.), c, .7), cu); n *= 1. - cu; ro = mix(ro, .95, cu); } }
       #ifdef FOTO
-        { vec3 ph = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; float q = smoothstep(60., 340., dist);
+        { vec3 ph = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; float q = smoothstep(60., 340., dist) * (1. - .45 * max(wr, cAce) * smoothstep(1400., 500., dist));
         #ifndef TERRENO
           q *= smoothstep(-1., -6., bd);
         #endif
         col = mix(col, ph, q * .75); }
       #endif
-      vec2 w2 = waterAt(wp, 0., wa > .5 ? .0 : -.03); gWater = w2.x * (wa + wc * .3); gPud = w2.y * max(wa + wc * .45, wv * .4) * (1. - .6 * wc * far); col *= mix(1., .55, w2.x * (1. - wg * .5)); ro = mix(ro, .34, gWater); ro = mix(ro, .06, gPud);
+      vec2 w2 = waterAt(wp, 0., wa > .5 ? .0 : -.03); gWater = w2.x * (wa + wc * mix(.3, 1., wr)); gPud = w2.y * max(wa + wc * .45, wv * .4) * (1. - .6 * wc * far); col *= mix(1., .55, w2.x * (1. - wg * .5)); ro = mix(ro, .34, gWater); ro = mix(ro, .06, gPud);
       gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .3 * (1. - smoothstep(6., 28., dist)); gRough = ro; { float sl = smoothstep(.45, .85, nz(wp / 190.).g * .6 + nz(wp / 61.).r * .5); gE = col * vec3(1., .66, .36) * uNight * (wc * (.02 + .10 * sl) + .004) * (uBare > 1.5 ? 1.6 : 1.); } diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
     rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR, emissive: 'totalEmissiveRadiance += gE;',
   });

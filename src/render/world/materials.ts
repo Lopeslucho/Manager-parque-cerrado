@@ -75,7 +75,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
 
 const hex = (c: string): Color => new Color(c);
 /** el pasto visto por TV es más oliva y oscuro que el color puro */
-const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiplyScalar(0.68); };
+const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiplyScalar(0.56); };
 /** Suelo fuera de la pista. Con corredor (aG/aMix) o terreno abierto (mapa de clases por mundo). */
 export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean; land?: Texture | null; landBox?: number; photo?: Texture | null }): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }); const paint = [0, 1, 2].map((i) => hex(st.paint[i % Math.max(1, st.paint.length)] ?? '#888888')); const T = o.terrain;

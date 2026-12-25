@@ -93,11 +93,10 @@ export function markLogic(S: Sim, c: Car): void {
     c.overtakeArmed = ok; c.overLeft = ok ? S.superJ : 0;
   }
 }
-/** gasta el extra de energía mientras el rival siga a tiro */
+/** queda disponible hasta la próxima línea de detección (B7.2); se usa mientras el rival siga a tiro */
 export function modeOvertake(S: Sim, c: Car): void {
   if (!S.control.overtakeModeEnabled || S.busy) { c.overtakeArmed = false; c.overtakeMode = false; return; }
   if (!c.overtakeArmed) { c.overtakeMode = false; return; }
-  if (c.overLeft <= 0) { c.overtakeArmed = false; c.overtakeMode = false; return; }
   const was = c.overtakeMode;
   if (c.autoOvertake && c.gapAhead < 1.4 && c.soc > 0.08) c.overtakeMode = true; else if (c.gapAhead > 2.2 || !c.autoOvertake) c.overtakeMode = false;
   if (c.overtakeMode && !was) S.emit('overtakeModeUsed', { car: c.idx, weight: 1 });

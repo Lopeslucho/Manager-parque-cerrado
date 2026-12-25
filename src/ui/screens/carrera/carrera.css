@@ -151,8 +151,8 @@
 
   /* ventanas angostas de PC (notebook, o el juego dentro de otra página): se achican los costados y cada auto acomoda sus datos en dos filas */
   .car:not(.es-movil) > .car-pista { container: pista / inline-size; } .car:not(.es-movil) > .car-autos { container: autos / inline-size; }
-  @media (max-width: 1330px) { .car:not(.es-movil) { grid-template-columns: 236px minmax(0, 1fr) 312px; } }
-  @media (max-width: 1130px) { .car:not(.es-movil) { grid-template-columns: 204px minmax(0, 1fr) 280px; } }
+  @media (max-width: 1330px) { .car:not(.es-movil, .es-ancha) { grid-template-columns: 236px minmax(0, 1fr) 312px; } .car:not(.es-movil) > .car-lado > .solapas { gap: 13px; padding: 0 12px; } .car:not(.es-movil) > .car-lado > .solapas button { font-stretch: 92%; } .car-t-cab button { white-space: nowrap; font-stretch: 78%; padding: 0 2px; } }
+  @media (max-width: 1130px) { .car:not(.es-movil, .es-ancha) { grid-template-columns: 204px minmax(0, 1fr) 280px; } .car:not(.es-movil) > .car-lado > .solapas { gap: 10px; } .car:not(.es-movil) > .car-lado > .solapas button { font-stretch: 82%; } .car:not(.es-movil) > .car-barra { gap: 11px; } .car:not(.es-movil) .car-b-vuelta { padding-left: 11px; } .car:not(.es-movil) .car-b-bandera { min-width: 0; padding-inline: 9px; } .car:not(.es-movil) .car-b-clima { display: none; } }
   @container pista (max-width: 640px) { .car-antes { flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; } .car-antes > div { flex: 1 0 100%; } .car-antes h2 { font-size: var(--t-4); } .car-antes > .btn-primary { margin-left: auto; } .car-antes ~ .car3-rot { display: none; } }
   @container autos (max-width: 760px) {
     .car-auto { padding-inline: 11px; gap: 6px; } .car-auto-q b { font-size: var(--t-4); font-stretch: 96%; } .car-vec > b { font-size: var(--t-4); font-stretch: 90%; } .car-vec > span { white-space: nowrap; overflow: hidden; }

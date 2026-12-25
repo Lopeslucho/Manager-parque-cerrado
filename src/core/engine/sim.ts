@@ -318,12 +318,12 @@ export class Sim implements EngineCtx {
     const capA = (mu * g * fz) / m; const kr = T.kr[i]!; const ay = v2 * kr; const rr = ay / capA; const r2 = 1 - rr * rr; const ell = r2 > 0.0144 ? Math.sqrt(r2) : 0.12;
     const drag = (0.5 * p.rho * (open ? p.cdaX : p.cdaZ) * (1 - c.slip) * v2) / m + 0.12 + G * T.slope[i]!; let tr = p.trac * capA * ell;
     if (c.launchT >= 0) { if (v > 46) c.launchT = -1; else tr *= 1.55 * (1 - (1 - c.launch) * Math.min(1, Math.max(0, (34 - v) / 12))); } // la calibración de tracción es de salida de curva; en la largada va derecho. Lo que se patina se pierde en los primeros 100 km/h, después empujan todos igual
-    const pr = T.prio[i]!; const over = c.overtakeMode && c.overLeft > 0; const th = over ? c.theta * 0.45 : c.ersMode === 'defend' && race ? c.theta * (T.ovC[i]! >= 0 ? 0.8 : 1.2) : c.theta; /* defender: se guarda para las rectas donde lo pueden pasar, y eso cuesta tiempo de vuelta */ let kw = 0; let pI = p.pIce * c.pwrMul;
+    const pr = T.prio[i]!; /* modo adelantamiento: la curva de potencia mejorada vale toda la vuelta; lo que se agota es el medio MJ de más */ const over = c.overtakeMode; let kn = 0; const th = over && c.overLeft > 0 ? c.theta * 0.45 : c.ersMode === 'defend' && race ? c.theta * (T.ovC[i]! >= 0 ? 0.8 : 1.2) : c.theta; /* defender: se guarda para las rectas donde lo pueden pasar, y eso cuesta tiempo de vuelta */ let kw = 0; let pI = p.pIce * c.pwrMul;
     if (c.failing !== 1 && cap >= 0.9) {
       if (pr >= th && v > 13.9 && c.soc > 0.004) {
-        const kmh = v * 3.6; const tA = p.taperA; let kl = p.kMax; if (over) { if (kmh > tA + 47) kl -= (kmh - tA - 47) * 20000; } else if (kmh > tA) { kl -= (kmh - tA) * 5000; if (kmh > tA + 50) kl = Math.min(kl, 100000 - (kmh - tA - 50) * 20000); }
+        const kmh = v * 3.6; const tA = p.taperA; let kl = p.kMax; if (kmh > tA) { kl -= (kmh - tA) * 5000; if (kmh > tA + 50) kl = Math.min(kl, 100000 - (kmh - tA - 50) * 20000); } if (over) { if (pr >= c.theta && kl > 0) kn = kl; kl = p.kMax - (kmh > tA + 47 ? (kmh - tA - 47) * 20000 : 0); }
         const rp = (pr - th) / (0.12 * th + 1e-12) + 0.35; kw = kl > 0 ? kl * (rp < 1 ? rp : 1) * (c.soc < 0.06 ? c.soc / 0.06 : 1) : 0;
-      } else if (pr < th * CLIP_BAND && v > 55 && c.soc < 0.985 && c.harvLap < this.er.harvestJ) kw = -this.clipW;
+      } else if (pr < th * CLIP_BAND && v > 55 && c.soc < 0.985 && c.harvLap < this.er.harvestJ + (over ? this.superJ : 0)) kw = -this.clipW;
     }
     const aP = (pI + kw) / (m * (v > 9 ? v : 9)); const isTr = aP > tr; let a = (isTr ? tr : aP) - drag;
     if (c.liftCoast > 0 && v > 50 && T.toBrake[i]! < 38 * c.liftCoast && !over) { a = -drag; kw = -0.4 * this.clipW; pI = p.pIce * 0.05; } if (c.failing === 1) a = -drag - 1.2; else if (c.atk >= 0) { if (c.atkD === 0) a += c.atkA; else if (c.atkA > a && c.soc > 0.03) { const x = Math.min(TUNE.passAcc, c.atkA - a); a += x; c.soc -= (x * m * v * DT) / this.er.capJ; } }
@@ -334,7 +334,7 @@ export class Sim implements EngineCtx {
       else { const sp = c.soc >= 0.995 || c.harvLap >= this.er.harvestJ ? 0 : (pI - need) * (cap < 0.9 ? 0.12 : 0.5); /* con la batería llena no se quema nafta para cargarla, y neutralizado se ahorra */ used = -(sp < 0 ? 0 : sp > this.er.partW ? this.er.partW : sp); burn = v < 4 ? 9e3 : Math.min(p.pIce, need - used); thr = Math.min(1, 0.15 + need / p.pIce); }
       if (c.soc >= 0.995 || c.harvLap >= this.er.harvestJ) used = 0;
     } else if (isTr) { const pt = tr * m * v; if (kw > 0) used = Math.max(0, pt - pI); burn = Math.min(pI, pt); thr = Math.min(1, 0.45 + (0.55 * tr) / aP); }
-    if (used > 0) { const J = (used * DT) / p.kEff; c.soc -= J / this.er.capJ; if (over) c.overLeft -= J; if (c.soc < 0) c.soc = 0; } else if (used < 0) { const J = -used * DT * p.hEff; c.soc += J / this.er.capJ; c.harvLap += J; if (c.soc > 1) c.soc = 1; }
+    if (used > 0) { const J = (used * DT) / p.kEff; c.soc -= J / this.er.capJ; if (over && used > kn) c.overLeft -= ((used - kn) * DT) / p.kEff; if (c.soc < 0) c.soc = 0; } else if (used < 0) { const J = -used * DT * p.hEff; c.soc += J / this.er.capJ; c.harvLap += J; if (c.soc > 1) c.soc = 1; }
     c.ersKW = used / 1000; c.fuelKg -= burn * DT * this.fuelBurn; if (c.fuelKg < 0) { c.fuelKg = 0; if (race && !c.failing && !c.finished) { c.failing = 1; c.dnfCause = 'fuel'; } }
     // ── integración ──
     const old = c.dist; const ds = ((v + nv) * 0.5 * DT) / st; c.dist = old + ds; let s = c.s + ds; if (s >= L) s -= L; c.s = s; c.v = nv; c.ax += (a - c.ax) * 0.6; c.ay = ay + c.offV * 0.6; c.throttle += (thr - c.throttle) * 0.55; c.brake += (brk - c.brake) * 0.6;

@@ -1,9 +1,11 @@
 /**
- * Todo lo que se lee en el muro. Si src/content/race existe, el relato y las decisiones salen de ahí; si no, de acá.
+ * Todo lo que se lee en el muro. El relato y la radio salen de src/content/race: acá se arman los hechos de cada suceso y se elige la frase.
  * Regla: el que habla se nombra, y cada mensaje dice qué pasó y qué cambia.
  */
 import type { CarFrame, ErsMode, Explanation, FightMode, Flag, PaceMode, RunProgram, SessionCarResult, SessionFrame, SessionKey, SetupKey, SimEvent, TyreSet } from '@core/types';
 import type { Decision, WhyKey } from '@app/raceLoop';
+import { useApp } from '@app/store';
+import { DEVOLUCION, DIRECCION, hechos, Memoria, MURO, PISTA, RADIO, tabla, type BancoCarrera, type Tabla } from '../../../content/race';
 import type { Vivo } from './sesion';
 
 type Datos = Record<string, unknown>;
@@ -114,60 +116,98 @@ export const hizo = (option: unknown): string => HIZO[String(option)] ?? 'sigue 
 
 // ───────────── Radio y dirección de carrera ─────────────
 export type Voz = 'direccion' | 'ingeniero' | 'piloto' | 'muro' | 'pista';
-export interface Linea { id: number; t: number; lap: number; voz: Voz; texto: string; tono?: 'ojo' | 'mal' | 'bien'; car?: number; peso: number; momento?: boolean }
+export interface Linea { id: number; t: number; lap: number; voz: Voz; texto: string; tono?: 'ojo' | 'mal' | 'bien'; car?: number; peso: number; momento?: boolean; /** grupo y variante de content/race: evita repetir, también al retomar la carrera */ k?: string }
 export const VOZ: Record<Voz, string> = { direccion: 'Dirección de carrera', ingeniero: 'Ingeniero', piloto: '', muro: 'Muro', pista: 'En pista' };
 export const FALTA: Record<string, string> = { pitSpeeding: 'pasarse de velocidad en boxes', unsafeRelease: 'salir del cajón cuando venía otro', jumpStart: 'adelantarse en la largada', collision: 'provocar un choque', yellowOvertake: 'pasar con bandera amarilla', scOvertake: 'pasar con Safety Car', vscOvertake: 'ir demasiado rápido con Safety Car virtual', offTrackAdvantage: 'sacar ventaja por afuera de la pista', trackLimits: 'exceder los límites de pista', blueFlags: 'ignorar las banderas azules', forcing: 'empujar a otro afuera', impeding: 'estorbar a otro auto' };
-const CAUSA: Record<string, string> = { engine: 'el motor', battery: 'la batería', turbo: 'el turbo', mguk: 'el motor eléctrico', electrical: 'una falla eléctrica', waterLeak: 'una pérdida de agua', gearbox: 'la caja de cambios', hydraulics: 'la hidráulica', brakes: 'los frenos', suspension: 'la suspensión', overheating: 'exceso de temperatura', fuel: 'falta de combustible', puncture: 'un pinchazo', crash: 'un choque', collision: 'un choque con otro auto', retired: 'decisión del equipo', spin: 'un trompo', debris: 'restos en la pista', damage: 'daños en el auto' };
+const CAUSA: Record<string, string> = { engine: 'el motor', battery: 'la batería', turbo: 'el turbo', mguk: 'el motor eléctrico', electrical: 'una falla eléctrica', waterLeak: 'una pérdida de agua', gearbox: 'la caja de cambios', hydraulics: 'la hidráulica', brakes: 'los frenos', suspension: 'la suspensión', overheating: 'exceso de temperatura', fuel: 'falta de combustible', puncture: 'un pinchazo', crash: 'un choque', collision: 'un choque con otro auto', accident: 'un choque', retired: 'decisión del equipo', spin: 'un trompo', debris: 'restos en la pista', damage: 'daños en el auto' };
 export const falta = (k: unknown): string => FALTA[String(k)] ?? 'una infracción';
 export const causa = (k: unknown): string => CAUSA[String(k)] ?? 'una falla';
-export const devolucion: Record<string, string> = {
-  'fb.vague': 'No sé bien qué decirte. Necesito más vueltas.', 'fb.understeer.fast': 'En las rápidas no dobla: la trompa se va para afuera.', 'fb.understeer.slow': 'En las lentas le cuesta meter la trompa.', 'fb.oversteer.fast': 'La cola está nerviosa en las rápidas. No me puedo confiar.', 'fb.oversteer.exit': 'Al salir de las lentas se me va la cola.', 'fb.topspeed.low': 'Nos falta punta. En la recta me comen.',
-  'fb.grip.fast.low': 'Le falta agarre en las curvas rápidas.', 'fb.bounce.straight': 'Rebota mucho al final de la recta. Me cuesta ver el punto de frenada.', 'fb.floor.high': 'El auto está alto, le falta apoyo del piso.', 'fb.kerbs.harsh': 'Está muy duro. En los pianos me sacude entero.', 'fb.platform.lazy': 'Se mueve mucho, tarda en apoyarse.', 'fb.traction.poor': 'No tracciona. Patina cada vez que acelero.', 'fb.brakes.frontLock': 'Bloqueo adelante en las frenadas fuertes.', 'fb.brakes.rearLock': 'Se me bloquea atrás al frenar.',
-  'fb.temps.high': 'Está recalentando. Hay que abrir más.', 'fb.cooling.open': 'De temperatura vamos sobrados. Se puede cerrar y ganar punta.', 'fb.great': 'Está perfecto. No toques nada.', 'fb.good': 'Está bien, cerca de lo que quiero.', 'fb.ok': 'Se puede manejar, pero hay más.',
-};
+/** lo que dijo el piloto, en su versión corta y grabada: la usa el panel de puesta a punto */
+export const devolucion: Record<string, string> = Object.fromEntries(Object.entries(DEVOLUCION).map(([k, g]) => [k, g.frases[0]!.t]));
 export const NOTA: Record<string, string> = { 'whatif.notNow': 'Ahora no se puede calcular.', 'whatif.tyresDie': 'La goma no llega con ese plan.', 'whatif.letPass': 'Perdés el puesto, pero dejás de gastar goma defendiendo.', 'whatif.badSet': 'Ese juego está muy gastado.', 'whatif.traffic': 'Volvería en medio del tráfico.', 'whatif.rain': 'Puede llover y cambiar la cuenta.' };
 const PORQUE_BOX: Record<string, string> = { plan: 'como estaba previsto', tyres: 'la goma no da más', undercut: 'para ganarle el puesto al de adelante', cover: 'para cubrir al de atrás', sc: 'aprovechando el Safety Car', vsc: 'aprovechando el Safety Car virtual', rain: 'por la lluvia', dry: 'porque se seca', damage: 'por los daños', puncture: 'está pinchado', rules: 'para cumplir con el segundo compuesto', bluff: 'respondiendo al de al lado', oppose: 'al revés que el rival', red: 'con bandera roja' };
 
-/** Traduce un suceso del motor a una línea de la radio; null = no merece texto */
+// ───────────── Elegir la frase ─────────────
+/** Lo que la radio recuerda de esta sesión. Va aparte de `Vivo` y se rehace solo al retomar. */
+interface Recuerdo { mem: Memoria; lineas: Map<number, Linea | null>; tabla: Tabla | null; /** último pase de cada par, en vuelta */ pases: Map<string, number>; /** mejor vuelta vigente */ mejor: { car: number; time: number } | null; bloqueos: Map<number, number>; paradas: Map<string, number>; goma: string }
+const RECUERDOS = new WeakMap<object, Recuerdo>();
+export const recuerdo = (v: Vivo): Recuerdo => {
+  let r = RECUERDOS.get(v); if (!r) RECUERDOS.set(v, (r = { mem: new Memoria(`${v.cfg.seed}|${v.clave}`, v.lineas.map((x) => x.k)), lineas: new Map(), tabla: tabla(useApp.getState().game, v.clave), pases: new Map(), mejor: null, bloqueos: new Map(), paradas: new Map(), goma: '' })); return r;
+};
+const si = (x: unknown): 1 | undefined => (x ? 1 : undefined);
+type Hechos = Record<string, string | number | undefined>;
+/** los `undefined` no cuentan: una frase que los nombre queda afuera */
+const limpio = (h: Hechos): Record<string, string | number> => Object.fromEntries(Object.entries(h).filter((x): x is [string, string | number] => x[1] !== undefined));
+
+/** Traduce un suceso del motor a una línea de la radio; null = no merece texto. El mismo suceso da siempre la misma línea (la repetición la vuelve a pedir). */
 export function linea(v: Vivo, e: SimEvent): Linea | null {
-  const a = (e.data ?? {}) as Datos, q = e.car === undefined ? '' : v.apellido(e.car), o = e.other === undefined ? '' : v.apellido(e.other), mio = e.car !== undefined && v.esMio.has(e.car), mioO = e.other !== undefined && v.esMio.has(e.other), propio = mio || mioO;
+  const L = recuerdo(v).lineas; if (!L.has(e.id)) L.set(e.id, traducir(v, e)); return L.get(e.id)!;
+}
+function traducir(v: Vivo, e: SimEvent): Linea | null {
+  const a = (e.data ?? {}) as Datos, q = e.car === undefined ? '' : v.apellido(e.car), o = e.other === undefined ? '' : v.apellido(e.other), mio = e.car !== undefined && v.esMio.has(e.car), mioO = e.other !== undefined && v.esMio.has(e.other), propio = mio || mioO, R = recuerdo(v);
+  const f = v.sim.frame(), c = e.car === undefined ? undefined : f.cars[e.car], H = (x: Hechos = {}, pos?: number): Record<string, string | number> => ({ ...hechos(v, f, e.car, e.other, { fresco: Math.abs(f.t - e.t) < 1, tabla: R.tabla, ...(pos ? { pos } : {}) }), ...limpio(x) });
+  /** frase del banco. Si ninguna variante es cierta, no se dice nada */
+  const B = (b: BancoCarrera, clave: string, h: Hechos = {}, x: Partial<Linea> = {}, pos?: number): Linea | null => {
+    const g = b[clave], r = R.mem.elegir(clave, g, H(h, pos)); return g && r ? { id: e.id, t: e.t, lap: e.lap, voz: g.voz, texto: r.t, peso: e.weight, k: r.k, ...(e.car !== undefined ? { car: e.car } : {}), ...x } : null;
+  };
   const L = (voz: Voz, texto: string, x: Partial<Linea> = {}): Linea => ({ id: e.id, t: e.t, lap: e.lap, voz, texto, peso: e.weight, ...(e.car !== undefined ? { car: e.car } : {}), ...x });
+  const pos = num(a.pos), sev = num(a.severity), at = c && f.order[c.pos], ad = c && f.order[c.pos - 2], vecino = (k: number | undefined, max = 2.5): string | undefined => { if (k === undefined || !c) return undefined; const d = f.cars[k]; const g = !d ? 99 : d.pos > c.pos ? d.gapAhead : c.gapAhead; return d && d.status !== 'retired' && g >= 0 && g <= max ? v.apellido(k) : undefined; };
   switch (e.type) {
-    case 'lightsOut': return L('pista', '¡Se apagan las luces!'); case 'lastLap': return L('ingeniero', 'Última vuelta.');
+    case 'lightsOut': { const m = [...v.mios].sort((x, y) => f.cars[x]!.pos - f.cars[y]!.pos); return B(PISTA, 'lightsOut', { pole: v.apellido(f.order[0]!), segundo: v.apellido(f.order[1]!), ...(m[0] !== undefined ? { mia: v.apellido(m[0]), miaPos: f.cars[m[0]]!.pos } : {}), ...(m[1] !== undefined ? { mia2: v.apellido(m[1]), mia2Pos: f.cars[m[1]]!.pos } : {}) }); }
+    case 'lastLap': return B(RADIO, 'lastLap');
     case 'jumpStart': return L('direccion', `${q} se movió antes de la largada.`, { tono: propio ? 'mal' : undefined });
-    case 'overtake': return propio || e.weight >= 4 ? L('pista', `${q} pasa a ${o}${a.pos ? ` y queda ${num(a.pos)}.º` : ''}.`, { tono: mio ? 'bien' : mioO ? 'mal' : undefined }) : null;
-    case 'fastestLap': case 'bestTime': return L('pista', `${e.type === 'bestTime' ? 'Mejor tiempo' : 'Vuelta rápida'} de ${q}: ${cron(num(a.time))}.`, { tono: mio ? 'bien' : undefined });
-    case 'pitStop': return propio || e.weight >= 2 ? L(mio ? 'ingeniero' : 'pista', `${q} para en ${n1(num(a.time), 2)} s y pone ${gomas(a.kind)}.`) : null; case 'pitError': return propio || e.weight >= 3 ? L(mio ? 'ingeniero' : 'pista', `Problema en la parada de ${q}: ${n1(num(a.lost))} s perdidos.`, { tono: mio ? 'mal' : undefined }) : null;
-    case 'pitOut': return mio && v.esCarrera ? L('ingeniero', `Saliste ${num(a.pos)}.º. ¡Dale!`) : null;
-    case 'lockup': return mio ? L('piloto', 'Bloqueé. Perdón.', { tono: 'ojo' }) : null; case 'offTrack': return propio || e.weight >= 3 ? L('pista', `${q} se va afuera y vuelve.`, { tono: mio ? 'ojo' : undefined }) : null; case 'spin': return L('pista', `¡Trompo de ${q}!`, { tono: mio ? 'mal' : 'ojo' });
-    case 'crash': return L('pista', `¡Choque de ${q}!`, { tono: 'mal' }); case 'contact': return L('pista', `Se tocan ${q} y ${o}.`, { tono: propio ? 'mal' : 'ojo' }); case 'puncture': return L(mio ? 'piloto' : 'pista', mio ? '¡Tengo una goma pinchada!' : `${q} tiene una goma pinchada.`, { tono: propio ? 'mal' : 'ojo' });
-    case 'mechanical': return L(mio ? 'piloto' : 'pista', mio ? `Algo anda mal. Parece ${causa(a.cause)}.` : `${q} pierde potencia.`, { tono: mio ? 'mal' : 'ojo' }); case 'damage': return mio ? L('ingeniero', num(a.wing) > 0.1 ? `Hay daño en el alerón delantero de ${q}.` : `${q} tiene daños en el piso.`, { tono: 'mal' }) : null;
-    case 'retire': return L('pista', `Abandona ${q} por ${causa(a.cause)}.`, { tono: mio ? 'mal' : undefined });
-    case 'yellow': return L('direccion', `${a.double ? 'Doble amarilla' : 'Bandera amarilla'} en el sector ${num(a.sector, 1)}.`, { tono: 'ojo' }); case 'green': return e.weight >= 2 ? L('direccion', a.sector ? `Pista libre en el sector ${num(a.sector)}.` : 'Pista libre.') : null;
-    case 'vscStart': return L('direccion', 'Safety Car virtual.', { tono: 'ojo' }); case 'vscEnd': return L('direccion', 'Termina el Safety Car virtual.'); case 'scStart': return L('direccion', 'Safety Car en pista.', { tono: 'ojo' }); case 'scIn': return L('direccion', 'El Safety Car entra al final de esta vuelta.');
-    case 'redFlag': return L('direccion', `Bandera roja. La sesión se detiene${num(a.minutes) ? ` unos ${num(a.minutes)} minutos` : ''}.`, { tono: 'mal' }); case 'restart': return L('direccion', a.from === 'red' ? (a.standing ? 'Relargada detenida, desde la grilla.' : 'Se reanuda detrás del Safety Car.') : 'Pista libre: ¡relargada!');
-    case 'rainStart': return L('direccion', 'Empieza a llover.', { tono: 'ojo' }); case 'rainHeavy': return L('direccion', 'Llueve fuerte.', { tono: 'ojo' }); case 'rainStop': return L('direccion', 'Dejó de llover.'); case 'crossover': return L('muro', a.to === 'I' ? 'Ya conviene goma intermedia.' : a.to === 'W' ? 'Ya conviene goma de lluvia.' : 'Ya conviene goma lisa.', { tono: 'ojo' });
+    case 'overtake': {
+      const ida = `${e.car}>${e.other}`, vuelta = `${e.other}>${e.car}`, antes = R.pases.get(vuelta), veces = R.pases.get(`n${ida}`) ?? 0, ult = antes !== undefined && e.lap - antes <= 3; R.pases.set(ida, e.lap); R.pases.set(`n${ida}`, veces + 1);
+      return propio || e.weight >= 4 ? B(PISTA, 'overtake', { vuelve: ult ? (veces >= 1 ? 2 : 1) : undefined }, { tono: mio ? 'bien' : mioO ? 'mal' : undefined }, pos) : null;
+    }
+    case 'fastestLap': case 'bestTime': {
+      const t = num(a.time), m = R.mejor; R.mejor = { car: e.car ?? -1, time: t }; const mejora = m && m.time > t ? m.time - t : 0, seg3 = v.esClasi && f.segment === 2;
+      return B(PISTA, e.type, { tiempo: cron(t), ...(m && mejora >= 0.001 ? (m.car === e.car ? { suya: 1 } : { ant: v.apellido(m.car), mejora: `${n1(mejora, 3)} s` }) : {}), seg3: si(seg3), fin3: si(v.esClasi && f.timeLeft < 60) }, { tono: mio ? 'bien' : undefined });
+    }
+    case 'pitStop': {
+      if (!propio && e.weight < 2) return null; const t = num(a.time), k = String(a.kind), eq = e.car === undefined ? '' : v.equipo(e.car).id, m = R.paradas.get(eq); if (t > 1.5) R.paradas.set(eq, Math.min(m ?? 99, t));
+      return B(mio ? RADIO : PISTA, 'pitStop', { t: n1(t, 2), goma: gomas(a.kind), rapida: si(t < 2.35), normal: si(t >= 2.35 && t < 3), lenta: si(t > 4), mejorEq: si(m !== undefined && t < m && t < 2.8), seca: si(f.wetness > 0.1 && 'SMH'.includes(k)), agua: si('IW'.includes(k)), neutral: si(f.flag === 'sc' || f.flag === 'vsc') });
+    }
+    case 'pitError': return propio || e.weight >= 3 ? B(mio ? RADIO : PISTA, 'pitError', { lost: num(a.lost) >= 1 ? num(Number(num(a.lost).toFixed(1))) : undefined }, { tono: mio ? 'mal' : undefined }) : null;
+    case 'pitOut': {
+      if (!mio || !v.esCarrera || e.car === undefined) return null; const dA = ad === undefined ? undefined : f.cars[ad], cA = ad !== undefined && v.esMio.has(ad), nA = vecino(ad, 3), seco = f.wetness < 0.05;
+      return B(RADIO, 'pitOut', { ad: cA ? undefined : nA, adComp: si(cA && nA), at: vecino(at, 1.5), libreAd: si(pos === 1 || (c?.gapAhead ?? 0) > 6), adPara: si(nA && !cA && seco && dA?.stops === 0 && 'SMH'.includes(dA.tyre.kind)), fria: si(c?.tyre.kind === 'H'), sinPara: si(!v.proxima(e.car)), ...(cA && nA ? { ad: nA } : {}) }, {}, pos);
+    }
+    case 'lockup': { if (!mio || e.car === undefined) return null; const ya = R.bloqueos.get(e.car); R.bloqueos.set(e.car, e.lap); return B(RADIO, 'lockup', { atacando: si(vecino(ad, 1)), ad: vecino(ad, 1), defiende: si(vecino(at, 0.8)), at: vecino(at, 0.8), repite: si(ya !== undefined && e.lap - ya <= 6) }, { tono: 'ojo' }); }
+    case 'offTrack': return propio || e.weight >= 3 ? B(PISTA, 'offTrack', {}, { tono: mio ? 'ojo' : undefined }) : null; case 'spin': return B(PISTA, 'spin', {}, { tono: mio ? 'mal' : 'ojo' });
+    case 'crash': return B(PISTA, 'crash', { fuerte: si(sev > 0.6), leve: si(sev < 0.25) }, { tono: 'mal' }); case 'contact': return B(PISTA, 'contact', { fuerte: si(sev > 0.6), leve: si(sev < 0.15) }, { tono: propio ? 'mal' : 'ojo' }); case 'puncture': return B(mio ? RADIO : PISTA, 'puncture', {}, { tono: propio ? 'mal' : 'ojo' });
+    case 'mechanical': return B(mio ? RADIO : PISTA, 'mechanical', { causa: causa(a.cause), [`c_${String(a.cause)}`]: 1, ren: si(a.limping), pot: si(/engine|turbo|battery|mguk|electrical/.test(String(a.cause))) }, { tono: mio ? 'mal' : 'ojo' });
+    case 'damage': return mio && Math.max(num(a.wing), num(a.floor)) > 0.04 ? B(RADIO, 'damage', { ala: si(num(a.wing) > 0.1), ala2: si(num(a.wing) > 0.35), piso2: si(num(a.wing) <= 0.1 && num(a.floor) > 0.15) }, { tono: 'mal' }) : null;
+    // el choque lo cuenta su propio suceso, que llega pegado a éste
+    case 'retire': { if (a.kind === 'crash' || a.kind === 'collision') return null; const comp = v.entries.find((x) => e.car !== undefined && x.teamId === v.entries[e.car]!.teamId && x.idx !== e.car); return B(PISTA, 'retire', { causa: causa(a.cause), quedanAutos: f.cars.filter((x) => x.status !== 'retired' && x.status !== 'stopped').length, segundoQ: si(comp && f.cars[comp.idx]!.status === 'retired') }, { tono: mio ? 'mal' : undefined }); }
+    case 'yellow': return B(DIRECCION, 'yellow', { sector: num(a.sector, 1), doble: si(a.double), trompo: si(a.cause === 'spin'), toque: si(a.cause === 'contact'), lento: si(a.cause === 'mechanical'), quieto: si(a.cause === 'stopped'), choque: si(a.cause === 'crash') }, { tono: 'ojo' }); case 'green': return e.weight >= 2 ? L('direccion', a.sector ? `Pista libre en el sector ${num(a.sector)}.` : 'Pista libre.') : null;
+    case 'vscStart': return B(DIRECCION, 'vscStart', {}, { tono: 'ojo' }); case 'vscEnd': return L('direccion', 'Termina el Safety Car virtual.'); case 'scStart': return B(DIRECCION, 'scStart', { n: num(a.n, 1), choque: si(q && a.cause === 'crash'), quieto: si(q && a.cause === 'stopped') }, { tono: 'ojo' }); case 'scIn': return L('direccion', 'El Safety Car entra al final de esta vuelta.');
+    case 'redFlag': return B(DIRECCION, 'redFlag', { min: num(a.minutes) || undefined, choque: si(q && a.cause === 'crash') }, { tono: 'mal' }); case 'restart': return L('direccion', a.from === 'red' ? (a.standing ? 'Relargada detenida, desde la grilla.' : 'Se reanuda detrás del Safety Car.') : 'Pista libre: ¡relargada!');
+    case 'rainStart': return B(DIRECCION, 'rainStart', { leve: si(num(a.mm) < 0.5), fuerte: si(num(a.mm) > 2.5) }, { tono: 'ojo' }); case 'rainHeavy': return B(DIRECCION, 'rainHeavy', {}, { tono: 'ojo' }); case 'rainStop': return B(DIRECCION, 'rainStop');
+    case 'crossover': { const antes = R.goma; R.goma = String(a.to); return B(MURO, `crossover.${a.to === 'I' || a.to === 'W' ? a.to : 'S'}`, antes ? { [`venia_${antes}`]: 1 } : {}, { tono: 'ojo' }); }
     case 'trackLimits': return mio ? L('direccion', a.deleted ? `Le anulan la vuelta a ${q} por límites de pista.` : `${q}: ${num(a.n)}.ª falta por límites de pista.`, { tono: 'ojo' }) : null; case 'blackWhite': return L('direccion', `Bandera blanca y negra para ${q}: a la próxima, sanción.`, { tono: mio ? 'ojo' : undefined });
-    case 'investigation': return L('direccion', `Investigan a ${q}${o ? ` y ${o}` : ''} por ${falta(a.offence)}${a.afterRace ? '. Resuelven después de la carrera' : ''}.`, { tono: propio ? 'ojo' : undefined }); case 'noAction': return propio || e.weight >= 3 ? L('direccion', `${q}: sin sanción.`) : null;
+    case 'investigation': return L('direccion', `Investigan a ${q}${o ? ` y ${o}` : ''} por ${falta(a.offence)}${a.afterRace ? '. Resuelven después de la carrera' : ''}.`, { tono: propio ? 'ojo' : undefined }); case 'noAction': return propio || e.weight >= 3 ? B(DIRECCION, 'noAction', { [`w_${String(a.why)}`]: 1 }) : null;
     case 'penalty': return L('direccion', a.kind === 'fine' ? `Multa de ${num(a.euros)} € para el equipo de ${q} por ${falta(a.offence)}.` : a.kind === 'grid' ? `${q} pierde ${num(a.places)} puestos en la próxima grilla por ${falta(a.offence)}.` : `${a.kind === 'driveThrough' ? 'Paso por boxes' : a.kind === 'stopGo' ? 'Detención de 10 segundos' : `${num(a.seconds)} segundos de sanción`} para ${q} por ${falta(a.offence)}.`, { tono: mio ? 'mal' : undefined });
-    case 'tyresCritical': return mio ? L('piloto', 'Las gomas se terminaron. No puedo más.', { tono: 'mal' }) : null; case 'tyresGood': return mio ? L('piloto', 'Las gomas están bien, puedo apurar.') : null; case 'graining': return mio ? L('piloto', 'Se me están haciendo virutas adelante.', { tono: 'ojo' }) : null; case 'batteryLow': return mio ? L('ingeniero', 'Batería baja. Recargá esta vuelta.', { tono: 'ojo' }) : null;
-    case 'teamOrderObeyed': return L('piloto', 'Entendido. Lo dejo pasar.'); case 'teamOrderRefused': return L('piloto', 'No. Que me pase en la pista.', { tono: 'mal' });
-    case 'finish': return num(a.pos) === 1 ? L(mio ? 'ingeniero' : 'pista', `¡Gana ${q}!`, { tono: mio ? 'bien' : undefined }) : null;
-    case 'eliminated': return propio || e.weight >= 3 ? L('pista', `${q} queda eliminado: ${num(a.pos)}.º.`, { tono: mio ? 'mal' : undefined }) : null; case 'segmentEnd': return a.seg && !a.last ? L('direccion', `Terminó ${String(a.seg)}.`) : null;
-    case 'runDone': return null; case 'setupFeedback': return mio ? L('piloto', devolucion[String(a.textKey)] ?? devolucion['fb.ok']!) : null; case 'planChange': return mio ? L('muro', `Plan nuevo para ${q}${num(a.endLap) ? `: para en la vuelta ${num(a.endLap)}` : ''}.`) : null;
-    case 'message': return mensaje(e, a, q, o, mio, L); default: return null;
+    case 'tyresCritical': return mio ? B(RADIO, 'tyresCritical', { at: vecino(at, 2) }, { tono: 'mal' }) : null; case 'tyresGood': return mio ? B(RADIO, 'tyresGood', { ad: ad !== undefined && !v.esMio.has(ad) ? vecino(ad, 4) : undefined }) : null; case 'graining': return mio ? B(RADIO, 'graining', {}, { tono: 'ojo' }) : null; case 'batteryLow': return mio ? B(RADIO, 'batteryLow', { at: vecino(at, 1.5), ad: vecino(ad, 1.5) }, { tono: 'ojo' }) : null;
+    case 'teamOrderObeyed': return B(RADIO, 'radio.order.obeyed'); case 'teamOrderRefused': return B(RADIO, 'radio.order.refused', {}, { tono: 'mal' });
+    case 'finish': return pos === 1 ? B(PISTA, 'finish', {}, { tono: mio ? 'bien' : undefined, ...(mio ? { voz: 'ingeniero' as const } : {}) }, 1) : null;
+    case 'eliminated': { const by = num(a.by); return propio || e.weight >= 3 ? B(PISTA, 'eliminated', { seg: String(a.seg), by: by > 0 ? n1(by, 3) : undefined, porPoco: si(by > 0 && by < 0.08), lejos: si(by > 0.7), sorpresa: si(a.surprise) }, { tono: mio ? 'mal' : undefined }, pos) : null; } case 'segmentEnd': return a.seg && !a.last ? L('direccion', `Terminó ${String(a.seg)}.`) : null;
+    case 'runDone': return null; case 'setupFeedback': return mio ? B(DEVOLUCION, String(a.textKey)) ?? B(DEVOLUCION, 'fb.ok') : null; case 'planChange': return mio ? B(MURO, 'planChange', { fin: num(a.endLap) && num(a.endLap) < f.totalLaps ? num(a.endLap) : undefined, sinFin: si(num(a.endLap) >= f.totalLaps && f.totalLaps) }) : null;
+    case 'message': return mensaje(v, a, q, o, mio, L, B, f); default: return null;
   }
 }
-function mensaje(e: SimEvent, a: Datos, q: string, o: string, mio: boolean, L: (v: Voz, t: string, x?: Partial<Linea>) => Linea): Linea | null {
+function mensaje(v: Vivo, a: Datos, q: string, o: string, mio: boolean, L: (v: Voz, t: string, x?: Partial<Linea>) => Linea, B: (b: BancoCarrera, clave: string, h?: Hechos, x?: Partial<Linea>) => Linea | null, f: SessionFrame): Linea | null {
   const k = String(a.textKey ?? '');
-  if (k.startsWith('dec.') && a.option) return k === 'dec.outcome' ? null : L('muro', `${q} ${hizo(a.option)}${a.expired ? '. No contestaste a tiempo y decidió el muro' : a.overruled ? '. Lo decidiste contra el consejo del muro' : ''}.`);
+  if (k.startsWith('dec.') && a.option) return k === 'dec.outcome' ? null : B(MURO, a.expired ? 'dec.expiro' : a.overruled ? 'dec.contra' : 'dec.hecho', { hizo: hizo(a.option), igual: si(a.by === 'player' && a.option === a.recommended) });
   switch (k) {
-    case 'dec.gone': return L('muro', 'La pregunta ya no corre: se levantó la bandera.'); case 'radio.box': return mio ? L('ingeniero', `${q}, a boxes, a boxes. Ponemos ${gomas(a.kind)}${PORQUE_BOX[String(a.why)] ? `, ${PORQUE_BOX[String(a.why)]}` : ''}.`) : null; case 'radio.box.thisLap': return L('ingeniero', `Entrás en esta vuelta. Ponemos ${gomas(a.kind)}.`);
-    case 'radio.heard.box': return L('ingeniero', `Escuchamos que ${mio ? o : q} entra a boxes.`); case 'radio.sc.stay': return L('ingeniero', `${q}, seguí en pista. No nos conviene parar.`); case 'radio.order.refused': return L('piloto', 'No lo voy a dejar pasar.', { tono: 'mal' }); case 'radio.order.obeyed': return L('piloto', 'Bueno, lo dejo pasar.');
-    case 'radio.order.hold': return L('ingeniero', 'Mantengan posiciones.'); case 'radio.order.free': return L('ingeniero', 'Pueden pelear. Déjense lugar.'); case 'radio.oppose': return L('ingeniero', `Hacemos lo contrario que ${o}.`); case 'radio.oppose.stay': return L('ingeniero', `${o} paró. Seguimos en pista.`); case 'radio.oppose.box': return L('ingeniero', `${o} sigue. Entramos nosotros.`);
-    case 'radio.dummy': return L('ingeniero', 'Todos a la calle de boxes. Que nos vean.'); case 'podium.guest.ask': return L('muro', '¿Quién sube al podio con el piloto?', { tono: 'bien' }); case 'podium.guest': return null; case 'grid.tyres': return L('muro', `En la grilla: ${(['S', 'M', 'H', 'I', 'W'] as const).filter((x) => num(a[x])).map((x) => `${num(a[x])} con ${gomas(x)}`).join(', ')}.`);
-    case 'start.turboLag': return mio ? L('piloto', 'Se me ahogó en la largada.', { tono: 'mal' }) : null; case 'quali.start': return L('direccion', `Arranca ${String(a.seg)}: ${num(a.minutes)} minutos, ${num(a.cars)} autos${num(a.cut) ? `, pasan ${num(a.cut)}` : ''}.`); case 'quali.danger': return mio || o ? L('muro', `Al filo del corte: ${q} adentro, ${o} afuera.`, { tono: 'ojo' }) : null;
-    case 'quali.stayIn': return mio ? L('ingeniero', `Con lo que tiene ${q}, alcanza. Guardamos el juego.`) : null; case 'quali.107': return mio ? L('direccion', `${q} quedó por afuera del 107 %.`, { tono: 'mal' }) : null; case 'radio.quali.goNow': return L('ingeniero', a.noTime ? `${q} no tiene tiempo todavía: hay que salir ya.` : `Última salida posible para ${q} en ${num(a.left)} segundos.`, { tono: 'ojo' });
+    case 'dec.gone': return B(MURO, 'dec.gone');
+    case 'radio.box': { if (!mio) return null; const i = v.entries.find((x) => v.apellido(x.idx) === q && v.esMio.has(x.idx))!.idx, c = f.cars[i]!, ult = !v.proxima(i) || (v.plan(i)?.stints.length ?? 0) - 2 <= v.tramo(i); return B(RADIO, 'radio.box', { goma: gomas(a.kind), porque: PORQUE_BOX[String(a.why)], plan: si(a.why === 'plan'), pierna: si(ult && 'SMH'.includes(String(a.kind)) && f.wetness < 0.05), san: c.penaltyS || undefined }); }
+    case 'radio.box.thisLap': return B(RADIO, 'radio.box.thisLap', { goma: gomas(a.kind) });
+    case 'radio.heard.box': return B(RADIO, 'radio.heard.box', { el: mio ? o : q }); case 'radio.sc.stay': return B(RADIO, 'radio.sc.stay'); case 'radio.order.refused': return B(RADIO, k, {}, { tono: 'mal' }); case 'radio.order.obeyed': return B(RADIO, k);
+    case 'radio.order.hold': case 'radio.order.free': case 'radio.oppose': case 'radio.oppose.stay': case 'radio.oppose.box': case 'radio.dummy': return B(RADIO, k);
+    case 'podium.guest.ask': return B(MURO, k, {}, { tono: 'bien' }); case 'podium.guest': return null; case 'grid.tyres': return L('muro', `En la grilla: ${(['S', 'M', 'H', 'I', 'W'] as const).filter((x) => num(a[x])).map((x) => `${num(a[x])} con ${gomas(x)}`).join(', ')}.`);
+    case 'start.turboLag': return mio ? B(RADIO, k, {}, { tono: 'mal' }) : null; case 'quali.start': return L('direccion', `Arranca ${String(a.seg)}: ${num(a.minutes)} minutos, ${num(a.cars)} autos${num(a.cut) ? `, pasan ${num(a.cut)}` : ''}.`); case 'quali.danger': return mio || o ? B(MURO, k, { left: num(a.left) || undefined }, { tono: 'ojo' }) : null;
+    case 'quali.stayIn': return mio ? B(RADIO, k, { margen: n1(num(a.margin), 1), holgado: si(num(a.margin) >= 0.5) }) : null; case 'quali.107': return mio ? L('direccion', `${q} quedó por afuera del 107 %.`, { tono: 'mal' }) : null; case 'radio.quali.goNow': return B(RADIO, k, { noTime: si(a.noTime), left: num(a.left) }, { tono: 'ojo' });
     case 'rc.vscEnding': return L('direccion', 'Termina el Safety Car virtual en segundos.'); case 'rc.lappedMayOvertake': return L('direccion', 'Los rezagados pueden pasar al Safety Car.'); case 'rc.suspended': return L('direccion', `Suspendida. Se reanuda en unos ${num(a.minutes)} minutos.`); case 'rc.resumeDelayed': return L('direccion', 'Se demora la reanudación.'); case 'rc.notResumed': return L('direccion', 'La carrera no se reanuda.', { tono: 'mal' });
     case 'rc.lowGrip': return L('direccion', 'Pista declarada con poco agarre.', { tono: 'ojo' }); case 'rc.normalGrip': return L('direccion', 'Agarre normal.'); case 'rc.overtakeEnabled': return L('direccion', 'Modo adelantamiento habilitado.'); case 'rc.timeLimit': return L('direccion', 'Se llegó al límite de tiempo: queda una vuelta.', { tono: 'ojo' });
     default: return null;

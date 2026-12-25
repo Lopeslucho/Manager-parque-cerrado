@@ -4,12 +4,12 @@ import { CIRCUIT_BY_ID } from '../data';
 import { avg, clamp, round } from '../util/math';
 import { allTeams, driverName } from './common';
 import { carRatings, puRatings } from './bridge';
-import { carScore, PCT_PER_POINT, puPower, raceSkill } from './quickResult';
+import { carScore, DRIVER_PCT, PCT_PER_POINT, puPower, raceSkill } from './quickResult';
 
 /** Orden esperado por ritmo puro (auto + motor + piloto) en ese circuito. */
 export function expectedOrder(s: GameState, circuitId: string): { driver: DriverId; team: TeamId; pct: number; pos: number }[] {
   const c = CIRCUIT_BY_ID[circuitId]!, l: { driver: DriverId; team: TeamId; pct: number; pos: number }[] = [];
-  for (const t of allTeams(s)) for (const k of [0, 1] as const) { const id = t.cars[k].driverId; if (id && s.drivers[id]) l.push({ driver: id, team: t.id, pct: -carScore(carRatings(s, t.id, k), puRatings(s, t.id, k), c) * PCT_PER_POINT - raceSkill(s.drivers[id]!.attrs) * 0.0215, pos: 0 }); }
+  for (const t of allTeams(s)) for (const k of [0, 1] as const) { const id = t.cars[k].driverId; if (id && s.drivers[id]) l.push({ driver: id, team: t.id, pct: -carScore(carRatings(s, t.id, k), puRatings(s, t.id, k), c) * PCT_PER_POINT - raceSkill(s.drivers[id]!.attrs) * DRIVER_PCT, pos: 0 }); }
   l.sort((a, b) => a.pct - b.pct); l.forEach((x, i) => { x.pos = i + 1; }); return l;
 }
 const median = (a: number[]): number => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]!; };

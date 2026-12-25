@@ -11,26 +11,30 @@ import { hashSeed, Rng } from '../util/rng';
 import { avg, clamp, clamp01, lerp, round } from '../util/math';
 import { SETUP_KEYS } from './defaults';
 import { setupOptimum } from '../engine/setup';
+import { areaWeight, lapValue, puLapValue, REF_LAP_S, SENS } from './tech/lapgain';
+import { traitsOf } from './tech/circuits';
 
 // ───────────── Ritmo ─────────────
-/** Peso de cada área según el tipo de circuito. Suman 1. */
+/** Peso de cada área del auto según el circuito: la misma sensibilidad con que la fábrica valora las piezas, medida en el motor. Suman 1. */
 export function areaWeights(c: RawCircuit): Partial<Record<keyof CarRatings, number>> {
-  const hs = clamp01((c.lengthM / c.refPole - 46) / 26), df = c.downforce / 100, w: Partial<Record<keyof CarRatings, number>> = {
-    aeroLow: lerp(0.24, 0.08, hs), aeroMid: 0.2, aeroHigh: lerp(0.04, 0.22, hs) * (0.7 + 0.6 * df), dragEff: 0.06 + 0.16 * (c.powerSens / 100), mech: lerp(0.24, 0.1, hs), brakes: 0.03 + 0.05 * (c.brakeWear / 100), cooling: 0.02, tyreWarm: 0.03,
-  };
-  const t = Object.values(w).reduce((a, b) => a + b, 0); for (const k of Object.keys(w) as (keyof CarRatings)[]) w[k]! /= t; return w;
+  const w: Partial<Record<keyof CarRatings, number>> = {}, tr = traitsOf(c); let sum = 0;
+  for (const k of ['aeroLow', 'aeroMid', 'aeroHigh', 'dragEff', 'mech', 'brakes', 'cooling', 'tyreWarm'] as const) sum += w[k] = SENS[k] * areaWeight(k, tr);
+  for (const k of Object.keys(w) as (keyof CarRatings)[]) w[k]! /= sum; return w;
 }
 export const puPower = (p: PuRatings): number => p.icePower * 0.42 + p.ersDeploy * 0.26 + p.ersHarvest * 0.16 + p.driveability * 0.1 + p.fuelEff * 0.06;
-/** Ritmo del auto en ese circuito: nota única (más = mejor), con motor y peso. */
-export function carScore(car: CarRatings, pu: PuRatings, c: RawCircuit): number {
-  let v = 0; for (const [k, w] of Object.entries(areaWeights(c)) as [keyof CarRatings, number][]) v += car[k] * w;
-  return v + (puPower(pu) - 75) * 0.42 * (0.55 + 0.9 * (c.powerSens / 100)) - car.weightOver * 0.36;
-}
-/** % de vuelta por punto de nota. 25 puntos ≈ 2,8 %: la brecha real de la parrilla 2026. */
+/** % de vuelta por punto de nota. */
 export const PCT_PER_POINT = 0.112;
-export const qualiSkill = (a: DriverAttrs): number => a.pace * 0.74 + a.composure * 0.1 + a.adaptability * 0.06 + a.energyMgmt * 0.1;
-export const raceSkill = (a: DriverAttrs): number => a.racePace * 0.6 + a.tyreMgmt * 0.12 + a.consistency * 0.14 + a.energyMgmt * 0.14;
-const DRIVER_PCT = 0.0215;
+/** Ritmo del auto en ese circuito: nota única (más = mejor), con motor y peso. 78 = el auto que hizo la pole de referencia. */
+export function carScore(car: CarRatings, pu: PuRatings, c: RawCircuit): number {
+  const tr = traitsOf(c), v = (x: Partial<CarRatings>, p: PuRatings): number => lapValue(x, { circuit: tr }) + puLapValue(p, tr);
+  return 78 + ((v(car, pu) - v(POLE_CAR, POLE_PU)) / REF_LAP_S) * 100 / PCT_PER_POINT;
+}
+/** Auto con que se hicieron las poles de referencia: el mejor de 2026. */
+const POLE_CAR = { aeroLow: 76, aeroMid: 77, aeroHigh: 76, dragEff: 68, mech: 73, brakes: 72, tyreWarm: 72, cooling: 72, weightOver: 1 }, POLE_PU: PuRatings = { icePower: 80, ersDeploy: 90, ersHarvest: 88, reliability: 83, driveability: 84, fuelEff: 86, weight: 82 };
+export const qualiSkill = (a: DriverAttrs): number => a.pace * 0.86 + a.composure * 0.04 + a.adaptability * 0.04 + a.energyMgmt * 0.06;
+export const raceSkill = (a: DriverAttrs): number => a.racePace * 0.55 + a.pace * 0.25 + a.tyreMgmt * 0.08 + a.consistency * 0.07 + a.energyMgmt * 0.05;
+/** % de vuelta por punto de piloto, medido en el motor (clasificación y carrera). */
+export const DRIVER_PCT = 0.042;
 
 /** Óptimo oculto de puesta a punto: el mismo que usa el motor, en seco y con temperatura media. */
 export const quickOptimum = (cfg: SessionConfig, e: SessionEntry): CarSetup => setupOptimum(cfg.circuit, cfg.year, e, { airTemp: 23, trackTemp: 38, wetness: 0 });
@@ -43,7 +47,7 @@ const prep = (cfg: SessionConfig, e: SessionEntry): Car => {
   const s = carScore(e.car, e.pu, cfg.circuit), base = (78 - s) * PCT_PER_POINT, fit = setupFit(e.setup, quickOptimum(cfg, e)), know = (1 - e.trackKnowledge) * 0.12, st = (1 - fit) * 0.75;
   // la ventana de goma y el asfalto no le caen igual a todos: varía por equipo y por fin de semana, igual para los dos autos
   const day = new Rng(hashSeed(cfg.weatherSeed, 'form', e.teamId)).normal(0, 0.25), own = new Rng(hashSeed(cfg.weatherSeed, 'pilot', e.driverId)).normal(0, 0.09);
-  return { e, fit, q: day + own + base + (90 - qualiSkill(e.attrs)) * DRIVER_PCT + st + know, r: day * 0.9 + own + base * 0.92 + (90 - raceSkill(e.attrs)) * DRIVER_PCT * 1.05 + st * 0.8 + know, wetSkill: e.attrs.wet };
+  return { e, fit, q: day + own + base + (90 - qualiSkill(e.attrs)) * DRIVER_PCT + st + know, r: day * 0.9 + own + base * 0.92 + (90 - raceSkill(e.attrs)) * DRIVER_PCT + st * 0.8 + know, wetSkill: e.attrs.wet };
 };
 
 interface Wx { wet: number; air: number; track: number; start: number; end: number }

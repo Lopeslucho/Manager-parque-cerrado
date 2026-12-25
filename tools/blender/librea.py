@@ -68,7 +68,7 @@ def equipo(t, P, N, no):
         b = s(wf, aa(.30 - x), b); c = s(wf, band(x - .315, .010), c); b = s(wr, ep * aa(.70 - y), b); c = s(wr, 0, c)
     elif t == 'mercedes':
         # plata que se rompe en barras diagonales hacia el negro de atras
-        u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .585) ; b = np.maximum(b, aa(-1.02 - u)); b = np.maximum(b, aa(-.93 - z + .9 * (y - .5)) * aa(.585 - y))
+        u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .725); b = np.maximum(b, aa(-1.02 - u)); b = np.maximum(b, aa(-.93 - z + .9 * (y - .5)) * aa(.725 - y))
         l = band(y - (.395 + .02 * z), .0075) * aa(side - .25, .08) * aa(z + 1.9) * aa(2.3 - z); c = l
         k = aa(.30 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .66, .010), c); k = s(wr, 0, k)
     elif t == 'redbull':

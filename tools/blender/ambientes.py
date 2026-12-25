@@ -133,7 +133,7 @@ def nave(v=''):
     # sala limpia vidriada al fondo, puente grua, carteles y estanterias
     caja((-5.4, 16.2, 2.0), (6.8, .02, 2.2), vidrio()); caja((-5.4, 16.6, 2.0), (6.6, .05, 2.1), luz('limpia', (.86, .94, 1), 1.5)); [caja((-8.8 + k * 1.36, 16.2, 1.6), (.07, .1, 3.2), zo) for k in range(6)]; caja((-5.4, 16.2, .5), (6.8, .08, 1.0), zo); caja((-5.4, 16.2, 3.2), (6.9, .14, .16), zo); [caja((-7.8 + k * 1.5, 16.45, 1.3), (1.1, .1, .5), liso('sil_l', (.10, .11, .12), .6), bisel=.05) for k in range(4)]
     am = liso('grua', (.62, .36, .03), .4, 0, .3); caja((0, 9.6, 5.15), (20.5, .34, .46), am, bisel=.02); caja((5.2, 9.6, 4.82), (.7, .5, .30), zo, bisel=.03); tubo((5.2, 9.6, 4.7), (5.2, 9.6, 3.75), .012, zo, 8); [caja((x, 6, 5.30), (.20, 30, .30), liso('viga_f', (.20, .21, .22), .5, .5)) for x in (-9.7, 10.2)]
-    tn = liso('rotulo', (.62, .63, .62), .6); texto('AUTOCLAVES', (4.6, 16.86, 4.0), .62, tn); texto('LAMINADO', (-5.4, 16.86, 4.0), .62, tn)
+    pass
     for k in range(4): caja((10.0, -1.6 + k * 1.9, 1.05), (.6, 1.8, .04), zo); caja((10.0, -1.6 + k * 1.9, 1.75), (.6, 1.8, .04), zo); caja((10.0, -1.6 + k * 1.9, .45), (.6, 1.8, .04), zo); [caja((10.0, -2.3 + k * 1.9 + j * .5, 1.22 + (j % 2) * .70), (.4, .36, .26), liso('cajon%d' % (j % 3), ((.10, .16, .24), (.26, .27, .27), (.22, .10, .04))[j % 3], .5), bisel=.02) for j in range(3)]
     caja((0, 17, 4), (26, .2, 8), w); caja((-10, 6, 4), (.2, 30, 8), w); caja((10.5, 6, 4), (.2, 30, 8), w); caja((0, 6, 7.4), (26, 30, .1), liso('techo_f', (.06, .063, .067), .8))
     tubos_techo(-9, 10, -4, 16, 5.6, 5, 5, 11, (1, .98, .95), .22, 2.4, 1.7); vg = liso('viga_f', (.20, .21, .22), .5, .5); [caja((0, y, 6.6), (26, .16, .34), vg) for y in range(-6, 17, 4)]
@@ -155,7 +155,7 @@ def nave(v=''):
         mesa(2.6, 1.15, .92, inx, vg, .04); (molde((0, 0, .94), 1.0) if k % 2 == 0 else ala_molde((0, 0, .94)))
         [cil((-1.12, -.30 + q * .26, 1.02), .075, .5, liso('rollo', (.018, .019, .020), .34, 0, .4), (0, rad(90), rad(90)) if False else (rad(90), 0, 0), 32) for q in (0,)]; caja((.95, -.32, .955), (.42, .3, .012), liso('papel_a', (.20, .34, .52), .7), .2)
     for k, (x, y, r) in enumerate(((-.9, 2.3, 4), (1.9, 2.0, -3), (-2.1, 5.9, 2), (4.9, 1.6, 0), (-3.0, 9.6, 0))): grupo(nuevos(puesto, k), (x, y, 0), rad(r))
-    objeto('tool_cart', (3.35, .85, 0), rad(25)); objeto('metal_tool_chest', (8.2, 3.6, 0), rad(-90)); objeto('korean_fire_extinguisher_01', (6.0, 5.2, 0)); objeto('worn_metal_rack', (-7.4, 11, 0), rad(90)); [caja((x, 4.0, .004), (.10, 24, .004), liso('senda', (.55, .43, .04), .5)) for x in (-4.6, -6.6)]
+    __import__('ambientes2').carro and grupo(nuevos(__import__('ambientes2').carro), (3.45, .75, 0), rad(25)); objeto('metal_tool_chest', (8.2, 3.6, 0), rad(-90)); objeto('korean_fire_extinguisher_01', (6.0, 5.2, 0)); objeto('worn_metal_rack', (-7.4, 11, 0), rad(90)); [caja((x, 4.0, .004), (.10, 24, .004), liso('senda', (.55, .43, .04), .5)) for x in (-4.6, -6.6)]
     placa('llave', (-3.5, -3, 5.0), (1.5, 4, .8), 5, 1.4, 4.0, (1, .97, .92)); placa('fondo', (4, 15.5, 5.2), (3, 6, 1), 8, .8, 7, (.76, .87, 1)); placa('borde', (9.4, 1, 3.6), (2, 4, 1), 1.2, 5, 4, (1, .86, .68))
     camara((-2.55, -3.6, 1.62), (1.55, 5.0, 1.38), 25, 6.0, 4.5)
 def molde(loc, e=1.):

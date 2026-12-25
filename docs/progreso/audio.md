@@ -11,8 +11,8 @@ Uso y cómo se rehace cada archivo: `src/audio/README.md`. Elección de herramie
 
 ## Voces
 Generadas por computadora; ninguna imita a una persona real. Timbre inventado con VoxCPM2 y frases dichas con ZONOS3-Mini, los dos Apache-2.0.
-- **Grabadas enteras y en el juego (2,4 MB):** `ing1` (ingeniero, 186 frases), `pil1` (piloto, 55), `dir` (dirección de carrera, 46), `rel` (relator, 42). Cada frase se transcribió: sólo 2 de 329 difieren en más del 12 % de las letras, y las dos por ortografía («Voy» → «Boy», «ciento siete» → «107»).
-- **Sin grabar, con la referencia lista en `tools/audio/refs/`:** `ing2`, `ing3`, `pil2`, `pil3`, `pil4`. Por eso hoy los dos autos tienen el mismo ingeniero y el mismo piloto, y **el muro (estratega) está mudo**: sus 10 frases se graban con `ing2` e `ing3`.
+- **Las nueve personas están grabadas y en el juego (6,6 MB):** `ing1` (ingeniero, 186 frases), `ing2` e `ing3` (196, con las 10 del muro), `pil1` a `pil4` (55 cada uno), `dir` (dirección de carrera, 46) y `rel` (relator, 42). Las 886 frases se transcribieron: sólo 5 difieren en más del 12 % de las letras, cuatro por «Voy» oído como «Boy» u «Oi» y una por ortografía («ciento siete» → «107»).
+- Las cinco últimas (`ing2`, `ing3`, `pil2`, `pil3`, `pil4`) se empacaron el 25/12 sin probarlas dentro del juego: falta comprobar que cada auto tenga su ingeniero y su piloto, y que el muro hable.
 Si falta una persona, habla otra del mismo papel. `empacar.py` sólo incluye las que se le dan en `trabajo/voz/`.
 
 ## Medido
@@ -40,7 +40,7 @@ Si falta una persona, habla otra del mismo papel. `empacar.py` sólo incluye las
 
 ## Seguir con las voces
 Todo está en `/tmp/claude-0/s/446207330628/scratchpad/audio/` (`<s>`, temporal: puede borrarse). Modelos en `<s>/hf` y `<s>/dl`; entornos `<s>/venv` (medir, empacar, música), `<s>/venvt` (ZONOS3), `<s>/venvv` (VoxCPM2).
-- `bash <s>/guiones/lanza.sh ing3,pil2,ing2,pil3,pil4` sigue donde quedó (unas 12 frases por minuto con 2 hilos); después `<s>/venv/bin/python tools/audio/empacar.py <s>/trabajo`.
+- Están todas grabadas. Para agregar frases: sumarlas a `tools/audio/guion.json`, correr `bash <s>/guiones/lanza.sh <personas>` (sólo hace las que faltan) y después `<s>/venv/bin/python tools/audio/empacar.py <s>/trabajo`.
 - Si se borró el temporal: bajar los modelos, usar las referencias de `tools/audio/refs/` y correr `tools/audio/voces.py`. Para inventar voces nuevas, `tools/audio/referencias.py`.
 
 ## Trampas

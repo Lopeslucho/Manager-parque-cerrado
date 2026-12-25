@@ -29,7 +29,7 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Auto 3D | `tools/blender`, `public/models/car.glb` | Modelo provisorio usable; falta la pasada de calidad, renders y safety car |
 | Render de autos | `src/render/cars` | Funciona en carrera, con cámaras y efectos. Falta animación fina |
 | Render del circuito | `src/render/{core,world}` | Funciona y está montado en la carrera: día, noche, lluvia, cuatro calidades, siete cámaras. Falta medir fluidez con placa de video, explanadas vacías en los callejeros, Safety Car y mecánicos de cerca (`pista3d.md`) |
-| Audio (motores, música, ambiente, radio hablada en español) | `src/audio`, `public/audio`, `tools/audio` | Funciona en carrera: motores, ocho músicas, efectos y radio con 4 de 9 voces. Está medido, pero nadie lo escuchó. Faltan 5 voces y revisar la mezcla (`audio.md`) |
+| Audio (motores, música, ambiente, radio hablada en español) | `src/audio`, `public/audio`, `tools/audio` | Funciona en carrera: motores, ocho músicas, efectos y radio con nueve voces. Está medido, pero nadie lo escuchó. Falta probar en carrera las cinco voces nuevas y revisar la mezcla (`audio.md`) |
 | Arte de fábrica y pista (retratos, fondos) | `public/img` | Sin empezar |
 | Herramientas y repos | `docs/HERRAMIENTAS.md` | Sólo gráficos, y a medias. Sonido y voces sin investigar |
 
@@ -44,7 +44,7 @@ La fuente de comparación es `src/core/data/json/calib2026.json`.
 3. **Pantallas:** `logros`, `documental` y la segunda pasada de calidad (`docs/progreso/pantallas-equipo.md` y `pantallas-mundo.md`).
 4. **Textos:** radio y relato de carrera, ayuda, glosario y guía de inicio, y los 76 o más sucesos que faltan (`docs/progreso/guion-prensa.md`).
 5. **Datos de equipos:** revisar niveles en `teams.json` contra 2026 (tabla en `PENDIENTES.md`) y volver a medir clasificación y pole.
-6. **Audio:** terminar las voces y escuchar todo (`audio.md`).
+6. **Audio:** probar las voces nuevas y escuchar todo (`audio.md`).
 7. **Arte:** retratos ficticios de staff, fondos, renders por equipo.
 8. **Balance:** 10 temporadas seguidas sin que nadie domine siempre ni se rompa la economía; bots tramposos (I8 en el diseño).
 9. **Pruebas** en PC y celular, créditos en pantalla y publicación. Es un sitio estático: `npm run build` deja todo en `dist/`.

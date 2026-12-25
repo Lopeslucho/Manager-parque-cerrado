@@ -60,7 +60,10 @@ export class TvDirector {
   private toBox(c: CamCtx, s: CarState): number { return c.api.pitBox(c.garage?.(s.idx) ?? s.idx >> 1).pitS - s.ps; }
   private keep(): { shot: Shot; target: number; cut: boolean } { return { shot: this.shot!, target: this.target, cut: false }; }
   private next(c: CamCtx, why: string): { shot: Shot; target: number; cut: boolean } {
-    const list = this.interest(c); let st = this.pinned !== null && alive(c.states[this.pinned]) ? { car: this.pinned, other: -1, score: 9, until: 0, kind: 'fijo' } : list[0] ?? null; if (!st) return this.shot ? this.keep() : this.cut(c, new HeliShot(), 0, why, 6);
+    const list = this.interest(c); let st = this.pinned !== null && alive(c.states[this.pinned]) ? { car: this.pinned, other: -1, score: 9, until: 0, kind: 'fijo' } : list[0] ?? null;
+    // nadie en pista (prácticas y clasificación): el garaje propio
+    if (!st) { const g = c.player.find((i) => c.states[i]?.visible && c.states[i]!.mode === 2); if (g !== undefined) { this.cur = null; return this.cut(c, new PitShot(this.nShots % 2 ? 2 : 0), g, why, 14, 'garaje'); } }
+    if (!st) return this.shot ? this.keep() : this.cut(c, new HeliShot(), 0, why, 6);
     const same = this.cur && list.find((x) => x.car === this.cur!.car); if (this.pinned === null && same && this.nShots < 4 && this.storyAge < 24 && same.score > st.score - 0.55) st = same; else if (!this.cur || st.car !== this.cur.car) { this.storyAge = 0; this.nShots = 0; }
     this.cur = st; return this.pick(c, st, why);
   }

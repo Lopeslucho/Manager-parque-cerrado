@@ -23,7 +23,7 @@ vivo.pintores.delete(view.pintor); view.dispose();
 El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. `setQuality('auto'|'baja'|'media'|'alta'|'ultra')` (cambia resolución y posproceso; densidad, espejo y texturas se eligen al crear la vista), `setPrefs({ shake, blur, fpsCap })` para las opciones `cameraShake`, `motionBlur` y `fpsCap`, `cameraState()` y `audioCars()` para el sonido.
 
 ## Escenas reales
-- Los 25 circuitos + Imola tienen `public/tracks/<id>/{escena.bin,suelo.webp,foto.webp,lejos.webp}` (0,3 a 1,1 MB cada uno; 29 MB en total con lo común). Formato: `tools/geo/FORMATO.md`. Regenerar: `cd <scratch>/circuitos && . ./env.sh && python tools/geo/scene_src.py <id> && python tools/geo/scene.py <id>` (10-30 s con la caché).
+- Los 25 circuitos (Imola incluido) tienen `public/tracks/<id>/{escena.bin,suelo.webp,foto.webp,lejos.webp}` (0,3 a 1,1 MB cada uno; 29 MB en total con lo común). Formato: `tools/geo/FORMATO.md`. Regenerar: `cd <scratch>/circuitos && . ./env.sh && python tools/geo/scene_src.py <id> && python tools/geo/scene.py <id>` (10-30 s con la caché).
 - `geo/sceneFormat.ts` lee; `world/forest.ts` (árboles: una sola malla instanciada, atlas `public/tracks/comun/arboles_{c,n}.webp`), `world/city.ts` (edificios, puentes, estacionados, barcos), `world/water.ts`, `world/terrain.ts`. Sin escena, el circuito se dibuja igual con tribunas y árboles de relleno.
 - Árboles: `tools/render/arboles.py` (bpy) hornea vistas, `arboles_atlas.py` arma el atlas e iguala la luz por especie. Falta `pino` (17 M polígonos, no entra en memoria): se reparte entre las otras especies.
 
@@ -49,11 +49,11 @@ Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluv
 |---|---|---|---|
 | baja | 184-219 | 1,8 | sin AO ni bloom, 35 % de público y árboles |
 | media | 211-247 | 2,8-3,0 | bloom, SMAA, sombras de 1536 |
-| alta | 321-324 | 3,0 + pasto (hasta ~0,5) | MSAA 4×, AO, espejo del piso mojado, pasto con hojas |
-| ultra | 336-345 | 3,5 + pasto (hasta ~0,9) | AO alta, sombras de 4096, desenfoque de foco, espejo a 75 % |
+| alta | 321-324 | 3,0 sin contar el pasto | MSAA 4×, AO, espejo del piso mojado, pasto con hojas |
+| ultra | 336-345 | 3,5 sin contar el pasto | AO alta, sombras de 4096, desenfoque de foco, espejo a 75 % |
 
 `detectQuality` elige por placa y el motor corrige con los tiempos medidos (primero resolución, después nivel). No se midieron fps: acá WebGL corre por software.
-- `world/grass.ts`: pasto con hojas cerca de la cámara (alta y ultra); el alcance crece con el zoom, así también aparece en las tomas de teleobjetivo.
+- `world/grass.ts`: pasto con hojas cerca de la cámara (alta y ultra); el alcance crece con el zoom, así también aparece en las tomas de teleobjetivo. Medido en Monza con la densidad de media: 4-12 llamadas y menos de 0,1 M de triángulos más. Mirado ahí; en alta y ultra todavía no.
 
 **Trampas**
 - `d` positivo = izquierda de la marcha. `s=0` es la línea de cronometraje. `runoff` se mide desde el borde de pista.
@@ -70,7 +70,7 @@ Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluv
 - `tsc` limpio y consola sin errores (sólo avisos de lectura de píxeles de las capturas).
 - Con el motor real en Monza: largada, primera vuelta, persecución y a bordo. Con cuadros falsos: boxes con mecánicos y Safety Car. Para repetirlo: `npx tsx tools/render/cfg.ts monza /tmp/x/cfg.json` y `CFG=/tmp/x/cfg.json PAGE=tools/render/race.html node tools/render/world.mjs <carpeta> "id=monza&motor=1&t=3" a "cam=tv&salto=60"`.
 - Crear y cerrar la vista deja 0 geometrías y 0 texturas en la placa.
-- Mirados en captura los 25 circuitos e Imola menos Yas Marina con los últimos cambios (se miró antes); alta y ultra sólo en Spa.
+- Mirados en captura los 25 circuitos, casi todos desde uno o dos puntos y en nivel media: no hay una recorrida completa de cada vuelta. Baja, alta y ultra, sólo en Spa.
 
 ## Qué falta, en orden
 1. Montarlo en la pantalla de carrera (lo hace `carrera`; línea en PENDIENTES) y medir fps en una PC con placa de verdad: los niveles y la detección están puestos por estimación.

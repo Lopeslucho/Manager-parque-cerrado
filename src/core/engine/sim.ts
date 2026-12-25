@@ -290,7 +290,7 @@ export class Sim implements EngineCtx {
       const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - c.s; if (gp < 0) gp += L; if (gp > 45 + v * 1.3 || gp > L * 0.6) break; if (first < 0) { first = o.idx; gap1 = gp; }
       // lado a lado cuenta la posición real; más atrás, el carril respecto de la línea (la línea cambia de lado con la distancia)
       const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const oErr = o.errKind >= ERR.wide && o.errT > 0; const clear = gp < 9 ? dd >= (c.atk === o.idx ? 1.94 : 2.02) : (o.off > c.off ? o.off - c.off : c.off - o.off) >= 1.6;
-      if (clear && calm && gp <= CAR_LEN) continue; if (o.giveWay && (clear || gp > 14)) continue; if (clear && !calm && (c.atk === o.idx || opening || oErr || o.slow > 0 || o.failing > 0)) continue; if (oErr && dd > 1.6) continue;
+      if (calm && gp <= CAR_LEN && (clear || (o.pos === c.pos + 1 && dd > 1.2))) continue; /* neutralizado y a la par: el que va detrás en la clasificación es el que cede; si los dos frenan, se alternan sin fin */ if (o.giveWay && (clear || gp > 14)) continue; if (clear && !calm && (c.atk === o.idx || opening || oErr || o.slow > 0 || o.failing > 0)) continue; if (oErr && dd > 1.6) continue;
       const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028);
       // al lado pero sin maniobra ganada: levanta un poco y vuelve a la fila
       let vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55);

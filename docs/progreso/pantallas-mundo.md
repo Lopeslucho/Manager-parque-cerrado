@@ -4,7 +4,7 @@ Carpetas mías: finanzas, patrocinadores, directorio, agenda, prensa, politica, 
 
 ## Estado
 1. **clasificacion**: hecha. Probado con clic «Respaldar a Colapinto». Falta mirar: 390 px, sin carreras, Ferrari/Mercedes, 1920.
-2. **finanzas**: escrita (Caja y tope / Presupuesto / Conseguir plata / Libro). Sin mirar capturas ni probar acciones todavía.
+2. **finanzas**: hecha (Caja y tope / Presupuesto / Conseguir plata / Libro). Probado con clic: cambiar 2 partidas, pedir a los dueños, préstamo. Falta: crisis, exceso de tope, 390 px.
 3. Siguen, en orden: agenda, patrocinadores, directorio, politica, rivales, prensa, cuaderno, historia, logros, documental.
 4. Al final: pasada de mejora (regla 18), 390 px, otros equipos, listas vacías y largas.
 
@@ -15,3 +15,4 @@ Carpetas mías: finanzas, patrocinadores, directorio, agenda, prensa, politica, 
 
 ## Cómo probar
 Servidor único en :5317. Herramientas en `/tmp/claude-0/s/446207330628/scratchpad/pantallas-mundo/`: `gen.mjs` (arma partidas), `shot.mjs <fixture> "ruta1,ruta/param" pc|m|hd` (capturas, desborde, errores), `act.mjs` (clics). Partidas: alpine-jul, ferrari-abr, alpine-despido, merc-28.
+Si `src/content/press` está a medias (lo escribe guion-prensa) la app no carga: `SINPRENSA=1 node shot.mjs …` pone un suplente sólo en ese navegador.

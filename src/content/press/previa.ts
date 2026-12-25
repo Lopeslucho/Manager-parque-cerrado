@@ -1,5 +1,5 @@
 /** Conferencia antes de la carrera, primera parte: rendimiento, auto, circuito y equipo. */
-import { board, conf, D, D2, fab, fans, fia, flag, leak, mates, mor, pit, pol, pres, relT, rep, spon, T, uni } from '../fx';
+import { board, conf, D, D2, dev, fab, fans, fia, flag, leak, mates, mor, pit, pol, pres, relT, rep, spon, T, uni } from '../fx';
 import { A, B, C, E, H, p, type Pregunta } from './_kit';
 
 export const PREVIA: Pregunta[] = [
@@ -83,7 +83,7 @@ export const PREVIA: Pregunta[] = [
     B('Hay más. Lo que vieron es la primera versión.', '«Es la primera versión»: {equipo} promete más', fans(1), pres(3), fab(-1)),
   ], 'pieza_ok'),
   p('pieza-fail', 'pre', '', 'carga kurven', 8, '{^piezaNueva} que llevaron a {piezaLugar} no rindió como esperaban. ¿Vuelven a la versión anterior?', [
-    H('Volvemos en un auto y seguimos probando en el otro. Prefiero perder un viernes que seguir a ciegas.', '{equipo} va a correr con dos versiones distintas del auto', rep(1), mor(-1), dev1()),
+    H('Volvemos en un auto y seguimos probando en el otro. Prefiero perder un viernes que seguir a ciegas.', '{equipo} va a correr con dos versiones distintas del auto', rep(1), mor(-1), dev(1)),
     C('Todavía no lo decidimos. {dt} quiere una práctica más de datos y me parece bien.', '{equipo} le da un viernes más a la pieza nueva', fab(2)),
     A('La pieza está bien. Alguien midió mal, y ya sé en qué oficina.', '{jefe} señaló a su propia fábrica', fab(-8), uni(-3), fans(0.5)),
     E('No voy a hablar del piso, del alerón ni de nada que se vea desde el box de al lado.', '{jefe} no quiso hablar de las piezas', pres(1)),
@@ -181,7 +181,7 @@ export const PREVIA: Pregunta[] = [
     B('Nada. Llegamos con más vueltas virtuales que nadie.', '{equipo} llega con «más vueltas que nadie»', pres(2), fab(1)),
   ], 'primeraVez'),
   p('ganador-anterior', 'pre', '', 'vespertino', 3, 'El año pasado acá ganó {ganadorAnterior}. ¿Ese antecedente pesa en algo?', [
-    C('Para él, seguro. Para nosotros es una vuelta de referencia que ya miramos cien veces.', '{equipo} estudió cien veces la carrera de {ganadorAnterior}'.replace('{ganadorAnterior}', '{anio}').replace('la carrera de {anio}', 'la última carrera de {lugar}'), pres(-1)),
+    C('Para él, seguro. Para nosotros es una vuelta de referencia que ya miramos cien veces.', '{equipo} llega a {lugar} con la carrera anterior aprendida de memoria', pres(-1)),
     H('Pesa en cómo largan los de atrás. Nadie quiere quedar mal parado cuando sabe quién viene.', '{jefe} habla del peso del ganador anterior', rep(0.5)),
     E('Los antecedentes son para los programas de radio.', '«Los antecedentes son para la radio»', fans(0.5)),
   ]),
@@ -193,7 +193,7 @@ export const PREVIA: Pregunta[] = [
   // ───────────── Órdenes, compañeros ─────────────
   p('orden-cumplida', 'pre', '', 'chicana horquilla', 8, 'En la vuelta {ordenVuelta} de {ultimoLugar} le pidieron a {ordenCede} que dejara pasar a {ordenPasa}. ¿Se lo volverían a pedir?', [
     C('Si sirve para el equipo, sí. Y si la próxima le toca al otro, también.', '{jefe}: la orden «vale para los dos»', flag('said.equalStatus', 1), uni(2), mor(1)),
-    H('Se lo pediría distinto. Lo hicimos por radio, a mitad de una curva, y se lo debo una explicación.'.replace('se lo debo', 'le debo'), '{jefe} admite que la orden se dio mal', rep(1), mor(2)),
+    H('Se lo pediría distinto. Se lo dijimos por radio, a mitad de una curva, y le debo una explicación.', '{jefe} admite que la orden se dio mal', rep(1), mor(2)),
     B('Las veces que haga falta. Acá se corre para {equipo}.', '«Acá se corre para {equipo}»', uni(-2), board(2), fans(-0.5)),
   ], 'ordenHecha'),
   p('orden-negada', 'pre', '', 'chicana row', 9, '{ordenCede} no quiso ceder el puesto en {ultimoLugar}. ¿Quién manda en ese auto?', [
@@ -217,7 +217,7 @@ export const PREVIA: Pregunta[] = [
     H('Está tirante, sí. Dos personas que quieren lo mismo y hay uno solo.', '{jefe} admite tensión entre sus pilotos', rep(1), uni(-2)),
     B('Me preocupaba más cuando se llevaban demasiado bien.', '{jefe} prefiere a sus pilotos con los dientes apretados', fans(1), mates(-3), pres(2)),
   ], 'pelea'),
-  p('barrido-clasi', 'pre', 'd', 'tercera previa', 6, '{pilotoApellido} perdió {dueloP} de {dueloP} clasificaciones que le interesan a la tabla contra {companero}: el duelo va {dueloG} a {dueloP}. ¿Es una cuestión de auto?'.replace('perdió {dueloP} de {dueloP} clasificaciones que le interesan a la tabla contra {companero}: el duelo va {dueloG} a {dueloP}', 'viene {dueloG} a {dueloP} abajo en clasificación contra {companero}'), [
+  p('barrido-clasi', 'pre', 'd', 'tercera previa', 6, '{companero} le gana a {pilotoApellido} {dueloP} a {dueloG} en clasificación. ¿Es una cuestión de auto?', [
     C('Es una vuelta. El domingo gana puestos y eso también vale.', '{jefe} defiende a {pilotoApellido}: «El domingo gana puestos»', mor(5, D), pres(-1)),
     H('No, el auto es el mismo. Le cuesta poner la goma en temperatura y estamos trabajando en eso con él.', '{jefe}: a {pilotoApellido} le cuesta la goma, no el auto', rep(0.5), mor(-2, D), conf(2, D)),
     B('Lo sabe él, lo sé yo y lo sabe el cronómetro. Tiene que mejorar.', '{jefe} le marcó la cancha a {pilotoApellido}', mor(-6, D), mor(2, D2), pres(1)),
@@ -228,5 +228,3 @@ export const PREVIA: Pregunta[] = [
     H('Los sábados, claramente. Los domingos la diferencia es mucho más chica.', '{jefe}: la ventaja de {pilotoApellido} es de los sábados', mor(2, D), rep(0.5)),
   ], 'barre'),
 ];
-/** probar en pista también hace avanzar el proyecto */
-function dev1() { return { type: 'devBoost' as const, value: 1 }; }

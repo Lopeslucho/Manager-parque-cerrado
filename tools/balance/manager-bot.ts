@@ -9,7 +9,7 @@ import { api } from '../../src/core/mgmt/api';
 import { onAgenda, salaryBudget, techBudget } from '../../src/core/mgmt/business';
 import { needs } from '../../src/core/mgmt/business/flows';
 import { player } from '../../src/core/mgmt/common';
-import { ageAt } from '../../src/core/util/dates';
+import { ageAt, diffDays } from '../../src/core/util/dates';
 
 export type BossKind = 'prolijo' | 'dejado' | 'manirroto';
 const ROTA = ['sponsorHunt', 'sponsorEvent', 'boardMeeting', 'techMeeting', 'financeReview', 'sponsorHunt', 'sponsorEvent', 'ownerCall'] as const;
@@ -48,6 +48,18 @@ function engine(s: GameState): void {
   const t = player(s), m = month(s); if (m < 3 || m > 5 || t.pu.works || t.nextPu || t.pu.until > s.year) return;
   const o = api.puOptions(s).filter(x => x.available).sort((a, b) => a.costM - b.costM); const keep = o.find(x => x.pu === t.pu.pu) ?? o[0]; if (keep) api.signPu(s, keep.pu, 3);
 }
+/** Patrocinio en persona: pide 15 % más, después 6 %, y firma lo mejor de cada lugar antes de que venza. */
+function deals(s: GameState): void {
+  s.settings.delegate.sponsors = { mode: 'yo' }; const l = [...api.sponsorOffers(s)].sort((a, b) => b.annualM - a.annualM), seen = new Set<number>();
+  for (const o of l) {
+    const top = !seen.has(o.slot); seen.add(o.slot); if (o.rounds > 1) { api.counterSponsor(s, o.id, o.annualM * (o.rounds > 2 ? 1.15 : 1.06)); continue; }
+    if (top || diffDays(s.date, o.expires) <= 7) { if (!api.signSponsor(s, o.id).ok && diffDays(s.date, o.expires) > 7) api.rejectSponsor(s, o.id); }
+  }
+}
+/** Con el directorio conforme se pide una vez por año un aporte para la fábrica: menos de la mitad de lo que suelen poner. */
+function ownerHelp(s: GameState): void {
+  const t = player(s), o = s.biz!.owners[t.id]!; if (flag(s, `own${s.year}`) || month(s) < 2 || t.board.confidence < 62) return; s.flags[`bot:own${s.year}`] = 1; api.askOwner(s, Math.round(o.commitM * 0.3));
+}
 /** Una pasada por semana (los lunes). */
 export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   if (s.manager.unemployed || kind === 'dejado' || s.weekend || new Date(`${s.date}T00:00:00Z`).getUTCDay() !== 1) return; const t = player(s), turn = flag(s, 'turn'); s.flags['bot:turn'] = turn + 1;
@@ -56,7 +68,7 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   if (kind === 'manirroto') { if (t.nextCar.focusPct) api.setNextCarFocus(s, 0); seats(s, 2.2); engine(s); if (!(turn % 4)) for (const k of WORKS) if (api.upgradeFacility(s, k).ok) break; if (!(turn % 4)) api.hireEngineers(s, 8); return; }
   const f = focusPct(s); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
   if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, 'balanced');
-  engine(s); seats(s, 1); if (turn % 4 === 2) hireTalent(s); if (turn % 4) return;
+  deals(s); ownerHelp(s); engine(s); seats(s, 1); if (turn % 4 === 2) hireTalent(s); if (turn % 4) return;
   // una vez por mes mira la caja de acá a doce meses: lo que sobra de la reserva va al auto, a gente y a obras; si falta, frena
   // el pronóstico cuenta sólo contratos firmados: a los que vencen este año se les supone dos tercios, que es lo que suele renovarse o reemplazarse
   const fc = api.forecast(s), renew = t.finance.deals.filter(d => d.until === s.year && !t.finance.deals.some(x => x.slot === d.slot && x.from > s.year)).reduce((a, d) => a + d.annualM, 0) * 0.66 * (month(s) - 1) / 12;

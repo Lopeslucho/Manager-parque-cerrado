@@ -158,7 +158,7 @@ function traducir(v: Vivo, e: SimEvent): Linea | null {
     case 'jumpStart': return L('direccion', `${q} se movió antes de la largada.`, { tono: propio ? 'mal' : undefined });
     case 'overtake': {
       const ida = `${e.car}>${e.other}`, vuelta = `${e.other}>${e.car}`, antes = R.pases.get(vuelta), veces = R.pases.get(`n${ida}`) ?? 0, ult = antes !== undefined && e.lap - antes <= 3; R.pases.set(ida, e.lap); R.pases.set(`n${ida}`, veces + 1);
-      return propio || e.weight >= 4 ? B(PISTA, 'overtake', { vuelve: ult ? (veces >= 1 ? 2 : 1) : undefined }, { tono: mio ? 'bien' : mioO ? 'mal' : undefined }, pos) : null;
+      return (propio || e.weight >= 4) && f.flag !== 'sc' && f.flag !== 'red' ? B(PISTA, pos === 1 ? 'overtake.punta' : 'overtake', { vuelve: ult ? (veces >= 1 ? 2 : 1) : undefined }, { tono: mio ? 'bien' : mioO ? 'mal' : undefined }, pos) : null;
     }
     case 'fastestLap': case 'bestTime': {
       const t = num(a.time), m = R.mejor; R.mejor = { car: e.car ?? -1, time: t }; const mejora = m && m.time > t ? m.time - t : 0, seg3 = v.esClasi && f.segment === 2;
@@ -193,17 +193,17 @@ function traducir(v: Vivo, e: SimEvent): Linea | null {
     case 'finish': return pos === 1 ? B(PISTA, 'finish', {}, { tono: mio ? 'bien' : undefined, ...(mio ? { voz: 'ingeniero' as const } : {}) }, 1) : null;
     case 'eliminated': { const by = num(a.by); return propio || e.weight >= 3 ? B(PISTA, 'eliminated', { seg: String(a.seg), by: by > 0 ? n1(by, 3) : undefined, porPoco: si(by > 0 && by < 0.08), lejos: si(by > 0.7), sorpresa: si(a.surprise) }, { tono: mio ? 'mal' : undefined }, pos) : null; } case 'segmentEnd': return a.seg && !a.last ? L('direccion', `Terminó ${String(a.seg)}.`) : null;
     case 'runDone': return null; case 'setupFeedback': return mio ? B(DEVOLUCION, String(a.textKey)) ?? B(DEVOLUCION, 'fb.ok') : null; case 'planChange': return mio ? B(MURO, 'planChange', { fin: num(a.endLap) && num(a.endLap) < f.totalLaps ? num(a.endLap) : undefined, sinFin: si(num(a.endLap) >= f.totalLaps && f.totalLaps) }) : null;
-    case 'message': return mensaje(v, a, q, o, mio, L, B, f); default: return null;
+    case 'message': return mensaje(v, a, q, o, mio, mio ? e.car : mioO ? e.other : e.car, L, B, f); default: return null;
   }
 }
-function mensaje(v: Vivo, a: Datos, q: string, o: string, mio: boolean, L: (v: Voz, t: string, x?: Partial<Linea>) => Linea, B: (b: BancoCarrera, clave: string, h?: Hechos, x?: Partial<Linea>) => Linea | null, f: SessionFrame): Linea | null {
+function mensaje(v: Vivo, a: Datos, q: string, o: string, mio: boolean, yo: number | undefined, L: (v: Voz, t: string, x?: Partial<Linea>) => Linea, B: (b: BancoCarrera, clave: string, h?: Hechos, x?: Partial<Linea>) => Linea | null, f: SessionFrame): Linea | null {
   const k = String(a.textKey ?? '');
   if (k.startsWith('dec.') && a.option) return k === 'dec.outcome' ? null : B(MURO, a.expired ? 'dec.expiro' : a.overruled ? 'dec.contra' : 'dec.hecho', { hizo: hizo(a.option), igual: si(a.by === 'player' && a.option === a.recommended) });
   switch (k) {
     case 'dec.gone': return B(MURO, 'dec.gone');
     case 'radio.box': { if (!mio) return null; const i = v.entries.find((x) => v.apellido(x.idx) === q && v.esMio.has(x.idx))!.idx, c = f.cars[i]!, ult = v.proxima(i) !== null && (v.plan(i)?.stints.length ?? 0) - 2 <= v.tramo(i); return B(RADIO, 'radio.box', { goma: gomas(a.kind), porque: PORQUE_BOX[String(a.why)], plan: si(a.why === 'plan'), pierna: si(ult && 'SMH'.includes(String(a.kind)) && f.wetness < 0.05), san: c.penaltyS || undefined }); }
     case 'radio.box.thisLap': return B(RADIO, 'radio.box.thisLap', { goma: gomas(a.kind) });
-    case 'radio.heard.box': return B(RADIO, 'radio.heard.box', { el: mio ? o : q }); case 'radio.sc.stay': return B(RADIO, 'radio.sc.stay'); case 'radio.order.refused': return B(RADIO, k, {}, { tono: 'mal' }); case 'radio.order.obeyed': return B(RADIO, k);
+    case 'radio.heard.box': return B(RADIO, 'radio.heard.box', { el: mio ? o : q }, { car: yo }); case 'radio.sc.stay': return B(RADIO, 'radio.sc.stay'); case 'radio.order.refused': return B(RADIO, k, {}, { tono: 'mal' }); case 'radio.order.obeyed': return B(RADIO, k);
     case 'radio.order.hold': case 'radio.order.free': case 'radio.oppose': case 'radio.oppose.stay': case 'radio.oppose.box': case 'radio.dummy': return B(RADIO, k);
     case 'podium.guest.ask': return B(MURO, k, {}, { tono: 'bien' }); case 'podium.guest': return null; case 'grid.tyres': return L('muro', `En la grilla: ${(['S', 'M', 'H', 'I', 'W'] as const).filter((x) => num(a[x])).map((x) => `${num(a[x])} con ${gomas(x)}`).join(', ')}.`);
     case 'start.turboLag': return mio ? B(RADIO, k, {}, { tono: 'mal' }) : null; case 'quali.start': return L('direccion', `Arranca ${String(a.seg)}: ${num(a.minutes)} minutos, ${num(a.cars)} autos${num(a.cut) ? `, pasan ${num(a.cut)}` : ''}.`); case 'quali.danger': return mio || o ? B(MURO, k, { left: num(a.left) || undefined }, { tono: 'ojo' }) : null;

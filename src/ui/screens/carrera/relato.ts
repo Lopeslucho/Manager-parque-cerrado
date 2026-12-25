@@ -16,7 +16,7 @@ const NUMERO = ['', 'Última vuelta', 'Quedan dos', 'Quedan tres', 'Quedan cuatr
 const si = (x: unknown): 1 | undefined => (x ? 1 : undefined);
 
 export class Relato {
-  private m = new Map<number, Memoria>(); private n = -1; private bandera: SessionFrame['flag'] = 'green'; private entra = false; private cerro = false;
+  private m = new Map<number, Memoria>(); private n = -1; private bandera: SessionFrame['flag'] = 'green'; private entra = false; private cerro = false; private aviso: { g: string; t: number } | null = null;
   constructor(private v: Vivo, private decir: (l: Linea) => void) {}
   private memoria(c: CarFrame): Memoria { let m = this.m.get(c.idx); if (!m) this.m.set(c.idx, (m = { lap: c.lap, dicho: {}, hablo: 0, boxAd: -1, boxAt: -1, ad: -1, faltas: c.warnings, san: c.penaltyS })); return m; }
   /** arma la frase con los hechos del auto; false = ninguna variante era cierta */
@@ -35,12 +35,12 @@ export class Relato {
       m.ad = s.ad ?? -1;
     }
   }
-  /** Safety Car, virtual, roja: el que habla es el ingeniero del auto tuyo mejor ubicado */
+  /** Safety Car, virtual, roja: habla el ingeniero del auto tuyo mejor ubicado, unos segundos después que dirección de carrera */
   private banderas(f: SessionFrame): void {
-    const antes = this.bandera, entra = f.sc.active && f.sc.ending; this.bandera = f.flag; const nuevo = f.flag !== antes && (f.flag === 'sc' || f.flag === 'vsc' || f.flag === 'red') ? f.flag : entra && !this.entra ? 'entra' : ''; this.entra = entra; if (!nuevo) return;
+    const antes = this.bandera, entra = f.sc.active && f.sc.ending; this.bandera = f.flag; const nuevo = f.flag !== antes && (f.flag === 'sc' || f.flag === 'vsc' || f.flag === 'red') ? f.flag : entra && !this.entra ? 'entra' : ''; this.entra = entra; if (nuevo) this.aviso = { g: nuevo === 'red' ? 'roja' : nuevo === 'entra' ? 'scEntra' : nuevo, t: f.t + 5 }; if (!this.aviso || f.t < this.aviso.t) return; const { g } = this.aviso; this.aviso = null; if ((g === 'sc' || g === 'vsc') && f.flag !== g) return;
     const c = this.v.mios.map((i) => f.cars[i]!).filter((x) => x.status === 'track').sort((a, b) => a.pos - b.pos)[0]; if (!c || f.lap < 1) return; const s = this.situacion(f, c.idx), ult = this.v.reg.paradas.filter((p) => p.car === c.idx).at(-1), at = s.at === undefined ? undefined : f.cars[s.at], ad = s.ad === undefined ? undefined : f.cars[s.ad];
     const h: Hechos = { ventaja: at && at.gapAhead >= 0 ? Math.round(at.gapAhead) : undefined, atraso: ad && c.gapAhead >= 0 ? Math.round(c.gapAhead) : undefined, recienParo: si(ult && c.lap - ult.lap <= 3), viejoAt: at ? c.tyre.age - at.tyre.age : undefined, viejoAd: ad ? ad.tyre.age - c.tyre.age : undefined };
-    if (this.di(f, c.idx, { k: 'bandera', g: nuevo === 'red' ? 'roja' : nuevo === 'entra' ? 'scEntra' : nuevo, h, tono: nuevo === 'entra' ? undefined : 'ojo' }, s.h)) this.memoria(c).hablo = c.lap;
+    if (this.di(f, c.idx, { k: 'bandera', g, h, tono: g === 'scEntra' ? undefined : 'ojo' }, s.h)) this.memoria(c).hablo = c.lap;
   }
   private situacion(f: SessionFrame, i: number): { ad?: number; at?: number; A: Pelea | null; D: Pelea | null; propioA: boolean; propioD: boolean; h: Hechos } {
     const v = this.v, c = f.cars[i]!, o = v.orden, k = o.indexOf(i), ad = o[k - 1], x = o[k + 1], at = x !== undefined && f.cars[x]!.status !== 'retired' ? x : undefined, A = ad === undefined ? null : pelea(v, f, ad, i), D = at === undefined ? null : pelea(v, f, i, at), a = ad === undefined ? null : f.cars[ad]!, b = at === undefined ? null : f.cars[at]!, n = suman(v);

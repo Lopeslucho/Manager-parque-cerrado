@@ -44,11 +44,9 @@ export const PISTA: BancoCarrera = {
     dGoma>=10 ~ {o} era presa fácil, con {gomaO} de {edadO} vueltas. {q} es {pos}.º.
     dGoma<=-6 ~ Y con goma más vieja: {q} pasa a {o} y queda {pos}.º.
     otraGoma ~ {q}, con {gomaQ}, pasa a {o}, que va con {gomaO}. {pos}.º.
-    punta ~ {q} pasa a {o} y queda 1.º. ¡Cambió la punta!
-    punta ~ ¡Hay nuevo líder! {q} pasa a {o} y queda 1.º.
-    punta ~ La carrera cambia de dueño: {q} pasa a {o} y queda 1.º.
-    podio ~ {q} pasa a {o} y se mete en zona de podio: {pos}.º.
-    podio ~ Vale un lugar en el podio: {q} pasa a {o} y es {pos}.º.
+    pos=3 ~ {q} pasa a {o} y se mete en zona de podio: {pos}.º.
+    pos=3 ~ Vale un lugar en el podio: {q} pasa a {o} y es {pos}.º.
+    pos=2 ~ {q} pasa a {o} y ahora va por la punta: {pos}.º.
     borde ~ {q} pasa a {o} y entra en los puntos: {pos}.º.
     borde ~ El último lugar que suma cambia de manos: {q} pasa a {o}.
     fuera ~ {q} pasa a {o} y queda {pos}.º, a tiro de los puntos.
@@ -70,6 +68,25 @@ export const PISTA: BancoCarrera = {
     rivalC ~ Puesto de campeonato: {q} pasa a {o}, que está a {difC|punto|puntos} en la tabla.
     liderO ~ {q} pasa a {o}, el líder del campeonato. {pos}.º.
     liderQ ~ El líder del campeonato avanza: {q} pasa a {o} y es {pos}.º.
+  `),
+  // cambio de líder: siempre se cuenta como tal
+  'overtake.punta': P('puntaNueva', `
+    {q} pasa a {o} y queda 1.º. ¡Cambió la punta!
+    ¡Hay nuevo líder! {q} pasa a {o} y queda 1.º.
+    La carrera cambia de dueño: {q} pasa a {o} y queda 1.º.
+    ¡{q} a la punta! Pasa a {o} y queda 1.º.
+    Y ahora manda {q}, que pasa a {o} y queda 1.º.
+    {q} pasa a {o} y queda 1.º. Hay pista libre por delante.
+    curva ~ ¡Cambio de líder en {curva}! {q} pasa a {o} y queda 1.º.
+    recta ~ ¡En la recta! {q} pasa a {o} y queda 1.º.
+    dGoma>=6 ~ La goma más nueva manda: {q} pasa a {o} y queda 1.º.
+    vuelve ~ ¡Se lo devuelve! {q} pasa a {o} y queda 1.º otra vez.
+    inicio ~ {q} pasa a {o} y queda 1.º. La carrera ya tiene otro líder.
+    comp ~ Pelea interna por la punta: {q} pasa a {o} y queda 1.º.
+    final ~ ¡Faltando {quedan|vuelta|vueltas}! {q} pasa a {o} y queda 1.º.
+    ultima ~ ¡En la última vuelta! ¡{q} pasa a {o} y queda 1.º!
+    ganados>=4 ~ {q} largó {larga}.º, pasa a {o} y queda 1.º.
+    liderO ~ {q} pasa a {o}, el líder del campeonato, y queda 1.º.
   `),
   fastestLap: P('rapida', `
     Vuelta rápida de {q}: {tiempo}.

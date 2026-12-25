@@ -22,6 +22,7 @@ import { localToUtc } from './core/sun';
 import { RaceFx } from './world/fx';
 import { TrackWorld } from './world/TrackWorld';
 import circuits from '@core/data/json/circuits.json';
+import sponsors from '@core/data/json/sponsors.json';
 
 export { CAMERA_MODES }; export type { CameraMode, CarVisual, Quality, RenderStats };
 export interface RaceViewOptions {
@@ -56,7 +57,7 @@ export class RaceView {
   private async load(onStep?: (f: number) => void): Promise<void> {
     const { engine: e, o } = this; const teams = new Map<number, CarVisual>(); o.cars.forEach((c) => { const g = c.garage ?? teams.size; if (!teams.has(g)) teams.set(g, c); }); const cols = [...teams.entries()].sort((a, b) => a[0] - b[0]).map(([, c]) => c.colors);
     const [model, world] = await Promise.all([loadCarModel(o.base), TrackWorld.create(o.geom, e, { utc: o.utc, lat: o.lat, lon: o.lon, seed: o.seed, teams: cols, event: o.event, base: o.base }, (f) => onStep?.(f * 0.85))]); this.world = world; if (this.dead) { world.dispose(); return; }
-    this.fleet = new Fleet(model, o.cars, { quality: e.quality, renderer: e.renderer }); this.anim = new CarAnimator(world.api, model, o.cars, this.fleet.poses); this.shadow = makeContactShadow(o.cars.length); this.fx = new RaceFx(e.quality, o.cars.length, world.shared.tNoise!.value as never); e.scene.add(this.fleet.group, this.shadow.mesh, this.fx.group);
+    this.fleet = new Fleet(model, o.cars, { quality: e.quality, renderer: e.renderer, base: o.base }); this.anim = new CarAnimator(world.api, model, o.cars, this.fleet.poses); this.shadow = makeContactShadow(o.cars.length); this.fx = new RaceFx(e.quality, o.cars.length, world.shared.tNoise!.value as never); e.scene.add(this.fleet.group, this.shadow.mesh, this.fx.group);
     this.rig = new CameraRig(world.api); this.rig.target = o.player?.[0] ?? 0; this.free = attachGestures(this.canvas, this.rig, (x, y) => { const h = this.pickAt(x, y); this.pick?.(h < 0 ? null : h); }); const r = (): void => { const b = this.canvas.getBoundingClientRect(); if (b.width > 4 && b.height > 4) e.resize(b.width, b.height); }; r(); this.ro = new ResizeObserver(r); this.ro.observe(this.canvas); await this.fleet.ready; onStep?.(1);
   }
   get api(): TrackWorld['api'] { return this.world.api; }

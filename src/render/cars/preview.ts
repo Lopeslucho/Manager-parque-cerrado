@@ -9,6 +9,7 @@ import {
 import { loadCarModel, N } from './carModel';
 import { Fleet } from './fleet';
 import { makeContactShadow } from './contactShadow';
+import { equipoPorNombre } from './decoracion';
 import type { CarVisual, PaintFinish, Quality, TeamColors } from './types';
 
 export type PreviewArea = 'car' | 'frontWing' | 'rearWing' | 'floor' | 'sidepod' | 'cockpit' | 'wheel';
@@ -42,7 +43,7 @@ export function studioEnvironment(r: WebGLRenderer, warm = 0): ReturnType<PMREMG
 }
 
 function toVisual(o: CarPreviewOptions): CarVisual {
-  return { idx: 0, teamId: 'preview', teamName: o.teamName ?? 'Equipo', colors: o.colors, livery: o.livery, finish: o.finish, number: o.number ?? 1, code: o.code ?? 'AAA', helmet: o.helmet ?? [o.colors.primary, o.colors.secondary, o.colors.accent], sponsors: o.sponsors, second: o.second };
+  return { idx: 0, teamId: (o.livery === 'real' ? equipoPorNombre(o.teamName) : undefined) ?? 'preview', teamName: o.teamName ?? 'Equipo', colors: o.colors, livery: o.livery, finish: o.finish, number: o.number ?? 1, code: o.code ?? 'AAA', helmet: o.helmet ?? [o.colors.primary, o.colors.secondary, o.colors.accent], sponsors: o.sponsors, second: o.second };
 }
 
 export async function renderCarPreview(canvas: HTMLCanvasElement, opts: CarPreviewOptions): Promise<CarPreview> {
@@ -60,7 +61,7 @@ export async function renderCarPreview(canvas: HTMLCanvasElement, opts: CarPrevi
     fm.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <opaque_fragment>', 'float fd = smoothstep(3.5, 13., length(vW.xz)); outgoingLight = mix(outgoingLight, vec3(.045,.049,.053), fd);\n#include <opaque_fragment>'); };
     const f = new Mesh(fg, fm); f.receiveShadow = true; scene.add(f);
   }
-  const fleet = new Fleet(model, [toVisual(o)], { quality: q, renderer: r }); scene.add(fleet.group);
+  const fleet = new Fleet(model, [toVisual(o)], { quality: q, renderer: r }); scene.add(fleet.group); fleet.onPaint = () => { dirty = true; };
   const contact = makeContactShadow(1); scene.add(contact.mesh);
   const pose = fleet.poses[0]!; pose.pos.set(0, 0, 0); pose.compound = o.compound ?? 'S'; await fleet.ready;
   let f = { ...FOCUS.car }, az = f.az, el = f.el, d = f.d; const tgt = new Vector3(...f.t), tg = tgt.clone(); let raf = 0, dead = false, drag = false, lx = 0, ly = 0, idle = 0, last = performance.now(), taz = az, tel = el, td = d, dirty = true;

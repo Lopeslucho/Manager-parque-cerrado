@@ -24,14 +24,14 @@ export function makeCarTexture(cars: number): DataTexture {
 
 export interface CarUniforms {
   uCarTex: IUniform<Texture | null>; uLivLow: IUniform<Texture | null>; uLivHigh: IUniform<Texture | null>;
-  uAO: IUniform<Texture | null>; uAOOn: IUniform<number>; uTyreTex: IUniform<Texture | null>; uDashTex: IUniform<Texture | null>;
+  uAO: IUniform<Texture | null>; uAOOn: IUniform<number>; uNor: IUniform<Texture | null>; uNorOn: IUniform<number>; uTyreTex: IUniform<Texture | null>; uDashTex: IUniform<Texture | null>;
   uEnvB: IUniform<Texture | null>; uEnvMix: IUniform<number>;
   uPivot: IUniform<Vector3[]>; uWheelR: IUniform<Vector3[]>; uTime: IUniform<number>; uSunK: IUniform<number>;
   [k: string]: IUniform;
 }
 export function makeCarUniforms(): CarUniforms {
   return {
-    uCarTex: { value: null }, uLivLow: { value: null }, uLivHigh: { value: null }, uAO: { value: null }, uAOOn: { value: 0 },
+    uCarTex: { value: null }, uLivLow: { value: null }, uLivHigh: { value: null }, uAO: { value: null }, uAOOn: { value: 0 }, uNor: { value: null }, uNorOn: { value: 0 },
     uTyreTex: { value: null }, uDashTex: { value: null }, uEnvB: { value: null }, uEnvMix: { value: 0 },
     uPivot: { value: [new Vector3(), new Vector3(), new Vector3(), new Vector3()] },
     /** x = radio, y = medio ancho, z = radio interno del flanco */
@@ -69,7 +69,7 @@ if (aSkin.x > 11.5 && (aSkin.w > 6.5 && aSkin.w < 8.5)) {
 
 const FRAG_PARS = /* glsl */ `
 precision highp sampler2DArray;
-uniform highp sampler2D uCarTex; uniform sampler2DArray uLivLow; uniform sampler2DArray uLivHigh; uniform sampler2D uAO; uniform float uAOOn;
+uniform highp sampler2D uCarTex; uniform sampler2DArray uLivLow; uniform sampler2DArray uLivHigh; uniform sampler2D uAO; uniform float uAOOn; uniform sampler2D uNor; uniform float uNorOn;
 uniform sampler2D uTyreTex; uniform sampler2D uDashTex; uniform vec3 uPivot[4]; uniform vec3 uWheelR[4]; uniform float uTime; uniform float uSunK;
 flat varying float vCar; flat varying float vKind; flat varying float vNode;
 varying vec3 vRest; varying vec3 vRestN; varying vec2 vUvA; varying vec2 vUvB;
@@ -103,6 +103,8 @@ vec3 c; float met = mMisc.x, fin = mMisc.y; // fin: 0 brillante, 1 mate
 if (vKind < .5) {
   vec4 l = mLiv.y >= 0. ? texture(uLivHigh, vec3(vUvA, mLiv.y)) : texture(uLivLow, vec3(vUvA, mLiv.x));
   c = l.rgb;
+  if (uNorOn > .5) { // juntas de carrocería, tornillos y rejillas: hunden el barniz y juntan sombra
+    vec2 j = texture2D(uNor, vUvA).rg * 2. - 1.; j *= step(.012, abs(j)); float m = length(j); if (m > .012) { vec3 T, B; frameOf(vUvA, T, B); vec3 q = (T * j.x - B * j.y) * 1.25; kNPert += q; kCCPert += q; c *= 1. - .55 * smoothstep(.05, .45, m); } }
   if (l.a < .5) { carbon(c); met = 0.; fin = .35; }
   else { kRough = mix(mix(.5, .36, met), .46, fin); kMetal = met * .72; kCC = mix(1., .16, fin); kCCR = mix(.028, .34, fin); }
 } else {

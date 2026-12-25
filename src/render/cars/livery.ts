@@ -1,7 +1,7 @@
 /**
  * Pintor de libreas en GPU. Dibuja la malla del auto desplegada en UV0 sobre una capa de textura y colorea cada texel
  * según su posición real en 3D: las franjas cruzan las costuras sin cortes y las leyendas se proyectan sobre la chapa.
- * Si existe una máscara de public/liveries (RGB = secundario, acento, fibra) se usa en lugar del patrón propio.
+ * Los equipos con decoración 'real' usan su máscara de public/models/liveries (RGB = secundario, acento, fibra) en lugar del patrón.
  */
 import {
   BufferGeometry, CanvasTexture, Color, DoubleSide, GLSL3, LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, NoColorSpace, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace,
@@ -9,6 +9,7 @@ import {
 } from 'three';
 import type { CarVisual } from './types';
 import { LIVERIES } from '../liveries';
+import { DECORACION } from './decoracion';
 
 const MAX_DECALS = 40;
 interface DecalDef { text: string; c: [number, number, number]; n: [number, number, number]; up: [number, number, number]; w: number; h: number; depth: number; style: 'num' | 'word' | 'code' | 'small'; color?: string }
@@ -23,24 +24,19 @@ export function ensureFonts(): Promise<unknown> {
   ]));
 }
 
+/** Leyendas en los mismos lugares que `leyendas()` de tools/blender/librea.py, más el número y el código del piloto. */
 function decalsFor(v: CarVisual): DecalDef[] {
-  const num = String(v.number), out: DecalDef[] = [];
-  const sp = v.sponsors?.length ? v.sponsors : [v.teamName];
-  const S = (i: number): string => sp[i % sp.length]!.toUpperCase();
+  const num = String(v.number), out: DecalDef[] = [], real = v.livery === 'real' ? DECORACION[v.teamId] : undefined;
+  const sp = (real?.patro ?? v.sponsors ?? []).map((x) => x.toUpperCase()), nombre = v.teamName.toUpperCase(), main = sp[0] ?? nombre;
   const side = (sx: 1 | -1): void => {
     const n: [number, number, number] = [sx, 0, 0], up: [number, number, number] = [0, 1, 0];
-    out.push({ text: num, c: [sx * 0.05, 0.79, -0.98], n, up, w: 0.3, h: 0.17, depth: 0.4, style: 'num' });
-    out.push({ text: S(0), c: [sx * 0.55, 0.47, -0.32], n, up, w: 0.98, h: 0.15, depth: 0.5, style: 'word' });
-    if (sp.length > 1) out.push({ text: S(1), c: [sx * 0.2, 0.655, -0.62], n, up, w: 0.56, h: 0.075, depth: 0.45, style: 'word' });
-    out.push({ text: v.code, c: [sx * 0.3, 0.52, 0.86], n, up, w: 0.2, h: 0.062, depth: 0.3, style: 'code' });
-    if (sp.length > 2) out.push({ text: S(2), c: [sx * 0.2, 0.43, 1.42], n, up, w: 0.44, h: 0.062, depth: 0.3, style: 'word' });
-    if (sp.length > 3) out.push({ text: S(3), c: [sx * 0.95, 0.19, 2.33], n, up, w: 0.3, h: 0.06, depth: 0.22, style: 'small' });
-    out.push({ text: S(4 % Math.max(1, sp.length)), c: [sx * 0.6, 0.62, -2.28], n, up, w: 0.32, h: 0.075, depth: 0.2, style: 'word' });
+    const add = (text: string | undefined, c: [number, number, number], w: number, h: number, depth: number, style: DecalDef['style']): void => { if (text) out.push({ text, c: [sx * c[0], c[1], c[2]], n, up, w, h, depth, style }); };
+    add(num, [0.05, 0.82, -1.02], 0.26, 0.15, 0.4, 'num'); add(main, [0.55, 0.47, -0.32], 0.98, 0.125, 0.5, 'word'); if (sp.length) add(nombre, [0.2, 0.665, -0.66], 0.6, 0.085, 0.45, 'word');
+    add(sp[1], [0.3, 0.5, 0.98], 0.4, 0.055, 0.3, 'word'); add(v.code, [0.2, 0.44, 1.5], 0.16, 0.05, 0.3, 'code'); add(sp[2], [0.3, 0.305, -0.62], 0.44, 0.042, 0.5, 'small'); add(sp[3], [0.95, 0.19, 2.33], 0.27, 0.05, 0.22, 'small'); add(main, [0.6, 0.66, -2.265], 0.26, 0.055, 0.2, 'small');
   };
   side(1); side(-1);
-  out.push({ text: num, c: [0, 0.4, 2.42], n: [0, 1, 0], up: [0, 0, -1], w: 0.22, h: 0.2, depth: 0.45, style: 'num' });
-  out.push({ text: S(0), c: [0, 0.87, -2.35], n: [0, 0.35, -1], up: [0, 1, 0], w: 0.86, h: 0.12, depth: 0.35, style: 'word' });
-  out.push({ text: S(0), c: [0, 0.87, -2.2], n: [0, 0.45, 1], up: [0, 1, 0], w: 0.86, h: 0.12, depth: 0.35, style: 'word' });
+  out.push({ text: num, c: [0, 0.4, 2.42], n: [0, 1, 0], up: [0, 0, -1], w: 0.2, h: 0.18, depth: 0.45, style: 'num' });
+  out.push({ text: main, c: [0, 0.87, -2.35], n: [0, 0.35, -1], up: [0, 1, 0], w: 0.84, h: 0.11, depth: 0.35, style: 'word' }, { text: main, c: [0, 0.87, -2.2], n: [0, 0.45, 1], up: [0, 1, 0], w: 0.84, h: 0.11, depth: 0.35, style: 'word' });
   return out;
 }
 
@@ -69,14 +65,14 @@ vec3 pat(vec3 p, vec3 n, int no){
 }
 void main(){
   int no = int(vNo + .5);
-  vec3 w = uMaskOn > .5 ? texture(uMask, vUv2).rgb : pat(vP, normalize(vN), no);
+  vec3 w = uMaskOn > .5 ? clamp((texture(uMask, vUv2).rgb - .5) * uMaskOn + .5, 0., 1.) : pat(vP, normalize(vN), no);
   vec3 c = mix(mix(A, B, w.x), C, w.y); float a = 1. - w.z;
   vec3 n = normalize(vN);
   for (int i = 0; i < uNd; i++) {
     vec3 q = (uDM[i] * vec4(vP, 1.)).xyz; if (abs(q.x) > .5 || abs(q.y) > .5 || abs(q.z) > 1. || dot(n, uDN[i]) < .3) continue;
     vec4 r = uDR[i]; float m = texture(uAtlas, r.xy + (q.xy + .5) * r.zw).r; if (m < .004) continue;
     vec3 wc = uMaskOn > .5 ? w : pat(uDP[i], uDN[i], no); vec3 under = mix(mix(A, B, wc.x), C, wc.y); vec3 lw = vec3(.2126, .7152, .0722); float lu = dot(under, lw);
-    vec3 k = uDC[i].a > .5 ? uDC[i].rgb : TX; float ct = (max(dot(k, lw), lu) + .05) / (min(dot(k, lw), lu) + .05); if (ct < 2.6) k = lu > .22 ? vec3(.012) : vec3(.9);
+    vec3 k = uDC[i].a > .5 ? uDC[i].rgb : TX; float ct = (max(dot(k, lw), lu) + .05) / (min(dot(k, lw), lu) + .05); if (ct < 2.6 || (dot(k, lw) < .2 && lu < .27)) k = lu > .27 ? vec3(.010) : vec3(.9); // sobre rojo o azul, blanco
     c = mix(c, k, m); a = max(a, m);
   }
   o = vec4(c, a);
@@ -103,7 +99,9 @@ export class LiveryPainter {
     });
     this.mesh = new Mesh(paint, this.mat); this.mesh.frustumCulled = false; this.scene.add(this.mesh);
   }
-  setMask(id: string, t: Texture | null): void { this.masks.set(id, t); }
+  /** diseño de un equipo real (`public/models/liveries`); null = no está, sale con el patrón propio */
+  setMask(id: string, t: Texture | null): void { this.masks.get(id)?.dispose(); this.masks.set(id, t); }
+  hasMask(id: string): boolean { return this.masks.has(id); }
 
   private drawAtlas(list: DecalDef[]): void {
     const g = this.canvas.getContext('2d')!; const W = this.canvas.width;
@@ -137,7 +135,7 @@ export class LiveryPainter {
     const list = decalsFor(v).slice(0, MAX_DECALS); this.drawAtlas(list);
     const u = this.mat.uniforms; (u.A!.value as Color).set(v.colors.primary); (u.B!.value as Color).set(v.colors.secondary); (u.C!.value as Color).set(v.colors.accent); (u.TX!.value as Color).set(v.colors.text);
     const i = LIVERIES.findIndex((l) => l.id === v.livery); u.uPat!.value = Math.max(0, i) % 8;
-    const mk = this.masks.get(v.livery) ?? null; u.uMask!.value = mk; u.uMaskOn!.value = mk ? 1 : 0;
+    const mk = v.livery === 'real' ? this.masks.get(v.teamId) ?? null : null; u.uMask!.value = mk; u.uMaskOn!.value = mk ? Math.max(1, Math.min(3, rt.width / (mk.image as { width: number }).width)) : 0; // pintar más grande que la máscara: se afila el borde
     const r = this.renderer, prev = r.getRenderTarget(), pf = r.getActiveCubeFace(), pm = r.getActiveMipmapLevel(), ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     const tex = rt.texture; tex.generateMipmaps = false;
     r.setRenderTarget(rt, layer); r.autoClear = false; const cc = r.getClearColor(new Color()), ca = r.getClearAlpha(); r.setClearColor(new Color(v.colors.primary), 1); r.clear(true, false, false);

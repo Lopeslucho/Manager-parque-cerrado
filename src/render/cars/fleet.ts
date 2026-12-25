@@ -9,6 +9,7 @@ import {
 import { N, NODE_COUNT, type CarModel } from './carModel';
 import { CAR_TEX_W, COL, COMPOUND_COLOR, makeCarDepthMaterial, makeCarMaterial, makeCarTexture, makeCarUniforms, makeGlassMaterial, makeTyreStrip, type CarUniforms } from './materials';
 import { LiveryPainter, ensureFonts, makeLiveryTarget } from './livery';
+import { cargarAO, cargarMascara, cargarRelieve, DECORACION } from './decoracion';
 import type { CarVisual, Quality } from './types';
 
 /** Estado de dibujo de un auto. Lo llena el animador (o la vista previa) y lo lee la flota. */
@@ -45,7 +46,7 @@ export function newPose(): CarPose {
 const FINISH: Record<string, [number, number]> = { gloss: [0.12, 0], satin: [0.35, 0.55], matte: [0.25, 1], metallic: [1, 0] };
 interface LodMesh { geo: InstancedBufferGeometry; attr: InstancedBufferAttribute; mesh: Mesh; shadow: boolean }
 
-export interface FleetOptions { quality: Quality; renderer: WebGLRenderer; ao?: Texture | null }
+export interface FleetOptions { quality: Quality; renderer: WebGLRenderer; /** carpeta pública */ base?: string }
 
 export class Fleet {
   readonly group = new Group();
@@ -74,7 +75,6 @@ export class Fleet {
     this.tex = makeCarTexture(n); const u = this.uniforms;
     u.uCarTex.value = this.tex; u.uTyreTex.value = makeTyreStrip();
     model.wheelPos.forEach((p, i) => { u.uPivot.value[i]!.copy(p); u.uWheelR.value[i]!.set(model.wheelR[i]!, model.wheelW[i]! / 2, 0.232); });
-    if (o.ao) { u.uAO.value = o.ao; u.uAOOn.value = 1; }
     const dash = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, RGBAFormat); dash.magFilter = NearestFilter; dash.needsUpdate = true; u.uDashTex.value = dash;
     const paint = makeCarMaterial('paint', u, q), parts = makeCarMaterial('parts', u, q), depth = makeCarDepthMaterial(u), glass = makeGlassMaterial(u);
     this.mats.push(paint, parts, depth, glass);
@@ -101,11 +101,21 @@ export class Fleet {
     this.low = makeLiveryTarget(size, n, q === 'baja' ? 2 : 8);
     if (hiN) { this.high = makeLiveryTarget(hiS, hiN, 16); this.hiSlots = Array.from({ length: hiN }, () => ({ car: -1, used: -1 })); }
     u.uLivLow.value = this.low.texture; u.uLivHigh.value = this.high?.texture ?? this.low.texture;
-    this.ready = ensureFonts().then(() => this.repaint());
+    this.ready = Promise.all([ensureFonts(), this.texturas(), this.mascaras(visuals)]).then(() => { if (!this.dead) this.repaint(); });
+  }
+  private dead = false; private own: Texture[] = [];
+  /** sombra de contacto entre piezas (AO) y relieve de juntas; en baja, sólo la primera y más chica */
+  private async texturas(): Promise<void> {
+    const q = this.o.quality, [ao, nor] = await Promise.all([cargarAO(q === 'baja' ? 1024 : 2048, this.o.base), q === 'baja' ? null : cargarRelieve(2048, this.o.base)]), u = this.uniforms; for (const t of [ao, nor]) if (t) { if (this.dead) t.dispose(); else this.own.push(t); } if (this.dead) return;
+    if (ao) { u.uAO.value = ao; u.uAOOn.value = 1; } if (nor) { u.uNor.value = nor; u.uNorOn.value = 1; }
+  }
+  /** diseños de los equipos reales que estén corriendo con su decoración */
+  private async mascaras(list: CarVisual[]): Promise<void> {
+    const ids = [...new Set(list.filter((v) => v.livery === 'real' && DECORACION[v.teamId]).map((v) => v.teamId))].filter((id) => !this.painter.hasMask(id)), lado = { baja: 512, media: 1024, alta: 1536, ultra: 2048 }[this.o.quality];
+    await Promise.all(ids.map(async (id) => { const t = await cargarMascara(id, lado, this.o.base); if (this.dead) t?.dispose(); else this.painter.setMask(id, t); }));
   }
 
   get painterRef(): LiveryPainter { return this.painter; }
-  setAO(t: Texture): void { this.uniforms.uAO.value = t; this.uniforms.uAOOn.value = 1; }
   setDash(t: Texture): void { this.uniforms.uDashTex.value = t; }
 
   repaint(which?: number): void {
@@ -113,7 +123,8 @@ export class Fleet {
     list.forEach((i, k) => this.painter.paint(this.low, i, this.visuals[i]!, k === list.length - 1));
     this.hiSlots.forEach((s) => { if (which === undefined || s.car === which) s.car = -1; });
   }
-  setVisual(i: number, v: CarVisual): void { this.visuals[i] = v; this.repaint(i); }
+  setVisual(i: number, v: CarVisual): void { this.visuals[i] = v; void this.mascaras([v]).then(() => { if (!this.dead && this.visuals[i] === v) { this.repaint(i); this.onPaint?.(); } }); }
+  /** avisa cuando una decoración cambiada ya está pintada */ onPaint: (() => void) | null = null;
 
   /** matriz de mundo de un nodo (relativa a `origin`) */
   nodeWorld(car: number, node: number, out: Matrix4): Matrix4 { out.copy(this.nodes[car]![node]!); out.elements[12]! += this.origin.x; out.elements[13]! += this.origin.y; out.elements[14]! += this.origin.z; return out; }
@@ -156,7 +167,7 @@ export class Fleet {
     set(COL.brake, ...p.brakeGlow); set(COL.blur, ...p.blur); set(COL.tyre, p.wear, p.grain, p.blister, p.wet); col(COL.band, COMPOUND_COLOR[p.compound] ?? COMPOUND_COLOR.M!);
     col(COL.rain, p.rain); col(COL.endplate, p.endplate, p.mirror); set(COL.wing, p.wingL, p.wingR, p.rearWing, 0); set(COL.flat, ...p.flat); set(COL.dash, 0, 0, 0, p.dash ? 1 : 0);
     const c = this.tc; col(COL.helmA, c.set(v.helmet[0]), ((v.number * 7919) % 100) / 100); col(COL.helmB, c.set(v.helmet[1])); col(COL.helmC, c.set(v.helmet[2]));
-    col(COL.suitA, c.set(v.colors.primary)); col(COL.suitB, c.set(v.colors.secondary)); const f = FINISH[v.finish ?? 'gloss']!; set(COL.misc, f[0], f[1], v.second ? 1 : 0, 0);
+    col(COL.suitA, c.set(v.colors.primary)); col(COL.suitB, c.set(v.colors.secondary)); const f = FINISH[v.finish ?? ''] ?? (v.livery === 'real' ? DECORACION[v.teamId]?.acabado : undefined) ?? FINISH.gloss!; set(COL.misc, f[0], f[1], v.second ? 1 : 0, 0);
   }
   private tc = new Color();
 
@@ -198,7 +209,7 @@ export class Fleet {
     return best;
   }
   dispose(): void {
-    this.group.removeFromParent(); this.lods.flat().concat(this.caster).forEach((m) => m.geo.dispose()); this.mats.forEach((m) => m.dispose());
+    this.dead = true; this.own.forEach((t) => t.dispose()); this.group.removeFromParent(); this.lods.flat().concat(this.caster).forEach((m) => m.geo.dispose()); this.mats.forEach((m) => m.dispose());
     this.low.dispose(); this.high?.dispose(); this.tex.dispose(); this.uniforms.uTyreTex.value?.dispose(); this.uniforms.uDashTex.value?.dispose(); this.painter.dispose();
   }
 }

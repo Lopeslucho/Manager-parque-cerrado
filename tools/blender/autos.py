@@ -56,7 +56,7 @@ def luces(estudio):
     placa('baja', (4.6, .8, .38), (0, .3, .35), .35, 5.4, 3.0)
 
 CAM = {'side': ((0.19, 17, 1.02), (0.19, 0, .560), 105, 1120 / 276), '34': ((6.9, 4.9, 1.66), (.24, .02, .40), 56, 16 / 9),
-       'title': ((5.5, 3.05, .62), (.62, .78, .66), 42, 16 / 9), 'title-m': ((6.6, 3.0, .95), (.3, .05, 1.15), 42, 1080 / 1600), 'titulo': ((.15, 13, .92), (.15, 0, .92), 40, 16 / 9)}
+       'title': ((5.5, 3.05, .62), (.62, .62, .72), 33, 16 / 9), 'title-m': ((6.6, 3.0, .95), (.3, .05, 1.15), 42, 1080 / 1600), 'titulo': ((.15, 13, .92), (.15, 0, .92), 40, 16 / 9)}
 
 def ajustes(sc, w, h, spp, transp, rebotes=8):
     sc.render.resolution_x = w; sc.render.resolution_y = h; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .012; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = rebotes; c.diffuse_bounces = 3; c.glossy_bounces = 5
@@ -91,7 +91,7 @@ def color_de(quien):
 
 def render(out, quien, vista, estudio=False, w=None, spp=160, capa=False):
     sc = reset(HILOS); obj, M = armar(0); f, k, ac = color_de(quien); pintar_auto(M, f, k, ac, librea.mapa_normal()); loc, tgt, lens, rel = CAM[vista]
-    if vista.startswith('tit'): import portada; portada.escena(sc, obj, M)
+    if vista.startswith('tit'): import portada; portada.escena(sc, obj, M, vista)
     else:
         luces(estudio)
         if estudio: piso_estudio()
@@ -99,7 +99,7 @@ def render(out, quien, vista, estudio=False, w=None, spp=160, capa=False):
     cam = camera(car_dir(*loc), car_dir(*tgt), lens, shift=(0, .115) if vista == 'titulo' else (0, 0))
     if vista == 'titulo':   # solo el lugar: el auto en 3D va encima, en la interfaz
         for o in obj.values(): o.hide_render = True
-    if vista.startswith('tit'): cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 12.5 if vista == 'titulo' else 4.6; cam.data.dof.aperture_fstop = .55 if vista == 'titulo' else 2.4
+    if vista.startswith('tit'): cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 12.5 if vista == 'titulo' else 4.6; cam.data.dof.aperture_fstop = .25 if vista == 'titulo' else 1.4
     w = w or {'side': 1680, '34': 1760, 'title': 2400, 'title-m': 1080, 'titulo': 2400}[vista]; ajustes(sc, w, int(round(w / rel)), spp, not (estudio or vista.startswith('tit')))
     sc.view_settings.exposure = .1
     if capa: sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -1   # lineal a la mitad: la mezcla y el revelado los hace la interfaz

@@ -93,7 +93,7 @@ def build(cid):
         k = 7; op = ndi.grey_opening(ndi.gaussian_filter(G, .6), (k, k)); bump = np.clip(G - op, 0, 40); G = G - ndi.gaussian_filter(bump, 1.) - 9 * ndi.gaussian_filter(fmask, 1.2) * (bump < 6); G = ndi.gaussian_filter(G, 1.0)
         F = ndi.gaussian_filter(F, .5)
     fx = lambda A, H, x, z: ndi.map_coordinates(A, [(np.asarray(z) + H) / (2 * H) * (A.shape[0] - 1), (np.asarray(x) + H) / (2 * H) * (A.shape[1] - 1)], order=1, mode='nearest')
-    off = float(np.median(fx(G, h, tx, tz) - y0 - ty)); G = G - y0 - off; F = F - y0 - off; mar = None if cfg.get('mar') is None else cfg['mar'] - y0; print(cid, 'h', h, 'ajuste de cota', round(off, 1), 'mar', mar, flush=True)
+    off = float(np.median(fx(G, h, tx, tz) - y0 - ty)); G = G - y0 - off; F = F - y0 - off; mar = None if cfg.get('mar') is None else min(cfg['mar'] - y0 - off, float(np.min(ty)) - 1.3); print(cid, 'h', h, 'ajuste de cota', round(off, 1), 'mar', mar, flush=True)
     # ── agua ──
     wat = [];
     for r in o['water']:

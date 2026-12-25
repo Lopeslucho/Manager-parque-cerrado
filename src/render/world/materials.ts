@@ -129,6 +129,11 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
       if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(3., wp / 3.1, far, dx / 3.1, dy / 3.1, c, k, 1.); vec3 b = mix(vec3(.2, .195, .185), vec3(.12, .12, .122), smoothstep(.35, .6, nz(wp / 47.).a)); col += wc * b * (.8 + .4 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
       if (wf > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(4., wp / 2.6, far, dx / 2.6, dy / 2.6, c, k, 1.); col += wf * mix(vec3(.095, .075, .042), uGrass * .42, smoothstep(.35, .7, N2.r)) * c; n += wf * k; ro += wf * .97; }
       if (ws > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(5., wp / 3.3, far, dx / 3.3, dy / 3.3, c, k, 1.); col += ws * mix(vec3(.45, .345, .215), vec3(.36, .29, .195), N1.g) * (.85 + .3 * N2.g) * mix(vec3(1.), c, .8); n += ws * k; ro += ws * .95; }
+      { vec3 gn = normalize(cross(dFdx(vWp), dFdy(vWp))); float cu = smoothstep(.86, .72, abs(gn.y));
+        #ifndef TERRENO
+          cu *= smoothstep(-.1, -.8, bd);
+        #endif
+        if (cu > .01) { vec2 q = vec2(abs(gn.x) > abs(gn.z) ? wp.y : wp.x, vWp.y); vec3 c = vec3(0.), k = vec3(0.); layerS(3., q / 2.6, far, dFdx(q) / 2.6, dFdy(q) / 2.6, c, k, 1.); vec3 b; if (uBare > 1.5) { vec2 z = vec2(q.x / 1.1 + .5 * mod(floor(q.y / .5), 2.), q.y / .5); vec2 zg = abs(fract(z) - .5); float jn = max(smoothstep(.485, .5, zg.x), smoothstep(.45, .5, zg.y)) * (1. - far); b = vec3(.40, .355, .29) * (.72 + .45 * hs2(floor(z))) * (1. - .5 * jn) * (.75 + .4 * N1.g); } else b = mix(vec3(.17, .135, .09), uGrass * .7, smoothstep(.4, .62, N2.g + N3.r * .25)); col = mix(col, b * mix(vec3(1.), c, .7), cu); n *= 1. - cu; ro = mix(ro, .95, cu); } }
       #ifdef FOTO
         { vec3 ph = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; float q = smoothstep(60., 340., dist);
         #ifndef TERRENO

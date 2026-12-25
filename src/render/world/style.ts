@@ -18,7 +18,7 @@ const CITY: Partial<TrackStyle> = { barrier: 'muro', bare: 'ciudad', glow: 0.8 }
 export const STYLES: Record<string, TrackStyle> = {
   monza: S({ kerb: ['#b51f1c', '#e6e4de', '#1c7a3c', '#e6e4de'], paint: ['#1c6e3b', '#d9d8d2', '#b2201e'], grass: '#718c3c', dry: 0.2, haze: 1.9 }),
   spa: S({ kerb: ['#b7201d', '#e2b51e'], paint: ['#b32220', '#d8ab22'], grass: '#5c7d35', dry: 0.05, trees: ['conifera', 'conifera', 'hoja'], haze: 1.5 }),
-  monaco: S({ ...CITY, kerb: ['#b9211e', '#e8e6e1'], paint: ['#b9211e', '#e8e6e1'], wall: '#d4d6d6', trees: ['palmera', 'hoja'], haze: 1.3 }),
+  monaco: S({ ...CITY, kerb: ['#b9211e', '#e8e6e1'], wall: '#d4d6d6', trees: ['palmera', 'hoja'], haze: 1.3 }),
   silverstone: S({ kerb: ['#b61f1c', '#e4e2dd', '#21457f', '#e4e2dd'], paint: ['#24477f', '#dcdbd6', '#b2211f'], grass: '#6a8b3b', haze: 1.4 }),
   suzuka: S({ kerb: ['#b7201d', '#e5e3de'], paint: ['#1d6a3a', '#e0dfda'], grass: '#64853a', trees: ['hoja', 'conifera'], haze: 1.6 }),
   'red-bull-ring': S({ kerb: ['#b7201d', '#e5e3de'], paint: ['#b6241f', '#e2e0da'], grass: '#5f8f35', dry: 0, trees: ['conifera', 'hoja'], haze: 1.2 }),

@@ -156,7 +156,8 @@ export const RELATO: BancoCarrera = {
   goma: D('gomaCae', `
     Se me empiezan a ir las de atrás.
     Pierdo agarre a la salida de las curvas. ¿Cuánto falta para parar?
-    La delantera izquierda ya no responde igual.
+    horario ~ La delantera izquierda ya no responde igual.
+    antihorario ~ La delantera derecha ya no responde igual.
     Pierdo agarre en las lentas. Esto se está cayendo.
     Se me empiezan a ir las de atrás en cada salida.
     edadYo>=12 ~ {edadYo} vueltas con esta goma y pierdo agarre. Vayan pensando.
@@ -164,7 +165,7 @@ export const RELATO: BancoCarrera = {
     at ~ Pierdo agarre, y {at} lo sabe.
     gomaYoS ~ El blando se está entregando. Pierdo agarre atrás.
     gomaYoH ~ Hasta el duro se está cayendo. Pierdo agarre.
-    mojado ~ Pierdo agarre. A esta intermedia no le queda dibujo.
+    gomaYoI ~ Pierdo agarre. A esta intermedia no le queda dibujo.
   `),
   gomaFin: D('gomaFin', `
     Las gomas están al límite. Así no puedo seguir mucho más.
@@ -254,7 +255,8 @@ export const RELATO: BancoCarrera = {
     final ~ Muy justos de nafta. Levantá temprano, que llegar es lo primero.
   `),
   sancion: I('', `
-    Tenemos {san} segundos de sanción. Se cumplen en la parada.
+    Tenemos {san} segundos de sanción. Lo hablamos con dirección de carrera después.
+    quedaParar ~ Tenemos {san} segundos de sanción. Se cumplen en la parada.
     Nos dieron {san} segundos. Hay que sacarle esa ventaja al que venga atrás.
     Son {san} segundos de castigo, {q}. Ya está, no te calientes. A manejar.
     quedaParar ~ Los {san} segundos los cumplimos en el cajón, antes de tocar las gomas.

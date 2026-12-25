@@ -107,10 +107,12 @@ function qualifying(cfg: SessionConfig): SessionResult {
   const g = new Rng(cfg.seed), wx = weather(cfg), wet = wx.wet > 0.2, ev = new Events(), segs = cfg.kind === 'SQ' ? cfg.rules.sprintQualiSegments : cfg.rules.qualiSegments, pole = cfg.circuit.refPole;
   let alive = cfg.entries.map(e => ({ c: prep(cfg, e), out: blank(e), last: 0 })); const done: typeof alive = []; let red = 0;
   segs.forEach((sg, si) => {
-    const evo = (segs.length - 1 - si) * 0.48 + (1 - cfg.rubber) * 0.25;
+    const evo = (segs.length - 1 - si) * 0.36 + (1 - cfg.rubber) * 0.25;
+    // en Q1 y Q2 los de adelante no arriesgan: la misma cuenta que engine/quali.ts
+    const edge = sg.advance ? [...alive].sort((x, y) => x.c.q - y.c.q)[Math.min(sg.advance, alive.length - 1)]!.c.q : -9;
     for (const a of alive) {
-      const e = a.c.e, sd = 0.1 + (100 - e.attrs.consistency) * 0.0035 + (wet ? 0.35 : 0); let t = 99; const tries = cfg.kind === 'SQ' ? 1 : 2;
-      for (let k = 0; k < tries; k++) t = Math.min(t, a.c.q + evo + Math.abs(g.normal(0, sd)) - (k ? 0.04 : 0) + (g.chance(0.05) ? 0.6 : 0) + (wet ? 11 + (90 - a.c.wetSkill) * 0.055 + g.normal(0, 0.25) : 0));
+      const e = a.c.e, sd = 0.1 + (100 - e.attrs.consistency) * 0.0035 + (wet ? 0.35 : 0), hold = Math.max(0, Math.min(0.75, (edge - a.c.q - 0.25) * 0.45)); let t = 99; const tries = cfg.kind === 'SQ' ? 1 : 2;
+      for (let k = 0; k < tries; k++) t = Math.min(t, a.c.q + hold + evo + Math.abs(g.normal(0, sd)) - (k ? 0.04 : 0) + (g.chance(0.05) ? 0.6 : 0) + (wet ? 11 + (90 - a.c.wetSkill) * 0.055 + g.normal(0, 0.25) : 0));
       const crash = g.chance((wet ? 0.03 : 0.009) * (1.8 - e.attrs.consistency / 100)); if (crash) { const d = crashParts(g, 0.85); a.out.damageCost += d.cost; a.out.partsBroken.push(...d.parts); a.out.incidents++; ev.add('crash', 0, 0, 4, e.idx); if (g.chance(0.5)) { red++; ev.add('redFlag', 0, 0, 4); } if (g.chance(0.6)) t += 1.5; }
       a.last = round(pole * (1 + t / 100), 3); (a.out.segmentTimes ??= []).push(a.last); a.out.laps += tries * 3; const kind: TyreSet = wet ? 'I' : 'compound' in sg && sg.compound === 'M' ? 'M' : 'S';
       for (let k = 0; k < tries; k++) use(takeSet(a.out.tyreSets, wet ? ['I'] : si === 0 && k === 0 && e.car.aeroLow > 66 && kind === 'S' ? ['S'] : [kind]), 3, 0.12);

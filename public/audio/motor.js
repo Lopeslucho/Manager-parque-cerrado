@@ -11,7 +11,7 @@
  */
 const CAMPOS = 14; // id, rpm, acel, ers(-1..1), marcha, v, dist, pan, atras(-1 frente..1 cola), aBordo, timbre, patina, nivel, limitador
 const TAU = Math.PI * 2, C = 343, MASK = 65535; // 1,36 s de línea = 468 m
-const ENC = [0, 98, 240, 338, 480, 578].map((x) => x / 720) /* 90° de encendido + 8° por el largo distinto de cada bancada */, BANCO = [0, 1, 0, 1, 0, 1];
+const ENC = [0, 101, 240, 341, 480, 581].map((x) => x / 720) /* 90° de encendido + 11° por el largo distinto de cada bancada */, BANCO = [0, 1, 0, 1, 0, 1];
 
 let semilla = 1234567;
 const azar = () => { semilla ^= semilla << 13; semilla ^= semilla >>> 17; semilla ^= semilla << 5; return (semilla >>> 0) / 4294967296; };

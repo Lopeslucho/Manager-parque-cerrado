@@ -9,14 +9,19 @@ import { OUTLETS, type Outlet } from '../outlets';
 import { fill } from '../text';
 import type { Actors, PressQuestionDef, Vars } from '../types';
 import { actorVars } from '../vars';
+import { ARTICULOS } from './articulos';
 import { CARRERA } from './carrera';
 import { CLASIFICACION } from './clasificacion';
+import { CRISIS } from './crisis';
 import { hechos, pressActors } from './facts';
+import { MERCADO } from './mercado';
 import { PREVIA } from './previa';
 import { PREVIA2 } from './previa2';
+import { TEMPORADA } from './temporada';
+import { TITULO } from './titulo';
 import { decibles, type Pregunta } from './_kit';
 
-export const PREGUNTAS: Pregunta[] = [...PREVIA, ...PREVIA2, ...CARRERA, ...CLASIFICACION];
+export const PREGUNTAS: Pregunta[] = [...PREVIA, ...PREVIA2, ...CARRERA, ...CLASIFICACION, ...TEMPORADA, ...MERCADO, ...CRISIS, ...TITULO];
 const POR_ID = new Map(PREGUNTAS.map(q => [q.id, q]));
 /** Todo lo que se puede citar con esos actores. */
 export const pressVars = (s: GameState, a: Actors): Vars => ({ ...coreVars(s, a), ...actorVars(s, a), ...hechos(s, a) });
@@ -47,6 +52,12 @@ export function pickPress(s: GameState, ctx: PressContext, n: number, rnd: () =>
 export function pressHeadline(def: { id: string }, optionId: string, vars: Vars, rnd: () => number): string | null {
   const l = POR_ID.get(def.id)?.options.find(o => o.id === optionId)?.headline ?? []; if (!l.length) return null;
   const miss = new Set<string>(), h = fill(l[Math.floor(rnd() * l.length)]!, vars, miss); return miss.size ? null : h;
+}
+/** La nota que acompaña al titular: la escena y el contexto, según el tono de la respuesta. */
+export function pressArticle(headline: string, tone: number, vars: Vars, rnd: () => number): { outlet: string; headline: string; body: string; tone: number } {
+  const g = ARTICULOS[tone <= -0.3 ? 'attack' : tone < 0 ? 'evasive' : tone >= 0.4 ? 'bold' : tone >= 0.2 ? 'honest' : 'calm'], de = <X>(l: readonly X[]): X => l[Math.min(l.length - 1, Math.floor(rnd() * l.length))]!;
+  const una = (l: readonly string[]): string => { const u = l.filter(x => { const m = new Set<string>(); fill(x, vars, m); return !m.size; }); return u.length ? fill(de(u), vars) : ''; };
+  return { outlet: OUTLETS[de(g.medios)], headline, body: [una(g.abre), una(g.sigue)].filter(Boolean).join(' '), tone };
 }
 /** Banco con el tipo del contrato (types.ts), para herramientas y pruebas. */
 export const PRESS: PressQuestionDef[] = PREGUNTAS.map(q => ({ id: q.id, context: q.ctx, weight: (s, a) => (decibles(q, pressVars(s, a)).length ? q.peso : 0), text: q.text, options: q.options }));

@@ -13,9 +13,9 @@ import { colores, humor, HUMOR, llega, marca, objetivo, PINTA, SLOTS, valor, vig
 import { Auto } from './Auto';
 
 const M = (v: number): string => dinero(v);
-function Objetivos({ s, d }: { s: GameState; d: Pick<SponsorDeal, 'objectives'>; }) {
+function Objetivos({ s, d, nuevo }: { s: GameState; d: Pick<SponsorDeal, 'objectives'>; nuevo?: boolean }) {
   if (!d.objectives.length) return <p className="u-2 u-chico">No pide nada a cambio: sólo estar.</p>;
-  return <ul className="pat-obj">{d.objectives.map((o, i) => { const m = objetivo(s, o); return <li key={i} className={`es-${m.p}`}><div><b>{m.text}</b><span>{m.now}. <em>{PINTA[m.p]}</em></span></div><i><i style={{ width: `${m.at * 100}%` }} /></i><p>+{M(o.bonusM)} si se cumple, −{M(o.penaltyM)} si no</p></li>; })}</ul>;
+  return <ul className="pat-obj">{d.objectives.map((o, i) => { const m = objetivo(s, o, nuevo); return <li key={i} className={`es-${m.p}`}><div><b>{m.text}</b><span>{m.now}. <em>{PINTA[m.p]}</em></span></div>{m.p !== 'nuevo' && <i><i style={{ width: `${m.at * 100}%` }} /></i>}<p>+{M(o.bonusM)} si se cumple, −{M(o.penaltyM)} si no</p></li>; })}</ul>;
 }
 function Contrato({ s, d }: { s: GameState; d: SponsorDeal }) {
   const m = s.biz?.deals[d.id], h = humor(d.satisfaction), cost = dropCostM(s, d), log = [...(m?.satLog ?? [])], sum = new Map<string, number>(); for (const x of log) sum.set(x.key, (sum.get(x.key) ?? 0) + x.delta);
@@ -39,9 +39,9 @@ function Oferta({ s, o }: { s: GameState; o: SponsorOffer }) {
   const pedir = (): void => { const r = run((k, g) => k.counterSponsor(g, o.id, a)); setMsg(r.ok ? say(r.messageKey ?? '') : r.reason ?? null); if (r.ok) setAsk(Math.round(o.annualM * 1.05 * 100) / 100); };
   return (
     <article className="pat-oferta">
-      <header style={{ borderColor: colores(o.sponsorId)[0] }}><h3>{marca(o.sponsorId)}</h3><p>{renew ? 'Quiere renovar' : `Quiere ${SLOTS[o.slot]!.name.toLowerCase()}`}, {o.from === o.until ? `sólo ${o.from}` : `de ${o.from} a ${o.until}`}. Espera respuesta {cuando(s.date, o.expires)}.</p></header>
+      <header style={{ borderColor: colores(o.sponsorId)[0] }}><h3>{marca(o.sponsorId)}</h3><p>{renew ? 'Quiere renovar' : `Quiere el espacio «${SLOTS[o.slot]!.name}»`}, {o.from === o.until ? `sólo ${o.from}` : `de ${o.from} a ${o.until}`}. Espera respuesta {cuando(s.date, o.expires)}.</p></header>
       <p className="pat-monto"><b>{M(o.annualM)}</b> por año{renew && was ? `, ahora paga ${M(was.annualM)}` : ''}. <span>El lugar vale cerca de {M(v)} en el mercado.</span></p>
-      <Objetivos s={s} d={o} /><p className="u-2 u-chico">Además pide {plural(o.demands, 'acto', 'actos')} por año.</p>
+      <Objetivos s={s} d={o} nuevo /><p className="u-2 u-chico">Además pide {plural(o.demands, 'acto', 'actos')} por año.</p>
       {o.rounds > 0 ? <div className="pat-pedir"><Slider label="Pedir" min={Math.round(o.annualM * 1.01 * 100) / 100} max={Math.round(top * 100) / 100} step={0.05} value={a} onChange={setAsk} format={M} marks={v > o.annualM && v < top ? [{ at: v }] : undefined} />
         <p>{rel <= -0.03 ? 'Sigue por debajo de lo que vale el lugar.' : rel < 0.06 ? 'Es más o menos lo que vale el lugar.' : rel < 0.2 ? `Un ${num(rel * 100)} % por encima de lo que vale: pueden enojarse.` : `Un ${num(rel * 100)} % por encima de lo que vale: se pueden levantar de la mesa.`} {mood < 40 ? 'Ya están molestos. ' : ''}Quedan {plural(o.rounds, 'vuelta', 'vueltas')}.</p><Button size="s" onClick={pedir}>Pedir {M(a)}</Button></div> : <p className="u-2">No van a mover más el número.</p>}
       {msg && <p className="pat-msg" role="status">{msg}</p>}

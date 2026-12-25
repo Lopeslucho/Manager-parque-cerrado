@@ -19,7 +19,7 @@ export const tabla = (s: GameState): Fila[] => s.teamOrder.map((id) => { const l
 interface Crew { stopMean: number; stopSigma: number; errorProb: number }
 export const crew = (s: GameState, id: TeamId): Crew => ask<Crew>('crewFor', { stopMean: 2.5, stopSigma: 0.2, errorProb: 0.06 }, s, id);
 /** lo que marca el cronómetro en una parada normal */
-export const normal = (c: Crew): number => c.stopMean + c.stopSigma * 0.48;
+export const normal = (c: Crew): number => c.stopMean;
 export interface Futuro { tipica: number; malas: number; cansancio: number; carreras: number }
 /** Cómo estaría la cuadrilla en unas semanas con ese plan. Es la misma cuenta que hace la gestión semana a semana; si existe `pitForecast`, manda esa. */
 export function futuro(s: GameState, k: Plan, weeks = 4): Futuro {
@@ -41,6 +41,6 @@ export const PUESTO: Record<string, string> = {
 };
 /** lugar de cada uno alrededor del auto, en porcentaje; la trompa apunta a la izquierda */
 export const LUGAR: Record<string, [number, number]> = {
-  jackFront: [4, 50], spareJackFront: [6, 22], wingL: [15, 78], wingR: [15, 22], offFL: [22.5, 92], gunFL: [29, 92], onFL: [35.5, 92], offFR: [22.5, 8], gunFR: [29, 8], onFR: [35.5, 8], steadyL: [49, 84], steadyR: [49, 16], release: [59, 95],
-  offRL: [67.5, 92], gunRL: [74, 92], onRL: [80.5, 92], offRR: [67.5, 8], gunRR: [74, 8], onRR: [80.5, 8], jackRear: [96, 50], spareJackRear: [94, 22],
+  jackFront: [3, 50], spareJackFront: [4, 22], wingL: [15, 78], wingR: [15, 22], offFL: [22.5, 92], gunFL: [29, 92], onFL: [35.5, 92], offFR: [22.5, 8], gunFR: [29, 8], onFR: [35.5, 8], steadyL: [49, 84], steadyR: [49, 16], release: [59, 95],
+  offRL: [67.5, 92], gunRL: [74, 92], onRL: [80.5, 92], offRR: [67.5, 8], gunRR: [74, 8], onRR: [80.5, 8], jackRear: [98, 50], spareJackRear: [97, 22],
 };

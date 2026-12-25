@@ -10,8 +10,9 @@ import { area } from '../personal/datos';
 import { puesto } from '../fabrica/taller';
 import { crew, futuro, normal, PLAN, type Plan } from './datos';
 
-export function Entrena({ s }: { s: GameState }) {
-  const t = s.teams[s.playerTeam]!, hoy = crew(s, t.id), a0 = normal(hoy), rule = s.settings.delegate.pitTraining, solo = rule.mode === 'resolve', chief = plantel(s, t, 'pitCrewChief')[0], f = (['speed', 'consistency', 'rest'] as Plan[]).map((k) => ({ k, x: futuro(s, k) })), jefe = chief?.name ?? 'el interino';
+/** `real`: la parada típica medida en carrera; si todavía no hay, se usa la de la fábrica */
+export function Entrena({ s, real }: { s: GameState; real?: number }) {
+  const t = s.teams[s.playerTeam]!, hoy = crew(s, t.id), a0 = real || normal(hoy), base = a0 - normal(hoy), rule = s.settings.delegate.pitTraining, solo = rule.mode === 'resolve', chief = plantel(s, t, 'pitCrewChief')[0], f = (['speed', 'consistency', 'rest'] as Plan[]).map((k) => ({ k, x: ((x) => ({ ...x, tipica: x.tipica + base }))(futuro(s, k)) })), jefe = chief?.name ?? 'el interino';
   const elegir = (k: Plan): void => { sfx('tap'); if (k !== t.pit.training && !run((a, g) => a.setPitTraining(g, k), { ok: `Desde mañana: ${PLAN[k].n.toLowerCase()}`, quiet: solo }).ok) return; if (solo) run((a, g) => a.updateSettings(g, { delegate: { ...g.settings.delegate, pitTraining: { ...rule, mode: 'yo' } } }), { ok: `${PLAN[k].n}. Desde ahora lo decidís vos` }); };
   return (
     <Panel strong title="Qué entrenan" note={`Lo que cambia en un mes${f[0]!.x.carreras ? `, con ${f[0]!.x.carreras === 1 ? 'una carrera' : `${f[0]!.x.carreras} carreras`} en el medio` : ''}. Hoy: ${num(a0, 2)} s, ${num(hoy.errorProb * 100, 1)} malas cada cien.`} className="box-entrena">

@@ -3,7 +3,7 @@ export const TUNE = {
   // adelantamientos
   /** s al de adelante desde donde se puede intentar; empuje máximo creíble (m/s²): rebufo + energía extra */ reachT: 0.85, passAcc: 2.8,
   passK: 0.26, passAdv: 2.7, passSkill: 0.012, attemptExtra: 0.5,
-  /** largada: dispersión de la reacción (s) y de la tracción, largada mala, lado sucio, y cuánto pesan los pases en la vuelta 1 */ launchReact: 0.035, launchGrip: 0.035, launchBad: 0.045, dirtySide: 0.012, lap1Pass: 0.8,
+  /** largada: dispersión de la reacción (s) y de la tracción, largada mala, lado sucio, y cuánto pesan los pases en la vuelta 1 */ launchReact: 0.03, launchGrip: 0.02, launchBad: 0.02, dirtySide: 0.004, lap1Pass: 0.25,
   // aire: pérdida de carga y rebufo según segundos al de adelante
   dirty: 0.125, dirtyTau: 0.85, slip: 0.30, slipTau: 0.6,
   // ruido de ritmo (en agarre): por vuelta y por curva

@@ -54,7 +54,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
       vec2 pc = vec2(floor(s / 31.), strip); float ph = hs2(pc + 3.); if (ph < .06) { vec2 q = vec2(fract(s / 31.) * 31., fract((d + 1.7) / 4.1) * 4.1); float in1 = step(4., q.x) * step(q.x, 9. + 60. * ph) * step(.12, q.y) * step(q.y, 3.9); tone *= 1. - .2 * in1; }
       float jd = (fract((d + 1.7) / 4.1) - .5) * 4.1; float joint = lineAA(2.05 - abs(jd), .014, fw2.y) * (.5 + .5 * m3) ; tone *= 1. - .35 * joint;
       // goma: dos huellas, banda ancha y vetas a lo largo
-      float x = d - rl; float stre = nz(vec2(s * .0052, d * .83)).r * .55 + nz(vec2(s * .019, d * 2.3)).g * .45; float tw = exp(-pow((abs(x) - .8) / .34, 2.)), wide = exp(-pow(x / 1.75, 2.)); float rub = (.25 + .75 * uRubber); float r = clamp((tw * .5 + wide * .5) * (.55 + .7 * stre) * rub * (.62 + brk * .75), 0., 1.);
+      float x = d - rl; float stre = nz(vec2(s * .0052, d * .83)).r * .55 + nz(vec2(s * .019, d * 2.3)).g * .45; float tw = exp(-pow((abs(x) - .8) / .34, 2.)), wide = exp(-pow(x / 1.75, 2.)); float rub = (.25 + .75 * uRubber); float r = clamp((tw * .5 + wide * .5) * (.55 + .7 * stre) * rub * (.85 + brk * .75), 0., 1.);
       // frenadas: pares de marcas cortas y oscuras
       for (int i = 0; i < 3; i++){ float ck = 43. + float(i) * 19.; float cs = floor(s / ck), h = hs2(vec2(cs, float(i) * 7.)); float o = rl + (h - .5) * 3.4, u = fract(s / ck); float len = smoothstep(.02 + h * .3, .12 + h * .3, u) * smoothstep(.98, .72, u); float wob = (nz(vec2(s * .01, h)).r - .5) * .5; float sk = max(lineAA(d - o - wob - .78, .11, fw2.y), lineAA(d - o - wob + .78, .11, fw2.y)) * len; r = max(r, sk * smoothstep(.15, .7, brk) * (.45 + .4 * h)); }
       tone = mix(tone, .026, r * .8); float edge = min(vW.x - d, vW.y + d); float off = smoothstep(2.2, 5., abs(x)); vec3 col = vec3(1., .99, .975) * tone; col *= mix(vec3(1.), vec3(1.16, 1.11, 1.02), off * .7 * (1. - uWet)); 
@@ -75,7 +75,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
 
 const hex = (c: string): Color => new Color(c);
 /** el pasto visto por TV es más oliva y oscuro que el color puro */
-const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiplyScalar(0.56); };
+const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiply(new Color(0.4, 0.5, 0.56)); };
 /** Suelo fuera de la pista. Con corredor (aG/aMix) o terreno abierto (mapa de clases por mundo). */
 export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean; land?: Texture | null; landBox?: number; photo?: Texture | null }): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }); const paint = [0, 1, 2].map((i) => hex(st.paint[i % Math.max(1, st.paint.length)] ?? '#888888')); const T = o.terrain;

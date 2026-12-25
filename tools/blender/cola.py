@@ -2,20 +2,20 @@
    nohup <venv>/bin/python tools/blender/cola.py > <tmp>/cola.log 2>&1 &
    HILOS=2 (hilos), --lista (muestra el estado), --solo=texto (filtra), --rehacer=texto (borra y repite)"""
 import sys, os, subprocess, json, time, fcntl
-AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..')); IMG = os.path.join(RAIZ, 'public', 'img')
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..')); IMG = os.path.join(RAIZ, 'public', 'img')
 TMP = os.environ.setdefault('ARTE_TMP', '/tmp/claude-0/s/446207330628/scratchpad/arte')
 EQ = ['mclaren', 'mercedes', 'redbull', 'ferrari', 'williams', 'racingbulls', 'astonmartin', 'haas', 'audi', 'alpine', 'cadillac']
 def trabajos():
     """(salida relativa a public/img, guion, argumentos, calidad webp)"""
+    import ambientes; A = ambientes.trabajos(); P = ['flecha', 'franjas', 'corte', 'clasica', 'ola', 'bloques', 'lomo', 'filo']
+    capa = lambda v, n, q: ('car/capa-%s-%s.webp' % (v, n), 'autos.py', [q, v, 'capa', '1680' if v == 'side' else '1760', '90'], 90); capas = lambda v: [capa(v, 'base', 'negro')] + [capa(v, p, 'patron:%d' % i) for i, p in enumerate(P)]
     J = [('car/%s-side.webp' % t, 'autos.py', [t, 'side', '1680', '90'], 86) for t in EQ]
-    J += [('car/title.webp', 'autos.py', ['muletto', 'title', '2400', '130'], 84)]
-    J += [('car/%s-34.webp' % t, 'autos.py', [t, '34', '1760', '90'], 86) for t in EQ]
-    try: import ambientes; J += ambientes.trabajos()
-    except ImportError: pass
-    trof = ['constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3']; J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '120'], 86) for n in trof]
+    J += [('car/title.webp', 'autos.py', ['muletto', 'title', '2400', '130'], 84)] + A[:4]
     J += [('cascos/%s-%s.webp' % (n, v), 'cascos.py', [n, v, '560', '128'], 90) for v in ('34', 'frente') for n in ('base', 'bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola')]
-    J += [('car/%s-side-studio.webp' % t, 'autos.py', [t, 'side', 'studio', '1680', '90'], 84) for t in EQ]
-    J += [('car/capa-%s-%s.webp' % (v, n), 'autos.py', [q, v, 'capa', '1680' if v == 'side' else '1760', '90'], 90) for v in ('side', '34') for n, q in [('base', 'negro')] + [(p, 'patron:%d' % i) for i, p in enumerate(['flecha', 'franjas', 'corte', 'clasica', 'ola', 'bloques', 'lomo', 'filo'])]]
+    J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '120'], 86) for n in ('constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3')]
+    J += A[4:8] + capas('side')
+    J += [('../models/car_ao.webp', 'hornear.py', ['ao', '2048'], 85), ('../models/car_normal.webp', 'hornear.py', ['normal', '2048'], 90)] + [('../models/liveries/%s.webp' % t, 'hornear.py', ['mascara:' + t, '2048'], 88) for t in EQ]
+    J += [('car/%s-34.webp' % t, 'autos.py', [t, '34', '1760', '90'], 86) for t in EQ] + A[8:] + [('car/%s-side-studio.webp' % t, 'autos.py', [t, 'side', 'studio', '1680', '90'], 84) for t in EQ] + capas('34')
     J += [('car/title-m.webp', 'autos.py', ['muletto', 'title-m', '1080', '130'], 82)]
     return J
 def indice():
@@ -40,7 +40,7 @@ def main():
         if os.path.exists(f): continue
         t0 = time.time(); png = os.path.join(TMP, 'out', sal.replace('../', '').replace('/', '_').replace('.webp', '.png')); os.makedirs(os.path.dirname(png), exist_ok=True); os.makedirs(os.path.dirname(f), exist_ok=True)
         if os.path.exists(png): os.remove(png)
-        r = subprocess.run([sys.executable, os.path.join(AQUI, guion), png, *arg], cwd=AQUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        r = subprocess.run(['nice', '-n', '15', sys.executable, os.path.join(AQUI, guion), png, *arg], cwd=AQUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if r.returncode or not os.path.exists(png): print('FALLA', sal, r.stdout[-1500:], flush=True); continue
         im = Image.open(png); im.save(f + '.tmp', 'WEBP', quality=q, method=6, exact=False); os.replace(f + '.tmp', f)
         indice()

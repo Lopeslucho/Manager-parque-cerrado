@@ -2,6 +2,9 @@
 from taller import *
 import random
 
+def carro():
+    """carro de herramientas de cinco cajones"""
+    G = liso('gab', (.035, .037, .04), .32, .3); al = liso('tapa_a', (.30, .31, .32), .3, .9); caja((0, 0, .50), (.95, .55, .80), G, bisel=.015); caja((0, 0, .92), (1.0, .60, .04), al, bisel=.008); [caja((0, -.283, .22 + k * .15), (.86, .016, .125), liso('frente', (.03, .032, .034), .4), bisel=.003) for k in range(5)]; [caja((0, -.296, .265 + k * .15), (.60, .014, .014), al) for k in range(5)]; [cil((sx * .38, sy * .2, .055), .055, .04, liso('goma_c', (.02, .02, .02), .8), (rad(90), 0, 0)) for sx in (-1, 1) for sy in (-1, 1)]; [caja((-.32 + q * .13, .02, .955), (.03, .26 - .02 * q, .018), al, .1 * q, .004) for q in range(5)]; cil((.36, .05, 1.02), .045, .16, liso('lata', (.45, .05, .03), .3))
 def silla_dir(m=None):
     m = m or liso('cuero_d', (.030, .029, .028), .42); a = liso('alu', (.32, .33, .34), .32, 1.); cil((0, 0, .02), .27, .025, a, bisel=.006); cil((0, 0, .23), .028, .42, a); caja((0, 0, .47), (.54, .52, .09), m, bisel=.04); caja((0, .27, .80), (.52, .07, .66), m, (rad(-10), 0, 0), .035)
     for x in (-.30, .30): curva([(x * .85, -.1, .46), (x, -.14, .60), (x, .05, .67), (x * .92, .26, .66)], .016, a)
@@ -104,28 +107,27 @@ def montaje(v=''):
     monitor((2.6, 6.95, 1.68), .95, 'cad', 2, 0, 0, 1.6, False); monitor((3.7, 6.95, 1.68), .95, 'telemetria', 5, 0, 0, 1.6, False); objeto('bench_vice_01', (.2, 6.6, .97), 0); objeto('industrial_microscope', (4.9, 6.7, .97), 0)
     # auto: queda chasis, suspensiones, piso; fuera tapa motor, pontones, alas, trompa y ruedas
     f = lambda p: (np.zeros(len(p['F']), bool) if p['node'].startswith(('front_wing', 'fw_', 'rear_wing', 'rw_', 'wheel', 'driver', 'helmet', 'hands', 'rain')) or p['chart'].startswith(('ponton', 'borde')) else ((p['V'][p['F']][..., 0].max(1) < 2.28) & (p['V'][p['F']][..., 0].min(1) > -.42) if p['chart'].startswith(('nariz', 'cubierta')) else None))
-    q = .32; auto_en((1.1, 1.2, q), rad(-47), 'muletto', f); m1 = liso('fundicion', (.36, .37, .38), .38, 1.); m2 = liso('inconel', (.42, .33, .26), .26, 1.); m3 = mat('fibra_p', (.020, .021, .023), .30, 0, .7, coatr=.10); g = nuevos(motor_v6, m1, m2, m3); grupo(g, (0, .78, .08), 0); grupo(g, (1.1, 1.2, q), rad(-47)); rj = liso('caballete', (.42, .05, .03), .35)
+    q = .32; auto_en((1.35, 1.25, q), rad(-84), 'muletto', f); m1 = liso('fundicion', (.36, .37, .38), .38, 1.); m2 = liso('inconel', (.42, .33, .26), .26, 1.); m3 = mat('fibra_p', (.020, .021, .023), .30, 0, .7, coatr=.10); g = nuevos(motor_v6, m1, m2, m3); grupo(g, (0, .78, .08), 0); grupo(g, (1.35, 1.25, q), rad(-84)); rj = liso('caballete', (.42, .05, .03), .35)
     def cab(): [tubo((s * .30, 0, 0), (s * .12, 0, q + .06), .018, rj, 10) for s in (-1, 1)]; tubo((-.30, 0, .02), (.30, 0, .02), .015, rj, 10); caja((0, 0, q + .05), (.40, .08, .05), liso('goma_c', (.02, .02, .02), .8), bisel=.01)
-    c = nuevos(cab); a = nuevos(cab); grupo(c, (0, -1.35, 0)); grupo(a, (0, 1.45, 0)); grupo(c + a, (1.1, 1.2, 0), rad(-47))
+    c = nuevos(cab); a = nuevos(cab); grupo(c, (0, -1.35, 0)); grupo(a, (0, 1.45, 0)); grupo(c + a, (1.35, 1.25, 0), rad(-84))
     # piezas sobre carros: ala delantera y tapa motor, juego de ruedas
     f2 = lambda p: None if p['node'].startswith(('front_wing', 'fw_')) else np.zeros(len(p['F']), bool)
     def car1(): mesa(2.1, .8, .72, al, G, .03); auto_en((0, 2.62, .66), 0, 'muletto', f2)
     grupo(nuevos(car1), (-3.0, 3.4, 0), rad(24)); f3 = lambda p: None if p['node'].startswith('wheel_FL') else np.zeros(len(p['F']), bool)
-    w, _ = auto_en((0, 0, 0), 0, 'muletto', f3); bpy.context.view_layer.update(); b = [o.matrix_world @ Vector(c) for o in w for c in o.bound_box]; ce = sum(b, Vector()) / len(b); grupo(w, -ce); copiar(w, (4.6, 2.2, .355), rad(-128)); copiar(w, (5.0, 3.1, .355), rad(-122)); copiar(w, (5.35, 4.0, .355), rad(-118)); grupo(w, (4.15, 1.35, .355), rad(-136))
+    w, _ = auto_en((0, 0, 0), 0, 'muletto', f3); bpy.context.view_layer.update(); b = [o.matrix_world @ Vector(c) for o in w for c in o.bound_box]; ce = sum(b, Vector()) / len(b); grupo(w, -ce); copiar(w, (3.9, 4.5, .355), rad(-140)); copiar(w, (4.8, 4.5, .355), rad(-136)); copiar(w, (5.7, 4.4, .355), rad(-130)); grupo(w, (3.0, 4.6, .355), rad(-144))
     
-    def carro(): caja((0, 0, .50), (.95, .55, .80), G, bisel=.015); caja((0, 0, .92), (1.0, .60, .04), al, bisel=.008); [caja((0, -.283, .22 + k * .15), (.86, .016, .125), liso('frente', (.03, .032, .034), .4), bisel=.003) for k in range(5)]; [caja((0, -.296, .265 + k * .15), (.60, .014, .014), al) for k in range(5)]; [cil((sx * .38, sy * .2, .055), .055, .04, liso('goma_c', (.02, .02, .02), .8), (rad(90), 0, 0)) for sx in (-1, 1) for sy in (-1, 1)]; [caja((-.32 + q * .13, .02, .955), (.03, .26 - .02 * q, .018), al, .1 * q, .004) for q in range(5)]; cil((.36, .05, 1.02), .045, .16, liso('lata', (.45, .05, .03), .3))
-    grupo(nuevos(carro), (-1.05, 1.9, 0), rad(28)); objeto('metal_tool_chest', (6.6, 3.8, 0), rad(-80)); objeto('industrial_storage_cart', (-4.8, 1.2, 0), rad(15)); [caja((1.1 + dx, 1.2 + dy, .003), d, liso('raya_b', (.70, .70, .68), .5), rad(-47)) for dx, dy, d in ((-1.25, -1.34, (.07, 6.4, .004)), (1.25, 1.34, (.07, 6.4, .004)))]
-    placa('llave', (-2.6, -3.0, 3.4), (1.1, 1.2, .5), 2.6, 1.4, 5.5, (1, .98, .95)); placa('contra', (4.4, 6.2, 3.3), (1, 1.2, .5), 4, .5, 13, (.78, .88, 1)); placa('techo', (1.1, 1.2, 3.4), (1.1, 1.2, 0), .8, 5, 6); camara((-2.55, -2.95, 1.42), (.55, 1.25, .62), 28, 4.9, 4)
+    grupo(nuevos(carro), (-1.35, 2.3, 0), rad(28)); objeto('metal_tool_chest', (6.6, 3.8, 0), rad(-80)); objeto('industrial_storage_cart', (-4.8, 1.2, 0), rad(15)); grupo(nuevos(lambda: [caja((sx * 1.45, 0, .003), (.08, 6.0, .005), liso('raya_b', (.70, .70, .68), .5)) for sx in (-1, 1)]), (1.35, 1.25, 0), rad(-84))
+    placa('llave', (-2.6, -3.0, 3.4), (1.1, 1.2, .5), 2.6, 1.4, 5.5, (1, .98, .95)); placa('contra', (4.4, 6.2, 3.3), (1, 1.2, .5), 4, .5, 13, (.78, .88, 1)); placa('techo', (1.1, 1.2, 3.4), (1.1, 1.2, 0), .8, 5, 6); camara((-2.0, -3.3, 1.40), (.75, 1.3, .60), 27, 5.0, 4)
 
 def garaje(v=''):
     """box en fin de semana: auto propio en su lugar, paneles y portones a la calle"""
     world((.6, .68, .76), .04); caja((0, 1, -.05), (12, 12, .1), liso('piso_g', (.20, .205, .21), .16, 0, .5)); pn = liso('panel_g', (.040, .042, .046), .38, .1, .3); al = liso('tapa_a', (.30, .31, .32), .3, .9)
     [caja((x, 1, 1.6), (.08, 12, 3.2), pn) for x in (-3.4, 3.4)]; caja((0, 6.6, 1.6), (6.8, .08, 3.2), pn); caja((0, 1, 3.3), (12, 12, .06), liso('techo_g', (.02, .021, .023), .8))
     for x in (-3.35, 3.35): [caja((x, -3 + i * 1.6, 1.6), (.02, .02, 3.2), al) for i in range(7)]; caja((x * .985, 1, 2.62), (.03, 9.6, .05), luz('franja_g', (1, .96, .90), 8))
-    for i in range(3): a = 1.0 + i * 2.1; caja((0, a - 1.2, 3.05), (5.2, .10, .05), luz('aro_g', (1, .98, .95), 22)); [caja((s * 2.6, a - 1.2, 2.6), (.08, .10, .9), luz('aro_g', (1, .98, .95), 22)) for s in (-1, 1)]
+    for i in range(3): a = 1.0 + i * 2.1; caja((0, a - 1.2, 3.05), (5.2, .10, .05), luz('aro_g', (1, .98, .95), 11)); [caja((s * 2.6, a - 1.2, 2.6), (.08, .10, .9), luz('aro_g', (1, .98, .95), 11)) for s in (-1, 1)]
     auto_en((.35, .9, 0), 0, 'muletto'); G = liso('gab', (.035, .037, .04), .32, .3); [(caja((s * 2.95, 2.0 + i * .82, .5), (.65, .79, 1.0), G, bisel=.012), [caja((s * 2.615, 2.0 + i * .82, .2 + k * .18), (.016, .60, .016), al) for k in range(4)]) for i in range(5) for s in (-1, 1)]; [caja((s * 2.95, 3.64, 1.02), (.70, 4.2, .04), al, bisel=.005) for s in (-1, 1)]
     [monitor((s * 1.05 + .2, 6.45, 2.05), 1.35, t, 8 + s, 0, 0, 1.5, False) for s, t in ((-1, 'tiempos'), (1, 'telemetria'))]; [monitor((3.25, 2.4 + i * 1.1, 1.75), .85, ('telemetria', 'pista', 'tiempos')[i], 50 + i, rad(-90), 0, 1.4, False) for i in range(3)]
-    f3 = lambda p: None if p['node'].startswith('wheel_RL') else np.zeros(len(p['F']), bool); w, _ = auto_en((0, 0, 0), 0, 'muletto', f3); bpy.context.view_layer.update(); b = [o.matrix_world @ Vector(c) for o in w for c in o.bound_box]; ce = sum(b, Vector()) / len(b); grupo(w, -ce); mt = liso('manta', (.03, .031, .033), .75); [(copiar(w, (-2.75, -1.6 + i * .86, .36), rad(8))) for i in range(3)]; grupo(w, (-2.0, -2.3, .36), rad(14)); objeto('tool_cart', (2.5, -.4, 0), rad(80))
+    f3 = lambda p: None if p['node'].startswith('wheel_RL') else np.zeros(len(p['F']), bool); w, _ = auto_en((0, 0, 0), 0, 'muletto', f3); bpy.context.view_layer.update(); b = [o.matrix_world @ Vector(c) for o in w for c in o.bound_box]; ce = sum(b, Vector()) / len(b); grupo(w, -ce); mt = liso('manta', (.03, .031, .033), .75); [(copiar(w, (-2.75, -1.6 + i * .86, .36), rad(8))) for i in range(3)]; grupo(w, (-2.0, -2.3, .36), rad(14)); grupo(nuevos(carro), (2.75, -.2, 0), rad(-84))
     placa('calle', (0, -5.2, 2.4), (0, 1, .5), 6, 2.4, 1.5, (.80, .90, 1)); placa('techo', (.35, .9, 3.0), (.35, .9, 0), .8, 5, 5); placa('contra', (.3, 6.0, 2.6), (.3, .8, .5), 4, .4, 9, (.8, .9, 1)); camara((-2.3, -4.6, 1.25), (.80, 1.0, .82), 27, 4.6, 4)
 
 def cfd(v=''):

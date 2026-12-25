@@ -35,8 +35,11 @@ export class Relato {
       if (D && D.gap <= 1.2 && !propioD) return { k: `q${q}`, tono: 'ojo', t: this.una([`${n}. ${nd} a ${gD} atrás. Tapá el interior.`, `${n}. Aguantalo. ${nd} está a ${gD}.`, `${n}. ${nd} te respira en la nuca, ${gD}. Batería en la salida de las lentas.`]) };
       if (A?.llega && !propio) return { k: `q${q}`, tono: 'bien', t: `${n}. ${na} a ${gA}: llegás en ${vueltas(A.faltan!)}. No aflojes.` };
       if (D?.llega && !propioD) return { k: `q${q}`, tono: 'ojo', t: `${n}. ${nd} llega en ${vueltas(D.faltan!)}. Necesito dos vueltas perfectas.` };
-      if (q === 5 || q === 2) return { k: `q${q}`, t: this.una([`${n}. Estás solo, ${c.pos}.º. Traelo a casa.`, `${n}. Sin riesgos: ${c.pos}.º está bien.`, `${n}. Cuidá el auto y evitá los pianos.`]) };
-      return null;
+      if (q !== 5 && q !== 2) return null;
+      if ((A && propio && A.gap <= 2) || (D && propioD && D.gap <= 2)) return { k: `q${q}`, t: `${n}. Tenés a tu compañero a ${A && propio && A.gap <= 2 ? gA : gD}. Entre ustedes, sin riesgos.` };
+      if (D && D.gap <= 3) return { k: `q${q}`, t: this.una([`${n}. ${nd} a ${gD} atrás. Mantené este ritmo y no llega.`, `${n}. ${gD} con ${nd}. No le regales nada.`]) };
+      if (A && A.gap <= 3) return { k: `q${q}`, t: this.una([`${n}. ${na} a ${gA}. Si se equivoca, tenés que estar ahí.`, `${n}. Dame todo lo que quede: ${na} a ${gA}.`]) };
+      return { k: `q${q}`, t: this.una([`${n}. Estás solo, ${c.pos}.º. Traelo a casa.`, `${n}. Sin riesgos: ${c.pos}.º está bien.`, `${n}. Cuidá el auto y evitá los pianos.`]) };
     }
     // los de al lado pararon
     if (ad !== undefined && !propio && f.cars[ad]!.status.startsWith('pit') && m.boxAd !== ad) { m.boxAd = ad; const ya = c.stops > f.cars[ad]!.stops - (f.cars[ad]!.status === 'pitExit' ? 1 : 0); if (ya || hace('boxAd') < 3) return ya && hace('boxGana') > 4 ? { k: 'boxGana', tono: 'bien', t: this.una([`${na} entró a boxes: le ganás el puesto.`, `Paró ${na}. Ese puesto es nuestro.`]) } : null; return { k: 'boxAd', t: this.una([`${na} entró a boxes. Pista libre: dame todo en esta vuelta.`, `Para ${na}. Empujá ahora, que se define acá.`, `${na} a boxes. Necesito dos vueltas fuertes.`]) }; }

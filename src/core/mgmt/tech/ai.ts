@@ -9,7 +9,7 @@ import { chance, hashSeed, normal, Rng, rnd } from '../../util/rng';
 import { aiQuality, aiTeams, allTeams, delegated, isShutdown, reportDelegated, teamStanding } from '../common';
 import { atrWeekly } from './atr';
 import { activeProjects, freeEngineers, hireFor, inDesign, partEngineers, projectCostM, refreshEta, runsNeeded, startFor, theoreticalGain, updateFor } from './develop';
-import { engineerCapacity, FACILITIES, facLevel, upgradeCostM, upgradeFacilityFor } from './facilities';
+import { engineerCapacity, equipmentYearM, FACILITIES, facLevel, upgradeCostM, upgradeFacilityFor } from './facilities';
 import { restock, unitCostM, unitDays } from './factory';
 import { biz } from './finance';
 import { lapValue } from './lapgain';
@@ -155,12 +155,17 @@ export function aiMonth(s: GameState): void {
       // sin escritorios libres no se puede crecer: la sede pasa primero
       const full = t.engineers + 14 > engineerCapacity(facLevel(t, 'hq')) && biz.projectedCapM(s, t.id) < t.finance.capLimitM - 10, w = { windTunnel: 1.25, cfd: 1.05, factory: 1.05, designOffice: 1.15, simulator: 0.95, pitTraining: 0.7, academy: 0.6, hq: full ? 4 : 0.6 };
       const k = [...FACILITIES].filter(x => t.facilities[x].level < 10).sort((a, b) => (10 - facLevel(t, b)) * w[b] - (10 - facLevel(t, a)) * w[a])[0];
-      if (k) { const cost = upgradeCostM(k, t.facilities[k].level + 1, s.year); if (room.cashRoomM - Math.max(0, room.planM) > cost * 1.5 && t.finance.cashM > cost * 1.6 + 10) upgradeFacilityFor(s, t.id, k); }
+      if (k) {
+        const to = t.facilities[k].level + 1, cost = upgradeCostM(k, to, s.year), capLeft = t.finance.capLimitM - biz.projectedCapM(s, t.id);
+        // la caja sola no alcanza: la máquina nueva se amortiza dentro del tope todos los años
+        if (room.cashRoomM - Math.max(0, room.planM) > cost * 1.5 && t.finance.cashM > cost * 1.6 + 10 && capLeft > equipmentYearM(k, to, s.year) - equipmentYearM(k, to - 1, s.year) - 1) upgradeFacilityFor(s, t.id, k);
+      }
     }
     // plantel: crece si sobra tope, se achica si aprieta
     const cap = engineerCapacity(facLevel(t, 'hq')), over = biz.projectedCapM(s, t.id) - t.finance.capLimitM;
-    // pasado del tope, primero se recorta desarrollo (adjustPlan); se despide sólo cuando los sueldos ya no dejan nada para el auto
-    if (over > 3 && (t.finance.budgetPlan.development ?? 0) + (t.finance.budgetPlan.manufacture ?? 0) < 46 * priceIndex(s.year) && t.engineers > 150) hireFor(s, t.id, -Math.min(6, Math.ceil(over)), cap);
+    // pasado del tope, primero se recorta desarrollo (adjustPlan); se despide cuando los sueldos ya no dejan casi nada para el auto
+    const plan = (t.finance.budgetPlan.development ?? 0) + (t.finance.budgetPlan.manufacture ?? 0), thin = 58 * priceIndex(s.year);
+    if (over > 3 && plan < thin && t.engineers > 150) hireFor(s, t.id, -Math.min(6, Math.ceil(over * 0.6)), cap);
     // con lugar en el tope y en la caja se contrata en serie: Williams pasó de 949 a 1.151 personas en 2025, Aston Martin de 845 a 996
     else if (over < -10 && room.cashRoomM > 25 && t.engineers + 4 <= cap && chance(s, 0.6)) hireFor(s, t.id, Math.min(cap - t.engineers, Math.round(clamp(-over * 0.25, 4, 14))), cap);
   }

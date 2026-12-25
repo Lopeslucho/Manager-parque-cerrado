@@ -1,0 +1,17 @@
+# pantallas-mundo (12 pantallas de `src/ui/screens`)
+
+Carpetas mías: finanzas, patrocinadores, directorio, agenda, prensa, politica, clasificacion, rivales, historia, logros, cuaderno, documental. No toco nada más.
+
+## Estado
+1. **clasificacion**: hecha. Probado con clic «Respaldar a Colapinto». Falta mirar: 390 px, sin carreras, Ferrari/Mercedes, 1920.
+2. **finanzas**: escrita (Caja y tope / Presupuesto / Conseguir plata / Libro). Sin mirar capturas ni probar acciones todavía.
+3. Siguen, en orden: agenda, patrocinadores, directorio, politica, rivales, prensa, cuaderno, historia, logros, documental.
+4. Al final: pasada de mejora (regla 18), 390 px, otros equipos, listas vacías y largas.
+
+## Decisiones
+- Una pregunta por pantalla y una forma distinta para cada una. Finanzas: «¿Llego a diciembre?» (caja con franja) y «¿Entro en el tope?» (barra por tramos).
+- `clasificacion/comun.ts` tiene las ayudas compartidas: `mio`, `ask`, `chance`, `outlook`, `sandbox` (copia para preguntar «¿y si…?»), `odds` (prueba en copias).
+- `outlook` lleva ruido (DRIFT .65, LIFT .4) calibrado con 3 temporadas archivadas: error 1,72 sin ruido, 1,13 con ruido.
+
+## Cómo probar
+Servidor único en :5317. Herramientas en `/tmp/claude-0/s/446207330628/scratchpad/pantallas-mundo/`: `gen.mjs` (arma partidas), `shot.mjs <fixture> "ruta1,ruta/param" pc|m|hd` (capturas, desborde, errores), `act.mjs` (clics). Partidas: alpine-jul, ferrari-abr, alpine-despido, merc-28.

@@ -117,7 +117,7 @@ function joinTeam(s: GameState, p: Staff): void {
 /** Rescisión: lo que falta del año más la mitad de lo restante. Queda en receso seis meses. */
 export const staffReleaseCost = (s: GameState, p: Staff): number => { const c = p.contract; if (!c) return 0; return Math.round((c.salaryM * clamp(diffDays(s.date, `${s.year}-12-31`) / 365, 0, 1) + c.salaryM * 0.5 * Math.max(0, c.until - s.year)) * 100) / 100; };
 export function dismissStaff(s: GameState, p: Staff, quiet = false): number {
-  const t = p.team; if (!t) return 0; const cost = staffReleaseCost(s, p); if (cost) addLedger(s, t, 'salStaff', -cost, { noteKey: 'led.release', vars: { piloto: p.name } }); logMove(s, p.id, 'staffRelease', { from: t });
+  const t = p.team; if (!t) return 0; const cost = staffReleaseCost(s, p); if (cost) addLedger(s, t, 'salStaff', -cost, { inCap: false, noteKey: 'led.release', vars: { piloto: p.name } }); logMove(s, p.id, 'staffRelease', { from: t });
   if (quiet) { const T = s.teams[t]!; T.staff = T.staff.filter(x => x !== p.id); delete p.team; delete p.contract; delete p.engineerOf; p.gardeningUntil = addDays(s.date, 180); if (T.isPlayer) voidPromises(s, p.id); } else leaveTeam(s, p, addDays(s.date, 180)); p.morale = 45; return cost;
 }
 export function releaseStaff(s: GameState, id: StaffId): ActionResult<{ costM: number }> {

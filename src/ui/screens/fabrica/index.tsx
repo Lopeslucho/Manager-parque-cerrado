@@ -5,7 +5,7 @@ import { navigate } from '@app/router';
 import { fechaCorta } from '@core/util/dates';
 import { Panel, Screen, Tabs } from '@ui/kit';
 import './fabrica.css';
-import { gpShort, isPart, mine, PART, upcoming } from '../auto/comun';
+import { gpShort, mine, PART, upcoming } from '../auto/comun';
 import { OBRA, OBRAS, PESO, puesto, stock } from './taller';
 import { Stock } from './Stock';
 import { Encargo, Unidades } from './Encargo';
@@ -28,4 +28,3 @@ export default function Fabrica({ param }: { param?: string }) {
     </Screen>
   );
 }
-export { isPart };

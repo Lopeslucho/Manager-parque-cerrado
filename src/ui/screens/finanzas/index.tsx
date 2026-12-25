@@ -1,11 +1,26 @@
-/** Pendiente: esta pantalla la hace otro agente. Reemplazá este archivo entero (docs/UI-GUIA.md). */
-import { Button, EmptyState, Screen } from '@ui/kit';
+/** Finanzas: ¿llego a fin de año y dentro del tope? */
 import { navigate } from '@app/router';
+import { useGame } from '@app/store';
+import { dinero } from '@core/util/format';
+import { EmptyState, Screen, Tabs } from '@ui/kit';
+import './finanzas.css';
+import { mio, plural } from '../clasificacion/comun';
+import { flujo, tope } from './cuentas';
+import { Caja } from './Caja';
+import { Presupuesto } from './Presupuesto';
+import { Plata } from './Plata';
+import { Libro } from './Libro';
 
-export default function Pendiente() {
+type Tab = 'caja' | 'presupuesto' | 'plata' | 'libro';
+export default function Finanzas({ param = '' }: { param?: string }) {
+  const s = useGame(), t = mio(s), [head, cat] = param.split('-'), tab: Tab = head === 'presupuesto' || head === 'plata' || head === 'libro' ? head : 'caja';
+  if (s.manager.unemployed || !s.biz) return <Screen title="Finanzas"><EmptyState icon="finanzas" title="No tenés cuentas que cuidar">Cuando dirijas un equipo, vas a ver su caja y su tope de gastos acá.</EmptyState></Screen>;
+  const m = t.finance.months, last = m[m.length - 1], avg = m.slice(-3).reduce((a, x) => a + x.inM - x.outM, 0) / Math.max(1, Math.min(3, m.length)), f = flujo(s), x = tope(s);
+  const lead = f.low && f.low.cashM < 0 ? `En ${plural(Math.max(1, f.meses.findIndex((y) => y.ym === f.low!.ym) - f.hoy + 1), 'mes', 'meses')} te quedás sin plata si no cambia nada.` : x.free < 0 ? `La plata alcanza, pero el gasto se pasa del tope por ${dinero(-x.free)}.`
+    : `Hay ${dinero(t.finance.cashM)} en la caja.${last ? ` En los últimos meses ${avg >= 0 ? 'entraron' : 'se fueron'} ${dinero(Math.abs(avg))} ${avg >= 0 ? 'más de lo que salió' : 'más de lo que entró'}, por mes.` : ''}`;
   return (
-    <Screen title="Finanzas">
-      <EmptyState icon="finanzas" title="Esta pantalla todavía se está armando" action={<Button onClick={() => navigate('escritorio')}>Volver al escritorio</Button>}>Caja, tope de gastos y proyección del año.</EmptyState>
+    <Screen className="fin" title="Finanzas" lead={lead} tabs={<Tabs<Tab> label="Qué mirar" value={tab} onChange={(k) => navigate('finanzas', k === 'caja' ? undefined : k, { replace: true })} options={[{ value: 'caja', label: 'Caja y tope' }, { value: 'presupuesto', label: 'Presupuesto' }, { value: 'plata', label: 'Conseguir plata' }, { value: 'libro', label: 'Libro' }]} />}>
+      {tab === 'caja' && <Caja s={s} />}{tab === 'presupuesto' && <Presupuesto s={s} />}{tab === 'plata' && <Plata s={s} />}{tab === 'libro' && <Libro s={s} cat={cat} />}
     </Screen>
   );
 }

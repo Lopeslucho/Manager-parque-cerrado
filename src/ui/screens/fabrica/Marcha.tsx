@@ -8,7 +8,7 @@ import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { Button, cx, Flag, Icono, Panel, Switch, Tip } from '@ui/kit';
 import { activeProjects, designOf, gpShort, making, mine, PART, projectTitle, specName, upcoming } from '../auto/comun';
-import { cierre, llegaA, sale } from './taller';
+import { cierre, sale } from './taller';
 
 interface Tanda { k: string; type: keyof typeof PART; n: string; on: string; fix?: boolean; plan?: boolean; id?: string }
 export function tandas(s: GameState): Tanda[] {
@@ -35,7 +35,7 @@ export function Marcha({ s }: { s: GameState }) {
     <div className="fab-marcha">
       <Panel title="En producción">
         {l.length ? <div className="fab-linea"><div className="fab-l-cab" aria-hidden><span /><div>{gps.map((r) => <Tip key={r.round} text={`${gpShort(r)}, ${fechaCorta(r.dates[0])}`}><span style={{ left: `${X(r.dates[0])}%` }}><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={18} /></span></Tip>)}</div><span /></div>
-          <ul>{l.slice(0, 12).map((x) => { const r = llegaA(s, x.on > sale(s, x.on) ? x.on : x.on), gp = upcoming(s).find((q) => x.on <= q.dates[0]) ?? r; return (
+          <ul>{l.slice(0, 12).map((x) => { const gp = upcoming(s).find((q) => x.on <= q.dates[0]); return (
             <li key={x.k} className={cx(x.plan && 'es-plan')}><span className="fab-l-que"><Icono n={PART[x.type].icon} size={18} />{x.plan && x.id ? <button type="button" className="enlace" onClick={() => navigate('desarrollo', x.id)}>{x.n}</button> : <b>{x.n.charAt(0).toUpperCase() + x.n.slice(1)}</b>}</span>
               <span className="fab-l-via">{c && !c.now && X(c.from) < 100 && <s style={{ left: `${X(c.from)}%`, width: `${X(addDays(c.to, 1)) - X(c.from)}%` }} />}{gps.map((q) => <u key={q.round} style={{ left: `${X(q.dates[0])}%` }} className={cx(q.round === gp?.round && 'es-llega')} />)}<i style={{ width: `${Math.max(1, X(x.on))}%` }} /></span>
               <span className="fab-l-fin"><b>{gp ? gpShort(gp) : 'No llega este año'}</b><small>{x.plan ? 'en diseño hasta el' : 'sale el'} {fechaCorta(x.on)}</small></span></li>); })}</ul>

@@ -16,22 +16,31 @@ export interface SimCar { idx: number; entry: SessionEntry; /** s detrás del pr
 export interface SimIn { m: StratModel; /** próxima vuelta a correr */ lap: number; cars: SimCar[]; cond: Cond; belief: Belief; /** agua en la línea por vuelta desde `lap` */ water: number[]; neutral: boolean }
 export interface Spread { pos: [number, number]; likely: number; /** posición media */ mean: number; all: number[] }
 
-const DNF_LAP = 0.0021;
+/** por vuelta y por auto: abandono, y percance que cuesta segundos (trompo, toque, pinchadura) */
+const DNF_LAP = 0.0028, SLIP_LAP = 0.004;
+/** desvío (s/vuelta en una pista de 85 s) entre el ritmo que el muro le calcula a un auto y el que tiene, según las vueltas ya vistas */
+export const formSd = (lap: number): number => 0.16 + 0.16 / Math.sqrt(1 + lap / 5);
+/** chance de pasar en una vuelta al de adelante: `g` s de hueco en la meta, `dp` s/vuelta de ventaja (pista de 85 s), `ov` 0-1. Ajustada con 27.000 pares de vueltas del motor completo */
+export function passChance(g: number, dp: number, ov: number): number {
+  const x = g > 1 ? Math.max(0.9, g - Math.max(0, dp - 0.7)) : g; return 1 / (1 + Math.exp(-(-0.23 + 1.78 * Math.max(-1.5, dp) + 1.5 * ov - 4.64 * x + 3.87 * Math.max(0, x - 1))));
+}
 
 /** corre una vez; devuelve la posición final por idx */
 export function simulate(q: SimIn, seed: number, focus = -1): Map<number, number> {
-  const r = new Rng(seed), { m } = q, ov = m.circuit.overtaking, thr = 0.35 + 2.4 * Math.pow(1 - ov / 105, 1.6), k = m.circuit.refPole / 85;
-  type S = SimCar & { t: TyreNow; plan: SimStop[]; out: boolean; last: number; day: number };
-  let cars: S[] = q.cars.map((c) => ({ ...c, t: { ...c.tyre }, plan: c.stops.map((s) => ({ lap: Math.max(q.lap, s.lap + (c.idx === focus ? 0 : Math.round(r.normal(0, 1.6)))), tyre: s.tyre })), out: false, last: 0, day: c.idx === focus ? 0 : r.normal(0, 0.12) * k }));
+  const r = new Rng(seed), { m } = q, ov = m.circuit.overtaking / 100, k = m.circuit.refPole / 85, sdForm = formSd(q.lap) * k;
+  type S = SimCar & { t: TyreNow; plan: SimStop[]; out: boolean; /** ritmo propio de la vuelta, sin ruido ni tráfico */ base: number; /** T al empezar la vuelta */ T0: number; day: number };
+  let cars: S[] = q.cars.map((c) => ({ ...c, t: { ...c.tyre }, plan: c.stops.map((s) => ({ lap: Math.max(q.lap, s.lap + (c.idx === focus ? 0 : Math.round(r.normal(0, 1.6)))), tyre: s.tyre })), out: false, base: 0, T0: c.T, day: r.normal(0, sdForm) }));
   let sc = 0; const pSc = -Math.log(1 - clamp(m.circuit.scProb, 0, 0.95)) / m.N;
   for (let lap = q.lap; lap <= m.N; lap++) {
     const w = q.water[Math.min(q.water.length - 1, lap - q.lap)] ?? 0, cond: Cond = { ...q.cond, water: w };
     if (!sc && q.neutral && lap > q.lap && lap < m.N - 1 && r.chance(pSc)) sc = 4;
     cars.sort((a, b) => a.T - b.T); const pitting = new Set<S>();
-    for (const c of cars) {
-      const b = isSlick(c.t.kind) ? q.belief[c.t.kind] : 1, md = m.modeDelta(c.mode);
-      const lapT = c.form + c.day + m.pace(c.entry, c.t, cond) + m.fuelSec * m.fuelAt(lap) + md.pace * k + r.normal(0, 0.22) * k;
-      c.last = lapT; c.T += sc ? 0 : lapT; if (!sc) { c.t.wear = Math.min(1.2, c.t.wear + b * md.wear * m.wear(c.entry, c.t, cond, lap)); c.t.age++; } else c.t.age++;
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i]!, b = isSlick(c.t.kind) ? q.belief[c.t.kind] : 1; c.T0 = c.T;
+      // sin nadie cerca se cuida goma y motor
+      const alone = c.mode === 3 && lap > 6 && (i === 0 || c.T0 - cars[i - 1]!.T0 > 5) && (i === cars.length - 1 || cars[i + 1]!.T - c.T0 > 5), md = m.modeDelta(alone ? 2 : c.mode);
+      c.base = c.form + c.day + m.pace(c.entry, c.t, cond) + m.fuelSec * m.fuelAt(lap) + md.pace * k;
+      if (!sc) { c.T += c.base + r.normal(0, 0.38) * k + (r.chance(SLIP_LAP) ? 3 + 9 * r.float() : 0); c.t.wear = Math.min(1.2, c.t.wear + b * md.wear * m.wear(c.entry, c.t, cond, lap)); } c.t.age++;
       if (c.idx !== focus && r.chance(DNF_LAP)) c.out = true;
       const left = m.N - lap; if (left < 1) continue; const next = c.plan[0], slick = isSlick(c.t.kind);
       // cambio de tiempo: cada uno reacciona con algo de demora
@@ -40,13 +49,16 @@ export function simulate(q: SimIn, seed: number, focus = -1): Map<number, number
       else if (next && next.lap <= lap) pitting.add(c);
       else if (sc >= 3 && next && next.lap - lap < m.N * 0.3 && c.t.age > 5 && r.chance(c.idx === focus ? 0.5 : 0.62)) pitting.add(c);
     }
-    // adelantamientos: en orden, el que llega más rápido pasa o se queda atrás
+    // en orden de pista: el que llega más rápido pasa o se queda atrás
     if (!sc) {
       const done: S[] = [];
       for (const c of cars) {
         let i = done.length;
-        while (i > 0 && c.T < done[i - 1]!.T) {
-          const a = done[i - 1]!; if (pitting.has(a) || r.chance(1 - Math.exp(-Math.max(0, a.last - c.last) / thr))) i--; else { c.T = a.T + 0.35 + 0.3 * r.float(); break; }
+        while (i > 0) {
+          const a = done[i - 1]!, g = c.T0 - a.T0; if (g > 1.6 && c.T > a.T + 0.4) break;
+          if (pitting.has(a) || a.out) { if (c.T < a.T) { i--; continue; } break; }
+          if (r.chance(passChance(Math.max(0, g), (a.base - c.base) / k, ov))) { c.T = Math.min(c.T, a.T - 0.3 - 0.4 * r.float()); i--; continue; }
+          c.T = Math.max(c.T, a.T + clamp(r.normal(0.9, 0.25), 0.5, 1.5)); break;
         }
         done.splice(i, 0, c);
       }
@@ -58,7 +70,7 @@ export function simulate(q: SimIn, seed: number, focus = -1): Map<number, number
       if (c.idx === focus && !sc) { const i = cars.indexOf(c), a = cars[i - 1]; if (a && a.plan[0] && a.plan[0].lap - lap < 9 && c.T - m.loss.green - a.T < 3 && r.chance(0.6)) a.plan[0].lap = lap + 1; }
     }
     cars = cars.filter((c) => !c.out); cars.sort((a, b) => a.T - b.T);
-    if (sc) { const t0 = cars[0]?.T ?? 0; cars.forEach((c, i) => { c.T = Math.min(c.T, t0 + i * 1.1); }); if (--sc === 0) for (const c of cars) c.last = 0; }
+    if (sc) { const t0 = cars[0]?.T ?? 0; cars.forEach((c, i) => { c.T = Math.min(c.T, t0 + i * 1.1); }); sc--; }
   }
   const out = new Map<number, number>(); cars.sort((a, b) => a.T - b.T).forEach((c, i) => out.set(c.idx, i + 1)); return out;
 }

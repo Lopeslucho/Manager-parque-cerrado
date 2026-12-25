@@ -4,7 +4,7 @@ import sys, os, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath
 import bpy
 from taller import *
 
-def nave_abajo(z=-1.7, luzf=1., auto=True):
+def nave_abajo(z=-1.7, luzf=1., auto=True, hora='dia'):
     """la nave que se ve desde la oficina: piso z, detras del vidrio (y > 0)"""
     caja((0, 14, z - .05), (44, 27, .1), epoxi()); w = liso('pared_n', (.17, .175, .18), .7); caja((0, 27, z + 4.5), (44, .2, 9), w); caja((-19, 14, z + 4.5), (.2, 27, 9), w); caja((19, 14, z + 4.5), (.2, 27, 9), w); caja((0, 14, z + 9), (44, 27, .1), liso('techo_n', (.10, .105, .11), .8))
     v = liso('viga', (.16, .17, .18), .5, .4)
@@ -12,9 +12,10 @@ def nave_abajo(z=-1.7, luzf=1., auto=True):
         for x in range(-18, 19, 3): tubo((x, y, z + 7.6), (x + 1.5, y, z + 8.6), .035, v, 8); tubo((x + 1.5, y, z + 8.6), (x + 3, y, z + 7.6), .035, v, 8)
         caja((0, y, z + 7.6), (38, .09, .09), v); caja((0, y, z + 8.6), (38, .09, .09), v)
     tubos_techo(-18, 18, 1, 26, z + 7.4, 7, 5, 9 * luzf, (1, .98, .95), .25, 2.4)
-    # entrepiso vidriado del fondo y panel oscuro abajo
+    # entrepiso vidriado del fondo y panel oscuro abajo: la luz de esas ventanas marca la hora
+    vent = dict(dia=(((1, .80, .58), .9), ((1, .86, .70), .5), ((.85, .92, 1), .7)), tarde=(((1, .42, .13), .9), ((1, .50, .20), .6), ((1, .36, .10), .75)), noche=(((1, .72, .42), .5), ((1, .72, .42), .35), ((1, .66, .36), .45)))[hora]
     os_ = liso('panel_nv', (.035, .037, .040), .5); caja((0, 26.8, z + 1.5), (38, .1, 3.0), os_); caja((0, 26.2, z + 3.25), (38, 1.6, .25), os_)
-    for k in range(12): x = -17 + k * 3.1; caja((x, 26.75, z + 4.7), (2.8, .05, 2.2), luz('ofi%d' % (k % 3), ((1, .80, .58), (1, .86, .70), (.85, .92, 1))[k % 3], (.9, .5, .7)[k % 3])); caja((x + .6, 26.6, z + 4.0), (1.0, .1, .7), os_, bisel=.04); caja((x + 1.55, 26.55, z + 4.7), (.09, .1, 2.5), os_)
+    for k in range(12): x = -17 + k * 3.1; caja((x, 26.75, z + 4.7), (2.8, .05, 2.2), luz('ofi%d' % (k % 3), *vent[k % 3]) if hora != 'noche' or k in (2, 7, 8) else luz('ofi_off', (.30, .45, .9), .035)); caja((x + .6, 26.6, z + 4.0), (1.0, .1, .7), os_, bisel=.04); caja((x + 1.55, 26.55, z + 4.7), (.09, .1, 2.5), os_)
     [tubo((x, 25.45, z + 3.4), (x, 25.45, z + 4.4), .02, os_, 8) for x in np.arange(-18.5, 19, 1.5)]; tubo((-18.5, 25.45, z + 4.4), (18.5, 25.45, z + 4.4), .025, os_, 8)
     # bahias pintadas, autos y armarios
     raya = liso('raya_b', (.70, .70, .68), .5); G = liso('gab', (.035, .037, .04), .32, .3); al = liso('tapa_a', (.30, .31, .32), .3, .9)
@@ -27,8 +28,8 @@ def nave_abajo(z=-1.7, luzf=1., auto=True):
     caja((-15, 20, z + 1.5), (5, 5, 3), liso('cabina', (.55, .56, .56), .6)); caja((-12.4, 20, z + 1.6), (.05, 4, 1.8), luz('cab', (1, .95, .85), 2.2))
 
 def oficina(v='dia'):
-    L = dict(dia=(1.15, (.86, .93, 1), 70, .35), tarde=(.55, (1, .62, .34), 60, .8), noche=(.22, (.40, .55, 1), 10, 1.15))[v]
-    world(L[1], .04); nave_abajo(luzf=L[0])
+    L = dict(dia=(1.15, (.86, .93, 1), 70, .35), tarde=(.30, (1, .50, .22), 62, .8), noche=(.07, (.40, .55, 1), 5, 1.0))[v]
+    world(L[1], .04 if v != 'noche' else .012); nave_abajo(luzf=L[0], hora=v)
     piso = tex('oak_wood_planks', 2.6, (.34, .27, .22), (.22, .5), .6); caja((0, -3.2, -.05), (9.2, 6.6, .1), piso); osc = tex('dark_wood', 2.2, (.55, .46, .40), (.28, .5), .5); gris = tex('grey_plaster_02', 3, (.36, .37, .38))
     caja((-4.55, -3.2, 1.5), (.1, 6.6, 3), osc); caja((4.55, -3.2, 1.5), (.1, 6.6, 3), gris); caja((0, -6.5, 1.5), (9.2, .1, 3), gris); caja((0, -3.2, 3.03), (9.2, 6.6, .06), liso('cielorraso', (.30, .30, .30), .9))
     for i in range(1, 9): caja((-4.49, -6.4 + i * .74, 1.5), (.02, .008, 3), liso('junta', (.004, .004, .004), .9))
@@ -179,7 +180,7 @@ def ala_molde(loc):
 try: from ambientes2 import *
 except ImportError: pass
 ESC = {k: v for k, v in globals().items() if k in ('oficina', 'muro', 'tunel', 'nave', 'directorio', 'prensa', 'simulador', 'montaje', 'garaje', 'cfd')}
-EXPO = {'prensa': -1.1, 'directorio': -.4, 'tunel': -.25, 'simulador': -.5, 'cfd': -.4, 'oficina:noche': -.6, 'oficina:tarde': -.2}
+EXPO = {'prensa': -1.1, 'directorio': -.4, 'tunel': -.25, 'simulador': -.5, 'cfd': -.4, 'oficina:noche': -1.5, 'oficina:tarde': -.35}
 def trabajos():
     O = ['oficina:dia', 'muro', 'tunel', 'nave', 'directorio', 'prensa', 'simulador', 'montaje', 'garaje', 'cfd', 'oficina:tarde', 'oficina:noche']
     return [('ambientes/%s.webp' % o.replace(':', '-'), 'ambientes.py', [o, '2000', '64'], 80) for o in O if o.split(':')[0] in ESC and o not in PENDIENTE]

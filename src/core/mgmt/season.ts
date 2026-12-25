@@ -40,7 +40,7 @@ for (const y of Object.keys(CALENDARS).map(Number).sort()) for (const r of CALEN
 const templateRound = (id: CircuitId): Omit<RawRound, 'round' | 'dates' | 'sprint'> => {
   const k = known.get(id), c = CIRCUIT_BY_ID[id]!;
   if (k) return { circuit: id, gpName: k.gpName, country: k.country, nat: k.nat, compounds: k.compounds, raceStartLocal: k.raceStartLocal };
-  const w = (c.tyreWear + c.tyreThermal) / 2;
+  const w = (c.tyreWear * 1.2 + c.tyreThermal) / 2;
   return { circuit: id, gpName: VENUES[id]?.name ?? `Gran Premio de ${c.country}`, country: c.country, nat: c.nat, compounds: w > 62 ? ['C1', 'C2', 'C3'] : w > 40 ? ['C2', 'C3', 'C4'] : ['C3', 'C4', 'C5'], raceStartLocal: c.night === 'night' ? '20:00' : c.nat === 'AR' ? '16:00' : '15:00' };
 };
 

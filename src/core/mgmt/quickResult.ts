@@ -135,7 +135,7 @@ interface RCar extends Car { out: SessionCarResult; T: number; pos: number; aliv
 const CLEAN_AIR = 0.26;
 const PACE_K = 0.055; // el ritmo de carrera corre ~5-6 % por encima de la pole
 function race(cfg: SessionConfig): SessionResult {
-  const g = new Rng(cfg.seed), c = cfg.circuit, wx = weather(cfg), ev = new Events(), sprint = cfg.kind === 'SPRINT', N = cfg.laps ?? c.laps, km = c.lengthM / 1000, L = c.refPole, wearF = 0.55 + (c.tyreWear * 0.6 + c.tyreThermal * 0.4) / 111, loss = c.pitLossGreen;
+  const g = new Rng(cfg.seed), c = cfg.circuit, wx = weather(cfg), ev = new Events(), sprint = cfg.kind === 'SPRINT', N = cfg.laps ?? c.laps, km = c.lengthM / 1000, L = c.refPole, wearF = 0.55 + (c.tyreWear * 0.72 + c.tyreThermal * 0.4) / 111, loss = c.pitLossGreen;
   const isWet = (lap: number): boolean => wx.wet > 0.2 && lap / N >= wx.start && lap / N < wx.end;
   const lapPct = (k: TyreSet, age: number, degK: number): number => { if (k === 'I' || k === 'W') return 0.3 + age * 0.05; const t = COMP[k], lim = t.life / wearF / km / degK; return t.off + t.deg * wearF * degK * age * (km / 5.3) + (age > lim ? (age - lim) * 0.35 : 0); };
   /** pérdida total del plan en % de vuelta sumado, para comparar estrategias */

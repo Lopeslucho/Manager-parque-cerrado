@@ -54,12 +54,8 @@ export function tyrePace(p: TyrePaceIn): number {
 const SENS0 = 0.45;
 
 export const PACE_WEAR: Record<PaceMode, number> = { 1: 0.72, 2: 0.85, 3: 1, 4: 1.2, 5: 1.45 };
-/** abrasión ajustada para que el plan óptimo dé las paradas reales de cada circuito (2019-25 y 2026, strategyStats/calib2026); reemplaza a `tyreWear` (0-100) donde está. Se rehace con tools/balance/engine-wearfit.ts */
-export const WEAR_FIT: Record<string, number> = {
-  'albert-park': 60, shanghai: 75, suzuka: 100, miami: 32, montreal: 30, monaco: 22, barcelona: 118, 'red-bull-ring': 47, silverstone: 98, spa: 92, hungaroring: 45, zandvoort: 50, monza: 60, madring: 62,
-  baku: 38, singapore: 36, cota: 69, mexico: 35, interlagos: 78, 'las-vegas': 66, lusail: 112, 'yas-marina': 62, bahrain: 110, jeddah: 30, imola: 85,
-};
-export const circuitWear = (c: Pick<RawCircuit, 'tyreWear'> & { id?: string }): number => 0.304 + 1.392 * ((WEAR_FIT[c.id ?? ''] ?? c.tyreWear) / 100);
+/** multiplicador de desgaste de la pista. `tyreWear` (0-100) sale de las paradas reales de cada circuito (2019-25 y 2026, strategyStats/calib2026): se rehace con tools/balance/engine-wearfit.ts */
+export const circuitWear = (c: Pick<RawCircuit, 'tyreWear'>): number => 0.304 + 1.6704 * (c.tyreWear / 100);
 export function carWear(car: Pick<CarRatings, 'tyreDeg'>, attrs: Pick<DriverAttrs, 'tyreMgmt'>): number {
   return (1 - (car.tyreDeg - 70) * 0.006) * (1 - (attrs.tyreMgmt - 78) * 0.0055);
 }

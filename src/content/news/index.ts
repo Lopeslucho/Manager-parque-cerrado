@@ -30,6 +30,7 @@ function preparar(vars: Vars): Vars {
   const v: Vars = { ...vars }, causa = String(v.causa ?? ''), pieza = String(v.pieza ?? '');
   if (ROTURA[causa]) v.causa = ROTURA[causa]!;
   if (/^l[oa]s /.test(pieza)) v.pl = 1; else delete v.pl;
+  if (typeof v.tema === 'string') v.tema = v.tema.replace(/^1 (victoria|podio|punto)s\b/, '1 $1');
   if (typeof v.propuesta === 'string') v.propuesta = v.propuesta.replace(/^v(?=\d)/, 'V');
   return v;
 }

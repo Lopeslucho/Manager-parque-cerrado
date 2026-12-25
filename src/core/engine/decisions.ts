@@ -162,7 +162,7 @@ export class Decisions {
   red(c: CarState, best: string): void {
     const kinds = new Set<string>(), os: Option[] = []; const add = (id: string): void => { const s = c.tyreSets.find((x) => x.id === id); if (!s || kinds.has(s.kind) || os.length > 2) return; kinds.add(s.kind); os.push({ id: `box${s.kind}`, labelKey: 'opt.fit', command: { type: 'pit', car: c.idx, set: id }, vars: { kind: s.kind, set: id, age: s.ageLaps } }); };
     add(best); for (const k of ['S', 'M', 'H', 'I'] as const) { const s = this.b.wall.best(c.tyreSets, k, c.tyre.set); if (s && (k !== 'I' || this.b.wall.cond().water > 0.04)) add(s.id); } if (!os.length) return;
-    this.ask(c, 'red', os, os[0]!.id, 0.75, this.ctx.t + 150, { prio: 4, every: 0, data: { left: this.b.wall.m.N - c.lap } });
+    this.ask(c, 'red', os, os[0]!.id, 0.75, this.ctx.t + 150, { prio: 4, every: 0, data: { lapsLeft: this.b.wall.m.N - c.lap } });
   }
   /** M9: última chance de cambiar de goma en la grilla */
   grid(): void {

@@ -94,7 +94,7 @@ export function decision(v: Vivo, d: Decision): TextoDecision {
     swap: [`${yo} viene más rápido que ${rival}`, `Está a ${n1(num(a.gap))} s y gira ${n1(num(a.perLap))} s por vuelta mejor. ¿Le pedís a ${rival} que lo deje pasar?`],
     swapBack: [`${yo} perdió el puesto con ${rival} por la parada`, `Fue culpa de los boxes, no del piloto. ¿Le devolvés el lugar?`],
     penalty: [`${yo} tiene que cumplir la sanción`, 'Hay dos vueltas de plazo. Conviene elegir la que lo deje con menos tráfico.'],
-    red: [`Bandera roja. ¿Con qué goma relarga ${yo}?`, `Quedan ${vueltas(num(a.left))}. El cambio es gratis para todos.`],
+    red: [`Bandera roja. ¿Con qué goma relarga ${yo}?`, `Quedan ${vueltas(num(a.lapsLeft))}. El cambio es gratis para todos.`],
     grid: [`Hay agua en el pronóstico. ¿Con qué larga ${yo}?`, 'Última oportunidad de cambiar la goma en la grilla.'],
   };
   const [titulo, detalle] = T[k] ?? [`El muro te consulta por ${yo}`, '']; const N = (o: Decision['options'][number]): Datos => (o.vars ?? {}) as Datos;

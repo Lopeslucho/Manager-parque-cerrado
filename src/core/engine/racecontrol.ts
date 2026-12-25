@@ -19,7 +19,7 @@ interface ScState { phase: 'leave' | 'pick' | 'lead' | 'in' | 'out'; t0: number;
 interface VscState { t0: number; clearAt: number; endAt: number }
 interface RedInfo { state: RedState; order: number[]; standing: boolean; t0: number; resumeAt: number; reason: string }
 interface State {
-  flag: Flag; hazards: Hazard[]; pend: Pending[]; pens: PenaltyRec[]; strikes: number[]; blue: boolean[]; blueT: number[]; dsq: Record<number, Offence>; points: number[];
+  flag: Flag; hazards: Hazard[]; pend: Pending[]; pens: PenaltyRec[]; strikes: number[]; blue: boolean[]; blueT: number[]; blueBy: number[]; dsq: Record<number, Offence>; points: number[];
   sc: ScState | null; vsc: VscState | null; red: RedInfo | null; counts: { sc: number; vsc: number; red: number }; nextId: number;
   overtake: boolean; overtakeArm: boolean; straight: boolean; straightOkAt: number; restartAt: number; startAt: number; suspendedS: number; timeUp: 0 | 1 | 2; over: boolean;
   raining: boolean; rainT: number; dryT: number; heavy: boolean; water: 'S' | 'I' | 'W'; waterT: number; badT: number; worstT: number; notResumed: boolean; /** ya salió el SC del simulacro */ drill?: boolean;
@@ -41,7 +41,7 @@ export class Control implements RaceControl {
   constructor(private readonly ctx: EngineCtx) {
     this.L = ctx.track.L; const n = ctx.cfg.entries.length, z = (): number[] => new Array<number>(n).fill(0);
     this.st = {
-      flag: 'green', hazards: [], pend: [], pens: [], strikes: z(), blue: new Array<boolean>(n).fill(false), blueT: z(), dsq: {}, points: z(), sc: null, vsc: null, red: null, counts: { sc: 0, vsc: 0, red: 0 }, nextId: 1,
+      flag: 'green', hazards: [], pend: [], pens: [], strikes: z(), blue: new Array<boolean>(n).fill(false), blueT: z(), blueBy: new Array<number>(n).fill(-1), dsq: {}, points: z(), sc: null, vsc: null, red: null, counts: { sc: 0, vsc: 0, red: 0 }, nextId: 1,
       overtake: !ctx.isRace, overtakeArm: false, straight: true, straightOkAt: 0, restartAt: -99, startAt: -1, suspendedS: 0, timeUp: 0, over: false,
       raining: false, rainT: 0, dryT: 0, heavy: false, water: 'S', waterT: 0, badT: 0, worstT: 0, notResumed: false,
     };
@@ -292,11 +292,13 @@ export class Control implements RaceControl {
   private stepBlue(dt: number): void {
     const st = this.st, cars = this.ctx.cars; let far = -Infinity; for (const o of cars) if (!o.retired && o.dist > far) far = o.dist;
     for (const c of cars) {
-      let b = false;
+      let b = false, by = -1;
       if (far - c.dist > this.L * 0.5 && !c.retired && c.pitS < 0 && c.lapsDown !== undefined && st.flag === 'green') {
         const reach = 18 + 1.3 * c.v;
-        for (const o of cars) if (o !== c && o.dist - c.dist > this.L * 0.5 && o.pitS < 0 && !o.retired) { const g = mod(c.s - o.s, this.L); if (g < reach) { b = true; break; } }
+        let near = reach; for (const o of cars) if (o !== c && o.dist - c.dist > this.L * 0.5 && o.pitS < 0 && !o.retired) { const g = mod(c.s - o.s, this.L); if (g < near) { b = true; near = g; by = o.idx; } }
       }
+      // la infracción es taparle el paso a uno mismo, no que lo doblen cinco seguidos
+      if (b && by !== st.blueBy[c.idx]) { st.blueBy[c.idx] = by; if (st.blueT[c.idx]! > 0) st.blueT[c.idx] = 0; }
       st.blue[c.idx] = b;
       if (b) { const v = (st.blueT[c.idx]! += dt); if (v > 45) { st.blueT[c.idx] = -240; this.note(c.idx, -1, 'blueFlags', 0.8, 0.2); } } else if (st.blueT[c.idx]! > 0) st.blueT[c.idx] = Math.max(0, st.blueT[c.idx]! - 3 * dt); else st.blueT[c.idx] = Math.min(0, st.blueT[c.idx]! + dt);
     }

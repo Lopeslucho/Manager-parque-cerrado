@@ -2,6 +2,7 @@ import { Component, Suspense, type ReactNode } from 'react';
 import { useApp } from '@app/store';
 import { navigate, useRouter } from '@app/router';
 import { screenComponent, screenDef } from './screens/registry';
+import { Cerrada, CERRADAS } from './shell/Afuera';
 import { Shell } from './shell/Shell';
 import { Button, EmptyState, EntityLayer, OverlayHost, Screen } from './kit';
 
@@ -18,8 +19,8 @@ class Net extends Component<{ children: ReactNode; id: string }, { err: Error | 
 const Wait = () => <div className="cargando" role="status"><i /><span className="u-oculto">Cargando</span></div>;
 
 export function App() {
-  const { screen, param } = useRouter(), playing = useApp((s) => !!s.game), def = screenDef(screen);
+  const { screen, param } = useRouter(), playing = useApp((s) => !!s.game), def = screenDef(screen), afuera = useApp((s) => !!s.game?.manager.unemployed) && !!CERRADAS[screen];
   const C = screenComponent(def && (def.outside || playing) ? screen : playing ? 'escritorio' : 'titulo');
-  const body = <Net id={screen}><Suspense fallback={<Wait />}>{C && <C param={param} />}</Suspense></Net>;
+  const body = <Net id={screen}><Suspense fallback={<Wait />}>{afuera ? <Cerrada id={screen} /> : C && <C param={param} />}</Suspense></Net>;
   return <>{playing && def?.frame !== 'full' ? <Shell>{body}</Shell> : body}<EntityLayer /><OverlayHost /></>;
 }

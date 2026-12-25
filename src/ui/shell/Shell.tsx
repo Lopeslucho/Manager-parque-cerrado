@@ -27,11 +27,11 @@ const AreaDot = ({ a }: { a: AreaId }) => { const n = useAreaBadge(a); return n 
 
 // ───────────── Riel (PC) ─────────────
 function Rail({ area, screen }: { area?: AreaId; screen: string }) {
-  const t = useSel((s) => { const x = s.teams[s.playerTeam]!; return { id: x.id, name: x.name, shortCode: x.shortCode, primary: x.colors.primary, secondary: x.colors.secondary, accent: x.colors.accent }; }), compact = useCompact();
+  const t = useSel((s) => { const x = s.teams[s.playerTeam]!; return { id: x.id, name: x.name, shortCode: x.shortCode, primary: x.colors.primary, secondary: x.colors.secondary, accent: x.colors.accent }; }), compact = useCompact(), solo = useSel((s) => (s.manager.unemployed ? s.manager.name : null));
   const saving = useApp((s) => s.saving), err = useApp((s) => s.saveError), dev = useApp((s) => s.dev);
   return (
     <nav className="riel" aria-label="Secciones">
-      <button type="button" className="riel-equipo" onClick={() => go('escritorio')} aria-label={`${t.name}: ir al escritorio`}><TeamMark team={{ ...t, colors: t }} size={36} />{!compact && <span className="u-corta">{t.name}</span>}</button>
+      <button type="button" className="riel-equipo" onClick={() => go('escritorio')} aria-label={`${solo ?? t.name}: ir al escritorio`}>{solo ? <PersonAvatar name={solo} size={36} headset={false} /> : <TeamMark team={{ ...t, colors: t }} size={36} />}{!compact && <span className="u-corta">{solo ?? t.name}</span>}</button>
       <RailNav />
       <ul className="riel-lista u-scroll">
         {AREAS.map((a) => {
@@ -88,8 +88,8 @@ function TopBar() {
       <button type="button" className="barra-fecha" onClick={() => go('calendario')} aria-label={`Hoy es ${fechaLarga(s.date)}`}><b className="u-num">{dayOf(s.date)}</b><span>{mesLargo(monthOf(s.date))}<small>{yearOf(s.date)}</small></span></button>
       <DayRibbon days={compact ? 8 : 15} />
       {r && <button type="button" className="barra-dato barra-gp" onClick={() => go('calendario')}><span>{diffDays(s.date, r.from) <= 0 ? 'Este fin de semana' : `Próxima, ${faltan(r.days)}`}</span><b><Flag c={r.nat} w={18} /> {r.gp.replace(/^Gran Premio (de |del )?(la |los |las )?/i, '')}</b></button>}
-      <button type="button" className="barra-dato" onClick={() => go('finanzas')}><span>Caja</span><b className={cx('u-num', s.teams[s.playerTeam]!.finance.cashM < 0 && 'u-mal')}>{dinero(s.teams[s.playerTeam]!.finance.cashM)}</b></button>
-      <CapGauge />
+      {s.manager.unemployed ? <button type="button" className="barra-dato barra-solo" onClick={() => go('escritorio')}><span>Sin equipo</span><b>{s.manager.jobOffers.length ? `${s.manager.jobOffers.length === 1 ? 'Una propuesta' : `${s.manager.jobOffers.length} propuestas`}` : 'Esperando un llamado'}</b></button> : <><button type="button" className="barra-dato" onClick={() => go('finanzas')}><span>Caja</span><b className={cx('u-num', s.teams[s.playerTeam]!.finance.cashM < 0 && 'u-mal')}>{dinero(s.teams[s.playerTeam]!.finance.cashM)}</b></button>
+      <CapGauge /></>}
       <IconButton icon="correo" label="Correo" badge={attentionCount(s)} onClick={() => go('correo')} sound={null} />
       <AdvanceButton />
     </header>
@@ -99,9 +99,9 @@ function MobileTop({ title }: { title: string }) {
   const s = useGame(), r = nextRace(s), t = s.teams[s.playerTeam]!;
   return (
     <header className="barra barra-m">
-      <button type="button" onClick={() => go('escritorio')} aria-label="Escritorio"><TeamMark team={t} size={32} /></button>
+      <button type="button" onClick={() => go('escritorio')} aria-label="Escritorio">{s.manager.unemployed ? <PersonAvatar name={s.manager.name} size={32} headset={false} /> : <TeamMark team={t} size={32} />}</button>
       <button type="button" className="u-crece" onClick={() => go('calendario')}><b className="u-corta">{title}</b><span className="u-corta">{dayOf(s.date)} {mesLargo(monthOf(s.date)).slice(0, 3)}{r ? `, ${r.days <= 0 ? 'hay carrera' : `${faltan(r.days)} para ${r.gp.replace(/^Gran Premio (de |del )?/i, '')}`}` : ''}</span></button>
-      <button type="button" className="barra-m-caja u-num" onClick={() => go('finanzas')}>{dinero(t.finance.cashM).replace('US$ ', '')}</button>
+      {!s.manager.unemployed && <button type="button" className="barra-m-caja u-num" onClick={() => go('finanzas')}>{dinero(t.finance.cashM).replace('US$ ', '')}</button>}
       <IconButton icon="correo" label="Correo" badge={attentionCount(s)} onClick={() => go('correo')} sound={null} />
     </header>
   );

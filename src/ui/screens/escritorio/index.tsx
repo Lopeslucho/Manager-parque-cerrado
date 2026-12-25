@@ -12,6 +12,7 @@ import { run, useGame } from '@app/store';
 import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, fallbackChoice, FieldStrip, Flag, Icono, LinkRow, mailChoices, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
 import { Cambios } from '../../shell/Cambios';
 import { challenge, Goals, plazo } from '../desafios/metas';
+import { SinEquipo } from './SinEquipo';
 import { attention, type Attn } from './attention';
 import './escritorio.css';
 
@@ -124,7 +125,11 @@ function Challenge({ s }: { s: GameState }) {
 }
 
 export default function Escritorio() {
-  const s = useGame(), all = attention(s), now = roundNow(s), last = done(s), lead = all[0] && all[0].weight >= 55 ? all[0] : null, rest = all.filter((a) => a !== lead).slice(0, 5);
+  const s = useGame();
+  return s.manager.unemployed ? <SinEquipo s={s} /> : <ConEquipo s={s} />;
+}
+function ConEquipo({ s }: { s: GameState }) {
+  const all = attention(s), now = roundNow(s), last = done(s), lead = all[0] && all[0].weight >= 55 ? all[0] : null, rest = all.filter((a) => a !== lead).slice(0, 5);
   const fresh = !lead && !now && !!last && diffDays(last.dates[1], s.date) <= 3;
   return (
     <Screen className="esc">

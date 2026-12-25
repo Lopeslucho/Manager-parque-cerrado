@@ -3,10 +3,14 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 ## Hecho
 1. **Nivel de equipos.** `teams.json` = auto de las fechas 1 a 6 (la partida arranca en enero y cada uno desarrolla). El generador (`tools/season/teams_pu.py`) usaba sensibilidades viejas y no descontaba al piloto; ahora usa las medidas en sesión (`tools/balance/sens-report.ts`) y `AUTO` = déficit sin piloto. `lapgain.ts` y `quickResult` usan la misma cuenta que el motor. Medido con `level-report.ts` (22 pistas × 6): los 11 a ±0,1 del real (Racing Bulls 2,20 → 1,57; real 1,56). Pole gana 58 % con el motor (56-65) y 55 % en rápido. P5 del motor 0,80 contra 0,62: es ruido de clasificación, pedido a `motor` en PENDIENTES.
 2. **Tope.** A la IA se le guarda la plata de choques que faltan (`techBudget`): 4 excesos en 264 años-equipo, todos < 1 %. El equipamiento amortiza dentro del tope (`facilityDepreciationM`), hay impuesto y dividendos (plan.ts) y las indemnizaciones no cuentan.
-3. **Patrocinio de los chicos** (`marketPotentialM` = 85 + 500·calor^3,6), con ingresos reales de 2025 (BlackBook/Sportico): Haas en manos de la IA ya no se hunde al 49 % del tope: 74 → 66 % en cinco años, puesto 8,7 → 9,3.
+3. **Patrocinio de los chicos** (`marketPotentialM` = 102 + 483·calor^3,6), con ingresos reales de 2025 (BlackBook/Sportico). Además la IA con la fábrica 8 niveles por debajo del promedio arma un plan de obras con aporte de los dueños (tech/ai.ts) y un equipo que gasta menos del 70 % del tope tres años seguidos busca comprador (sale.ts). Haas en manos de la IA, 4 partidas de 10 años: dos se venden y vuelven al 7.º-9.º, dos quedan 11.º (57 y 85 % del tope). Ya no se hunde siempre.
 4. **Bot prolijo** (`manager-bot.ts`): reserva choques y auto siguiente, frena contrataciones y foco sin lugar en el tope, hasta tres obras a la vez.
 5. **Errores:** `lowerIsBetter` en decisions.ts (terminar más atrás ya no da «mejor»); `publicError(s, equipo)` baja hasta 60 % con lo que averiguaste; `usedRuns` no cuenta proyectos fuera del túnel; `peopleApi.pitForecast`; `topCauses` muestra hasta dos renglones más si el resto pesa más que la causa principal, y hay causas de relargada y de «lo pasaron N veces»; rueda de prensa en la presentación del auto (`world:launchPress`); triunfos, podios y poles de 2025 en `newgame.ts`.
-6. **Pruebas nuevas:** `tests/mgmt/gestion-reglas.test.ts` (16).
+6. **Diez años (3 semillas, `season-report`):** 4 a 6 campeones de pilotos y 4 de equipos por partida, 2 a 8 ganadores por año, caja de los grandes 150-270 M sin dispararse, 5 → 48 retiros. Cambio de puesto de un año a otro 1,53 (real 1,41; antes 1,89) y siguen entre los cuatro primeros 3,04 (real 3,16; antes 2,81): se achicó el azar del auto nuevo con cambio de reglamento (`wildness`, tope de ±6,5 puntos en nextcar.ts; retoque de regs.ts). Se mide con `tools/balance/year-jump.py`.
+7. **Juveniles:** aprenden al 76 % (`JUNIOR_PACE`), camadas inventadas 3,5 puntos mejores, menos reales de golpe: F2 66,7 → 72 (2029) → 67; F3 55,5 → 62 (2028) → 54. Antes 73,8 y 51-55. Sueldo tope en ofertas de la IA (llegaba a 122 M, ahora 95).
+8. **Concepto audaz (25 partidas, Alpine):** cierre +0,21 s contra +0,07 del equilibrado y −0,02 del seguro: algo favorecido. Techo 5,5 → 4,5 y riesgo 0,27 → 0,32; la IA ya cuenta el azar extra del reglamento nuevo.
+9. **Registro de pases:** al guardar se tiraba lo nuevo (`slice(-400)`) y las noticias contaban pases viejos: corregidos save.ts, news.ts y hooks.ts.
+10. **Pruebas nuevas:** `tests/mgmt/gestion-reglas.test.ts` (17).
 ## Tabla de jefes, puesto 2026-2031, 3 semillas (`boss-table.ts --seeds 3 --grid`)
 | Equipo y jefe | Promedio por año | Notas |
 |---|---|---|
@@ -20,6 +24,6 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 
 Parrilla: grandes 98-100 % del tope, medianos 79-90 % en 2026 y 91-97 % en 2031; caja de los grandes 150-205 M; 9 corridas de 6 años con 6 campeones distintos.
 ## Falta, en orden
-(a) `season-report` 10 años × 3 semillas; (b) F2 y F3 crecen de más hasta 2029 (`developMonth`, `rollPotential`); (c) `bots.ts` y concepto audaz con 25 partidas; (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias.
+(a) correr `bots.ts` (reescrito sobre el jefe prolijo, 18 recetas) y corregir la que gane; (b) repetir la tabla de jefes con los últimos cambios; (c) edad media de la F1 sube de 28 a 29,8 en diez años (mirar cuántos debutan); (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias.
 ## Trampas
 6 años ≈ 14 s por partida. Todo cambio que gaste azar mueve las semillas: comparar promedios de 3 a 6. `calib2026.json` nunca se importa en el juego. Cada invierno se copia ~35 % de la distancia al mejor: 0,1 s más de desarrollo por año valen ~0,3 s a los 3-4 años; la calidad técnica pesa más que la plata sola.

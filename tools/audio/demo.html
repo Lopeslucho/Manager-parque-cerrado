@@ -23,7 +23,7 @@ function armar() {
   for (const k of Object.keys(I.fx ?? I.efectos ?? {}).filter((x) => !x.startsWith('ui.')).map((x) => x.split('#')[0]).filter((x, i, a) => a.indexOf(x) === i)) boton('fx', k, () => d.sfx(k));
   for (const k of ['publico', 'rumor', 'lluvia', 'viento']) boton('lazos', k, () => { e[k] = e[k] ? 0 : 0.8; d.efectos.lazo(k, e[k]); });
   for (const k of ['titulo', 'fabrica1', 'fabrica2', 'fabrica3', 'previa', 'tension', 'podio', 'derrota']) boton('musica', k, () => d.playMusic(k)); boton('musica', 'Cortar', () => d.playMusic(null));
-  const P = document.createElement('select'), K = document.createElement('select'); for (const p of Object.keys(I.voces ?? {})) P.add(new Option(p)); const llena = () => { K.innerHTML = ''; for (const k of [...new Set(Object.keys(I.voces?.[P.value] ?? {}).map((x) => x.split('#')[0]))]) K.add(new Option(k)); }; P.onchange = llena; llena();
+  const P = document.createElement('select'), K = document.createElement('select'); for (const p of Object.keys(I.voz ?? {})) P.add(new Option(p)); const llena = () => { K.innerHTML = ''; for (const k of [...new Set(Object.keys(I.voz?.[P.value] ?? {}).map((x) => x.split('#')[0]))]) K.add(new Option(k)); }; P.onchange = llena; llena();
   $('radio').append(P, ' ', K, ' '); boton('radio', 'Decir', () => d.say({ papel: P.value.replace(/\d$/, ''), persona: P.value, claves: [K.value], peso: 3 })); d.radio.alHablar = (x) => ($('dice').textContent = x ? `${x.persona}: ${x.claves.join(' + ')}` : '');
 }
 /** Prueba fuera de línea: barrido, pasada con Doppler y pelotón, por el mismo AudioWorklet del juego. La corre tools/audio/prueba.mjs. */

@@ -42,14 +42,17 @@ describe('señales para el 3D', () => {
   });
 });
 
+/** carrera en marcha en la vuelta 5 y sin ninguna neutralización propia todavía: la que se mide es la que fuerza la prueba */
+const quiet = (id: string, laps: number, from: number): Session => { for (let seed = from; ; seed++) { const s = make(id, { laps, seed }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); if (s.sim.control.flag === 'green' && !events(s, 'scStart').length && !events(s, 'vscStart').length) return s; } };
+
 describe('banderas', () => {
   it('Safety Car: junta al pelotón, nadie pasa y se relanza', () => {
-    const s = make('silverstone', { laps: 16, seed: 4 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); const S = s.sim; force(s, 'sc', 150); const spread = (): number => { const v = S.cars.filter((c) => !c.retired).map((c) => c.dist); return Math.max(...v) - Math.min(...v); };
+    const s = quiet('silverstone', 16, 4), S = s.sim; force(s, 'sc', 150); const spread = (): number => { const v = S.cars.filter((c) => !c.retired).map((c) => c.dist); return Math.max(...v) - Math.min(...v); };
     let green = 0, min = 1e9; const over = events(s, 'overtake').length; let during = 0; for (let i = 0; i < 9000 && !green; i++) { S.step(); if (S.control.flag === 'sc') { min = Math.min(min, spread()); during = events(s, 'overtake').length - over; } else if (S.control.flag === 'green' && min < 1e9) green = S.t; }
-    expect(green).toBeGreaterThan(0); expect(events(s, 'scStart')).toHaveLength(1); expect(events(s, 'scIn').length).toBeGreaterThan(0); expect(min).toBeLessThan(1500); expect(during).toBeLessThan(22); auto(s); expect(s.result().sc).toBe(1); expect(badNumbers(s.result())).toEqual([]);
+    expect(green).toBeGreaterThan(0); expect(events(s, 'scStart')).toHaveLength(1); expect(events(s, 'scIn').length).toBeGreaterThan(0); expect(min).toBeLessThan(1500); expect(during).toBeLessThan(8) /* sólo los que salen de boxes; antes dos autos a la par se alternaban y daba más de 10 */; auto(s); expect(s.result().sc).toBe(events(s, 'scStart').length); expect(badNumbers(s.result())).toEqual([]);
   });
   it('VSC: todos más lento y sin pases', () => {
-    const s = make('silverstone', { laps: 12, seed: 3 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); const S = s.sim; force(s, 'vsc', 80); for (let i = 0; i < 250; i++) S.step(); const n = events(s, 'overtake').length; let v = 0, vr = 0; for (let i = 0; i < 400 && S.control.flag === 'vsc'; i++) { S.step(); for (const c of S.cars) if (c.zone === 2 && !c.retired) { v += c.v; vr += S.track.vRef(c.s); } }
+    const s = quiet('silverstone', 12, 3), S = s.sim; force(s, 'vsc', 80); for (let i = 0; i < 250; i++) S.step(); const n = events(s, 'overtake').length; let v = 0, vr = 0; for (let i = 0; i < 400 && S.control.flag === 'vsc'; i++) { S.step(); for (const c of S.cars) if (c.zone === 2 && !c.retired) { v += c.v; vr += S.track.vRef(c.s); } }
     /* real 2019-26: la vuelta con VSC tarda 1,29 a 1,44 veces la verde */ expect(v / vr).toBeLessThan(0.78); expect(v / vr).toBeGreaterThan(0.6); expect(events(s, 'overtake').length - n).toBeLessThan(4); auto(s); expect(events(s, 'vscEnd').length).toBeGreaterThan(0);
   });
   it('bandera roja: todos a la calle de boxes, gomas nuevas y relargada', () => {

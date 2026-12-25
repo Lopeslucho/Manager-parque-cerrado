@@ -11,7 +11,6 @@
 
 ## De pantallas-carrera (24/12/2026)
 - **motor (undercut):** sigue prometiendo de más. Medido el 25/12 en 44 carreras: cuando anuncia 60 a 80 % de chance, sale 49 % (n 41). Las pantallas no deben mostrar el porcentaje.
-- **interfaz (`Shell.tsx`):** con el fin de semana abierto, el botón celeste de arriba sigue diciendo «Ir al circuito». Convendría que diga la sesión que sigue («Ir a la práctica 1») y lleve a `carrera/<sesión>`.
 
 
 ## De interfaz (24/12/2026)
@@ -26,7 +25,6 @@
 - **guion (de gestion):** falta texto de `led.tax` (impuesto a la ganancia); revisar el del correo `dividendInterim` (business/texts.ts).
 - **pantallas-auto y equipo (de gestion):** mostrar `facilityInfo().next.capYearM` al ampliar: «suma X M al tope por año».
 - **gestion (sigue):** balance a 10 años, `bots.ts`, tabla de jefes y juveniles. Orden en `gestion.md`.
-- **pantallas-carrera / interfaz:** las causas del informe se miden contra lo esperado: `Explanation.vs === 'expected'`, con `vars.esperado` y `vars.final`. Conviene titular «Esperábamos 16.º, terminó 6.º»; las causas suman esa diferencia.
 - **interfaz / calendario:** usar `techApi.estimateError(s)` (`area` en puntos, `weightKg`) en vez de los ±1,5 y ±1,6 fijos.
 - **interfaz (opciones):** `consultame` sigue sin efecto propio; el juego ya no lo pone por defecto salvo en `staff`.
 - **tipos (de motor, `session.ts`):** pasar ahí lo que queda en `mgmt/augment.ts` (`PuElementState.km/since`) y borrar ese archivo.

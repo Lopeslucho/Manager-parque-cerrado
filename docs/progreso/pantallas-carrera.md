@@ -1,11 +1,11 @@
 # pantallas-carrera (`finde`, `carrera`): traspaso (cerrado el 24/12)
 Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: docs/encargos/pantallas-comun.md y pantallas-carrera.md. Diseño que manda: docs/DISENO-JUEGO.md §5. Kit: docs/UI-GUIA.md. Lo de otras áreas: PENDIENTES.md, «De pantallas-carrera». Compila; un fin de semana se juega entero.
 
-**25/12: no se tocó ninguna pantalla** (el cupo se fue en el motor); sólo se corrió `g3`, una carrera entera en Baréin, y anda. Cambió lo que el motor les da, y falta mirarlo en el navegador:
-- `expectedFinish` y `whatIf` ya sirven: error 1,09 puestos contra 1,45 de «nadie se mueve» y el rango acierta 82 % (44 carreras). Se puede mostrar el puesto esperado por auto; al final de la carrera casi no agrega nada.
-- `insight().undercut.chance` es nuevo pero NO está calibrado (dice 71 %, sale 49 %): no mostrarlo como porcentaje.
-- `strategies()` ahora da planes de agua con la pista mojada; `Estrategia` los esconde desde 0,1 de agua: sacar eso y mirar cómo se ven.
-- Pendiente del encargo, sin empezar: informe con «Esperábamos 16.º, terminó 6.º», segunda pasada de la regla 18 y todo «Sin probar».
+**25/12, `carrera-vivo` (en curso).** Hecho y mirado en el navegador (Baréin, 1440):
+- Puesto de llegada en cada auto («Llega 13.º, 10 a 15») y en la tabla «Los de al lado» de Estrategia: `insight().finishRange` y `.field` son nuevos en `session.ts` (uno por auto, se rehacen una vez por vuelta).
+- Informe y cartel final con «Esperábamos 12.º, terminó 14.º» (`contraEsperado` en `textos.ts`).
+- Botón de arriba (`Advance.tsx`): «Ir a la carrera» y lleva a `carrera/<sesión>`; «Retomar…» y «Ver cómo salió» cuando toca; el menú suma «Ver el fin de semana».
+- Estrategia ya no esconde los planes con la pista mojada. Radio y relato: `src/content/race` sigue vacío, no hay nada para conectar.
 
 ## Qué hay en `carrera/`
 - `index.tsx`: carga pista y motor, crea `Vivo`, retoma `weekend.liveSave`, guarda cada 20 s y al ocultar la pestaña, aplica el resultado. En desarrollo queda `window.vivo`.

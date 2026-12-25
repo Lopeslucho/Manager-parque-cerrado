@@ -169,7 +169,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         col = mix(col, ph, q * .75); }
       #endif
       vec2 w2 = waterAt(wp, 0., wa > .5 ? .0 : -.03); gWater = w2.x * (wa + wc * mix(.3, 1., wr)); gPud = w2.y * max(wa + wc * .45, wv * .4) * (1. - .6 * wc * far); col *= mix(1., .55, w2.x * (1. - wg * .5)); ro = mix(ro, .34, gWater); ro = mix(ro, .06, gPud);
-      gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .3 * (1. - smoothstep(6., 28., dist)); gRough = ro; { float sl = smoothstep(.45, .85, nz(wp / 190.).g * .6 + nz(wp / 61.).r * .5); gE = col * vec3(1., .66, .36) * uNight * (wc * (.02 + .10 * sl) + .004) * (uBare > 1.5 ? 1.6 : 1.); } diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
+      gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .3 * (1. - smoothstep(6., 28., dist)); gRough = ro; { float sl = smoothstep(.45, .85, nz(wp / 190.).g * .6 + nz(wp / 61.).r * .5); gE = col * vec3(1., .66, .36) * uNight * (wc * (.02 + .10 * sl) + .004) * (uBare > 1.5 ? 1.6 : 1.); if (uCiudad > .5 && cq.z < 1.6) { float al = smoothstep(-13., -1., cq.x), po = .62 + .38 * cos((cq.w + 6.) * .2327); gE += col * mix(vec3(1., .70, .40), vec3(.86, .92, 1.), step(.62, nz(wp / 260.).b)) * uNight * al * po * .13; } } diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
     rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR, emissive: 'totalEmissiveRadiance += gE;',
   });
 }

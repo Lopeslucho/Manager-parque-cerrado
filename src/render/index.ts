@@ -88,7 +88,7 @@ export class RaceView {
     const o = this.rig.out; cam.getWorldDirection(v1); const fd = Math.max(6, Math.min(this.rig.out.attached ? 22 : 900, o.focus)); v2.copy(cam.position).addScaledVector(v1, fd); const vis = Math.max(5, Math.tan((cam.fov * Math.PI) / 360) * fd); this.world.update({ frame: next, focus: v2, vis, dt });
     const wx = next.weather; this.wind.set(-Math.sin(wx.windDir) * wx.wind, 0, Math.cos(wx.windDir) * wx.wind).multiplyScalar(0.55); const L = this.world.sun; this.sunC.copy(L.color).multiplyScalar((L.intensity / Math.PI) * 0.6); this.world.ambient(this.amb);
     this.fx.update({ states: st, dt: sdt, rate, wetness: next.wetness, rain: wx.rain, cam, camVel: this.camVel, wind: this.wind, ambient: this.amb, sun: this.sunC, sunDir: L.position, real: dt, fog: (e.scene.fog as unknown as { density: number } | null)?.density ?? 0 });
-    e.setLook(this.world.exposure, 5, o.blur); e.setFocus(o.focus, o.aperture); this.world.beforeRender(cam, [this.fleet.group]); e.render(dt);
+    e.setLook(this.world.exposure, 5, o.blur); e.setFocus(o.focus, o.aperture); this.world.beforeRender(cam, v2, [this.fx.group]); e.render(dt);
     if (this.onShot) { const k = `${this.rig.mode}|${this.rig.target}|${this.rig.label}`; if (k !== this.shotKey) { this.shotKey = k; this.onShot(this.cameraState()); } }
   }
   /** Redibuja el último cuadro (pausa, cambio de tamaño). */

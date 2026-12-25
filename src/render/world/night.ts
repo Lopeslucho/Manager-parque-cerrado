@@ -1,0 +1,28 @@
+/** Noche: hasta dónde llega la luz de las torres, halos de los focos y luces de la ciudad. */
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, LinearFilter, Points, RedFormat, ShaderMaterial, UnsignedByteType, type IUniform, type Vector3, type WebGLProgramParametersWithUniforms } from 'three';
+import type { TrackApi } from './api';
+import { landAt, type SceneData } from '../geo/sceneFormat';
+import type { Shared } from './materials';
+import { makePathPoint } from './path';
+import { rng } from './textures';
+
+/** mapa en planta de la luz de las torres: pareja sobre la pista, con charcos de luz bajo cada foco y caída hacia afuera */
+export function floodMask(api: TrackApi, masts: { aim: Vector3 }[], street: boolean): { map: DataTexture; box: [number, number, number, number] } {
+  const b = api.geom.bbox, pad = 260, x0 = b[0]! - pad, z0 = b[1]! - pad, w = b[2]! - b[0]! + 2 * pad, h = b[3]! - b[1]! + 2 * pad; const N = 1024, a = new Float32Array(N * N), sx = w / N, sz = h / N; const p = makePathPoint();
+  const splat = (x: number, z: number, r: number, v: number, max: boolean): void => { const i0 = Math.max(0, Math.floor((x - r - x0) / sx)), i1 = Math.min(N - 1, Math.ceil((x + r - x0) / sx)), j0 = Math.max(0, Math.floor((z - r - z0) / sz)), j1 = Math.min(N - 1, Math.ceil((z + r - z0) / sz)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(x0 + (i + 0.5) * sx - x, z0 + (j + 0.5) * sz - z) / r; if (d >= 1) continue; const k = v * (1 - d * d) ** 2, q = j * N + i; a[q] = max ? Math.max(a[q]!, k) : a[q]! + k; } };
+  const reach = street ? 52 : 95; for (let s = 0; s < api.length; s += 9) { api.trackPoint(s, 0, p); splat(p.pos.x, p.pos.z, reach, 0.92, true); } for (const m of masts) splat(m.aim.x, m.aim.z, 30, 0.3, false);
+  const d = new Uint8Array(N * N); for (let i = 0; i < d.length; i++) d[i] = Math.min(255, Math.round(a[i]! * 200)); const t = new DataTexture(d, N, N, RedFormat, UnsignedByteType); t.minFilter = t.magFilter = LinearFilter; t.needsUpdate = true; return { map: t, box: [x0, z0, w, h] };
+}
+/** aplica la máscara de torres a un material sin parche propio (autos estacionados, barcos) */
+export function floodPatch(s: WebGLProgramParametersWithUniforms, S: Shared): void {
+  s.uniforms.tFlood = S.tFlood!; s.uniforms.uFlood = S.uFlood!; s.uniforms.uFloodBox = S.uFloodBox!; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFl;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvFl = (modelMatrix * q).xz; }'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFl; uniform sampler2D tFlood; uniform float uFlood; uniform vec4 uFloodBox;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ float fk = mix(1., texture2D(tFlood, (vFl - uFloodBox.xy) / uFloodBox.zw).r * 1.275, uFlood); reflectedLight.directDiffuse *= fk; reflectedLight.directSpecular *= fk; }');
+}
+/** puntos de luz con halo */
+export function lightPoints(list: { x: number; y: number; z: number; size: number; color: Color }[], night: IUniform, haze: IUniform): Points {
+  const n = list.length, g = new BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), s = new Float32Array(n); list.forEach((l, i) => { p.set([l.x, l.y, l.z], i * 3); c.set([l.color.r, l.color.g, l.color.b], i * 3); s[i] = l.size; }); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('aC', new BufferAttribute(c, 3)); g.setAttribute('aS', new BufferAttribute(s, 1)); g.computeBoundingSphere();
+  const m = new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uNight: night, uHaze: haze, uPx: { value: 900 } }, vertexShader: 'attribute vec3 aC; attribute float aS; uniform float uPx, uNight, uHaze; varying vec3 vC; void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; float d = -v.z; float px = aS * (1. + uHaze) * projectionMatrix[1][1] * uPx * .5 / max(d, 1.); float k = clamp(px / 2.2, 0., 1.); vC = aC * uNight * k * k * exp(-d * .00012); gl_PointSize = clamp(px, 2.2, 420.) * step(.01, uNight); }', fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float f = pow(1. - r, 3.) * .5 + .8 * smoothstep(.22, .0, r); gl_FragColor = vec4(vC * f, 1.); }' });
+  const q = new Points(g, m); q.name = 'luces'; q.matrixAutoUpdate = false; q.renderOrder = 6; q.onBeforeRender = (r) => { m.uniforms.uPx!.value = r.getRenderTarget()?.height ?? 900; }; return q;
+}
+export function cityLights(sc: SceneData, height: (x: number, z: number) => number, seed: number, density: number, track: (x: number, z: number) => boolean): { x: number; y: number; z: number; size: number; color: Color }[] {
+  const R = rng(seed), out: ReturnType<typeof cityLights> = [], warm = new Color(1, 0.66, 0.32), cold = new Color(0.8, 0.9, 1); const n = sc.buildings.count, want = Math.floor(5200 * density); for (let i = 0; i < want && n; i++) { const r = sc.buildings.ring(Math.floor(R() * n)); const k = Math.floor(R() * (r.length / 2)) * 2, a = R() * 6.28, d = 5 + 9 * R(); const x = r[k]! + Math.cos(a) * d, z = r[k + 1]! + Math.sin(a) * d; if (Math.abs(x) > sc.half - 5 || Math.abs(z) > sc.half - 5 || landAt(sc, x, z, 3) < 0.5 || track(x, z)) continue; out.push({ x, y: height(x, z) + 6.5 + 2 * R(), z, size: 1.5 + R() * 1.1, color: (R() < 0.7 ? warm : cold).clone().multiplyScalar(0.8 + R()) }); } return out;
+}

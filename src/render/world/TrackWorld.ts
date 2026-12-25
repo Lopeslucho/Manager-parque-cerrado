@@ -1,0 +1,63 @@
+/**
+ * Mundo de un circuito: suelo, pista, barreras, boxes, tribunas, terreno, cielo, sol, clima y luces de noche.
+ *   const w = await TrackWorld.create(geom, engine, { utc, lat, lon, seed });
+ *   w.update({ frame, focus, vis, dt });   // una vez por cuadro, con la cámara ya en su lugar
+ */
+import { Color, FogExp2, Group, Mesh, Vector3, type Material, type Texture } from 'three';
+import type { SunLight } from 'three/addons/lights/SunLight.js';
+import type { SessionFrame, TrackGeom } from '@core/types/session';
+import type { RenderEngine } from '../core/engine';
+import { SkySystem, SUN_E, smooth01 } from '../core/sky';
+import { makeSun, sunDirection, type FocusShadow } from '../core/sun';
+import { createTrackApi, type TrackApi } from './api';
+import { adsTexture, archMaterial } from './arch';
+import { buildBarriers } from './barriers';
+import { groundMaterial, kerbMaterial, makeShared, trackMaterial, type Shared } from './materials';
+import { buildPit, pitMaterial, type PitTeam } from './pit';
+import { buildProps, type Props } from './props';
+import { buildStands, crowdMaterial, crowdTexture, fallbackStands } from './stands';
+import { styleOf, type TrackStyle } from './style';
+import { Terrain } from './terrain';
+import { loadGround, type GroundTextures } from './textures';
+import { buildTrackMeshes } from './trackMesh';
+
+export interface WorldOptions { /** instante UTC del t = 0 de la sesión, ms */ utc: number; lat: number; lon: number; seed: number; teams?: PitTeam[]; event?: string; base?: string }
+export interface WorldTick { frame: SessionFrame | null; /** punto que mira la cámara y media altura visible ahí, m */ focus: Vector3; vis: number; dt: number }
+const yieldUi = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+export class TrackWorld {
+  readonly group = new Group(); readonly api: TrackApi; readonly style: TrackStyle; readonly sun: SunLight; readonly shadow: FocusShadow; readonly sky: SkySystem; readonly shared: Shared;
+  /** exposición recomendada y 0-1 de noche */ exposure = 1; night = 0; private props!: Props; private emis = { value: 0 }; private cheer = { value: 0 }; private mats: Material[] = []; private texs: Texture[] = []; private fog = new FogExp2(0xffffff, 0.00012); private dir = new Vector3(); private look = new Vector3(); private skyT = 0; private exp = -1; private flash = 0; private floodCol = new Color();
+  private constructor(readonly geom: TrackGeom, private e: RenderEngine, private o: WorldOptions, private tx: GroundTextures) {
+    this.style = styleOf(geom.id, geom.street); this.api = createTrackApi(geom); const q = e.spec, s = makeSun(q.shadow, q.shadowRadius); this.sun = s.light; this.shadow = s.shadow; this.sky = new SkySystem(e.renderer, q.sky, q.skyPasses, q.skySteps); this.shared = makeShared(tx); this.sky.onEnv = (t) => { e.scene.environment = t; };
+    this.group.name = `mundo-${geom.id}`; this.group.add(this.sun, this.sky.dome); e.scene.fog = this.fog;
+  }
+  static async create(geom: TrackGeom, e: RenderEngine, o: WorldOptions, onStep?: (f: number) => void): Promise<TrackWorld> {
+    const base = o.base ?? import.meta.env.BASE_URL; onStep?.(0.05); const tx = await loadGround(base, e.quality === 'baja' ? 512 : 1024, Math.min(e.spec.aniso, e.renderer.capabilities.getMaxAnisotropy())); if (document.fonts) await Promise.all([document.fonts.load('800 40px "Archivo Variable"'), document.fonts.load('italic 800 40px "Archivo Variable"')]).catch(() => undefined);
+    const w = new TrackWorld(geom, e, o, tx); await w.build(onStep); e.scene.add(w.group); w.applySky(null, true); return w;
+  }
+  private async build(onStep?: (f: number) => void): Promise<void> {
+    const { api, style: st, e, o } = this, q = e.spec, S = this.shared; const teams = o.teams?.length ? o.teams : [{ primary: '#b0202a', secondary: '#1c1f24', accent: '#e8e8e4' }, { primary: '#1c4fa3', secondary: '#0d1a33', accent: '#f0c020' }, { primary: '#0f7a5f', secondary: '#0c2b24', accent: '#d8e04a' }];
+    const terrain = new Terrain(api, null, null); const gY = (_s: number, d: number, x: number, z: number, y: number): number => { const a = Math.abs(d); let t = 1; if (_s >= 0) { const sd = d >= 0 ? 'L' : 'R', bar = api.corridor.barrier(_s, sd), lim = api.corridor.limit(_s, sd); t = smooth01((a - bar - 0.5) / Math.max(1, Math.min(11, lim - bar - 0.5))); if (lim - bar < 1.5) t = 0; } else t = smooth01(a / 12); return y + (terrain.height(x, z) - y) * t; };
+    const aniso = q.aniso; const mt = { track: trackMaterial(S, this.geom, st, aniso), ground: groundMaterial(S, st, { terrain: false }), kerb: kerbMaterial(S, st), pit: pitMaterial(S, api, teams) }; const land = groundMaterial(S, st, { terrain: true }); this.mats.push(...Object.values(mt), land);
+    this.group.add(buildTrackMeshes(api, mt, q.step, gY)); onStep?.(0.35); await yieldUi(); this.group.add(terrain.build(land, e.quality === 'baja' ? 16 : 8, null, null)); onStep?.(0.5); await yieldUi();
+    const ads = adsTexture(o.seed, o.event ?? 'Gran Premio'); this.texs.push(ads); const arch = archMaterial(S, ads, this.emis); this.mats.push(arch); const bar = buildBarriers(api, st, arch, q.step * 1.4, o.seed, aniso); this.group.add(bar.group); onStep?.(0.65); await yieldUi(); this.group.add(buildPit(api, st, arch, teams, [])); this.props = buildProps(api, st, arch); this.group.add(this.props.group); onStep?.(0.75); await yieldUi();
+    const ct = crowdTexture(o.seed + 5, teams.flatMap((t) => [t.primary, t.secondary])); this.texs.push(ct); const crowd = crowdMaterial(ct, S.uTime!, this.cheer); this.mats.push(crowd); this.group.add(buildStands(fallbackStands(api, o.seed + 9, [teams[0]!.primary, '#2b4a7f', '#8b9094', '#b8322a']), arch, crowd, q.density)); onStep?.(0.85); await yieldUi();
+  }
+  /** estado del cielo según el cuadro de sesión */
+  private applySky(f: SessionFrame | null, now = false): void {
+    const t = f?.t ?? 0, cloud = f?.weather.cloud ?? 0.35, rain = f?.weather.rain ?? 0; sunDirection(this.o.utc + t * 1000, this.o.lat, this.o.lon, this.dir); const ny = smooth01((-this.dir.y + 0.03) / 0.16); this.night = ny; const st = this.style; const glow = new Color(1, 0.72, 0.45).multiplyScalar(0.02 * st.glow * (0.3 + 0.7 * ny) * (this.dir.y < 0.1 ? 1 : 0));
+    const ch = this.sky.set({ sun: this.dir, cloud: Math.max(cloud, Math.min(1, rain * 0.5)), rain, haze: st.haze * (1 + Math.min(2, rain * 0.3)), glow, seed: ((this.o.seed % 97) / 97) * 0.7, ground: new Color(st.bare === 'arena' ? '#8d7a58' : st.bare === 'ciudad' ? '#5b5b58' : '#4a5a30').multiplyScalar(0.8) }); if (ch && now) this.sky.bakeNow(3);
+    const L = this.sun, day = 1 - ny; this.sky.dome.updateMatrix(); if (this.dir.y > 0.005 || !st.flood) { L.color.copy(this.sky.sunColor); L.intensity = SUN_E * this.sky.sunVis * smooth01((this.dir.y + 0.02) / 0.05); L.position.copy(this.dir.y > 0.02 ? this.dir : this.look.set(this.dir.x, 0.02, this.dir.z).normalize()); }
+    if (st.flood && this.dir.y < 0.12) { const k = smooth01((0.12 - this.dir.y) / 0.14); const el = this.floodCol.setRGB(0.93, 0.97, 1); if (k > 0.5 || L.intensity < 0.4) { L.color.copy(el); L.intensity = 1.5 * k; L.position.set(0.42, 0.86, 0.28).normalize(); } } this.emis.value = 0.12 + 0.88 * smooth01((0.16 - this.dir.y) / 0.2);
+    // exposición: como una cámara de TV, compensa casi toda la diferencia de luz
+    const sunL = (L.intensity * Math.max(0.08, L.position.y / L.position.length())) / Math.PI, amb = 0.045 * SUN_E * (0.25 + 0.75 * smooth01(this.dir.y * 2.2 + 0.1)) * day + 0.02; const lum = 0.2 * (sunL * (L.color.r * 0.3 + L.color.g * 0.6 + L.color.b * 0.1) + amb * 3); const target = 0.205 / Math.pow(Math.max(0.004, lum), 0.86); this.exp = this.exp < 0 || now ? target : this.exp + (target - this.exp) * 0.02; this.exposure = this.exp;
+    this.shared.uNight!.value = smooth01((0.1 - this.dir.y) / 0.2) * (st.flood ? 1 : 1); this.fog.density = (0.00006 + 0.00007 * st.haze) * (1 + Math.min(4, rain) * 3.4 + (cloud > 0.8 ? 0.8 : 0));
+  }
+  update(k: WorldTick): void {
+    const cam = this.e.camera, f = k.frame, S = this.shared; S.uTime!.value = ((S.uTime!.value as number) + k.dt) % 3600; this.skyT -= k.dt; if (this.skyT <= 0) { this.skyT = 0.5; this.applySky(f); } this.sky.update(k.dt, cam.position); cam.getWorldDirection(this.look); this.shadow.fit(k.focus, cam.position, this.look, k.vis);
+    if (f) { S.uWet!.value = f.wetness; S.uDry!.value = f.dryLine; S.uRain!.value = f.weather.rain; S.uRubber!.value = f.rubber; this.props.update({ flag: f.flag, sectorFlags: f.sectorFlags, lights: f.lights, running: f.phase === 'running', night: this.night, time: S.uTime!.value as number }); this.cheer.value += ((f.phase === 'finished' || (f.phase === 'running' && f.lap <= 1 && f.kind === 'RACE') ? 0.8 : 0.12) - this.cheer.value) * Math.min(1, k.dt);
+      if (f.weather.rain > 6 && Math.random() < k.dt * 0.05) this.flash = 1; } this.flash = Math.max(0, this.flash - k.dt * 3.5); this.sky.flash = this.flash * (Math.random() < 0.6 ? 6 : 1);
+  }
+  dispose(): void { this.group.removeFromParent(); this.group.traverse((o) => { const m = o as Mesh; if (m.isMesh) { m.geometry.dispose(); const a = m.material as Material | Material[]; (Array.isArray(a) ? a : [a]).forEach((x) => { (x as { map?: Texture | null }).map?.dispose(); x.dispose(); }); } }); this.mats.forEach((m) => m.dispose()); this.texs.forEach((t) => t.dispose()); this.sky.dispose(); this.sun.dispose(); this.tx.noise.dispose(); this.e.scene.environment = null; this.e.scene.fog = null; }
+}

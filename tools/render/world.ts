@@ -1,0 +1,15 @@
+/** Mundo solo, sin autos. ?id=monza&q=alta&s=900&d=-20&h=6&at=60&fov=35&hora=15&mes=9&nube=.3&lluvia=0&mojado=0  (s,d = cámara; at = m adelante que mira) */
+import '@fontsource-variable/archivo/wdth.css';
+import { Vector3 } from 'three';
+import { RenderEngine } from '../../src/render/core/engine';
+import { localToUtc } from '../../src/render/core/sun';
+import { TrackWorld } from '../../src/render/world/TrackWorld';
+import circuits from '../../src/core/data/json/circuits.json';
+import teams from '../../src/core/data/json/teams.json';
+const q = new URLSearchParams(location.search), n = (k: string, d: number): number => (q.get(k) !== null ? +q.get(k)! : d); const id = q.get('id') ?? 'monza';
+const c = document.getElementById('c') as HTMLCanvasElement; const e = new RenderEngine(c, { quality: (q.get('q') as never) ?? 'media', keepBuffer: true, dynamic: false }); e.ratio = 1; const geom = await (await fetch(`/tracks/${id}/track.json`)).json(); const rc = (circuits as any[]).find((x) => x.id === id);
+const t0 = performance.now(); const w = await TrackWorld.create(geom, e, { utc: localToUtc(2026, n('mes', 9), 6, n('hora', 15) * 60, rc.tz), lat: rc.lat, lon: rc.lon, seed: 11, teams: (teams as any[]).map((t) => t.colors), event: `Gran Premio ${rc.shortName}` }); const t1 = performance.now(); e.resize(innerWidth, innerHeight);
+const frame: any = { t: 0, kind: 'RACE', phase: 'running', lights: n('luces', 0), lap: 3, flag: q.get('bandera') ?? 'green', sectorFlags: ['green', 'green', 'green'], weather: { rain: n('lluvia', 0), cloud: n('nube', 0.35) }, wetness: n('mojado', 0), dryLine: n('seca', 0), rubber: n('goma', 0.5) };
+const cam = e.camera, tgt = new Vector3(); const go = (): void => { const a = w.api; if (q.get('pos')) { const [x, y, z, X, Y, Z] = q.get('pos')!.split(',').map(Number); cam.position.set(x!, y!, z!); tgt.set(X!, Y!, Z!); } else if (q.get('spot')) { const s = a.cameraSpots.find((x) => x.id === q.get('spot'))!; cam.position.copy(s.pos); a.trackPoint(s.sFocus, 0).pos.clone().toArray().forEach((v, i) => tgt.setComponent(i, v)); } else { const p = a.trackPoint(n('s', 900), n('d', 0)); cam.position.copy(p.pos); cam.position.y += n('h', 6); const o = a.trackPoint(n('s', 900) + n('at', 60), n('dt', 0)); tgt.copy(o.pos); tgt.y += n('ht', 0.5); } cam.up.set(0, 1, 0); cam.lookAt(tgt); cam.fov = n('fov', 35); cam.near = 0.3; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); const vis = Math.tan((cam.fov * Math.PI) / 360) * cam.position.distanceTo(tgt); w.update({ frame, focus: tgt, vis, dt: 0.016 }); e.setLook(w.exposure * n('exp', 1), 5); e.render(0.016); };
+(window as any).ir = (u: string): void => { const z = new URLSearchParams(u); z.forEach((v, k) => q.set(k, v)); frame.weather.rain = n('lluvia', 0); frame.wetness = n('mojado', 0); frame.flag = q.get('bandera') ?? 'green'; frame.lights = n('luces', 0); go(); go(); };
+go(); go(); (window as any).w = w; (window as any).e = e; (window as any).stats = () => ({ ...e.stats, carga: Math.round(t1 - t0), exp: +w.exposure.toFixed(3) }); (window as any).listo = true;

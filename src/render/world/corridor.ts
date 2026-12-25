@@ -53,6 +53,8 @@ export interface Corridor {
   /** igual, sin pianos */
   baseY(s: number, d: number): number;
   kerbY(s: number, d: number): number;
+  /** m hacia adentro de lo que cubre el suelo de boxes y paddock (negativo = afuera) */
+  pitCover(x: number, z: number): number;
 }
 
 export const KERB_W = 1.5;
@@ -141,6 +143,7 @@ export function buildCorridor(geom: TrackGeom, track: Path, index: PathIndex, pi
   const kerbY = (s: number, d: number): number => { const P = prof(d), hw = at(d >= 0 ? geom.wl : geom.wr, s), e = Math.abs(d) - hw; if (e <= 0 || e >= KERB_W) return 0; const k = at(P.kerb, s); return k > 0 ? k * kerbProfile(e, at(P.kerbW, s)) : 0; };
   return {
     n, step, L: PL, R: PR, pit: pitP, pitLane, baseY, kerbY,
+    pitCover: (x, z) => { const l = pitIndex.locate(x, z, 70); if (!l) return -1e3; const j = Math.min(pn - 1, Math.round(l.s / pstep)), end = Math.min(l.s, pit.length - l.s); if (end < 2) return -1e3; return l.d * tSide > 0 ? Math.abs(pitP.inner[j]!) - Math.abs(l.d) : Math.abs(pitP.outer[j]!) + pitP.apron[j]! - Math.abs(l.d); },
     barrier: (s, side) => at(side === 'L' ? PL.bar : PR.bar, s), limit: (s, side) => at(side === 'L' ? PL.lim : PR.lim, s),
     surfaceY: (s, d) => { const k = kerbY(s, d); return baseY(s, d) + (k > 0 ? k + 0.01 : 0); },
   };

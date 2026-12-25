@@ -29,4 +29,3 @@
 - **prueba, `src/app/advance.ts` y `carrera/index.tsx`:** ya están en el núcleo el plan del simulacro (`buildDrill`, los dos primeros en seco), el cierre de la carta de voto (`resolveVote`) y `expires` = víspera de la votación. Con eso `mustDecide` pregunta dos días antes: el `votoDe(i) ? 1 : 0` ya puede ser 0. Lo de `cerrarVotadas` sigue haciendo falta sólo para partidas guardadas antes.
 
 ## De prueba (25/12/2026)
-- **motor-2, `people/dynamics.ts` línea 110:** «…está en todos lados. los mecánicos no levantan la cabeza»: falta la mayúscula después del punto.

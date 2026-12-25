@@ -1,11 +1,12 @@
-# pantallas-carrera (`finde`, `carrera`): traspaso (cerrado el 24/12)
+# pantallas-carrera (`finde`, `carrera`): traspaso (cerrado el 25/12)
 Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: docs/encargos/pantallas-comun.md y pantallas-carrera.md. Diseño que manda: docs/DISENO-JUEGO.md §5. Kit: docs/UI-GUIA.md. Lo de otras áreas: PENDIENTES.md, «De pantallas-carrera». Compila; un fin de semana se juega entero.
 
-**25/12, `carrera-vivo` (en curso).** Hecho y mirado en el navegador (Baréin, 1440):
-- Puesto de llegada en cada auto («Llega 13.º, 10 a 15») y en la tabla «Los de al lado» de Estrategia: `insight().finishRange` y `.field` son nuevos en `session.ts` (uno por auto, se rehacen una vez por vuelta).
-- Informe y cartel final con «Esperábamos 12.º, terminó 14.º» (`contraEsperado` en `textos.ts`).
-- Botón de arriba (`Advance.tsx`): «Ir a la carrera» y lleva a `carrera/<sesión>`; «Retomar…» y «Ver cómo salió» cuando toca; el menú suma «Ver el fin de semana».
-- Estrategia ya no esconde los planes con la pista mojada. Radio y relato: `src/content/race` sigue vacío, no hay nada para conectar.
+**25/12, `carrera-vivo` (cerrado).** Hecho y mirado en el navegador:
+- **Franja del duelo** sobre el mapa (`duelo.ts` elige y calcula, `Duelo.tsx` dibuja): quién persigue a quién, hueco, tendencia, las últimas 8 vueltas en barras (amarillo = a menos de 1 s) y si le alcanza la carrera. Una sola pelea por vez: la tuya, o la de la punta si es cerrada.
+- **Radio con lo que pasa** (`relato.ts`): caza, defensa, cuenta regresiva de las últimas cinco, paradas de los de al lado, quejas del piloto. Una frase por auto y por vuelta como mucho; sin azar, así una carrera retomada dice lo mismo.
+- **Final** (`raceLoop.direct`): con pelea a menos de 1,3 s, las tres vueltas anteriores van a 2× y la última a 1×; sin pelea, la última va a 4× y frena al 70 %. Vale para autos doblados. Cuando llegaron los tuyos, 8×.
+- Puesto de llegada por auto (`insight().finishRange`, `.field`); «Esperábamos 12.º, terminó 14.º» en cartel e informe (también en celular); botón de arriba con la sesión que sigue; undercut en palabras («4 de cada 5») con la chance ya calibrada; el fantasma «Si para» sólo si hay parada prevista o SC.
+- `src/content/race` sigue vacío: la radio usa textos propios.
 
 ## Qué hay en `carrera/`
 - `index.tsx`: carga pista y motor, crea `Vivo`, retoma `weekend.liveSave`, guarda cada 20 s y al ocultar la pestaña, aplica el resultado. En desarrollo queda `window.vivo`.
@@ -16,16 +17,15 @@ Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: doc
 `index.tsx` (cabecera, recorrido, solapas por `param`, novato, simulacro, novedades), `datos.ts` (`useConsulta`: clona la partida, porque `buildSession` de carrera cambia la grilla), `Previa`, `Puesta`, `Plan` («Si pasa…»), `Jefe`, `Informe` (también `Resultado` y `Papeles`). Reusa `car-mandos` y `car-nota` de `carrera.css`.
 
 ## Probado en Chromium con clics, sin errores de consola
-Baréin: práctica 1, clasificación y carrera enteras, final, informe, papeles, vuelta a la fábrica. Mónaco a 1920×1080: 16 vueltas en vivo y salto al final. Miami con sprint: `finde` entero, delegando las cinco sesiones. Guardar y retomar con partida real (botón y recarga brusca). Simulacro entero. Celular a 390: `finde` antes de la carrera y las cuatro solapas de `carrera`. Lluvia en Mónaco: sólo hasta la vuelta 18.
-## Sin probar
-Clasificación sprint y sprint en vivo; práctica y clasificación en celular; informe y papeles en celular; carrera con lluvia hasta el final; novato en práctica 1 (los botones no se tocaron); entrar al simulacro desde `nueva`; otros equipos; fluidez después de sumar la batería.
+Baréin: fin de semana entero. Mercedes en Barcelona con roja forzada en la 22, y en Monza; Haas en Hungría; Alpine en Spa con lluvia hasta el final (y sus informes). Miami: clasificación sprint y sprint. Celular a 390: novato en práctica 1, práctica, clasificación, carrera, cartel final, informe y papeles, sin desborde. «Al próximo segmento», simulacro, guardar y retomar. Fluidez: 60 fps a 1440 y 1920 en 1×, 8× y 32× (p95 17 ms); con el procesador ocupado por otra tarea bajó a 51.
+**Sin probar:** entrar al simulacro desde `nueva`; Cadillac y equipo propio; roja con decisión en celular.
 
-## Regla 18: contra RaceWatch y la transmisión 2026
-Las tres diferencias más grandes: (1) no se veía la batería del rival: hecho, en cada auto y como lectura de la torre; (2) no se decía cuándo se alcanzan: hecho («a tiro en 5 v»), pero falta «dónde termina cada uno», que ya se puede hacer porque el pronóstico se corrigió el 25/12; (3) amenaza de undercut permanente: hecha a medias («El que para primero», en palabras), porque el margen del motor promete de más. Los números están en PENDIENTES. Falta también la vista de TV, que espera al 3D.
+## Regla 18: contra la transmisión 2026 y el muro real
+Primera pasada: batería del rival, cuándo se alcanzan, undercut permanente (hecho). Segunda pasada, 25/12, las tres más grandes: (1) faltaba el pronóstico de la pelea que la transmisión pone en pantalla: franja del duelo; (2) la radio no tenía urgencia: `relato.ts`; (3) el final pasaba a la misma velocidad que el resto: `raceLoop`. Sigue faltando la vista de TV (espera al 3D) y voz o sonido.
 ## Fallas conocidas
 En la regla «Si para ahora» se pisan nombres muy juntos.
 ## Falta, en orden
-1. Lo de «Sin probar», empezando por sprint en vivo y lluvia entera. 2. Puesto esperado por auto (el pronóstico ya está bien) e informe contra lo esperado; el margen del undercut espera al motor. 3. Vista 3D cuando exista `RaceView` (`SelectorVista` ya tiene `con3d`).
+1. Vista 3D cuando exista `RaceView` (`SelectorVista` ya tiene `con3d`). 2. Más variantes de radio (hoy 2-3 por situación). 3. En el informe, «perdió lo demás de a poco» puede ser la causa más grande: PENDIENTES (`debrief.ts`).
 
 ## Guiones de prueba
-Están en `/tmp/claude-0/s/446207330628/scratchpad/pantallas-carrera/` (temporal: puede borrarse). Desde ahí: `SZ=pc|hd|m Q=muestra=alpine node j.mjs ./guion.mjs`; capturas en `cap/<nombre>-<SZ>.png`; imprime la consola si hay errores. Usan el Vite de :5317. `g3` carrera entera hasta la fábrica, `g6` práctica 1, `g8` clasificación, `q3` tiempos de Q3, `q5` última salida, `f1`/`f2` `finde`, `sp` sprint, `s1` simulacro, `mo` Mónaco (con `SZ=hd`), `ll` lluvia, `r1`/`r2` guardar y retomar, `m1` celular (con `SZ=m`), `en` batería y estrategia. Mediciones del motor, desde la raíz del repo: `npx tsx --tsconfig ./tsconfig.json <ruta>/pred.ts bahrain 1,2,3` (pronóstico), `uc.ts` (undercut), `nafta.ts`, `soc.ts` (batería).
+Están en `/tmp/claude-0/s/446207330628/scratchpad/pantallas-carrera/` (temporal: puede borrarse). Desde ahí: `SZ=pc|hd|m Q=muestra=alpine node j.mjs ./guion.mjs`; capturas en `cap/<nombre>-<SZ>.png`; imprime la consola si hay errores. Usan el Vite de :5317. `g3` carrera entera hasta la fábrica, `g6` práctica 1, `g8` clasificación, `q3` tiempos de Q3, `q5` última salida, `f1`/`f2` `finde`, `sp` sprint, `s1` simulacro, `mo` Mónaco (con `SZ=hd`), `ll` lluvia, `r1`/`r2` guardar y retomar, `m1` celular (con `SZ=m`), `en` batería y estrategia, `cl` final con Dirección (`PISTA`, `D` = vueltas que faltan), `eq` carrera entera con otro equipo (`ROJA=22`), `rl` lluvia entera, `s2` sprint, `nv` celular, `uk` undercut y saltos, `fp` fluidez. Mediciones del motor, desde la raíz del repo: `npx tsx --tsconfig ./tsconfig.json <ruta>/pred.ts bahrain 1,2,3` (pronóstico), `uc.ts` (undercut), `nafta.ts`, `soc.ts` (batería).

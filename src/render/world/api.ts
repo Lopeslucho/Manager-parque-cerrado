@@ -98,7 +98,10 @@ export function createTrackApi(geom: TrackGeom, extras: TrackApiExtras = {}): Tr
   const pitLane = corridor.pitLane;
   const tmp = makePathPoint();
 
-  const trackPoint = (s: number, d: number, out: PathPoint = makePathPoint()): PathPoint => track.sample(s, d, out);
+  // fuera del asfalto se sigue el suelo real de la escapatoria, no el plano peraltado de la pista
+  const trackPoint = (s: number, d: number, out: PathPoint = makePathPoint()): PathPoint => {
+    track.sample(s, d, out); if (Math.abs(d) > track.value(d >= 0 ? geom.wl : geom.wr, s)) out.pos.y = corridor.baseY(s, d); return out;
+  };
   const pitPoint = (ps: number, d: number, out: PathPoint = makePathPoint()): PathPoint => pit.sample(ps, d, out);
 
   const boxW = geom.pit.boxS.length > 1 ? Math.abs(geom.pit.boxS[1]! - geom.pit.boxS[0]!) : 14;
@@ -108,7 +111,7 @@ export function createTrackApi(geom: TrackGeom, extras: TrackApiExtras = {}): Tr
     return {
       team, pitS: ps, d: pitLane.stop, stop, garage: door.pos.clone(),
       facing: door.left.clone().multiplyScalar(-pitLane.side).setY(0).normalize(),
-      width: Math.min(boxW - 1.2, 13), depth: 14, height: 4.6,
+      width: Math.min(boxW - 1.2, 16), depth: corridor.pit.depth, height: 4.6,
     };
   });
 
@@ -116,7 +119,7 @@ export function createTrackApi(geom: TrackGeom, extras: TrackApiExtras = {}): Tr
     const l = index.locate(x, z, 120);
     if (l && Math.abs(l.d) <= corridor.barrier(l.s, l.d >= 0 ? 'L' : 'R') + 1.5) return corridor.surfaceY(l.s, l.d);
     const p = pitIndex.locate(x, z, 30);
-    if (p && Math.abs(p.d) < 22) return pit.value(pit.y, p.s);
+    if (p && Math.abs(p.d) < 24) return pit.value(pit.y, p.s);
     if (extras.terrain) return extras.terrain(x, z);
     return l ? track.value(track.y, l.s) : 0;
   };

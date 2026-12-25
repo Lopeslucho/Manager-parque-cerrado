@@ -85,7 +85,7 @@ export class CampusView {
   }
   private medir(): void { const c = this.canvas; if (c.clientWidth && c.clientHeight) { this.engine.resize(c.clientWidth, c.clientHeight); this.dirty = 2; } }
   render(dt = 0): void {
-    const e = this.engine, c = e.camera, f = Math.max(1, 1.55 / Math.max(0.4, e.aspect)), D = this.d * f; c.fov = 27; c.near = 4; c.far = 9000; c.position.set(this.t.x + Math.sin(this.az) * Math.cos(this.el) * D, this.t.y + Math.sin(this.el) * D, this.t.z + Math.cos(this.az) * Math.cos(this.el) * D); c.lookAt(this.t); c.updateProjectionMatrix(); c.updateMatrixWorld(); const v = Math.tan((c.fov * Math.PI) / 360) * D;
+    const e = this.engine, c = e.camera, f = Math.max(1, 1.8 / Math.max(0.4, e.aspect)), D = this.d * f; c.fov = 27; c.near = 4; c.far = 9000; c.position.set(this.t.x + Math.sin(this.az) * Math.cos(this.el) * D, this.t.y + Math.sin(this.el) * D, this.t.z + Math.cos(this.az) * Math.cos(this.el) * D); c.lookAt(this.t); c.updateProjectionMatrix(); c.updateMatrixWorld(); const v = Math.tan((c.fov * Math.PI) / 360) * D;
     this.sky.update(dt, c.position); this.shadow.fit(this.t, c.position, new Vector3().subVectors(this.t, c.position).normalize(), v); this.shadow.radius_[0] = Math.min(150, v * 1.7); this.shadow.radius_[1] = 300; this.shadow.center[1]!.copy(this.t); e.setLook(this.expo, 5, 0, 0.18); e.render(dt);
   }
   private tick = (): void => {

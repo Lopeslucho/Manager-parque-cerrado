@@ -46,9 +46,16 @@ Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands 
 - Regenerar: `cd <scratch>/circuitos && . ./env.sh && python tools/geo/calles.py <ids>` (1 s cada uno).
 - `scene.py`: en circuitos callejeros un edificio que pisa la pista ahora se recorta en vez de borrarse (volvió el casino de Mónaco).
 - Torres: cinco familias de fachada en `arch.ts` (`K.glass` con `aM.x >= 1`: semilla y alto), con remate, pisos técnicos y neón en Las Vegas, Singapur y Shanghái. Techos planos: `K.roof`.
-- Boxes encimados: `separatePit` (`world/api.ts`) corre la calle hacia los garajes hasta dejar 6,4 m entre el borde de pista y su eje. Es sólo del dibujo: `track.json` y el motor no cambian. Medido en los 25: ninguno queda por debajo (Mónaco no se toca, sus garajes van al revés).
+- Boxes encimados: `separatePit` (`world/api.ts`) corre la calle hacia los garajes hasta dejar 6,4 m entre el borde de pista y su eje. Es sólo del dibujo: `track.json` y el motor no cambian. Medido en los 25: ninguno queda por debajo (Mónaco no se toca, sus garajes van al revés). `corridor.pitPush` corre las esquinas de los edificios que quedarían sobre boxes.
 - Costo en media, Bakú: de 212-221 a 233-240 llamadas, de 1,6-2,1 a 2,3-2,8 M de triángulos y 1,1 s más de carga.
 - Safety Car: usa `models/safetycar.glb`; el dibujado por código queda hasta que carga.
+
+## Sede del equipo en 3D (`src/render/campus/`)
+- `edificios.ts`: las ocho instalaciones por código, del nivel 1 al 10 (crecen en largo, pisos y equipos), más grúa, andamio y estructura si hay obra. `index.ts`: `CampusView` (mismo cielo, sol, calles, suelo y árboles que los circuitos; dibuja sólo si algo cambia). `Sede.tsx`: componente con rótulos y toque.
+- Se hizo por código en vez del `campus.glb` del encargo: no se descarga nada, se tiñe con los colores del equipo y cada nivel se nota.
+- Medido en media: 76-84 llamadas y 0,15 M de triángulos. Al cerrar quedan 0 geometrías y 0 texturas.
+- Prueba: `PAGE=tools/render/campus.html node tools/render/world.mjs <carpeta> "q=media" a "n=5&az=.5" b "n=10&obra=cfd&sel=hq&foco=hq"`; el componente, en `tools/render/sede.html`.
+- Falta conectarla en la pantalla de la fábrica: el código está en PENDIENTES. De noche la luz queda pobre; de día y al atardecer, bien.
 
 ## Niveles de calidad (`core/quality.ts`)
 Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluvia. Llamadas de dibujo / millones de triángulos por cuadro, sombras incluidas:

@@ -6,7 +6,7 @@
 import type { CommandResult, SessionCommand, SessionConfig, SessionFrame, SimEvent, SimEventType } from '../types/session';
 import { hashSeed, Rng } from '../util/rng';
 import { CAR_LEN, CAR_W, Car, ERR, Z } from './car';
-import { netTarget, thetaFor } from './energy';
+import { netTarget, reserve, reserveMJ, thetaFor } from './energy';
 import { attackStep, endAttack, fight, headway, markLogic, modeOvertake, timeGap } from './fight';
 import { bestSet, checkFail, newCorner, rub, stepError, stopCar } from './incidents';
 import type { EmitOpts, EngineActions, EngineCtx, EngineModules, LapInfo, Phase, RaceControl, RngStream, RunOrder, RunPlanner, SetupModel, StrategyBrain, WeatherModel } from './internal';
@@ -230,7 +230,7 @@ export class Sim implements EngineCtx {
     c.gSlow = this.cal.grip * mode * driverGrip(e, !quali, water) * tg * (1 - rubberLoss(w.rubber) / this.cal.sens) * (1 + c.lapForm + c.dayForm) * Math.exp(-dmg / this.cal.sens);
     c.estPace = c.ghost * (1 - this.cal.sens * Math.log(c.gSlow / (this.cal.grip * RACE_G * (1 + c.lapForm)))) + (c.fuelKg - 50) * this.cal.perKg;
     // energía
-    c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.net = race ? netTarget(c.ersMode, c.soc, cap) : c.lapType === 'push' ? QUALI_NET * cap : -2.8; c.theta = this.ownTheta(c, c.net); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
+    c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.charge = reserve(this.cal, Math.min(T.n - 1, (c.s / T.ds) | 0), c.soc, cap); c.net = race ? netTarget(c.ersMode, c.charge, reserveMJ(this.cal, cap)) : c.lapType === 'push' ? QUALI_NET * cap : -2.8; c.theta = this.ownTheta(c, c.net); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
     // temperaturas y potencia
     const tEng = 101 + (now.air - 25) * 0.45 - (e.car.cooling - 65) * 0.12 * c.setupFx.coolingMult + c.aeroLoss * 70 + (e.pu.mode - 1) * 1.2 + (c.v < 20 ? 6 : 0); c.engineTemp += (tEng - c.engineTemp) * 0.02;
     c.pwrMul = c.failing === 2 ? 0.55 : c.failing === 1 ? 0 : (1 - 0.1 * D.engine) * (c.engineTemp > 112 ? 1 - (c.engineTemp - 112) * 0.004 : 1);

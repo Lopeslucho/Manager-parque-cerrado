@@ -5,15 +5,21 @@
 import type { ErsMode } from '../types/session';
 import type { CircuitCal } from './laptime';
 
-/** MJ netos por vuelta que pide cada modo (positivo = vacía la batería) */
-export const ERS_NET: Record<ErsMode, number> = { recharge: -1.5, balanced: 0, push: 0.7, attack: 1.7, defend: 0.9 };
-/** carga que cada modo intenta sostener */
-export const ERS_SOC: Record<ErsMode, number> = { recharge: 0.95, balanced: 0.55, push: 0.35, attack: 0.12, defend: 0.25 };
-
-/** objetivo neto por vuelta con corrección por carga actual (la batería utilizable es de ~4 MJ) */
-export function netTarget(mode: ErsMode, soc: number, capMJ: number): number {
-  const over = soc - ERS_SOC[mode]; let n = ERS_NET[mode] * (mode === 'recharge' ? Math.min(1, (0.98 - soc) * 5) : Math.min(1, Math.max(0, soc - 0.06) * 6)) + over * capMJ * 0.55;
-  if (n > 3.6) n = 3.6; if (n < -2.8) n = -2.8; return n;
+/**
+ * Reserva: dentro de una vuelta la batería sube y baja 2-3 de sus 4 MJ, así que lo que se puede guardar o gastar de una vuelta a otra es sólo lo que
+ * sobra (1-2 MJ). `reserve` descuenta ese vaivén (perfil `eRel` de la pista) y da 0 cuando toca fondo en algún punto de la vuelta y 1 cuando se llena.
+ */
+export const ERS_LEVEL: Record<ErsMode, { /** reserva que busca */ to: number; /** MJ por vuelta que guarda o gasta como mucho */ min: number; max: number }> = {
+  recharge: { to: 1, min: -1.5, max: 0 }, balanced: { to: 0.5, min: -0.45, max: 0.45 }, push: { to: 0.2, min: -0.3, max: 0.8 }, attack: { to: 0, min: -0.2, max: 1.9 }, defend: { to: 0.1, min: -0.3, max: 1.1 },
+};
+/** MJ que quedan para jugar entre vueltas */
+export const reserveMJ = (cal: Pick<CircuitCal, 'eLo' | 'eHi'>, capMJ: number): number => Math.max(0.5, capMJ - (cal.eHi - cal.eLo));
+export function reserve(cal: Pick<CircuitCal, 'eLo' | 'eHi' | 'eRel'>, node: number, soc: number, capMJ: number): number {
+  const lo = soc * capMJ - cal.eRel[node]! + cal.eLo, r = lo / reserveMJ(cal, capMJ); return r < 0 ? 0 : r > 1 ? 1 : r;
+}
+/** objetivo neto por vuelta (positivo = vacía la batería) */
+export function netTarget(mode: ErsMode, res: number, resMJ: number): number {
+  const m = ERS_LEVEL[mode], n = (res - m.to) * resMJ * 1.1; return n < m.min ? m.min : n > m.max ? m.max : n;
 }
 export function thetaFor(cal: CircuitCal, netMJ: number): number {
   const a = cal.thetas; if (netMJ <= a[0]!.net) return a[0]!.theta;

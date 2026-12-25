@@ -156,6 +156,7 @@ export interface CircuitCal {
   perKg: number;
   thetas: { net: number; theta: number }[];
   /** s/vuelta que vale 1 MJ alrededor del reparto parejo */ perMJ: number;
+  /** carga (MJ) por nodo respecto de la línea de meta en una vuelta de carrera pareja, con su mínimo y su máximo */ eRel: Float32Array; eLo: number; eHi: number;
   refLap: number; /** kg por vuelta a ritmo de carrera */ fuelLap: number; polePhys: CarPhys; residual: number;
 }
 export const QUALI_FUEL = 6;
@@ -192,6 +193,8 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   const gr = g * RACE_G; const th0 = solveTheta(t, p, tab, gr, 50, er, 0);
   const race = forwardLap(t, p, tab, gr, 50, th0, er, true, t.vref);
   const heavy = forwardLap(t, p, tab, gr, 100, th0, er).time; const light = forwardLap(t, p, tab, gr, 0, th0, er).time;
+  const eRel = new Float32Array(n); let eA = 0; let eLo = 0; let eHi = 0;
+  for (let i = 0; i < n; i++) { eRel[i] = eA; const k = race.ers![i]!; const dt = (t.ds * t.stretch[i]!) / t.vref[i]!; eA -= (k > 0 ? (k * dt) / p.kEff : k * dt * p.hEff) / 1e6; if (eA < eLo) eLo = eA; if (eA > eHi) eHi = eA; }
   t.tref[0] = 0; for (let i = 0; i < n; i++) { const vv = (t.vref[i]! + t.vref[(i + 1) % n]!) / 2; t.tref[i + 1] = t.tref[i]! + (t.ds * t.stretch[i]!) / vv; }
   t.setLapRef(t.tref[n]!);
   const thetas: CircuitCal['thetas'] = [];
@@ -221,7 +224,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
     const drop = Math.max(0, Math.min(1, (c.vEntry - c.vApex - 6) / 42)); c.opp = drop * Math.min(1, (run * t.ds) / 650); c.run = run * t.ds;
   }
   t.ovC.fill(-1); for (const c of t.corners) if (c.opp > 0.015) { const b = Math.round(c.brakeS / t.ds); const m = Math.round((c.run * 0.94) / t.ds); for (let q = 3; q < m; q++) t.ovC[(b - q + 2 * n) % n] = c.i; }
-  return { grip: g, sens, perKg: (heavy - light) / 100, thetas, perMJ, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
+  return { grip: g, sens, perKg: (heavy - light) / 100, thetas, perMJ, eRel, eLo, eHi, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
 }
 
 /** Vuelta de clasificación limpia, sin tráfico ni errores. Sirve para comparar autos y puestas a punto. */

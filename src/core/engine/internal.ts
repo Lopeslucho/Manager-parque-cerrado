@@ -77,7 +77,7 @@ export interface CarState {
   /** idx del rival con el que pelea ahora, o -1 */
   battleWith: number;
   /** ritmo limpio estimado con goma y combustible actuales, s/vuelta (se refresca una vez por vuelta) */
-  estPace: number;
+  estPace: number; /** reserva de batería 0-1: 0 = toca fondo en algún punto de la vuelta */ charge: number;
   /** [estrategia] piloto automático de estrategia */
   auto: boolean;
   /** [estrategia] plan vigente */

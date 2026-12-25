@@ -54,4 +54,5 @@
     .mer-cuenta dl { grid-template-columns: 1fr; gap: 10px; } .mer-cuenta dl > div { display: flex; justify-content: space-between; gap: 12px; } .mer-cuenta dd { text-align: right; } .mer-mesa-pie .btn { width: 100%; } .mer-mesa-pie > .btn-primary { position: sticky; bottom: calc(var(--barra-m, 64px) + 8px); z-index: 3; } .mer-informes .mer-informe { padding-left: 0; } .mer-hilos button { min-width: 170px; }
     .mer-barra .seg { width: 100%; } .mer-lado .mer-ficha { position: static; max-height: none; padding: 0; }
   }
+  .mer-caida { display: grid; gap: 12px; justify-items: start; border-left: 4px solid var(--rojo); padding: 4px 0 6px 22px; max-width: 70ch; } .mer-caida h2 { font-size: var(--t-7); } .mer-caida p { font-size: var(--t-5); line-height: 1.45; } .mer-caida > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 }

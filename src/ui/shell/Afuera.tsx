@@ -14,6 +14,12 @@ export const CERRADAS: Record<string, [string, IconName, string, string]> = {
   academia: ['Academia', 'academia', 'Los juveniles siguen su camino', 'Los que fichaste tienen contrato con el equipo, no con vos.'],
   boxes: ['Boxes', 'gato', 'La cuadrilla para sin vos', 'Los tiempos de cada equipo los volvés a ver cuando tengas una propia.'],
   finde: ['Fin de semana', 'bandera', 'Este fin de semana lo mirás de afuera', 'Las carreras se corren igual y los resultados quedan en la clasificación.'],
+  finanzas: ['Finanzas', 'finanzas', 'No tenés cuentas que cuidar', 'Lo que dejaste en la caja es del equipo. Del próximo vas a ver primero esto: cuánto hay y cuánto se puede gastar.'],
+  patrocinadores: ['Patrocinadores', 'acuerdo', 'Las marcas firmaron con el equipo', 'Los contratos quedan allá. Cuando tengas otro auto, los lugares libres los vendés vos.'],
+  directorio: ['Directorio', 'directorio', 'Hoy no respondés ante nadie', 'Cuando firmes, los dueños te van a escribir acá qué esperan y para cuándo.'],
+  politica: ['Política', 'politica', 'En la Comisión se sientan los equipos', 'Sin uno no tenés voto. Las reglas de los próximos años las están discutiendo otros.'],
+  rivales: ['Rivales', 'rivales', 'Hoy los once son posibles jefes', 'Cuando vuelvas a dirigir, acá vas a ver qué tan rápido es cada uno y qué está haciendo.'],
+  agenda: ['Agenda', 'agenda', 'Tenés la semana libre', 'En el próximo equipo vas a repartir pocas horas entre mucha gente. Por ahora sólo queda esperar el llamado.'],
 };
 export function Cerrada({ id }: { id: string }) {
   const [title, icon, head, text] = CERRADAS[id]!, n = useSel((s) => s.manager.jobOffers.length);

@@ -7,7 +7,8 @@ import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { ask as pregunta, Button, cx, DocPaper, EmptyState, EntityLink, HelmetAvatar, LinkRow, Meter, Notice, PersonAvatar, Seal, Select, Slider, Stepper, Switch, Tip } from '@ui/kit';
-import { anios, bidFor, contractFor, enDias, flagStr, isRace, lista, lower, nombre, openNegs, plural, ROL, ROL_PILOTO, texto, upper } from '../pilotos/gente';
+import { cayo } from './caida';
+import { anios, bidFor, contractFor, cooling, enDias, flagStr, isRace, lista, lower, nombre, openNegs, plural, ROL, ROL_PILOTO, texto, upper } from '../pilotos/gente';
 
 type Terms = Record<string, number | string | boolean>;
 const N = (t: Terms | undefined, k: string): number => (typeof t?.[k] === 'number' ? (t[k] as number) : 0);
@@ -125,7 +126,7 @@ export const porRenovar = (s: GameState): { id: string; kind: 'driver' | 'staff'
 function Caida({ s, n }: { s: GameState; n: Negotiation }) {
   const q = quien(s, n), f = n.log[n.log.length - 1], hold = cooling(s, n.target), dr = n.kind === 'driver';
   return <section className="mer-caida"><h2>{q.corto} se levantó de la mesa</h2><p>{texto(f?.textKey ?? 'neg.expired', f?.vars)}</p>{hold && <p className="u-2">Por ahora no quiere volver a hablar. Con el tiempo se le pasa, y ayuda que lo trates bien si es de los tuyos.</p>}
-    <div className="esc-botones"><Button kind="primary" icon="mercado" onClick={() => navigate('mercado', dr ? 'pilotos' : `personal:${s.staff[n.target]?.role ?? ''}`)}>{dr ? 'Buscar a otro piloto' : 'Buscar a otra persona'}</Button><Button onClick={() => navigate(dr ? 'pilotos' : 'personal', n.target)}>Ver su ficha</Button></div></section>;
+    <div><Button kind="primary" icon="mercado" onClick={() => navigate('mercado', dr ? 'pilotos' : `personal:${s.staff[n.target]?.role ?? ''}`)}>{dr ? 'Buscar a otro piloto' : 'Buscar a otra persona'}</Button><Button onClick={() => navigate(dr ? 'pilotos' : 'personal', n.target)}>Ver su ficha</Button></div></section>;
 }
 export default function Mesa({ s, sel }: { s: GameState; sel?: string }) {
   const l = openNegs(s), n = l.find((x) => x.target === sel) ?? (sel ? undefined : l[0]), ren = porRenovar(s).filter((r) => !l.some((x) => x.target === r.id)), cerradas = s.market.negotiations.filter((x) => x.team === s.playerTeam && (x.status === 'broken' || x.status === 'expired')).slice(-5).reverse();

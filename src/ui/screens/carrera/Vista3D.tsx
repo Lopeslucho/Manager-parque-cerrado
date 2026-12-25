@@ -66,7 +66,7 @@ export function Vista3D({ visible }: { visible: boolean }) {
       suelta.push(useCamara.subscribe((a, b) => { if (a.modo !== b.modo || a.sigue !== b.sigue) apuntar(v); else if (a.aBordo !== b.aBordo) w.setOnboard(a.aBordo); }), v.rep.subscribe((a, b) => { if (a.m !== b.m) apuntar(v); }));
       suelta.push(v.foco.subscribe((a, b) => { if (useCamara.getState().modo !== 'tv') useCamara.setState({ sigue: a.rival !== b.rival && a.rival !== null ? a.rival : a.car }); }));
       useCamara.setState({ view: w, estado: 'lista', carga: 1 }); apuntar(v); guia(); if (ver.current) raceView(w); suelta.push(() => raceView(null));
-      if (import.meta.env.DEV) Object.assign(window, { vista3d: w });
+      if (import.meta.env.DEV) Object.assign(window, { vista3d: w, camara3d: elegir });
     })().catch((e) => { console.error('vista 3D:', e); if (vive) cae(e instanceof Error && /tracks\/|fetch|import/i.test(e.message) ? 'No se pudo cargar el circuito en 3D. Seguimos con el mapa.' : 'Este navegador no pudo abrir el 3D. Seguimos con el mapa.', 'bad'); });
     return () => { vive = false; for (const f of suelta.reverse()) f(); suelta = []; lienzo.remove(); sobre.replaceChildren(); useCamara.setState({ view: null, estado: 'no', carga: 0, sigue: null }); };
   }, [v]);

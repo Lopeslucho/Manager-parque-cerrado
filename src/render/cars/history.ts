@@ -34,8 +34,12 @@ export class FrameHistory {
 
   push(f: SessionFrame): void {
     const l = this.last; if (l && f.t <= l.t + 1e-4) { if (f.t < l.t - 0.35) this.clear(); else return; }
+    // hacen falta dos puntos para dibujar: el primero se repite un instante antes, así la grilla se ve desde el arranque
+    if (!this.count) this.write(f, f.t - 0.1); this.write(f, f.t);
+  }
+  private write(f: SessionFrame, t: number): void {
     this.head = (this.head + 1) % this.cap; this.count = Math.min(this.cap, this.count + 1);
-    const k = this.ring[this.head]!; k.t = f.t; const a = k.d;
+    const k = this.ring[this.head]!; k.t = t; const a = k.d;
     for (const c of f.cars) this.row(a, c.idx * F_N, c);
   }
   private row(a: Float32Array, o: number, c: CarFrame): void {

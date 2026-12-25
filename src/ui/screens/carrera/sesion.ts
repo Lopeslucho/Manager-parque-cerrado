@@ -172,7 +172,7 @@ export class Vivo {
   equipo(i: number): Team { return this.equipos[this.entries[i]!.teamId]!; }
   color(i: number): string { return this.equipo(i).colors.primary; }
   codigo(i: number): string { return this.entries[i]?.code ?? ''; }
-  apellido(i: number): string { const n = this.entries[i]?.name ?? ''; return n.slice(n.indexOf(' ') + 1); }
+  apellido(i: number): string { const n = this.entries[i]?.name ?? '', k = n.indexOf(' '), uno = n.slice(0, k); /* Zhou Guanyu: el apellido va primero, y la sigla lo delata */ return k > 0 && uno.toUpperCase().startsWith(this.codigo(i)) ? uno : n.slice(k + 1); }
   get cuadro(): SessionFrame { return this.loop.ui.getState().frame; }
   auto(i: number): CarFrame { return this.cuadro.cars[i]!; }
   guardado(): Guardado { return { v: 1, kind: this.clave, sim: this.sim.save(), reg: this.reg.guardar(), radio: this.lineas.slice(-120), ...(this.esPractica ? { garaje: (({ cola, hechas, puesta, tocada, dijo }) => ({ cola, hechas, puesta, tocada, dijo }))(this.garaje.getState()) } : {}), lap: this.cuadro.lap, t: this.sim.time }; }

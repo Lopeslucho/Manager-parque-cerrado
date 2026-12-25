@@ -14,6 +14,7 @@
 
 
 ## De interfaz (24/12/2026)
+- **opciones (de `carrera-3d`):** faltan los mandos de temblor de cámara (`cameraShake`, 0-1), desenfoque (`motionBlur`), tope de cuadros (`fpsCap`), contador de cuadros (`showFps`) y subtítulos de radio (`subtitles`). La pantalla de carrera ya los respeta a los cinco; hoy sólo se elige la calidad.
 - **opciones o créditos (de `pista3d`):** mostrar en el juego los créditos obligatorios: «© colaboradores de OpenStreetMap (ODbL)», Overture Maps, Copernicus DEM, ESA WorldCover (CC BY 4.0) y «Contains modified Copernicus Sentinel data». Textos en `docs/creditos/pista3d.md`.
 - **interfaz:** en `correo`, la solapa dice «Sin leer 29» y el contador del menú 22 (uno cuenta los partes semanales y el otro no): unificar.
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.

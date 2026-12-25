@@ -1,0 +1,3 @@
+import '/home/user/manager-parque-cerrado/src/core/mgmt/subsystems'; import { readFileSync } from 'node:fs';
+import { migrate, packSave, unpackSave } from '/home/user/manager-parque-cerrado/src/core/mgmt/save';
+const s:any=migrate(JSON.parse(readFileSync(`/home/user/manager-parque-cerrado/node_modules/.cache/parque/muestra-alpine.json`,'utf8'))), b:any=unpackSave(packSave(s)); const dif=(a:any,c:any,p:string):void=>{ if(a===c) return; if(typeof a!=='object'||typeof c!=='object'||!a||!c){ if(!(a===undefined&&c===undefined)) console.log(p,a,c); return; } for(const k of new Set([...Object.keys(a),...Object.keys(c)])) dif(a[k],c[k],p+'.'+k); }; dif(JSON.parse(JSON.stringify(s)),b,''); console.log('fin');

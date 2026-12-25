@@ -14,6 +14,7 @@ for i,gs in A.items():
             (a if y==2026 else b).append(max(2,v[0])*46/yr[y])
     la=st.mean(map(math.log,a)) if a else None; lb=math.log(st.mean(b)) if b else None
     T[i]=math.exp((la+lb)/2 if a and b else (la if a else lb))
+if '--sinpen' in sys.argv: T={i:v*0.88 for i,v in T.items()} # la tanda no tiene sanciones de grilla: 1,4 autos por carrera largan 4-15 puestos atrás y suman pases
 sim={}
 for t in sys.argv[1].split(','):
   for x in 'ab':

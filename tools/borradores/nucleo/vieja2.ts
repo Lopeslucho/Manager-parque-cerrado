@@ -1,0 +1,10 @@
+import '/home/user/manager-parque-cerrado/src/core/mgmt/subsystems';
+import { readFileSync } from 'node:fs';
+import { migrate } from '/home/user/manager-parque-cerrado/src/core/mgmt/save';
+import { advance } from '/home/user/manager-parque-cerrado/src/core/mgmt/advance';
+import { simulateWeekend } from '/home/user/manager-parque-cerrado/src/core/mgmt/weekend';
+import { restoreSession } from '/home/user/manager-parque-cerrado/src/core/engine';
+import { findNaN } from '/home/user/manager-parque-cerrado/tools/balance/season-report';
+const d = JSON.parse(readFileSync('/tmp/claude-0/s/446207330628/scratchpad/nucleo/vieja.json', 'utf8')), y: any = restoreSession(d.cfg, d.st); let n = 0; while (!y.finished && n++ < 400000) y.sim.step(); const r = y.result();
+console.log('carrera vieja abierta en la vuelta', d.lap, '→ terminada', y.finished, 'vueltas', r.classification[0].laps, 'clasificados', r.classification.filter((c: any) => c.status === 'finished').length);
+const s: any = migrate(typeof d.game === 'string' ? JSON.parse(d.game) : d.game), d0 = s.date; while (s.date < '2027-06-01') { const x = advance(s, 7); if (x.reason === 'weekend') simulateWeekend(s); } console.log('partida', d0, '→', s.date, 'NaN', findNaN(s).length);

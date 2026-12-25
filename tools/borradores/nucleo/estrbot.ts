@@ -1,0 +1,21 @@
+import '/home/user/manager-parque-cerrado/src/core/mgmt/subsystems';
+import { newGame } from '/home/user/manager-parque-cerrado/src/core/mgmt/newgame';
+import { passDay } from '/home/user/manager-parque-cerrado/src/core/mgmt/advance';
+import { simulateWeekend } from '/home/user/manager-parque-cerrado/src/core/mgmt/weekend';
+import { defaultSettings } from '/home/user/manager-parque-cerrado/src/core/mgmt/defaults';
+import { teamPace } from '/home/user/manager-parque-cerrado/src/core/mgmt/tech';
+import { quality } from '/home/user/manager-parque-cerrado/src/core/mgmt/tech/develop';
+import { facLevel } from '/home/user/manager-parque-cerrado/src/core/mgmt/tech/facilities';
+import { boss } from '/home/user/manager-parque-cerrado/tools/balance/manager-bot';
+import { advance } from '/home/user/manager-parque-cerrado/src/core/mgmt/advance';
+import { careerOptions } from '/home/user/manager-parque-cerrado/tools/balance/manager-options';
+const seed = +(process.argv[2] ?? 31), Y = +(process.argv[3] ?? 6), ME = 'haas';
+const s: any = newGame(careerOptions(seed, ME, ''));
+const p0: any = {}; const mark = (): void => { for (const t of s.teamOrder) p0[t] = teamPace(s, t); }; mark(); let y = s.year;
+const kn: any = {}; let date = '';
+const med = (a: number[]): number => [...a].sort((x, y) => x - y)[a.length >> 1]!;
+const row = (): void => { const o = [...s.teamOrder].sort((a: string, c: string) => teamPace(s, c) - teamPace(s, a)); const oth = ['alpine','audi','racingbulls','williams','cadillac'];
+  const v = (t: string): number[] => { const T = s.teams[t], k = T.nextCar.knowledge, kk = Object.values(k) as number[]; return [p0[t], teamPace(s, t) - p0[t], teamPace(s, t), quality(s, T, 'floor'), quality(s, T, 'suspension'), facLevel(T, 'windTunnel'), 100 * T.finance.capSpentM / T.finance.capLimitM, T.engineers, kk.reduce((a, b) => a + b, 0) / kk.length, T.nextCar.focusPct, T.tech.tally?.ok ?? 0, T.tech.tally?.partial ?? 0, T.tech.tally?.fail ?? 0]; };
+  const M = s.teamOrder.map((t: string) => teamPace(s, t)), top = Math.max(...M), a = v(ME), b = oth.map(v), m = a.map((_, i) => b.reduce((x, r) => x + r[i]!, 0) / b.length), P = ['arranque', 'desarrollo', 'cierre', 'q aero', 'q mec', 'túnel', 'tope %', 'ingenieros', 'aprendido', 'foco', 'bien', 'parcial', 'falla'];
+  console.log(`s${seed} ${s.year} puesto ${s.season.teams.findIndex((x: any) => x.id === ME) + 1}, ritmo ${o.indexOf(ME) + 1}.º, al mejor ${(teamPace(s, ME) - top).toFixed(2)} | ` + P.map((n, i) => `${n} ${a[i]!.toFixed(2)}/${m[i]!.toFixed(2)}`).join(' · ')); };
+while (s.year < 2026 + Y) { const x = advance(s, 1); if (x.reason === 'weekend') simulateWeekend(s); if (s.date === date) continue; date = s.date; boss(s, 'prolijo'); if (s.date.slice(5) === '12-20') row(); if (s.year !== y) { y = s.year; mark(); } }

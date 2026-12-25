@@ -1,0 +1,5 @@
+p='/tmp/claude-0/s/446207330628/scratchpad/motor/lab/src/core/engine/weather.ts'; s=open(p).read()
+s=s.replace("export function filmStep(","const P=JSON.parse(process.env.P??'{}');const kd=P.kd??1,kl=P.kl??1,e0=P.e0??8,ex=P.ex??0.55;\nexport function filmStep(",1)
+s=s.replace("(0.0000165 + 0.000034 * l)","(0.0000165*kd + 0.000034*kl * l)").replace("Math.pow(rain / 8, 0.55)","Math.pow(rain / e0, ex)").replace("clamp(dailyProb * 0.55, 0.005, 0.6)","clamp(dailyProb * (P.pw??0.55), 0.005, 0.6)")
+s=s.replace("const dryW = 0.00006 * evap + 0.00022 * evap * w","const dryW = (P.kw??1)*(0.00006 * evap + 0.00022 * evap * w)")
+open(p,'w').write(s)

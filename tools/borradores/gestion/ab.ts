@@ -1,0 +1,6 @@
+import { resolve } from 'node:path';
+const R=process.cwd(), im=(p:string):Promise<any>=>import(resolve(R,p)); const [a,b]=process.argv.slice(2,4).map(Number);
+const { newGame }=await im('src/core/mgmt/newgame'), { boss }=await im('tools/balance/manager-bot'), { careerOptions }=await im('tools/balance/manager-options'), { advance }=await im('src/core/mgmt/advance'), { simulateWeekend }=await im('src/core/mgmt/weekend'), { teamPace }=await im('src/core/mgmt/tech/level');
+for(let k=a!;k<=b!;k++){ const s=newGame(careerOptions(k,'haas','')), gap:number[]=[]; let g=0,date='',y=s.year; const med=()=>{ const l=s.teamOrder.filter((i:string)=>i!=='haas').map((i:string)=>teamPace(s,i)).sort((p:number,q:number)=>p-q); return teamPace(s,'haas')-l[Math.floor(l.length/2)]; }; let acc:number[]=[];
+ while(s.year<2032&&g++<200000){ const x=advance(s,1); if(x.reason==='weekend'){ acc.push(med()); simulateWeekend(s); } if(s.date===date) continue; date=s.date; if(s.year!==y){ gap.push(acc.reduce((p,q)=>p+q,0)/Math.max(1,acc.length)); acc=[]; y=s.year; } if(!s.manager.unemployed) boss(s,'prolijo'); }
+ const bk=s.biz.books.haas; console.log(JSON.stringify({k,pos:bk.map((q:any)=>q.pos).slice(0,6),gap:gap.map(v=>+v.toFixed(3)),cap:bk.map((q:any)=>Math.round(100*q.capM/q.limitM)).slice(0,6)})); }

@@ -1,0 +1,8 @@
+import { raceConfig } from '/home/user/manager-parque-cerrado/tools/balance/strat-common';
+import { Session } from '/home/user/manager-parque-cerrado/src/core/engine/session';
+import { PASS_FIT, TUNE } from '/home/user/manager-parque-cerrado/src/core/engine/tune';
+Object.assign(TUNE, JSON.parse(process.env.TUNE ?? '{}')); Object.assign(PASS_FIT, JSON.parse(process.env.PASS_FIT ?? '{}'));
+for (const id of (process.argv[2] ?? 'monza,las-vegas,spa').split(',')) { const cfg = raceConfig(id, { seed: 301, weatherSeed: 301, dry: true }), ss = new Session(cfg), S = ss.sim as any; for (const c of S.cars) c.auto = true; S.skipPre(); const D: any[] = []; (globalThis as any).DEC = D;
+  while (!S.done && S.tick < 200000) S.step(); const n = D.length, avg = (f: (x: any) => number, l = D) => l.reduce((a, x) => a + f(x), 0) / Math.max(1, l.length);
+  console.log(id, 'fit', PASS_FIT[id], 'ovF', S.ovF.toFixed(2), 'repass', S.repass, 'advMax', S.advMax.toFixed(1), 'opp', S.track.corners.filter((c: any) => c.opp > 0.05).map((c: any) => c.i + ':' + c.opp.toFixed(2)).join(' '), 'decisiones', n, 'p medio', avg(x => x.p).toFixed(3), 'suma p', (avg(x => x.p) * n).toFixed(0));
+  for (const [a, b] of [[-9, -0.5], [-0.5, 0], [0, 0.3], [0.3, 0.7], [0.7, 1.2], [1.2, 9]] as [number, number][]) { const l = D.filter(x => x.adv >= a && x.adv < b); console.log(`  adv ${a}..${b}: n ${l.length} p ${avg(x => x.p, l).toFixed(3)} suma ${(avg(x => x.p, l) * l.length).toFixed(0)} tg ${avg(x => x.tg, l).toFixed(2)} dPace ${avg(x => x.dp, l).toFixed(2)} dE ${avg(x => x.de, l).toFixed(2)} OM ${avg(x => x.om, l).toFixed(2)} energia ${avg(x => x.en, l).toFixed(2)}`); } }

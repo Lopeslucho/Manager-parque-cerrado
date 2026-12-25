@@ -8,6 +8,13 @@ Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: doc
 - Puesto de llegada por auto (`insight().finishRange`, `.field`); «Esperábamos 12.º, terminó 14.º» en cartel e informe (también en celular); botón de arriba con la sesión que sigue; undercut en palabras («4 de cada 5») con la chance ya calibrada; el fantasma «Si para» sólo si hay parada prevista o SC.
 - `src/content/race` sigue vacío: la radio usa textos propios.
 
+## Vista 3D (`carrera-3d`, 25/12, en curso)
+- `camara.ts`: lo elegido (`useCamara`, guardado en `localStorage` `pc-vista-pista`) y el estado de la vista. `Vista3D.tsx`: crea `RaceView` con import diferido la primera vez que se pide y la deja armada mientras dure la sesión; nombres sobre los autos, rótulo, barra de cámaras, subtítulos de radio, contador de cuadros. En desarrollo queda `window.vista3d`.
+- Vistas: Mapa, Diferencias, 3D, 3D y mapa (M). Cámaras: U transmisión, O a bordo, J persecución, H helicóptero, Y boxes; K agranda la imagen. Tocar un auto lo sigue; en transmisión queda fijo hasta soltarlo.
+- Sucesos: `v.oyentes` (en `sesion.ts`). `director.propose(auto)` lleva la cámara al auto por el que la dirección bajó la velocidad.
+- Vuelve al mapa si no carga, si se pierde WebGL más de 4 s o si va a menos de 8 cuadros/s durante 12 s («Seguir en 3D» lo fuerza).
+- Guion: `cd /tmp/claude-0/s/446207330628/scratchpad/carrera-3d && node j3.mjs ./a1.mjs` (1600×900, WebGL por software).
+
 ## Qué hay en `carrera/`
 - `index.tsx`: carga pista y motor, crea `Vivo`, retoma `weekend.liveSave`, guarda cada 20 s y al ocultar la pestaña, aplica el resultado. En desarrollo queda `window.vivo`.
 - `sesion.ts` (`Vivo`): une motor, `raceLoop.ts` y `registro.ts`. Todo pasa por `v`: `usePulso(ms)`, `useUi(sel)`, `v.mandar(cmd, aviso)`, `v.orden/puesto` (corrige el cuadro del motor tras la bandera), `v.tiempoSeg` (tiempo del segmento en clasificación), `v.proxima/tramo/caida/juegos/nafta`, `v.muro` (`insight`), `v.antes` (undercut), `v.garaje` (prácticas), `ultimaSalida` (frena si un auto tuyo se queda sin vuelta), `llegadas` (puesto final por radio).

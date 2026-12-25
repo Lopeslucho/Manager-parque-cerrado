@@ -259,7 +259,7 @@ export interface SessionSim {
   forecast(): WeatherForecast;
   strategies(car: number): StrategyPlan[];
   /** predicción para la interfaz: ventana de parada, undercut, vueltas hasta caída de goma */
-  insight(car: number): { pitWindow: [number, number] | null; undercut: { target: number; gain: number; /** chance 0-1 de ganarle el puesto si contesta 1 a 3 vueltas después */ chance: number } | null; rejoinPos: number; rejoinGapAhead: number; rejoinGapBehind: number; tyreCliffLap: number; expectedFinish: number;
+  insight(car: number): { pitWindow: [number, number] | null; undercut: { target: number; gain: number; /** chance 0-1 de ganarle el puesto si contesta 1 a 4 vueltas después */ chance: number } | null; rejoinPos: number; rejoinGapAhead: number; rejoinGapBehind: number; tyreCliffLap: number; expectedFinish: number;
     /** 8 de cada 10 veces termina entre estos puestos */ finishRange?: [number, number]; /** puesto de llegada que el muro le ve a cada auto, por idx (0 = ya no corre) */ field?: number[] };
   /** ¿Y si…? Calcula con otras semillas y el pronóstico: nunca con el clima ni los incidentes reales */
   whatIf(car: number, q: { type: 'pitNow'; set: string } | { type: 'letPass' } | { type: 'pace'; mode: PaceMode } | { type: 'pitOnLap'; lap: number; set: string }): { pos: [number, number]; likely: number; risk: number; noteKey?: string };

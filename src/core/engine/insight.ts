@@ -35,10 +35,10 @@ export function insightOf(b: Brain, c: CarState): Insight {
   };
   map.set(c.idx, { lap: c.lap, stops: c.stops, t: b.ctx.t, v }); return v;
 }
-/** rival de adelante al que se le puede ganar el puesto parando antes; gain = s de margen (negativo: no alcanza); chance = de ganarle el puesto si contesta 1 a 3 vueltas después */
+/** rival de adelante al que se le puede ganar el puesto parando antes; gain = s de margen (negativo: no alcanza); chance = de ganarle el puesto si contesta 1 a 4 vueltas después */
 function target(b: Brain, c: CarState): Insight['undercut'] {
   const o = b.ctx.cars[b.ctx.order[c.pos - 2] ?? -1]; if (!o || o.retired || o.pitS >= 0 || o.team === c.team || !isSlick(c.tyre.kind)) return null;
-  const g = b.wall.gap(o, c); if (g > 6 || g < 0) return null; const u = b.wall.undercut(c, o, c.team, g + 0.5 * err(b, c, 'undercut')); return { target: o.idx, gain: u.margin, chance: u.chance };
+  const g = b.wall.gap(o, c); if (g > 6 || g < 0) return null; const nx = c.plan?.stints[c.stops + 1]?.kind, u = b.wall.undercut(c, o, c.team, Math.max(0, g + 0.5 * err(b, c, 'undercut')), nx && isSlick(nx) ? nx : undefined); return { target: o.idx, gain: u.margin, chance: u.chance };
 }
 /** vueltas en las que parar cuesta casi lo mismo que en la óptima */
 export function pitWindow(b: Brain, c: CarState): [number, number] | null {

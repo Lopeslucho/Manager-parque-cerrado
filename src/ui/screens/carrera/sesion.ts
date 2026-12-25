@@ -41,7 +41,7 @@ export interface GenteMuro { estratega: string; ingenieros: [string, string] }
 /** lo aprendido de un auto en las prácticas, según el muro */
 export interface Saber { setup: SetupKnowledge; nivel: number; gomas: number; aero: number; carrera?: number; clasi?: number }
 export interface OpcionesVivo { /** tandas previstas por auto propio, en prácticas */ programa?: Programa; clave: SessionKey | 'simulacro'; gp: string; gente: GenteMuro; /** 0-1: cuánto se aprendió de las gomas en las prácticas */ sabeGomas: [number, number]; pausaDecisiones: boolean; saved?: Guardado; alTerminar?: () => void }
-export interface Duelo { rival: number; gain: number }
+export interface Duelo { rival: number; chance: number }
 export class Vivo {
   readonly sim: SessionSim; readonly loop: RaceLoop; readonly reg: Registro; readonly mios: number[]; readonly esMio: Set<number>;
   readonly geom: TrackGeom; readonly entries: SessionEntry[]; readonly clave: SessionKey | 'simulacro'; readonly esCarrera: boolean; readonly esClasi: boolean; readonly esPractica: boolean;
@@ -81,7 +81,7 @@ export class Vivo {
   private avisar(): void { const u = this.loop.ui.getState(); if (!u.playing) this.loop.ui.setState({ rev: u.rev + 1 }); }
   /** lucha por parar antes, por auto propio. `gain`: segundos de margen; negativo, no alcanza. Es la misma cuenta con la que deciden los rivales. */
   readonly antes = new Map<number, { ataque: Duelo | null; defensa: Duelo | null }>();
-  private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') { const m = { ...this.sim.insight(i) }; this.muro.set(i, m); const at = this.detras(i), u = at !== null && !this.esMio.has(at) ? this.sim.insight(at).undercut : null; this.antes.set(i, { ataque: m.undercut && { rival: m.undercut.target, gain: m.undercut.gain }, defensa: u && u.target === i ? { rival: at!, gain: u.gain } : null }); } } catch (e) { console.error('muro:', e); } }
+  private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') { const m = { ...this.sim.insight(i) }; this.muro.set(i, m); const at = this.detras(i), u = at !== null && !this.esMio.has(at) ? this.sim.insight(at).undercut : null; this.antes.set(i, { ataque: m.undercut && { rival: m.undercut.target, chance: m.undercut.chance }, defensa: u && u.target === i ? { rival: at!, chance: u.chance } : null }); } } catch (e) { console.error('muro:', e); } }
   private alSuceder = (ev: SimEvent[]): void => {
     for (const e of ev) {
       const l = linea(this, e); if (l) this.lineas.push(l);

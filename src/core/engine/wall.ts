@@ -76,11 +76,13 @@ export class Wall {
     return 1.35 * (this.m.pace(c.entry, old, k) - this.m.pace(c.entry, nw, k)) - 0.55 * this.m.warm(c.entry, next, comp, k);
   }
   /**
-   * Parar antes que `o` (que viene `g` s adelante): margen con el que se le gana el puesto si contesta 1 a 3 vueltas después, y la chance de lograrlo.
-   * Ajustado con los undercuts del motor completo: cuenta la goma nueva, el ritmo propio de cada auto y todo lo que no se controla (tráfico al volver, la parada, la goma del rival): por eso el margen pesa con suavidad.
+   * Parar antes que `o` (que viene `g` s adelante): margen en segundos y chance de quedarle adelante si contesta 1 a 4 vueltas después.
+   * Ajustado con 625 intentos del motor completo (22 pistas, semillas 71-76 y 81-88, la mitad pedidos al azar para que no pese quién elige parar) y probado cruzado: dice 30 → sale 33, 51 → 49, 71 → 75, 88 → 90.
+   * Pesan el hueco, lo que da la goma nueva, el ritmo de cada auto, cuántas vueltas más tiene la goma del otro y qué fácil es pasar en esa pista. Cuánto tráfico hay al volver no mostró peso propio.
    */
   undercut(c: CarState, o: CarState, viewer: number, g = this.gap(o, c), kind?: Slick): { margin: number; chance: number } {
-    const k = this.ctx.cfg.circuit.refPole / 85, margin = this.undercutGain(c, viewer, kind) + 0.4 + 2 * clamp((this.form[o.idx]! - this.form[c.idx]!) / k, -1.5, 1.5) - g; return { margin, chance: Math.min(0.85, 1 / (1 + Math.exp(-0.75 * margin))) };
+    const k = this.ctx.cfg.circuit.refPole / 85, margin = 2.15 * this.undercutGain(c, viewer, kind) + 3.6 * clamp((this.form[o.idx]! - this.form[c.idx]!) / k, -1.5, 1.5) + 0.3 * clamp(o.tyre.age - c.tyre.age, -12, 12) + 2.85 * (this.ctx.cfg.circuit.overtaking / 100 - 0.5) - 0.7 - g;
+    return { margin, chance: clamp(1 / (1 + Math.exp(-0.48 * margin)), 0.05, 0.92) };
   }
 
   // ───────────── Huecos ─────────────

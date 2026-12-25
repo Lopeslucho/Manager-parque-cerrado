@@ -102,12 +102,12 @@ export class Brain implements StrategyBrain {
     const w = this.wall, k = this.ctx.cfg.circuit, val = 1.4 + 3.4 * (1 - k.overtaking / 100); const lead = c.pos === 1 ? 1.7 : c.pos <= 3 ? 1.25 : 1; let v = 0, why: Why = 'plan'; // la punta se defiende más: con pista libre vale más que los segundos
     for (const o of this.ctx.cars) {
       if (o === c || o.team === c.team || o.retired || o.finished || Math.abs(o.pos - c.pos) > 2) continue; const g = w.gap(o, c), fresh = c.lap - (w.pitLap[o.idx] ?? -99) <= 2;
-      if (g > 0 && g < 6 && o.pitS < 0 && !fresh && o.tyre.stintLaps > 6) { const x = val * (0.6 + 0.4 * this.q(c)) * clamp(2 * w.undercut(c, o, c.team, g).chance - 0.6, 0, 1); if (x > v) { v = x; why = 'undercut'; } }
+      if (g > 0 && g < 6 && o.pitS < 0 && !fresh && o.tyre.stintLaps > 6) { const x = val * (0.6 + 0.4 * this.q(c)) * clamp(2 * w.undercut(c, o, c.team, g).chance - 0.88, 0, 1); if (x > v) { v = x; why = 'undercut'; } }
       // el de atrás paró o amaga: cubrirlo si todavía alcanza
       if (g < 0) {
         const at = o.pitS >= 0 ? -g + w.m.loss.green * 0.5 : -g, still = at - w.m.loss.green;
         if (fresh && still > -1.2 && still < 3.5) { const x = val * 0.95 * lead; if (x > v) { v = x; why = 'cover'; } }
-        else if (!fresh && -g < 6 && o.tyre.stintLaps > 6) { const x = val * lead * clamp(2 * w.undercut(o, c, c.team, -g).chance - 0.6, 0, 1) * (0.35 + (this.st.fear[c.idx]! >= c.lap ? 0.8 : 0)); if (x > v) { v = x; why = this.st.fear[c.idx]! >= c.lap ? 'bluff' : 'cover'; } }
+        else if (!fresh && -g < 6 && o.tyre.stintLaps > 6) { const x = val * lead * clamp(2 * w.undercut(o, c, c.team, -g).chance - 0.88, 0, 1) * (0.35 + (this.st.fear[c.idx]! >= c.lap ? 0.8 : 0)); if (x > v) { v = x; why = this.st.fear[c.idx]! >= c.lap ? 'bluff' : 'cover'; } }
       }
     }
     return rejoinPos > c.pos + 9 ? { v: v * 0.6, why } : { v, why };

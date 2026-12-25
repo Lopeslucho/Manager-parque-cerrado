@@ -15,8 +15,6 @@ export function duraciones(v: Vivo): Record<TyreSet, number> {
   for (const [k, l] of Object.entries(junta) as [TyreSet, number[]][]) base[k] = l.reduce((a, b) => a + b, 0) / l.length;
   return base;
 }
-/** s de margen anunciado por el motor desde los que el puesto se gana más o menos la mitad de las veces */
-export const MARGEN = 0.7;
 const phi = (z: number): number => 1 / (1 + Math.exp(-1.7 * z));
 export interface Espera { lap: number | null; /** chance de que pare en las próximas cinco vueltas */ pronto: number }
 export function espera(v: Vivo, i: number, dur: Record<TyreSet, number>): Espera {
@@ -59,13 +57,12 @@ function Regreso({ v, i }: { v: Vivo; i: number }) {
 /** Ganar o perder el puesto en boxes: quién sale adelante si uno para primero y el otro contesta a la vuelta siguiente */
 function Antes({ v, i }: { v: Vivo; i: number }) {
   const a = v.antes.get(i), c = v.auto(i); if (!v.proxima(i) || enBoxes(c)) return null;
-  // medido en 24 carreras: con más de 0,7 s de margen anunciado se gana el puesto la mitad de las veces; con menos, una de cada cinco. Por eso no se muestran segundos.
-  const fila = (g: number): { t: string; tono: '' | 'ojo' } => (g > MARGEN ? { t: 'Puede salir: mitad y mitad', tono: 'ojo' } : { t: 'Difícil que alcance', tono: '' });
-  const A = a?.ataque && fila(a.ataque.gain), D = a?.defensa && fila(a.defensa.gain);
+  const fila = (p: number): { t: string; tono: '' | 'ojo' | 'bien' } => ({ t: p < 0.12 ? 'casi imposible' : chance(p), tono: p >= 0.6 ? 'bien' : p >= 0.35 ? 'ojo' : '' });
+  const A = a?.ataque && fila(a.ataque.chance), D = a?.defensa && fila(a.defensa.chance);
   return (
     <section><h4>El que para primero</h4>{!A && !D ? <p className="car-nota">Nadie a menos de 6 segundos: podés parar cuando le convenga a tu goma.</p> : <ul className="car-antes-l">
-      {A && <li><span>Si parás antes que {v.apellido(a!.ataque!.rival)}</span><b data-tono={A.tono ? 'bien' : ''}>{A.t}</b></li>}
-      {D && <li><span>Si {v.apellido(a!.defensa!.rival)} para antes que vos</span><b data-tono={D.tono}>{D.t}</b></li>}</ul>}</section>
+      {A && <li><span>Si parás antes que {v.apellido(a!.ataque!.rival)}, le ganás el puesto</span><b data-tono={A.tono}>{A.t}</b></li>}
+      {D && <li><span>Si {v.apellido(a!.defensa!.rival)} para antes que vos, te lo gana</span><b data-tono={D.tono === 'bien' ? 'mal' : D.tono}>{D.t}</b></li>}</ul>}</section>
   );
 }
 interface Cuenta { que: string; r: ReturnType<Vivo['sim']['whatIf']> }

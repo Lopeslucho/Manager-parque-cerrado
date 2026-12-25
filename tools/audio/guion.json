@@ -1,0 +1,794 @@
+{
+"ing": {
+"ad.1": [
+"El de adelante está a una décima."
+],
+"at.1": [
+"El de atrás está a una décima."
+],
+"ad.2": [
+"El de adelante está a dos décimas."
+],
+"at.2": [
+"El de atrás está a dos décimas."
+],
+"ad.3": [
+"El de adelante está a tres décimas."
+],
+"at.3": [
+"El de atrás está a tres décimas."
+],
+"ad.4": [
+"El de adelante está a cuatro décimas."
+],
+"at.4": [
+"El de atrás está a cuatro décimas."
+],
+"ad.5": [
+"El de adelante está a cinco décimas."
+],
+"at.5": [
+"El de atrás está a cinco décimas."
+],
+"ad.6": [
+"El de adelante está a seis décimas."
+],
+"at.6": [
+"El de atrás está a seis décimas."
+],
+"ad.7": [
+"El de adelante está a siete décimas."
+],
+"at.7": [
+"El de atrás está a siete décimas."
+],
+"ad.8": [
+"El de adelante está a ocho décimas."
+],
+"at.8": [
+"El de atrás está a ocho décimas."
+],
+"ad.9": [
+"El de adelante está a nueve décimas."
+],
+"at.9": [
+"El de atrás está a nueve décimas."
+],
+"ad.10": [
+"El de adelante está a un segundo."
+],
+"at.10": [
+"El de atrás está a un segundo."
+],
+"ad.15": [
+"El de adelante está a un segundo y medio."
+],
+"at.15": [
+"El de atrás está a un segundo y medio."
+],
+"ad.20": [
+"El de adelante está a dos segundos."
+],
+"at.20": [
+"El de atrás está a dos segundos."
+],
+"ad.25": [
+"El de adelante está a dos segundos y medio."
+],
+"at.25": [
+"El de atrás está a dos segundos y medio."
+],
+"ad.30": [
+"El de adelante está a tres segundos."
+],
+"at.30": [
+"El de atrás está a tres segundos."
+],
+"ad.40": [
+"El de adelante está a cuatro segundos."
+],
+"at.40": [
+"El de atrás está a cuatro segundos."
+],
+"ad.50": [
+"El de adelante está a cinco segundos."
+],
+"at.50": [
+"El de atrás está a cinco segundos."
+],
+"ad.70": [
+"El de adelante está a siete segundos."
+],
+"at.70": [
+"El de atrás está a siete segundos."
+],
+"ad.100": [
+"El de adelante está a diez segundos."
+],
+"at.100": [
+"El de atrás está a diez segundos."
+],
+"ad.150": [
+"El de adelante está a quince segundos."
+],
+"at.150": [
+"El de atrás está a quince segundos."
+],
+"ad.200": [
+"El de adelante está a veinte segundos."
+],
+"at.200": [
+"El de atrás está a veinte segundos."
+],
+"pos.1": [
+"Vas primero."
+],
+"pos.2": [
+"Vas segundo."
+],
+"pos.3": [
+"Vas tercero."
+],
+"pos.4": [
+"Vas cuarto."
+],
+"pos.5": [
+"Vas quinto."
+],
+"pos.6": [
+"Vas sexto."
+],
+"pos.7": [
+"Vas séptimo."
+],
+"pos.8": [
+"Vas octavo."
+],
+"pos.9": [
+"Vas noveno."
+],
+"pos.10": [
+"Vas décimo."
+],
+"pos.11": [
+"Vas en el puesto once."
+],
+"pos.12": [
+"Vas en el puesto doce."
+],
+"pos.13": [
+"Vas en el puesto trece."
+],
+"pos.14": [
+"Vas en el puesto catorce."
+],
+"pos.15": [
+"Vas en el puesto quince."
+],
+"pos.16": [
+"Vas en el puesto dieciséis."
+],
+"pos.17": [
+"Vas en el puesto diecisiete."
+],
+"pos.18": [
+"Vas en el puesto dieciocho."
+],
+"pos.19": [
+"Vas en el puesto diecinueve."
+],
+"pos.20": [
+"Vas en el puesto veinte."
+],
+"pos.21": [
+"Vas en el puesto veintiuno."
+],
+"pos.22": [
+"Vas en el puesto veintidós."
+],
+"q1": [
+"Última vuelta.|urgente, enérgico"
+],
+"q2": [
+"Quedan dos vueltas."
+],
+"q3": [
+"Quedan tres vueltas."
+],
+"q4": [
+"Quedan cuatro vueltas."
+],
+"q5": [
+"Quedan cinco vueltas."
+],
+"llega.1": [
+"Lo alcanzás en una vuelta."
+],
+"viene.1": [
+"Te alcanza en una vuelta."
+],
+"parar.1": [
+"Pensamos parar en una vuelta."
+],
+"llega.2": [
+"Lo alcanzás en dos vueltas."
+],
+"viene.2": [
+"Te alcanza en dos vueltas."
+],
+"parar.2": [
+"Pensamos parar en dos vueltas."
+],
+"llega.3": [
+"Lo alcanzás en tres vueltas."
+],
+"viene.3": [
+"Te alcanza en tres vueltas."
+],
+"parar.3": [
+"Pensamos parar en tres vueltas."
+],
+"llega.4": [
+"Lo alcanzás en cuatro vueltas."
+],
+"viene.4": [
+"Te alcanza en cuatro vueltas."
+],
+"parar.4": [
+"Pensamos parar en cuatro vueltas."
+],
+"llega.5": [
+"Lo alcanzás en cinco vueltas."
+],
+"viene.5": [
+"Te alcanza en cinco vueltas."
+],
+"parar.5": [
+"Pensamos parar en cinco vueltas."
+],
+"llega.6": [
+"Lo alcanzás en seis vueltas."
+],
+"viene.6": [
+"Te alcanza en seis vueltas."
+],
+"parar.6": [
+"Pensamos parar en seis vueltas."
+],
+"ahora": [
+"¡Es ahora, dale!|urgente, enérgico",
+"Guardá batería para la recta y tirate.|firme, concentrado",
+"¡Vamos por él!|urgente, enérgico"
+],
+"modoAd": [
+"Tenés el modo adelantamiento."
+],
+"modoAt": [
+"Tiene el modo adelantamiento. Cuidate."
+],
+"ataca": [
+"Elegí bien dónde.",
+"Presionalo, que se equivoque."
+],
+"gomaRival": [
+"Su goma está mucho más gastada que la tuya."
+],
+"ritmo": [
+"Buen ritmo, seguí así.",
+"Le estás descontando en cada vuelta. No aflojes."
+],
+"defende": [
+"Defendé. Tapá el interior.|urgente, enérgico",
+"Aguantalo, aguantalo.|urgente, enérgico",
+"Batería en la salida de las lentas.",
+"Cuidá la salida de la última curva."
+],
+"vieneRapido": [
+"Ojo atrás, viene más rápido que nosotros.",
+"Necesitamos dos décimas más por vuelta."
+],
+"perfectas": [
+"Necesito dos vueltas perfectas."
+],
+"noLlega": [
+"Mantené este ritmo y no llega.",
+"No le regales nada."
+],
+"companero": [
+"El que tenés al lado es tu compañero. Entre ustedes, sin riesgos."
+],
+"solo": [
+"Estás solo. Traelo a casa.",
+"Sin riesgos, así está bien.",
+"Cuidá el auto y evitá los pianos."
+],
+"presente": [
+"Si se equivoca, tenés que estar ahí.",
+"Dame todo lo que quede."
+],
+"boxAd": [
+"El de adelante entró a boxes. Pista libre, dame todo en esta vuelta.|urgente, enérgico",
+"Paró el de adelante. Empujá ahora, que se define acá.|urgente, enérgico",
+"El de adelante va a boxes. Necesito dos vueltas fuertes."
+],
+"boxGana": [
+"El de adelante entró a boxes. Le ganás el puesto.",
+"Paró el de adelante. Ese puesto es nuestro."
+],
+"boxAt": [
+"Paró el de atrás. Va a venir fuerte con goma nueva.",
+"El de atrás entró a boxes para pasarnos ahí. Estamos mirando."
+],
+"plan": [
+"Seguimos con el plan."
+],
+"hastaFinal": [
+"Con esta goma, hasta el final."
+],
+"punta": [
+"Adelante no hay nadie. Marcá vos el ritmo."
+],
+"box": [
+"¡Box, box! ¡Box, box!|urgente, enérgico",
+"A boxes, a boxes. Entrás ahora.|urgente, enérgico"
+],
+"boxEsta": [
+"Entrás en esta vuelta. Box, box.|firme, concentrado"
+],
+"pone.S": [
+"Ponemos blandos."
+],
+"pone.M": [
+"Ponemos medios."
+],
+"pone.H": [
+"Ponemos duros."
+],
+"pone.I": [
+"Ponemos intermedios."
+],
+"pone.W": [
+"Ponemos goma de lluvia."
+],
+"porSC": [
+"Aprovechamos el Safety Car."
+],
+"porLluvia": [
+"Es por la lluvia."
+],
+"porSeca": [
+"Se está secando."
+],
+"porGoma": [
+"Esa goma no da más."
+],
+"porCubrir": [
+"Hay que cubrir al de atrás."
+],
+"porGanar": [
+"Le ganamos el puesto en la parada."
+],
+"porPinchado": [
+"Estás pinchado. Traelo despacio.|firme, concentrado"
+],
+"porDanos": [
+"Vamos a revisar los daños."
+],
+"dale": [
+"¡Dale, dale, dale!|urgente, enérgico",
+"Pista libre. ¡Dale!|urgente, enérgico"
+],
+"paradaBien": [
+"¡Paradón! Excelente trabajo de los muchachos.|contento",
+"Buena parada."
+],
+"paradaMal": [
+"Tuvimos un problema en la parada. Perdón. Hay que recuperarlo en la pista.",
+"Se demoró la parada. Vamos a recuperarlo."
+],
+"bateria": [
+"Batería baja. Recargá esta vuelta."
+],
+"danoAla": [
+"Hay daño en el alerón delantero."
+],
+"danoPiso": [
+"Tenés daños en el piso."
+],
+"gana": [
+"¡Ganamos! ¡Ganamos la carrera! ¡Sos un fenómeno!|eufórico, gritando de alegría",
+"¡Sí, sí, sí! ¡Ganaste! ¡Qué carrera, por favor!|eufórico, gritando de alegría"
+],
+"podio": [
+"¡Podio! ¡Es podio! ¡Qué carrera hiciste!|eufórico, gritando de alegría"
+],
+"puntos": [
+"Bandera a cuadros. Muy buen trabajo, sumamos puntos.|contento",
+"Terminó. Son puntos, y valen mucho. Gracias.|contento"
+],
+"sinPuntos": [
+"Bandera a cuadros. Hoy no alcanzó. Lo hablamos adentro.|serio, algo decepcionado"
+],
+"seguiPista": [
+"Seguí en pista. No nos conviene parar."
+],
+"rivalBox": [
+"Escuchamos que entran a boxes."
+],
+"mantengan": [
+"Mantengan posiciones."
+],
+"peleen": [
+"Pueden pelear. Déjense lugar."
+],
+"contrario": [
+"Hacemos lo contrario que él."
+],
+"amague": [
+"Todos a la calle de boxes. Que nos vean."
+],
+"salirYa": [
+"Tenés que salir ya. Queda lugar para una sola vuelta.|urgente, enérgico"
+],
+"afueraCorte": [
+"Estás afuera del corte. Salí ahora, queda una vuelta más.|urgente, enérgico"
+],
+"alcanza": [
+"Con ese tiempo alcanza. Guardamos el juego."
+],
+"escucho": [
+"Copiado.",
+"Entendido."
+],
+"radio": [
+"Prueba de radio. ¿Me escuchás bien?"
+],
+"largada": [
+"Concentrado. Primera curva limpia y seguimos.|tranquilo y claro"
+]
+},
+"pil": {
+"gomaFin": [
+"Las gomas están al límite. Así no puedo seguir mucho más.|molesto, agitado",
+"No me queda goma. Paremos ya.|molesto, agitado",
+"Las gomas se terminaron. No puedo más.|molesto, agitado"
+],
+"gomaCae": [
+"Se me empiezan a ir las de atrás.|preocupado, agitado",
+"Pierdo agarre a la salida de las curvas. ¿Cuánto falta para parar?|preocupado, agitado",
+"La delantera izquierda ya no responde igual.|preocupado, agitado"
+],
+"gomaBien": [
+"Las gomas están bien, puedo apurar.|confiado, agitado"
+],
+"virutas": [
+"Se me están haciendo virutas adelante.|preocupado, agitado"
+],
+"sucio": [
+"No puedo seguirlo tan de cerca. Se me calientan las gomas.|molesto, agitado",
+"Soy más rápido, pero no tengo por dónde pasar.|molesto, agitado",
+"Me estoy comiendo todo el aire del de adelante. Hagan algo con la estrategia.|molesto, agitado"
+],
+"bloqueo": [
+"Bloqueé. Perdón.|agitado",
+"Me pasé en la frenada. Perdón.|agitado"
+],
+"pinchazo": [
+"¡Tengo una goma pinchada! ¡Pinchazo!|alarmado, gritando"
+],
+"falla": [
+"Algo anda mal. No tengo potencia.|alarmado, agitado",
+"¿Qué pasa con el motor? Se cayó la potencia.|alarmado, agitado"
+],
+"dejoPasar": [
+"Entendido. Lo dejo pasar.|seco, agitado",
+"Bueno, lo dejo pasar.|resignado, agitado"
+],
+"noDejo": [
+"No. Que me pase en la pista.|enojado, agitado",
+"No lo voy a dejar pasar.|enojado, agitado"
+],
+"ahogado": [
+"Se me ahogó en la largada.|frustrado, agitado"
+],
+"copiado": [
+"Copiado.|agitado",
+"Sí, sí, entendido.|agitado",
+"Voy.|agitado"
+],
+"gane": [
+"¡Vamos! ¡Vamos, carajo! ¡Qué carrera, muchachos!|eufórico, gritando de alegría",
+"¡Sí! ¡Sí! ¡Gracias, gracias a todos!|eufórico, gritando de alegría"
+],
+"decepcion": [
+"Perdón, equipo. Hoy no pude.|triste, cansado"
+],
+"choque": [
+"Estoy bien. Perdón, muchachos.|frustrado, agitado"
+],
+"toque": [
+"¡Me tocó! ¡Me sacó de la pista!|furioso, gritando"
+],
+"fb.vague": [
+"No sé bien qué decirte. Necesito más vueltas.|tranquilo, analítico"
+],
+"fb.understeer.fast": [
+"En las rápidas no dobla. La trompa se va para afuera.|tranquilo, analítico"
+],
+"fb.understeer.slow": [
+"En las lentas le cuesta meter la trompa.|tranquilo, analítico"
+],
+"fb.oversteer.fast": [
+"La cola está nerviosa en las rápidas. No me puedo confiar.|tranquilo, analítico"
+],
+"fb.oversteer.exit": [
+"Al salir de las lentas se me va la cola.|tranquilo, analítico"
+],
+"fb.topspeed.low": [
+"Nos falta punta. En la recta me comen.|tranquilo, analítico"
+],
+"fb.grip.fast.low": [
+"Le falta agarre en las curvas rápidas.|tranquilo, analítico"
+],
+"fb.bounce.straight": [
+"Rebota mucho al final de la recta. Me cuesta ver el punto de frenada.|tranquilo, analítico"
+],
+"fb.floor.high": [
+"El auto está alto, le falta apoyo del piso.|tranquilo, analítico"
+],
+"fb.kerbs.harsh": [
+"Está muy duro. En los pianos me sacude entero.|tranquilo, analítico"
+],
+"fb.platform.lazy": [
+"Se mueve mucho, tarda en apoyarse.|tranquilo, analítico"
+],
+"fb.traction.poor": [
+"No tracciona. Patina cada vez que acelero.|tranquilo, analítico"
+],
+"fb.brakes.frontLock": [
+"Bloqueo adelante en las frenadas fuertes.|tranquilo, analítico"
+],
+"fb.brakes.rearLock": [
+"Se me bloquea atrás al frenar.|tranquilo, analítico"
+],
+"fb.temps.high": [
+"Está recalentando. Hay que abrir más.|tranquilo, analítico"
+],
+"fb.cooling.open": [
+"De temperatura vamos sobrados. Se puede cerrar y ganar punta.|tranquilo, analítico"
+],
+"fb.great": [
+"Está perfecto. No toques nada.|tranquilo, analítico"
+],
+"fb.good": [
+"Está bien, cerca de lo que quiero.|tranquilo, analítico"
+],
+"fb.ok": [
+"Se puede manejar, pero hay más.|tranquilo, analítico"
+]
+},
+"dir": {
+"amarilla.1": [
+"Bandera amarilla en el sector uno."
+],
+"doble.1": [
+"Doble bandera amarilla en el sector uno."
+],
+"libre.1": [
+"Pista libre en el sector uno."
+],
+"amarilla.2": [
+"Bandera amarilla en el sector dos."
+],
+"doble.2": [
+"Doble bandera amarilla en el sector dos."
+],
+"libre.2": [
+"Pista libre en el sector dos."
+],
+"amarilla.3": [
+"Bandera amarilla en el sector tres."
+],
+"doble.3": [
+"Doble bandera amarilla en el sector tres."
+],
+"libre.3": [
+"Pista libre en el sector tres."
+],
+"libre": [
+"Pista libre."
+],
+"vsc": [
+"Safety Car virtual."
+],
+"vscFin": [
+"Termina el Safety Car virtual."
+],
+"sc": [
+"Safety Car en pista."
+],
+"scEntra": [
+"El Safety Car entra al final de esta vuelta."
+],
+"roja": [
+"Bandera roja. Bandera roja. La sesión se detiene."
+],
+"relargadaGrilla": [
+"Relargada detenida, desde la grilla."
+],
+"reanudaSC": [
+"Se reanuda detrás del Safety Car."
+],
+"relargada": [
+"Pista libre. Relargada."
+],
+"llueve": [
+"Empieza a llover."
+],
+"llueveFuerte": [
+"Lluvia fuerte en el circuito."
+],
+"noLlueve": [
+"Dejó de llover."
+],
+"antes": [
+"Un auto se movió antes de la largada."
+],
+"anulada": [
+"Vuelta anulada por límites de pista."
+],
+"limites": [
+"Falta por límites de pista. Queda registrada."
+],
+"blancaNegra": [
+"Bandera blanca y negra. A la próxima, sanción."
+],
+"investigan": [
+"Incidente bajo investigación."
+],
+"investigan2": [
+"Incidente bajo investigación. Se resuelve después de la carrera."
+],
+"sinSancion": [
+"Incidente revisado. Sin sanción."
+],
+"san5": [
+"Cinco segundos de sanción."
+],
+"san10": [
+"Diez segundos de sanción."
+],
+"sanPaso": [
+"Sanción. Paso por la calle de boxes."
+],
+"sanStop": [
+"Sanción. Detención de diez segundos en boxes."
+],
+"sanGrilla": [
+"Pierde puestos en la próxima grilla."
+],
+"multa": [
+"Multa para el equipo."
+],
+"sancion": [
+"Sanción para un auto."
+],
+"rezagados": [
+"Los autos rezagados pueden pasar al Safety Car."
+],
+"suspendida": [
+"Sesión suspendida."
+],
+"demora": [
+"Se demora la reanudación."
+],
+"noSigue": [
+"La carrera no se reanuda."
+],
+"pocoAgarre": [
+"Pista declarada con poco agarre."
+],
+"agarre": [
+"Agarre normal."
+],
+"modo": [
+"Modo adelantamiento habilitado."
+],
+"limiteTiempo": [
+"Se llegó al límite de tiempo. Queda una vuelta."
+],
+"finSegmento": [
+"Terminó el segmento."
+],
+"arranca": [
+"Comienza el segmento. Pista habilitada."
+],
+"fuera107": [
+"Tiempo por afuera del ciento siete por ciento."
+]
+},
+"rel": {
+"luces": [
+"¡Se apagan las luces, y arranca la carrera!|relator deportivo, emocionado, gritando",
+"¡Se apagaron las luces! ¡Largaron!|relator deportivo, emocionado, gritando"
+],
+"pasa": [
+"¡Lo pasó! ¡Qué maniobra!|relator deportivo, emocionado, gritando",
+"¡Se tiró por adentro y lo pasó!|relator deportivo, emocionado, gritando",
+"¡Ganó el puesto en la frenada!|relator deportivo, emocionado, gritando"
+],
+"puntaNueva": [
+"¡Tenemos nuevo líder! ¡Cambió la punta!|relator deportivo, emocionado, gritando"
+],
+"choque": [
+"¡Choque! ¡Hay un auto contra el muro!|relator deportivo, emocionado, gritando",
+"¡Golpe fuerte! ¡Se quedó sin auto!|relator deportivo, emocionado, gritando"
+],
+"trompo": [
+"¡Trompo! ¡Se le fue la cola!|relator deportivo, emocionado, gritando",
+"¡Perdió el auto y se dio vuelta!|relator deportivo, emocionado, gritando"
+],
+"toque": [
+"¡Se tocaron! ¡Hubo contacto!|relator deportivo, emocionado, gritando"
+],
+"afuera": [
+"¡Se fue afuera de la pista! ¡Vuelve, vuelve!|relator deportivo, emocionado, gritando"
+],
+"abandona": [
+"Se termina la carrera para él. Abandona.|relator deportivo, emocionado, gritando"
+],
+"potencia": [
+"Pierde potencia. Algo le pasa a ese auto.|relator deportivo, emocionado, gritando"
+],
+"rapida": [
+"¡Vuelta rápida de la carrera!|relator deportivo, emocionado, gritando"
+],
+"mejorTiempo": [
+"¡Mejor tiempo! ¡Se pone primero!|relator deportivo, emocionado, gritando"
+],
+"gana": [
+"¡Bandera a cuadros! ¡Ganó la carrera!|relator deportivo, emocionado, gritando"
+],
+"eliminado": [
+"Queda eliminado.|relator deportivo, emocionado, gritando"
+],
+"pinchazo": [
+"¡Tiene una goma pinchada!|relator deportivo, emocionado, gritando"
+],
+"ultima": [
+"¡Entramos en la última vuelta!|relator deportivo, emocionado, gritando"
+]
+},
+"muro": {
+"inter": [
+"Ya conviene goma intermedia."
+],
+"lluvia": [
+"Ya conviene goma de lluvia."
+],
+"lisa": [
+"Ya conviene goma lisa."
+],
+"planNuevo": [
+"Tenemos plan nuevo."
+],
+"filo": [
+"Estamos al filo del corte."
+],
+"bandera": [
+"Se levantó la bandera. Ya no hace falta decidir."
+],
+"decidido": [
+"Entendido. Hacemos eso."
+],
+"decidimos": [
+"No había más tiempo. Decidimos nosotros."
+],
+"contra": [
+"Lo hacemos, pero no es lo que aconsejamos."
+],
+"podio": [
+"¿Quién sube al podio con el piloto?"
+]
+}
+}

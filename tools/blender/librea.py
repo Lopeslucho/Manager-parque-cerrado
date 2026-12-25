@@ -70,7 +70,7 @@ def equipo(t, P, N, no):
         # plata que se rompe en barras diagonales hacia el negro de atras
         u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .725); b = np.maximum(b, aa(-1.32 - u)); b = np.maximum(b, aa(-1.13 - z + .9 * (y - .5)) * aa(.725 - y))
         l = band(y - (.395 + .02 * z), .0075) * aa(side - .25, .08) * aa(z + 1.9) * aa(2.3 - z); c = l
-        k = aa(.30 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .735, .010), c); k = s(wr, 0, k)
+        k = aa(.268 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .735, .010), c); k = s(wr, 0, k)
     elif t == 'redbull':
         d = y - (.447 + .17 * sst(1.2, -.6, z)); e = (.62 + .13 * sst(1.6, -1.4, z)) - y; g = np.minimum(d, e) - .012; g = np.minimum(g, z + 1.55 - .6 * (y - .6)); g = np.minimum(g, 1.75 - z)
         b = aa(g) * aa(side - .30, .10); c = band(d - .012 + .022, .009) * aa(z + 1.55) * aa(1.9 - z) * aa(side - .30, .10)
@@ -178,7 +178,7 @@ def patro(i): c = [s for s in SP if 6 <= len(s) <= 10 and ' ' not in s]; return 
 def textura(t, size=4096):
     """archivos de la librea de un equipo; devuelve rutas (color, fibra). Se guardan en TMP/cache"""
     os.makedirs(os.path.join(TMP, 'cache'), exist_ok=True); fc = os.path.join(TMP, 'cache', 'lib_%s_%d.png' % (t, size)); fk = fc.replace('lib_', 'fib_')
-    if not (os.path.exists(fc) and os.path.exists(fk)):
+    if not all(os.path.exists(q) and os.path.getmtime(q) > os.path.getmtime(__file__) for q in (fc, fk)):   # si cambio este guion, se pinta de nuevo
         P, N, no, ok, pxm = posmap(size); E = equipos(); i = [e['id'] for e in E].index(t); e = E[i]
         im, k = pintar(equipo(t, P, N, no), e['colors'], leyendas(e['name'], e['shortCode'], patro(i)), size); Image.fromarray(im).save(fc); Image.fromarray((k * 255).astype(np.uint8)).save(fk)
     return fc, fk

@@ -142,7 +142,7 @@ function race(cfg: SessionConfig): SessionResult {
     const have = (k: TyreSet): number => e.tyreSets.filter(t => t.kind === k && !t.returned).length || (e.tyreSets.length ? 0 : 3);
     if (sprint) { const k: TyreSet = have('M') ? 'M' : 'S'; return [{ kind: k, end: N }]; }
     const mix: ('S' | 'M' | 'H')[][] = [['M', 'H'], ['H', 'M'], ['S', 'H'], ['M', 'H', 'M'], ['M', 'M', 'H'], ['S', 'M', 'H'], ['M', 'H', 'S'], ['S', 'H', 'M'], ['M', 'H', 'H'], ['S', 'H', 'S', 'M']];
-    let best: Stint[] = [{ kind: 'M', end: Math.round(N * 0.45) }, { kind: 'H', end: N }], bt = 1e9; const noise = 6 + (100 - e.strategist) * 0.22;
+    let best: Stint[] = [{ kind: 'M', end: Math.round(N * 0.45) }, { kind: 'H', end: N }], bt = 1e9; const noise = 3 + (100 - e.strategist) * 0.16;
     for (const p of mix) {
       if (p.length - 1 < cfg.rules.minStops) continue; if (new Set(p).size < cfg.rules.mandatoryCompounds) continue; if ((['S', 'M', 'H'] as const).some(k => p.filter(x => x === k).length > have(k))) continue;
       const w = p.map(k => COMP[k].life), sum = w.reduce((a, b) => a + b, 0); let acc = 0; const ends = w.map((x, i) => (i === w.length - 1 ? N : Math.round((acc += (x / sum) * N))));
@@ -164,7 +164,7 @@ function race(cfg: SessionConfig): SessionResult {
   if (nSc && g.chance(0.28)) addSc(g.int(3, Math.max(4, N - 5)), 'sc'); if (g.chance(c.vscProb * (sprint ? 0.4 : 1.7))) addSc(g.int(3, Math.max(4, N - 4)), 'vsc'); if (nSc && g.chance(c.redFlagProb * 1.65)) nRed = 1;
   // largada
   let order = [...cars].sort((a, b) => (a.e.pitLaneStart ? 99 : a.pos) - (b.e.pitLaneStart ? 99 : b.pos));
-  const startScore = new Map(order.map((x, i) => [x, x.e.pitLaneStart ? 60 + i : i * 1.05 - (x.e.attrs.starts - 78) * 0.05 - (x.kind === 'S' ? 0.55 : x.kind === 'H' ? -0.4 : 0) + g.normal(0, 0.55 + i * 0.05)]));
+  const startScore = new Map(order.map((x, i) => [x, x.e.pitLaneStart ? 60 + i : i * 1.05 - (x.e.attrs.starts - 78) * 0.05 - (x.kind === 'S' ? 0.55 : x.kind === 'H' ? -0.4 : 0) + g.normal(0, 0.85 + i * 0.05)]));
   order.sort((a, b) => startScore.get(a)! - startScore.get(b)!); order.forEach((x, i) => { x.T = i * 0.42 + (x.e.pitLaneStart ? 6 : 0); });
   const leaders: SessionResult['leaders'] = []; let time0 = 0, laps = N;
   ev.add('lightsOut', 0, 1, 5);

@@ -50,7 +50,7 @@ function Escena({ s, f, t }: { s: GameState; f: Peli; t: Toma }) {
 }
 export function Cine({ s, f, from = 0, onClose, next }: { s: GameState; f: Peli; from?: number; onClose: () => void; next?: { label: string; run: () => void } }) {
   const T = useMemo(() => montaje(f), [f]), [i, setI] = useState(from), [on, setOn] = useState(true), [end, setEnd] = useState(false), [idle, setIdle] = useState(false), box = useRef<HTMLDialogElement>(null), clock = useRef(0), t = T[Math.min(i, T.length - 1)]!;
-  const go = useEvent((n: number, manual = true): void => { if (manual) sfx('tick' as never); clock.current = 0; if (n >= T.length) { setEnd(true); setOn(false); return; } setEnd(false); setI(Math.max(0, n)); if (manual) setOn(true); });
+  const go = useEvent((n: number, manual = true): void => { if (manual) sfx('paper'); clock.current = 0; if (n >= T.length) { setEnd(true); setOn(false); return; } setEnd(false); setI(Math.max(0, n)); if (manual) setOn(true); });
   const toggle = useEvent((): void => { if (end) go(0); else setOn((x) => !x); });
   const paint = useEvent((): void => { const b = box.current; if (!b) return; const nx = T[i + 1]?.x ?? 1, k = end ? 1 : Math.min(1, clock.current / t.s), x = end ? 1 : t.x + (nx - t.x) * k ** 6; b.style.setProperty('--x', String(x)); b.style.setProperty('--k', String(k)); });
   useLayoutEffect(() => { const d = box.current; if (d && !d.open) d.showModal(); return () => { d?.close(); }; }, []);
@@ -63,7 +63,7 @@ export function Cine({ s, f, from = 0, onClose, next }: { s: GameState; f: Peli;
   // los mandos se van solos mientras corre
   useEffect(() => { let k = 0; const b = box.current!, wake = (): void => { setIdle(false); clearTimeout(k); k = window.setTimeout(() => setIdle(true), 2600); }; wake(); b.addEventListener('pointermove', wake); b.addEventListener('pointerdown', wake); b.addEventListener('keydown', wake); return () => { clearTimeout(k); b.removeEventListener('pointermove', wake); b.removeEventListener('pointerdown', wake); b.removeEventListener('keydown', wake); }; }, []);
   const key = (e: React.KeyboardEvent): void => { const k = e.key; if (k === ' ' && !(e.target as Element).closest('button')) toggle(); else if (k === 'ArrowRight') go(i + 1); else if (k === 'ArrowLeft') go(clock.current > 2.5 || i === 0 ? i : i - 1); else return; e.preventDefault(); };
-  const tm = s.teams[f.team]!, months = Array.from({ length: 12 }, (_, m) => `${f.year}-${String(m + 1).padStart(2, '0')}-01`).filter((d) => d >= f.from && d <= f.to), all = f.costs.length;
+  const tm = s.teams[f.team]!, months = Array.from({ length: 12 }, (_, m) => `${f.year}-${String(m + 1).padStart(2, '0')}-01`).filter((d) => d >= f.from && d <= f.to);
   return (
     <dialog ref={box} className={cx('doc-cine', !on && 'es-pausa', idle && on && 'es-solo', end && 'es-fin')} style={{ '--tc': teamColor(tm, '#0a0b0b', 3) } as CSSProperties} aria-label={`Documental de ${tm.name} ${f.year}`} onCancel={(e) => { e.preventDefault(); onClose(); }} onKeyDown={key}>
       <div className="doc-cuadro" onClick={toggle} aria-live="polite"><Escena key={`${t.id}${end}`} s={s} f={f} t={t} /></div>
@@ -71,7 +71,7 @@ export function Cine({ s, f, from = 0, onClose, next }: { s: GameState; f: Peli;
       {end && <div className="doc-fin"><Button kind="primary" icon="repetir" onClick={() => go(0)}>Verlo de nuevo</Button>{next && <Button onClick={next.run}>{next.label}</Button>}<Button onClick={onClose}>Salir</Button></div>}
       <footer>
         <div className="doc-mandos"><IconButton icon={end ? 'repetir' : on ? 'pausa' : 'play'} label={end ? 'Verlo de nuevo' : on ? 'Pausar' : 'Seguir'} onClick={toggle} /><IconButton icon="atras" label="Escena anterior" onClick={() => go(i - 1)} disabled={i === 0} /><IconButton icon="adelante" label="Escena siguiente" onClick={() => go(i + 1)} disabled={end} /></div>
-        <div className="doc-tiempo" data-c={all}>
+        <div className="doc-tiempo">
           <Curva f={f} /><div className="doc-visto"><Curva f={f} /></div>
           <ol>{months.map((d) => <li key={d} style={{ left: `${frac(f, d) * 100}%` }}>{mesLargo(Number(d.slice(5, 7))).slice(0, 3)}</li>)}</ol>
           {T.map((x, n) => (x.k === 'plano' ? <button key={x.id} type="button" className={cx('doc-marca', n === i && 'es-on', n < i && 'es-vista')} style={{ left: `${x.x * 100}%` }} aria-label={`${fechaLarga(x.p.date)}: ${x.p.title}`} title={x.p.title} onClick={() => go(n)} /> : null))}

@@ -3,7 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { navigate } from '@app/router';
 import { useGame } from '@app/store';
 import { fechaCorta } from '@core/util/dates';
-import { Button, cx, EmptyState, onColor, Screen } from '@ui/kit';
+import { Button, cx, EmptyState, onColor, Screen, useTracks } from '@ui/kit';
 import './documental.css';
 import { plural, teamColor } from '../clasificacion/comun';
 import { Cine, dura, montaje } from './Cine';
@@ -12,10 +12,10 @@ import { Aerea } from './Visual';
 
 const min = (s: number): string => (s < 75 ? `${Math.round(s / 5) * 5} segundos` : `${Math.round(s / 60)} ${Math.round(s / 60) === 1 ? 'minuto' : 'minutos'}`);
 export default function Documental({ param = '' }: { param?: string }) {
-  const s = useGame(), Y = years(s), [py, pr] = param.split(':'), year = Y.includes(Number(py)) ? Number(py) : Y[0], fired = pr === 'fired' || (year === s.year && !!s.manager.unemployed && s.manager.career.at(-1)?.reason === 'fired'), [play, setPlay] = useState<number | null>(null);
+  const s = useGame(), Y = years(s), [py, pr] = param.split(':'), year = Y.includes(Number(py)) ? Number(py) : Y[0], fired = pr === 'fired' || (year === s.year && !!s.manager.unemployed && s.manager.career.at(-1)?.reason === 'fired'), [play, setPlay] = useState<number | null>(null), tracks = useTracks();
   const f = useMemo(() => (year ? film(s, year, fired ? 'fired' : 'season') : null), [s, year, fired]);
   if (!f || !f.planos.length) return <Screen title="Documental"><EmptyState icon="estrella" title="Todavía no pasó nada que filmar" action={<Button kind="primary" onClick={() => navigate('escritorio')}>Volver al escritorio</Button>}>La cámara ya está en la fábrica. La primera victoria, un despido, una promesa rota: cuando pase algo que valga la pena contar, la escena aparece acá.</EmptyState></Screen>;
-  const t = s.teams[f.team]!, T = montaje(f), main = [...f.planos].sort((a, b) => b.weight - a.weight), pista = main.find((p) => p.v.k === 'pista'), circ = pista?.v.k === 'pista' ? pista.v.circuit : 'interlagos', col = teamColor(t);
+  const t = s.teams[f.team]!, T = montaje(f), main = [...f.planos].sort((a, b) => b.weight - a.weight), circ = main.map((p) => (p.v.k === 'pista' ? p.v.circuit : '')).find((c) => tracks.has(c)) ?? f.home, col = teamColor(t);
   const older = Y[Y.indexOf(year!) + 1], open = (y: number): void => navigate('documental', y === s.year ? undefined : `${y}:season`);
   const at = (p: Plano): number => T.findIndex((x) => x.k === 'plano' && x.p === p);
   return (

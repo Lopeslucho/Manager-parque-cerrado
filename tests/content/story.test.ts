@@ -1,7 +1,9 @@
 /** Valida el guion: historias y sucesos. No prueba el motor (eso está en tests/mgmt/world*.test.ts), prueba los textos. */
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { STORYLINES } from '../../src/content/storylines';
 import { EVENTS } from '../../src/content/events';
+import { ORIGEN, tras } from '../../src/content/events/_kit';
 import { fill, varsIn } from '../../src/content/text';
 import type { Actors, ChoiceDef, MessageDef } from '../../src/content/types';
 import { actorVars as rich } from '../../src/content/vars';
@@ -55,6 +57,17 @@ describe('historias', () => {
 
 describe('sucesos', () => {
   it('hay al menos los ya escritos, con id único y peso numérico', () => { expect(EVENTS.length).toBeGreaterThanOrEqual(175); expect(new Set(EVENTS.map(e => e.id)).size).toBe(EVENTS.length); for (const e of EVENTS) { const w = e.weight(mid); expect(Number.isFinite(w) && w >= 0, e.id).toBe(true); } });
+});
+
+describe('consecuencias a largo plazo', () => {
+  it('toda anotación que se lee la dejó algún suceso, y vuelve cuando pasa el tiempo', () => {
+    const leidas = new Set<string>(); for (const f of ['academia', 'aficion', 'caminos', 'dinero', 'fia', 'gente']) for (const m of readFileSync(`src/content/events/${f}.ts`, 'utf8').matchAll(/tras\(s, '([\w-]+)', (\d), (\d+)/g)) {
+      leidas.add(m[1]!); expect(ORIGEN[m[1]!], m[1]).toBeTruthy(); const s = structuredClone(mid), origen = EVENTS.find((e) => e.id === ORIGEN[m[1]!])!, op = origen.choices!.find((c) => c.effects.some((e) => e.type === 'flag' && e.target?.startsWith(`guion.${m[1]}`) && e.value === Number(m[2])));
+      expect(op, `${m[1]} ${m[2]}`).toBeTruthy(); applyEffects(s, op!.effects, { actors: full }); s.flags[`world:ev.${origen.id}`] = addDays(s.date, -Number(m[3]) - 1);
+      expect(tras(s, m[1]!, Number(m[2]), Number(m[3])), m[1]).toBe(true); expect(EVENTS.some((e) => e.weight(s) > 0 && e.weight(mid) === 0 && [...(e.effects ?? []), ...(e.choices ?? []).flatMap((c) => c.effects)].some((x) => x.type === 'flag' && x.target?.startsWith(`guion.${m[1]}`) && x.value === 0)) || /nos-gana|cajavendida/.test(m[1]!), `${m[1]}: nadie la cierra`).toBe(true);
+    }
+    expect(leidas.size).toBeGreaterThanOrEqual(20);
+  });
 });
 
 describe('en una partida', () => {

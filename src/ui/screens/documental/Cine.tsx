@@ -25,7 +25,7 @@ export const camino = (f: Peli): string => {
 function Curva({ f, big }: { f: Peli; big?: boolean }) {
   const W = 1000, H = 300, span = big ? { from: f.curva[0]!.date, to: f.trailer ? f.to : f.curva.at(-1)!.date } : f, x = (d: string): number => frac(span, d), y = (p: number): number => ((p - 1) / Math.max(1, f.teams - 1)) * H, d = linea(f.curva, f.teams, x, W, H);
   if (!big) return <svg className="doc-linea" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden><path d={d} /></svg>;
-  const hi = f.curva.reduce((a, b) => (b.pos < a.pos ? b : a)), lo = f.curva.reduce((a, b) => (b.pos > a.pos ? b : a)), last = f.curva.at(-1)!, far = (a: { date: string; pos: number }): boolean => a === last || Math.abs(x(a.date) - x(last.date)) > 0.14 || a.pos !== last.pos;
+  const hi = f.curva.reduce((a, b) => (b.pos < a.pos ? b : a)), lo = f.curva.reduce((a, b) => (b.pos > a.pos ? b : a)), last = f.curva.at(-1)!, far = (a: { date: string; pos: number }): boolean => a === last || Math.abs(x(a.date) - x(last.date)) > 0.3 || a.pos !== last.pos;
   return (
     <div className="doc-curva">
       {[1, Math.ceil(f.teams / 2), f.teams].map((p) => <span key={p} className="doc-guia" style={{ top: `${(y(p) / H) * 100}%` }}>{p}.º</span>)}

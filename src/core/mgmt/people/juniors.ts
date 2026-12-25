@@ -112,7 +112,7 @@ export function juniorsSeasonStart(s: GameState): void {
   seatAll(s, 'F2', wantF2);
   // F3: los que quedan y la camada nueva
   const keep = f3Now.map(okNow).filter((d): d is Driver => !!d && !inF2.has(d.id) && !isChampion(d, 'F3') && (!!d.academy || !!s.flags[placeKey(d.id)] || (years(d, 'F3') < 2 && ageOf(s, d) < 21 && chance(s, lastPos(s, d, 'F3') <= 20 ? 0.75 : 0.45)))).slice(0, 17); seatAll(s, 'F3', keep);
-  const js = s.juniors.f3, need = js.teams.reduce((a, t) => a + DATA.F3.carsPerTeam - t.drivers.length, 0), climbing = feeders(s, Math.round(need * 0.7)), fresh = [...climbing, ...cohort(s, need - climbing.length)]; seatAll(s, 'F3', [...keep, ...fresh]);
+  const js = s.juniors.f3, need = js.teams.reduce((a, t) => a + DATA.F3.carsPerTeam - t.drivers.length, 0), climbing = feeders(s, Math.round(need * 0.5)), fresh = [...climbing, ...cohort(s, need - climbing.length)]; seatAll(s, 'F3', [...keep, ...fresh]);
   for (const k of ['F2', 'F3'] as const) { topUp(s, k); enlist(seriesOf(s, k)); }
   const racing = new Set([...s.juniors.f2.teams, ...s.juniors.f3.teams].flatMap(t => t.drivers)); for (const id of [...f2Now, ...f3Now]) { const d = s.drivers[id]; if (d && !racing.has(id) && (d.series === 'F2' || d.series === 'F3')) { d.series = overall(d) > 66 || isChampion(d, 'F2') ? 'OTHER' : 'FREE'; delete d.seriesTeam; } }
   for (const k of Object.keys(s.flags)) if (k.startsWith('people:place:')) unflag(s, k); prune(s);

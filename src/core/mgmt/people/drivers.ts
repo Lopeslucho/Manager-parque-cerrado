@@ -17,7 +17,7 @@ const CURVE: Record<AttrKey, [number, number, number]> = {
   starts: [1.05, 0.9, 1.2], energyMgmt: [0.95, 1.2, 0.6], feedback: [0.7, 1.4, 0.1], adaptability: [1.05, 0.95, 1.1], composure: [0.75, 1.35, 0.4], fitness: [1.1, 0.8, 1.8],
 };
 /** Parte del aprendizaje de un titular de F1 que logra un juvenil. Con 1, la F2 pasaba de 66,7 a 73,8 de nivel medio en tres años. */
-const JUNIOR_PACE = 0.72;
+const JUNIOR_PACE = 0.76;
 /** Velocidad de aprendizaje según edad efectiva (corrida por la curva propia). */
 export const learnRate = (eff: number): number => (eff < 18 ? 1.1 : eff < 21 ? 1.1 - (eff - 18) * 0.04 : eff < 25 ? 0.98 - (eff - 21) * 0.11 : eff < 30 ? 0.54 - (eff - 25) * 0.085 : eff < 33 ? 0.115 - (eff - 30) * 0.035 : 0);
 /** Puntos de media que se pierden por año según años pasados del inicio de la caída. */

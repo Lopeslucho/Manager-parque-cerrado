@@ -27,7 +27,7 @@ export const TITULO: Pregunta[] = [
     C('El de constructores lo cobran setecientas personas. El otro lo levanta una.', '{jefe} prefiere el título «que cobran setecientas personas»', fab(5), board(3), mor(-2)),
     H('El de pilotos. Es el que se acuerda la gente, y yo también soy gente.', '{jefe} elige el título de pilotos', rep(0.5), mor(4), board(-1), fans(1)),
     B('Los dos. No me haga elegir a esta altura.', '{jefe} quiere «los dos»', pres(4), fans(1.5)),
-  ], 'difPuntero<=90'),
+  ], 'difPuntero<=90 difPuntero>=1'),
   p('ti-nervios', 'title', 'd', 'horquilla goma', 6, '¿En qué le nota los nervios a {pilotoApellido}?', [
     C('En que pregunta la hora. Nunca le importó la hora.', '{pilotoApellido}, el piloto que ahora pregunta la hora', fans(1), mor(1, D)),
     B('No los tiene. Los tiene el que lo corre de atrás.', '{jefe}: los nervios «los tiene el que lo corre»', mor(3, D), pres(2)),

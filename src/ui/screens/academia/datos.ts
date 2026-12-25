@@ -42,7 +42,7 @@ export function camino(s: GameState, d: Driver, years = 4): Paso[] {
     if (r) { o.push({ year: y, t: r.k, sub: juniorTeam(r.team), k: r.k, cierto: true }); now = r.k; if (r.k === 'F2') f2++; pts += r.k === 'F2' ? 20 : 9; continue; }
     if (fuera) { o.push({ year: y, t: '', sub: '', k: 'nada', cierto: false }); continue; }
     if (listo) { o.push({ year: y, t: 'F1', sub: `Si subió en ${listo}`, k: 'nada', cierto: false }); continue; }
-    if (pts >= META && age >= 18) { listo = y; o.push({ year: y, t: 'Puede subir a F1', sub: 'Si hay butaca; si no, reserva', k: 'listo', cierto: false }); now = 'F1'; continue; }
+    if (pts >= META && age >= 18 && now !== 'F3') { listo = y; o.push({ year: y, t: 'Puede subir a F1', sub: 'Si hay butaca; si no, reserva', k: 'listo', cierto: false }); now = 'F1'; continue; }
     if (now === 'F1' || (now === 'F2' && (f2 >= 3 || age >= 25))) { fuera = true; o.push({ year: y, t: 'Sin camino claro', sub: 'Conviene decidir', k: 'fuera', cierto: false }); now = 'F1'; continue; }
     if (now === 'F2' || (now === 'F3' && (i > 1 || (c?.pos ?? 99) <= 8))) { f2++; o.push({ year: y, t: 'F2', sub: f2 > 1 ? 'A pelear el título' : 'Primer año', k: 'F2', cierto: false }); now = 'F2'; pts += f2 > 1 ? 30 : 10; continue; }
     if (age > 21 && now !== 'F3') { fuera = true; o.push({ year: y, t: 'Sin camino claro', sub: 'Tarde para F3', k: 'fuera', cierto: false }); continue; }

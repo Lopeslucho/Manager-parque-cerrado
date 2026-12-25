@@ -52,7 +52,7 @@ export const PREVIA: Pregunta[] = [
   ], 'rivalAbajo<=20 hechas>=3'),
   p('empate', 'pre', 't', 'vespertino previa', 7, 'Están empatados con {rival} en {empatados} puntos. ¿Quién de los dos tiene más para crecer?', [
     C('No sé qué tienen ellos en camino, y si lo supiera tendría un problema con la FIA.', '{jefe}, sobre {rival}: «No sé qué tienen en camino»', fia(2), pres(-2)),
-    B('Nosotros. Trajimos poco hasta ahora y falta lo más grande.', '{equipo} promete lo más grande para la segunda mitad', fans(1), pres(3), fab(-1)),
+    B('Nosotros. Trajimos poco hasta ahora y falta lo más grande.', '«Falta lo más grande»: {equipo} se tiene fe', fans(1), pres(3), fab(-1)),
     H('Ellos trajeron más piezas que nosotros en los últimos meses. En el papel, ellos.', '{jefe} pone de favorito a {rival}', rep(1), relT(3), mor(-1)),
   ], 'empatados'),
   p('abandonos-anio', 'pre', '', 'carga tercera', 7, 'Van {abandonosAnio} abandonos en {hechas} carreras y {roturasAnio} fueron roturas. ¿En qué parte del auto está el problema?', [

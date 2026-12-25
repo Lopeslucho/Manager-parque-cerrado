@@ -7,7 +7,7 @@ import { run } from '@app/store';
 import { Button, cx, EntityLink, Flag, HelmetAvatar, Meter, Modal, Panel, RangeBar, Segmented } from '@ui/kit';
 import { ask, animo, animoTono, edad, flagNum, juniorTeam, negFor, plural, promesa, promesaCon } from '../pilotos/gente';
 import { Cita, Salio } from '../pilotos/Cita';
-import { mitad, visto } from '../mercado/Ficha';
+import { libres, mitad, visto } from '../mercado/Ficha';
 import { campania, donde, escalon, esYa, META, novato, paso, pruebas, puntos, reserva, siTermina } from './datos';
 
 type K = 'F2' | 'F3';
@@ -30,7 +30,7 @@ function Viernes({ s, d }: { s: GameState; d: Driver }) {
 export function Juvenil({ s, d }: { s: GameState; d: Driver }) {
   const [but, setBut] = useState(false), [out, setOut] = useState(false), t = s.teams[s.playerTeam]!, v = visto(s, d.id), p = puntos(s, d), q = siTermina(s, d), x = paso(s, d), res = reserva(s, d), pro = promesaCon(s, d.id), mes = flagNum(s, `people:tpc:${d.id}`), dias = pruebas(s), cost = dinero(0.25), listo = escalon(s, d) === 'listo', neg = negFor(s, d.id), f2 = d.series === 'F2' ? 'F2' : 'F3';
   const ref = t.drivers.map((i) => s.drivers[i!]).filter((y): y is Driver => !!y).map((y) => ({ y, n: mitad(visto(s, y.id).overall) })).sort((a, b) => a.n - b.n)[0], corre = d.contract?.role !== 'reserve', salida = Math.round((d.contract?.salaryM ?? 0.1) * 50) / 100;
-  const subir = (): void => { const r = run((a, g) => a.openNegotiation(g, 'driver', d.id, g.year + 1, 'equal')); if (r.ok) navigate('mercado', d.id); };
+  const hay = libres(s, s.year + 1) > 0, subir = (): void => { const r = run((a, g) => a.openNegotiation(g, 'driver', d.id, g.year + 1, hay ? 'equal' : 'reserve')); if (r.ok) navigate('mercado', d.id); };
   return (
     <Panel className="aca-ficha">
       <header><HelmetAvatar colors={d.helmet} seed={d.id} size={64} /><div><h2>{d.first} {d.last} <Flag c={d.nat} w={22} /></h2><p>{edad(s, d)} años. {donde(s, d)}. Contrato hasta {d.contract?.until ?? s.year}.</p></div></header>
@@ -39,7 +39,7 @@ export function Juvenil({ s, d }: { s: GameState; d: Driver }) {
       <section><RangeBar label="Nivel hoy" range={v.overall} compare={ref?.n} /><RangeBar label="Techo" range={v.potential} compare={ref?.n} /><p className="u-chico u-2">La marca es {ref?.y.last}, el titular más flojo de los tuyos. {v.potential[1] - v.potential[0] > 7 ? 'La duda sobre el techo se achica viéndolo de cerca: pruebas y visitas.' : ''}</p></section>
       <section><Meter value={d.morale} tone={animoTono(d.morale)} label="Ánimo" right={animo(d.morale)} />{pro.length > 0 && <ul className="aca-prom">{pro.map((c) => <li key={c.id}>Le prometiste: {promesa(c).toLowerCase()}.</li>)}</ul>}</section>
       <section><h3>Lo que podés hacer</h3><ul className="aca-pasos">
-        {listo && <li><div><b>Sentarse a hablar de una butaca</b><p>{s.year + 1} con contrato de titular, o de reserva con prácticas aseguradas.</p></div><Button size="s" kind="primary" icon="acuerdo" onClick={() => (neg ? navigate('mercado', d.id) : subir())}>{neg ? 'Volver a la mesa' : 'Negociar'}</Button></li>}
+        {listo && <li><div><b>{hay ? 'Ofrecerle una butaca' : 'Ofrecerle ser reserva'}</b><p>{hay ? `Tenés lugar en ${s.year + 1}. Es el paso que espera.` : `Los dos autos de ${s.year + 1} tienen dueño. Como reserva sigue cerca; para subirlo hay que liberar una butaca.`}</p></div><Button size="s" kind="primary" icon="acuerdo" onClick={() => (neg ? navigate('mercado', d.id) : subir())}>{neg ? 'Volver a la mesa' : 'Negociar'}</Button></li>}
         {corre && <li><div><b>{res ? `Butaca reservada: ${res.k} con ${juniorTeam(res.team)}` : esYa(s, f2) ? 'Comprarle una butaca mejor' : `Dónde corre en ${s.year + 1}`}</b><p>{res ? 'Se paga el 1 de enero. Podés cambiarla hasta entonces.' : esYa(s, f2) ? 'La temporada va por la primera mitad: el cambio es ya.' : 'Si no reservás, corre donde consiga lugar.'}</p></div><Button size="s" kind={listo || res ? 'secondary' : 'primary'} onClick={() => setBut(true)}>{res ? 'Cambiar' : 'Elegir'}</Button></li>}
         <li><div><b>Un día con el auto de hace dos años</b><p>Cuatrocientos kilómetros por {cost}: aprende, y ustedes ven cuánto vale. Usaron {plural(dias, 'día', 'días')} de 20 en el año.</p></div><Button size="s" disabled={dias >= 20 || mes >= 4 || !!d.injury} why={dias >= 20 ? 'Se terminaron los días de prueba del año' : mes >= 4 ? 'Ya sumó bastantes kilómetros este mes' : 'Está con una lesión'} onClick={() => run((a, g) => a.tpcTest(g, d.id), { ok: `${d.last}, un día de pista más` })}>Probar</Button></li>
         <Viernes s={s} d={d} />

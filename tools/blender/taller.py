@@ -217,10 +217,6 @@ def camara(loc, tgt, lente=28, foco=None, f=2.8, shift=(0, 0)):
     c = bpy.data.cameras.new('cam'); c.lens = lente; c.clip_end = 400; c.clip_start = .02; c.shift_x, c.shift_y = shift; o = bpy.data.objects.new('cam', c); s = bpy.context.scene; s.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); s.camera = o
     if foco: c.dof.use_dof = True; c.dof.focus_distance = foco; c.dof.aperture_fstop = f
     return o
-def auto_en(loc, rot=0, equipo='muletto', piezas=None, nor=True, esc=1.):
+def auto_en(loc, rot=0, equipo='muletto', filtro=None, nor=True, esc=1.):
     """el auto del juego dentro de una escena. rot: 0 = trompa a -Y"""
-    obj, M = armar(0); f, k, a = color_de(equipo); pintar_auto(M, f, k, a, librea.mapa_normal() if nor else None); O = []
-    for mt, o in obj.items():
-        if piezas is not None and mt not in piezas: bpy.data.objects.remove(o); continue
-        O.append(o)
-    return grupo(O, loc, rot, esc), M
+    obj, M = armar(0, filtro); f, k, a = color_de(equipo); pintar_auto(M, f, k, a, librea.mapa_normal() if nor else None); return grupo(list(obj.values()), loc, rot, esc), M

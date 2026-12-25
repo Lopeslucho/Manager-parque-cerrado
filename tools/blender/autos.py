@@ -6,9 +6,15 @@ from f1scene import *
 from atlas import atlas, assign
 HILOS = int(os.environ.get('HILOS', '2'))
 
-def armar(lod=0):
-    """el auto con UV de atlas; devuelve {material: objeto}"""
-    m0 = f1car.build(0); A0, A1, _, _ = atlas(m0.parts); m = m0 if lod == 0 else f1car.build(lod); assign(m.parts, A0, A1); M = materials(); out = {}
+def armar(lod=0, filtro=None):
+    """el auto con UV de atlas; devuelve {material: objeto}. filtro(parte) -> mascara de triangulos que quedan (o None = todos)"""
+    m0 = f1car.build(0); A0, A1, _, _ = atlas(m0.parts); m = m0 if lod == 0 else f1car.build(lod); assign(m.parts, A0, A1)
+    if filtro:
+        for p in m.parts:
+            q = filtro(p)
+            if q is not None: p['F'] = p['F'][q]
+        m.parts = [p for p in m.parts if len(p['F'])]
+    M = materials(); out = {}
     for mt, ps in merge_parts(m.parts, lambda p: p['mat']).items(): out[mt] = mesh_obj('auto_' + mt, ps, M[mt], 'uv0', 'uv1')
     afinar(M); return out, M
 
@@ -72,9 +78,9 @@ def muletto():
 
 def color_de(quien):
     if quien == 'muletto': return (*muletto(), (0, .42, .5))
-    if quien == 'negro':
+    if quien in ('negro', 'resina'):
         from PIL import Image
-        f = os.path.join(librea.TMP, 'cache', 'negro.png'); Image.new('RGB', (64, 64), 0).save(f); return f, None, (0, .30, 1.)
+        f = os.path.join(librea.TMP, 'cache', quien + '.png'); Image.new('RGB', (64, 64), dict(negro=(0, 0, 0), resina=(176, 180, 182))[quien]).save(f); return f, None, dict(negro=(0, .30, 1.), resina=(0, .42, .25))[quien]
     if quien.startswith('patron:'):   # mascara: canal R = primario, G = secundario, B = acento
         from PIL import Image
         i = int(quien[7:]); f = os.path.join(librea.TMP, 'cache', 'mas_%d_4096.png' % i)

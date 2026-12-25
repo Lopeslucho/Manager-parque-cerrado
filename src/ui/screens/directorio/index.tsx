@@ -11,7 +11,7 @@ import { dinero, num } from '@core/util/format';
 import { mesLargo, monthOf } from '@core/util/dates';
 import { ask as preguntar, Button, ChoiceList, cx, DocPaper, EmptyState, mailChoices, Panel, Prose, say, Screen } from '@ui/kit';
 import './directorio.css';
-import { lista, mio, plural } from '../clasificacion/comun';
+import { cuando, lista, mio, plural } from '../clasificacion/comun';
 import { Pendiente } from '../correo/Pendiente';
 import { DICHO, ESTADO, neto, PEDIDO, quien } from './trato';
 import { Cierre, Escalera, Pulso } from './Trato';

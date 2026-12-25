@@ -31,9 +31,9 @@ def sentinel(cid, pr, h, n):
     from rasterio.windows import Window
     c = (np.arange(n) + .5) / n * 2 * h - h; E, N = np.meshgrid(c, -c); lon, lat = pr.inv(E.ravel(), N.ravel()); lon, lat = np.asarray(lon), np.asarray(lat); bb = [float(lon.min()), float(lat.min()), float(lon.max()), float(lat.max())]
     m = RC.get(cid, {}).get('month', 7); m = {12: 11, 1: 12, 2: 3}.get(m, m); fs = []
-    for y in (2025, 2024, 2023, 2022):
-        a, b = max(1, m - 1), min(12, m + 1)
-        q = dict(collections=['sentinel-2-l2a'], bbox=bb, datetime=f'{y}-{a:02d}-01T00:00:00Z/{y}-{b:02d}-28T00:00:00Z', query={'eo:cloud_cover': {'lt': 12}}, limit=20, sortby=[dict(field='properties.eo:cloud_cover', direction='asc')])
+    for y, a, b, top in [(y, max(1, m - 1), min(12, m + 1), 12) for y in (2025, 2024, 2023, 2022)] + [(y, 1, 12, 25) for y in (2025, 2024, 2023, 2022, 2021)]:
+        if top == 25 and len(fs) > 3: break  # trópico: casi siempre nublado, se busca en todo el año
+        q = dict(collections=['sentinel-2-l2a'], bbox=bb, datetime=f'{y}-{a:02d}-01T00:00:00Z/{y}-{b:02d}-28T00:00:00Z', query={'eo:cloud_cover': {'lt': top}}, limit=20, sortby=[dict(field='properties.eo:cloud_cover', direction='asc')])
         r = subprocess.run(['curl', '-s', '-m', '60', '-H', 'Content-Type: application/json', '-d', json.dumps(q), 'https://earth-search.aws.element84.com/v1/search'], capture_output=True)
         try: fs += json.loads(r.stdout)['features']
         except Exception: pass
@@ -52,7 +52,7 @@ def sentinel(cid, pr, h, n):
                     P = P * np.clip(np.median(out[done], 0) / np.maximum(1, np.median(P[ok], 0)), .7, 1.4)
                 out[ok] = P[ok]; done |= ok; print('   s2', f['id'], round(f['properties']['eo:cloud_cover'], 1), round(done.mean(), 3), flush=True)
         except Exception as ex: print('   s2 falla', str(ex)[:90])
-    out = (out / 255 * .3558).reshape(n, n, 3); np.save(fn, out); return out
+    out = (out / 255 * .3558).reshape(n, n, 3); done.any() and np.save(fn, out); return out
 
 
 def srgb(a): a = np.clip(a, 0, 1); return (np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055) * 255 + .5).astype(np.uint8)

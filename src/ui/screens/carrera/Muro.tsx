@@ -82,8 +82,8 @@ function Antes() {
     <div className="car-antes">
       <div><h2>{sim ? 'Se relarga y quedan doce vueltas' : `${SESION[v.clave]} en ${v.cfg.circuit.name}`}</h2>
       <p>{sim ? `${largan} Las gomas ya están usadas y va a salir un Safety Car: ahí decidís si parás.` : v.esCarrera ? `${vueltas(f.totalLaps)}. ${largan}` : v.esClasi ? (v.mios.some((i) => v.enAutomatico(i)) ? 'Tus ingenieros eligen cuándo sale cada auto. Podés adelantarte con «Que salga», o apagar «Lo maneja el ingeniero» y decidir vos.' : 'Tenés a los dos autos en el garaje: vos decís cuándo salen.') : 'Una hora para aprender del auto y de la goma.'}</p></div>
-      {v.esCarrera && !sim && <Button kind="ghost" onClick={() => v.loop.play()}>Ver la vuelta de formación</Button>}
-      <Button kind="primary" size="l" icon="semaforo" onClick={() => { if (v.esCarrera) void v.loop.jump((ev, x) => x.phase === 'lights' || x.phase === 'running' || ev.some((e) => !!e.decision), 'Vuelta de formación').then(() => v.loop.play()); else v.loop.play(); }}>{sim ? 'Largar' : v.esCarrera ? 'Ir a la largada' : 'Abrir la calle de boxes'}</Button>
+      {v.esCarrera && !sim && <Button kind="ghost" onClick={() => void v.largar('formation')}>Ver la vuelta de formación</Button>}
+      <Button kind="primary" size="l" icon="semaforo" onClick={() => { if (v.esCarrera) void v.largar(); else v.loop.play(); }}>{sim ? 'Largar' : v.esCarrera ? 'Ir a la largada' : 'Abrir la calle de boxes'}</Button>
     </div>
   );
 }

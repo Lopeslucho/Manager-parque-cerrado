@@ -200,6 +200,16 @@ export class Vivo {
   /** auto que viene atrás en el orden */
   detras(i: number): number | null { const o = this.orden, k = o.indexOf(i), x = o[k + 1]; return k < 0 || x === undefined || this.cuadro.cars[x]!.status === 'retired' ? null : x; }
   delante(i: number): number | null { const o = this.orden, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }
+  /** Directo a la largada, o a la vuelta de formación. Si en la grilla te preguntan por la goma, espera la respuesta y sigue sola. */
+  async largar(hasta: 'formation' | 'lights' = 'lights'): Promise<void> {
+    const l = this.loop, llego = (x: SessionFrame): boolean => x.phase === 'lights' || x.phase === 'running' || x.phase === hasta;
+    for (;;) {
+      await l.jump((ev, x) => llego(x) || ev.some((e) => !!e.decision), hasta === 'lights' ? 'Vuelta de formación' : 'Se vacía la grilla'); if (!l.ui.getState().finished) l.play();
+      if (!l.ui.getState().decision) return;
+      await new Promise<void>((listo) => { const un = l.ui.subscribe((u) => { if (!u.decision) { un(); listo(); } }); });
+      if (llego(this.cuadro)) return;
+    }
+  }
   dispose(): void { clearInterval(this.reloj); this.loop.dispose(); this.pintores.clear(); this.oyentes.clear(); }
 }
 

@@ -87,6 +87,10 @@ export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: Se
     const win = a - b - dead, net = Math.sign(win) === Math.sign(left) ? Math.sign(win) * Math.min(Math.abs(left), Math.ceil(Math.abs(win) * 0.6)) : 0;
     if (net && !(slow && net < 0)) take(cheap && net > 0 ? 'res.sc.good' : !cheap && neutral.size && net < 0 ? 'res.sc.bad' : net > 0 ? 'res.strategy.good' : 'res.strategy.bad', net, { n: Math.abs(net) }, cheap && net > 0 ? cheap * CIRCUIT_BY_ID[rd.circuit]!.pitLossGreen * 0.5 : undefined);
   }
+  // relanzamientos (auto de seguridad o roja): cómo estaba al ponerse verde y cómo dos vueltas después, sin contar paradas ni abandonos
+  // (el motor avisa `restart` en la vuelta que ya se corre en verde; el modelo rápido, `scIn` en la última detrás del auto de seguridad)
+  let restart = 0; const live = r.events.some(x => x.type === 'restart'); for (const x of r.events) if (x.type === (live ? 'restart' : 'scIn')) { const i = Math.max(1, x.lap - (live ? 1 : 0)), a = c.positions[i - 1], b = c.positions[i + 1]; if (a && b && !stops.some(l => l >= i - 1 && l <= i + 3)) restart += a - b; }
+  if (restart && Math.sign(restart) === Math.sign(left)) { const k = Math.sign(left) * Math.min(Math.abs(left), Math.abs(restart)); take(`${who}: ${k > 0 ? 'ganó' : 'perdió'} ${Math.abs(k) === 1 ? 'un puesto' : `${Math.abs(k)} puestos`} en la relargada`, k, { n: Math.abs(k) }); }
   // lo demás: indicios con signo. Los puestos que quedan sin explicar se reparten entre los que empujan para ese lado
   const mine = median(cleanLaps(c)), field = others.filter(x => x.lapTimes.length > 10).map(x => median(cleanLaps(x))).filter(x => x > 0), best = Math.min(...field, mine || 1e9);
   if (mine && field.length) {
@@ -98,7 +102,7 @@ export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: Se
   const slope = (x: SessionCarResult): number => { const v = x.stints.filter(t => t.to - t.from >= 9).map(t => { const l = x.lapTimes.slice(t.from + 1, t.to - 1); if (l.length < 6) return 0; const h = Math.floor(l.length / 2); return (median(l.slice(h)) - median(l.slice(0, h))) / h; }); return v.length ? avg(v) : 0; };
   const sm = slope(c), sf = median(others.map(slope).filter(x => x !== 0)); if (sm && sf && Math.abs(sm - sf) > 0.015) hint(sm < sf ? 'res.tyres.good' : 'res.tyres.bad', clamp((sf - sm) * 40, -3, 3), {}, (sf - sm) * c.laps * 9);
   const err = r.events.filter(x => x.car === c.idx && (x.type === 'offTrack' || x.type === 'spin' || x.type === 'lockup')).length; if (err) hint('res.errors', -err * 0.6, { n: err });
-  if (c.overtakes - c.overtaken >= 3) hint('res.overtakes', (c.overtakes - c.overtaken) * 0.3, { n: c.overtakes });
+  if (c.overtakes - c.overtaken >= 3) hint('res.overtakes', (c.overtakes - c.overtaken) * 0.3, { n: c.overtakes }); else if (c.overtaken - c.overtakes >= 3) hint(`${who}: lo pasaron ${c.overtaken} veces en pista`, (c.overtakes - c.overtaken) * 0.3, { n: c.overtaken });
   const team = s.teams[c.teamId]!, car = (c.idx % 2) as 0 | 1, fits = others.map(x => x.setupFit).filter(x => x > 0), df = c.setupFit - (fits.length ? median(fits) : c.setupFit); if (Math.abs(df) > 0.07) hint(df > 0 ? 'res.setup.good' : 'res.setup.bad', clamp(df * 9, -3, 3), {}, df * 0.006 * CIRCUIT_BY_ID[rd.circuit]!.refPole * c.laps);
   if (r.weatherSummary.rainShare > 0.12) { const w = d0?.attrs.wet ?? 75, m = avg(others.map(x => s.drivers[x.driverId]?.attrs.wet ?? 75)); if (Math.abs(left) >= 2) hint(left > 0 ? 'res.rain.good' : 'res.rain.bad', clamp(left * 0.3 + (w - m) * 0.04, -4, 4)); }
   if (r.red && left > 2) hint('res.redFlag.good', 0.5); if (r.weatherSummary.airAvg > 33) { const cl = carRatings(s, team.id, car).cooling; if (cl < 50) hint('res.heat', -(50 - cl) * 0.08); }
@@ -114,9 +118,13 @@ export function debriefCar(s: GameState, rd: RoundState, r: SessionResult, c: Se
   return sorted(l);
 }
 const sorted = (l: Explanation[]): Explanation[] => l.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
-/** Deja como mucho `n` causas sin romper la suma: las más chicas se juntan en un renglón final. */
+/**
+ * Deja como mucho `n` causas sin romper la suma: las más chicas se juntan en un renglón final. Ese renglón nunca puede ser el más grande: si lo es,
+ * se muestra una causa más (hasta dos de más).
+ */
 export function topCauses(l: Explanation[], n = MAX_CAUSES): Explanation[] {
-  const all = sorted([...l]); if (all.length <= n) return all;
+  const all = sorted([...l]), top0 = Math.abs(all[0]?.places ?? 0), restOf = (k: number): number => Math.abs(all.slice(k - 1).reduce((a, x) => a + (x.places ?? 0), 0));
+  for (let k = 0; k < 2 && n < all.length && restOf(n) > top0; k++) n++; if (all.length <= n) return all;
   const top = all.slice(0, n - 1), rest = all.slice(n - 1), places = rest.reduce((a, x) => a + (x.places ?? 0), 0); if (!places) return top;
   const names = new Set(rest.map(x => String(x.vars?.piloto ?? '')).filter(Boolean)), who = names.size > 1 ? TEAM : [...names][0] ?? '';
   return sorted([...top, { key: `${who ? `${who}: ` : ''}${places > 0 ? 'ganó' : 'perdió'} lo demás de a poco, por varias causas menores`, weight: places, places, vs: 'expected', vars: { ...rest[0]!.vars, piloto: who } }]);

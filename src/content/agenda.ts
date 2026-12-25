@@ -22,7 +22,7 @@ export const AGENDA: Record<AgendaActivity, AgendaText> = {
       'Recorriste todo en veinte minutos, con reloj. Parecía una inspección.'] },
   techMeeting: { name: 'Reunión técnica', hint: 'Decidir qué se hace y qué se deja de hacer.',
     good: [
-      'Preguntaste «¿y si no lo hacemos?» y hubo un silencio largo. Se cayó un proyecto que sobrevivía por costumbre.',
+      'Preguntaste «¿y si no lo hacemos?» y hubo un silencio largo. Se cayó una idea que sobrevivía por costumbre.',
       'Aerodinámica y Diseño discutieron media hora sin que nadie levantara la voz. {dt} anotó una sola frase y la subrayó.',
       'Pediste que cada uno defendiera la idea del otro. Salió torcido, divertido y muy útil.',
       'La reunión terminó veinte minutos antes. Fue la mejor noticia técnica de la semana.',
@@ -42,7 +42,7 @@ export const AGENDA: Record<AgendaActivity, AgendaText> = {
       'Empezaron hablando de un sensor y terminaron hablando de confianza. {piloto} se fue sin mirar el teléfono.',
       '{piloto} dijo algo que no había dicho en ninguna reunión: en qué curva no se siente {g:piloto|cómodo|cómoda}. Es la mitad del trabajo.',
       'Le contaste a {piloto} lo malo antes que lo bueno. Te creyó las dos cosas.',
-      'Miraron juntos una vuelta entera, sin sonido. {piloto} la fue relatando y se corrigió solo un par de veces. Vos no corregiste nada.',
+      'Miraron juntos una vuelta entera, sin sonido. {piloto} la fue relatando y encontró dos errores antes de que se los nombraras. No nombraste ninguno.',
       '{piloto} llegó con una lista de seis reclamos. Dos eran para vos, los anotaste y no los discutiste.'],
     ok: [
       '{piloto} contestó todo lo que preguntaste y nada más que eso.',
@@ -75,7 +75,7 @@ export const AGENDA: Record<AgendaActivity, AgendaText> = {
       'Dijiste qué salió mal con nombre propio: el tuyo. El resto de la reunión fue otra cosa.',
       'Le diste el micrófono a alguien de Compuestos y te corriste. Contó en tres minutos por qué vale la pena venir.',
       'Preguntaron por el puesto en la tabla ({pos}.º) y contestaste sin adornos. Prefieren un número feo a uno explicado.',
-      'Mostraste la pieza que falló en {ultimoLugar} y la que la reemplaza, una al lado de la otra. Se la pasaron de mano en mano.'],
+      'Llevaste una pieza que volvió gastada de {ultimoLugar} y una igual, sin usar. Se la pasaron de mano en mano.'],
     ok: [
       'Se escuchó bien, salvo en el fondo. En el fondo preguntaron después qué habías dicho.',
       'Hubo una sola pregunta, y era sobre el comedor.',
@@ -184,7 +184,7 @@ export const AGENDA: Record<AgendaActivity, AgendaText> = {
       '{piloto} dijo «sí, señor» a todo. Habrá que volver hasta que diga que no.',
       'Viste a {piloto} dar treinta vueltas parecidas. A veces lo bueno es eso.',
       'Una mañana con {piloto} y su ingeniero. El ingeniero habló bastante más.',
-      '{piloto} estuvo correcto en la pista y tieso en la charla.'].map((x) => x.replace('correcto', '{g:piloto|correcto|correcta}').replace('tieso', '{g:piloto|tieso|tiesa}')),
+      '{piloto} anduvo {g:piloto|suelto|suelta} en la pista y {g:piloto|tieso|tiesa} en la charla.'],
     bad: [
       'Confundiste a {piloto} con otro juvenil durante el primer minuto.',
       'Le hablaste a {piloto} de la Fórmula 1 el día antes de su carrera. Largó pensando en eso.',
@@ -278,7 +278,7 @@ export const AGENDA: Record<AgendaActivity, AgendaText> = {
     good: [
       'Dormiste nueve horas. No pasaba desde antes de la pretemporada.',
       'Caminaste sin rumbo y volviste con una idea que no buscabas. No la anotaste. Mañana, quizá.',
-      'Cocinaste algo largo y lo comiste sentado a la mesa, no de pie.'.replace('sentado a', 'en'),
+      'Cocinaste algo que llevaba tres horas y lo comiste en la mesa, no de pie.',
       'Un día entero sin decir la palabra «goma».',
       'Leíste treinta páginas de una novela. No había ningún auto.'],
     ok: [

@@ -6,8 +6,9 @@ import { addInbox, driverStanding, flag, numFlag, player } from './common';
 import { measure } from './scenarios';
 
 /** Métricas en las que un número más bajo es mejor. */
-const LOWER = new Set(['teamPos', 'driverPos', 'capOver', 'qGap', 'cost', 'costM', 'stopMean', 'pos']);
-const base = (m: string): string => m.split(':')[0]!;
+const LOWER = /^(teamPos|driverPos|standing\.team|capOver|qGap|cost|costM|stopMean|pos|biz:pos|biz:constructorsPos|world\.constructorsPos|world\.titleGap)(:|$)/;
+/** ¿En esta métrica conviene el número más bajo? Algunas traen el equipo o el piloto detrás: `biz:pos:haas`. */
+export const lowerIsBetter = (metric: string): boolean => LOWER.test(metric);
 /** Valor actual de una métrica común. Las propias de cada área llegan con `actual` ya cargado. */
 export function metricValue(s: GameState, m: string): number {
   const [k, id] = m.split(':') as [string, string | undefined];
@@ -16,7 +17,7 @@ export function metricValue(s: GameState, m: string): number {
 }
 export function judge(d: DecisionRecord, v: number): NonNullable<DecisionRecord['verdict']> {
   if (!Number.isFinite(v)) return 'unknown'; const e = d.expected, tol = Math.max(Math.abs(e.value) * 0.1, 0.01), lo = e.lo ?? e.value - tol, hi = e.hi ?? e.value + tol;
-  if (v >= lo && v <= hi) return 'asExpected'; return v > hi !== LOWER.has(base(e.metric)) ? 'better' : 'worse';
+  if (v >= lo && v <= hi) return 'asExpected'; return v > hi !== lowerIsBetter(e.metric) ? 'better' : 'worse';
 }
 const n = (v: number): string => String(round(v, Math.abs(v) < 10 ? 2 : 1)).replace('.', ',');
 const LINE = { better: 'Salió mejor de lo que esperabas.', asExpected: 'Salió como esperabas.', worse: 'Salió peor de lo que esperabas.', unknown: 'No hay datos suficientes para compararlo.' };

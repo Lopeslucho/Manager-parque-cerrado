@@ -15,7 +15,7 @@ export type BossKind = 'prolijo' | 'dejado' | 'manirroto';
 const ROTA = ['sponsorHunt', 'sponsorEvent', 'boardMeeting', 'techMeeting', 'financeReview', 'sponsorHunt', 'sponsorEvent', 'ownerCall'] as const;
 const WORKS = ['designOffice', 'windTunnel', 'factory', 'cfd', 'simulator', 'hq'] as const;
 /** Perillas del jefe prolijo, para comparar decisiones con la misma semilla. */
-export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0, /** obras a la vez */ works: 3, /** M por año para desarrollo y piezas que tienen que entrar bajo el tope */ capTech: 58 };
+export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0, /** obras a la vez */ works: 3, /** M por año para desarrollo y piezas que tienen que entrar bajo el tope */ capTech: 58 };
 const month = (s: GameState): number => Number(s.date.slice(5, 7));
 const flag = (s: GameState, k: string): number => Number(s.flags[`bot:${k}`] ?? 0);
 

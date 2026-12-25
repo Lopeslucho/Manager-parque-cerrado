@@ -29,7 +29,7 @@ export function extraVars(s: GameState): Vars {
   const v: Vars = {
     motorista: motorCorto(s, t.pu.pu), dt: nombre(s, 'technicalDirector'), jefeAero: nombre(s, 'headAero'), disenador: nombre(s, 'chiefDesigner'), jefeRendimiento: nombre(s, 'headPerformance'), estratega: nombre(s, 'headStrategy'),
     directorDeportivo: nombre(s, 'sportingDirector'), jefeBoxes: nombre(s, 'pitCrewChief'), comercial: nombre(s, 'commercialDirector'), directorAcademia: nombre(s, 'academyDirector'), ojeador: nombre(s, 'scout'),
-    chasis: t.chassis, anioProx: s.year + 1, objetivo: t.board.targetPos, puntos: row?.points ?? 0,
+    dueno: dueno(String(s.flags[`biz.owner.${t.id}`] ?? 'el directorio')), chasis: t.chassis, anioProx: s.year + 1, objetivo: t.board.targetPos, puntos: row?.points ?? 0,
     ultimoGp: last?.gpName ?? 'la última carrera', ultimoLugar: last ? placeOf(last.circuit) : 'los ensayos', ultimosPuntos: (i >= 0 ? row?.perRound[i] : 0) ?? 0, mejorPos: best?.pos ?? 0, abandonos: res.filter(c => c.status === 'dnf').length,
     proximoLugar: up ? placeOf(up.circuit) : 'los ensayos', diasGp: up ? Math.max(0, diffDays(s.date, up.dates[1])) : 0, faltan: s.season.rounds.filter(r => (r.status === 'future' || r.status === 'live') && !r.results.RACE).length,
     ...driverVars(s, ds[0]?.id, 'piloto1'), ...driverVars(s, ds[1]?.id, 'piloto2'), reserva: t.reserve && s.drivers[t.reserve] ? `${s.drivers[t.reserve]!.first} ${s.drivers[t.reserve]!.last}` : 'el piloto de reserva',
@@ -42,6 +42,9 @@ function form(s: GameState, id: string | undefined, k: string): Vars {
   const row = driverStanding(s, id), last = ultima(s), c = last?.results.RACE?.classification.find(x => x.driverId === id);
   return { [`${k}Pos`]: row?.pos ?? 0, [`${k}Puntos`]: row?.points ?? 0, [`${k}Ultima`]: !c ? 'no corrió' : c.status === 'finished' ? `${c.pos}.º` : c.status === 'dnf' ? 'abandono' : 'fuera de clasificación', [`${k}Edad`]: s.year - Number(s.drivers[id]!.birth.slice(0, 4)) };
 }
+/** El dueño, para usar en una frase en singular: «la gente de Mumtalakat pidió…». Los equipos figuran con la sociedad entera («Audi AG y Qatar Investment Authority»), que no se puede decir así ni conviene personalizar. */
+const DUENO: readonly (readonly [RegExp, string])[] = [[/Mumtalakat/, 'Mumtalakat'], [/AMR GP|Stroll/, 'AMR GP'], [/^Gene Haas/, 'Haas Automation'], [/^Mercedes/, 'Mercedes-Benz'], [/^Red Bull/, 'Red Bull GmbH'], [/^Ferrari/, 'Ferrari N.V.'], [/^Dorilton/, 'Dorilton'], [/^Audi/, 'Audi AG'], [/^Renault/, 'Renault'], [/^TWG/, 'TWG']];
+export const dueno = (nombre: string): string => { const x = DUENO.find(([re]) => re.test(nombre)); return x ? `la gente de ${x[1]}` : / y |[(,]|^(Hermanos|Inversiones)/.test(nombre) ? `la gente de ${nombre.split(/ y | \(|,/)[0]!}` : nombre; };
 /** Todo junto: lo registra world/wire.ts y lo usan las historias, los sucesos y los correos. */
 export function actorVars(s: GameState, a: Actors): Vars {
   const mate = a.driver2 ?? (a.driver ? teammate(s, a.driver)?.id : undefined), p = a.staff ? s.staff[a.staff] : undefined, r = a.team ? s.teams[a.team] : undefined;

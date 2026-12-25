@@ -48,8 +48,9 @@ describe('dinero de fin de año', () => {
     const s = fresh(), t = player(s); t.finance.cashM = 5; dividends(s); expect(cash(s)).toBe(5); t.finance.cashM = 400; const n = s.inbox.length; dividends(s); expect(cash(s)).toBeLessThan(400); expect(cash(s)).toBeGreaterThan(50); expect(s.inbox.length).toBe(n + 1);
   });
   it('el equipamiento comprado cuenta para el tope todos los años y no mueve caja', () => {
-    const s = fresh(), t = player(s); const d0 = depreciationM(s, t.id); t.tech!.capex.push({ year: s.year - 1, key: 'windTunnel', propertyM: 10, equipmentM: 24 }); const d = depreciationM(s, t.id); expect(d).toBeGreaterThan(d0); expect(d - d0).toBeLessThan(24);
-    const run = (x: GameState): [number, number] => { const f = player(x).finance, a = f.capSpentM, c = f.cashM; bills(x); return [f.capSpentM - a, c - f.cashM]; }, a = run(fresh()), b = run(s); expect(b[0] - a[0]).toBeCloseTo((d - d0) / 12, 3); expect(b[1]).toBeCloseTo(a[1], 3);
+    const s = fresh(), t = player(s), d0 = depreciationM(s, t.id); expect(d0).toBeGreaterThan(1); t.facilities.windTunnel.level += 1; const d = depreciationM(s, t.id); expect(d).toBeGreaterThan(d0);
+    const run = (x: GameState): number => { const f = player(x).finance, n = f.ledger.length, a = f.capSpentM; bills(x); return f.capSpentM - a + f.ledger.slice(n).filter(e => e.inCap).reduce((q, e) => q + e.amountM, 0); }; // lo que entra en el tope sin asiento de caja
+    expect(run(fresh())).toBeCloseTo(d0 / 12, 2); expect(run(s)).toBeCloseTo(d / 12, 2);
   });
 });
 

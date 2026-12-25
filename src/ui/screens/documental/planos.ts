@@ -45,7 +45,7 @@ function words(m: Moment, title: string, text: string): [string, string] {
   const v = m.vars;
   if (m.key === 'mom.choice') return [String(v.asunto ?? title).replace(/[«»]/g, ''), `Decidiste vos: ${lower(dot(String(v.opcion ?? '')))}`];
   if (m.key === 'mom.fired' && v.motivo) return [title, `${v.equipo} te comunica que no sigue con vos. El motivo que dan: ${lower(dot(String(v.motivo)))}`];
-  if (m.key === 'mom.win') return [Number(v.grilla) === 1 ? 'De punta a punta' : title, `${v.piloto} gana el ${v.gp}, ${Number(v.grilla) === 1 ? 'largando desde la pole' : `largando ${v.grilla}.º`}.`];
+  if (m.key === 'mom.win') return [Number(v.grilla) === 1 ? 'Pole y victoria' : title, `${v.piloto} gana el ${v.gp}, ${Number(v.grilla) === 1 ? 'largando desde la pole' : `largando ${v.grilla}.º`}.`];
   return [title, dot(text)];
 }
 /** Puesto en el campeonato después de cada fecha. De los años archivados quedan los puntos por carrera: la fecha se estima. */

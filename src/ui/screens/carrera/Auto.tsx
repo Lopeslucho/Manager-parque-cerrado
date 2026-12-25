@@ -38,6 +38,12 @@ export function textoPlan(v: Vivo, i: number): string {
   if (c.pitPlanned) return 'Entra a boxes en esta vuelta'; if (!x) return 'Hasta el final sin parar';
   return `${w && w[1] >= c.lap && x.lap >= w[0] - 3 && x.lap <= w[1] + 3 ? `Para entre la ${Math.max(c.lap, w[0])} y la ${w[1]}` : `Para en la ${x.lap}`} por ${gomas(x.kind)}${faltan > 1 ? ` · quedan ${faltan} paradas` : ''}`;
 }
+/** Dónde termina según el muro: el puesto más probable y el rango en el que cae 8 de cada 10 veces. Se rehace en cada vuelta. */
+function Llegada({ v, c }: { v: Vivo; c: CarFrame }) {
+  const m = v.muro.get(c.idx), r = m?.finishRange, f = v.cuadro; if (!m || !r || c.lap < 2 || c.lap >= f.totalLaps || c.status === 'finished' || f.phase !== 'running') return null;
+  const x = m.expectedFinish, p = v.puesto(c.idx);
+  return <span className="car-llega" title={`Si sigue así, termina ${x}.º. Ocho de cada diez veces, entre ${r[0]}.º y ${r[1]}.º.`}>Llega <b className={cx('u-dato', x < p && 'u-bien', x > p && 'u-ojo')}>{x}.º</b>{r[1] > r[0] && <small className="u-dato">{r[0]} a {r[1]}</small>}</span>;
+}
 const Orden = <T extends string | number>({ titulo, valor, lista, poner }: { titulo: string; valor: T; lista: { v: T; nombre: string; que: string }[]; poner: (x: T, nombre: string) => void }) => (
   <div className="car-ord"><span>{titulo}</span><div role="radiogroup" aria-label={titulo}>{lista.map((o) => <button key={o.v} type="button" role="radio" aria-checked={o.v === valor} title={o.que} onClick={() => poner(o.v, o.nombre)}>{o.nombre}</button>)}</div></div>
 );
@@ -60,7 +66,7 @@ export function PanelAuto({ i, parar }: { i: number; parar: (i: number) => void 
         <Barrita titulo="Nafta" texto={`${n1(c.fuelKg)} kg`} mal={nafta < -1.5 && c.lap > 6} nota={c.lap <= 6 ? 'midiendo' : nafta < -0.4 ? `falta ${n1(-nafta)} v` : nafta > 0.8 ? `sobra ${n1(nafta)} v` : 'llega justo'} />
         <Barrita titulo="Motor" texto={`${Math.round(c.engineTemp)}°`} mal={c.engineTemp > 124} nota={c.engineTemp > 124 ? 'recalienta' : c.engineTemp > 116 ? 'caliente' : 'bien'} />
       </div>
-      <p className="car-plan"><Icono n="lista" size={16} /><span className="u-corta">{textoPlan(v, i)}</span></p></>}
+      <p className="car-plan"><Icono n="lista" size={16} /><span className="u-corta" title={textoPlan(v, i)}>{textoPlan(v, i)}</span><Llegada v={v} c={c} /></p></>}
       {!fuera && <div className={cx('car-ords', auto && 'es-auto')}>
         <Orden titulo="Ritmo" valor={c.paceMode} lista={RITMOS} poner={(x, n) => m({ type: 'pace', car: i, mode: x }, `${q}: ritmo ${n.toLowerCase()}`)} />
         <Orden titulo="Batería" valor={c.ersMode} lista={BATERIAS} poner={(x, n) => m({ type: 'ers', car: i, mode: x }, `${q}: batería en ${n.toLowerCase()}`)} />

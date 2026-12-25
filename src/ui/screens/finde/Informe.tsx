@@ -1,6 +1,6 @@
 /** Después de la bandera: por qué salió así, el resultado, los papeles que lo cierran y lo que viene. */
 import { useState } from 'react';
-import type { GameState, RoundState, SessionCarResult, SessionKey, StrategyPlan, TyreSet } from '@core/types';
+import type { Explanation, GameState, RoundState, SessionCarResult, SessionKey, StrategyPlan, TyreSet } from '@core/types';
 import { api, query } from '@app/api';
 import { loadTrack } from '@app/assets';
 import { cuando, milestones } from '@app/milestones';
@@ -32,13 +32,15 @@ export function Resultado({ s, r, k }: { s: GameState; r: RoundState; k: Session
   ];
   return <Table dense label="Resultado" rows={q.classification} cols={cols} rowKey={(c) => c.driverId} mine={(c) => c.teamId === s.playerTeam} muted={(c) => carrera && c.status !== 'finished'} {...(k === 'Q' ? { cutBefore: [10, 16] } : {})} />;
 }
+/** «Esperábamos 16.º, terminó 6.º»: el puesto que daban ese día el auto, el motor y el piloto, contra el que fue */
+export const contraEsperado = (l: Explanation[], c: SessionCarResult): { esperado: number; dif: number } | null => { const e = Number(l.find((x) => x.vs === 'expected')?.vars?.esperado); return Number.isFinite(e) && e > 0 ? { esperado: e, dif: e - c.pos } : null; };
 export function Informe({ s, r }: { s: GameState; r: RoundState }) {
   const w = s.weekend!, q = r.results.RACE, cars = ([0, 1] as const).map((i) => auto(q, s, i)), m = Math.min(...cars.map((c) => (c?.status === 'finished' ? c.pos : 99))), meta = w.objective.target, bien = m <= meta, viene = milestones(s).filter((x) => x.kind !== 'mail' && x.kind !== 'gp').slice(0, 3), sig = s.season.rounds[s.season.rounds.indexOf(r) + 1];
   if (!q) return null; const pts = cars.reduce((n, c) => n + (c?.points ?? 0), 0);
   return (
     <div className="fin-informe">
       <header><h2>{cars.map((c, i) => (c ? `${pilotoDe(s, i as 0 | 1)} ${llego(c)}` : '')).filter(Boolean).join(', ')}</h2><p>{pts ? `${pts} ${pts === 1 ? 'punto' : 'puntos'} para el equipo. ` : 'Sin puntos. '}El directorio pedía {meta === 1 ? 'ganar' : meta <= 3 ? 'un podio' : `terminar ${meta}.º o mejor`}: {bien ? 'cumplido.' : 'no alcanzó.'}</p></header>
-      <div className="fin-informe-autos">{([0, 1] as const).map((i) => { const c = cars[i], l = s.debriefs[`r${s.season.year}-${r.round}:${i}`] ?? []; return c && <section key={i}><div className="fin-informe-q"><PosBadge pos={c.pos} mine size="l" dnf={c.status !== 'finished'} /><div><h3>{pilotoDe(s, i)}</h3><small>{c.gridPos > 0 ? `Largó ${c.gridPos}.º` : 'Largó desde boxes'}{c.status === 'finished' ? `, ${c.stops === 1 ? 'una parada' : `${c.stops} paradas`}` : `, fuera por ${causa(c.dnfCause)}`}</small></div></div>{l.length ? <Causes items={l} /> : <Causes items={query('explainRound', (a) => a.explainRound(s, r.round), [])} />}</section>; })}</div>
+      <div className="fin-informe-autos">{([0, 1] as const).map((i) => { const c = cars[i], l = s.debriefs[`r${s.season.year}-${r.round}:${i}`] ?? [], e = c && contraEsperado(l, c); return c && <section key={i}><div className="fin-informe-q"><PosBadge pos={c.pos} mine size="l" dnf={c.status !== 'finished'} /><div><h3>{pilotoDe(s, i)}</h3><small>{c.gridPos > 0 ? `Largó ${c.gridPos}.º` : 'Largó desde boxes'}{c.status === 'finished' ? `, ${c.stops === 1 ? 'una parada' : `${c.stops} paradas`}` : `, fuera por ${causa(c.dnfCause)}`}</small></div></div>{e && <p className="fin-esperado">Esperábamos {e.esperado}.º, {c.status === 'finished' ? <>terminó <b className={cx(e.dif > 0 && 'u-bien', e.dif < 0 && 'u-mal')}>{c.pos}.º</b></> : <b className="u-mal">{llego(c)}</b>}</p>}{l.length ? <Causes items={l} /> : <Causes items={query('explainRound', (a) => a.explainRound(s, r.round), [])} />}</section>; })}</div>
       <YSi s={s} r={r} />
       <section><h2>Resultado</h2><Resultado s={s} r={r} k="RACE" /></section>
       <footer><div><h2>Lo que viene</h2><ul>{viene.map((x) => <li key={x.key}><time>{cuando(s.date, x.date)}</time><b>{x.title}</b></li>)}{sig && <li><time>{cuando(s.date, sig.dates[0])}</time><b>{sig.gpName}</b></li>}</ul></div>

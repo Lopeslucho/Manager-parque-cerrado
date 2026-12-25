@@ -14,7 +14,7 @@ import { CROSS } from './weather';
 export interface SimStop { lap: number; tyre: TyreNow }
 export interface SimCar { idx: number; entry: SessionEntry; /** s detrás del primero */ T: number; /** s/vuelta sin goma ni nafta */ form: number; tyre: TyreNow; stops: SimStop[]; sets: TyreSetState[]; done: number; mode: PaceMode; err: number }
 export interface SimIn { m: StratModel; /** próxima vuelta a correr */ lap: number; cars: SimCar[]; cond: Cond; belief: Belief; /** agua en la línea por vuelta desde `lap` */ water: number[]; neutral: boolean }
-export interface Spread { /** 8 de cada 10 veces termina acá adentro */ pos: [number, number]; /** la mitad de las veces termina ahí o mejor */ likely: number; /** posición media */ mean: number; all: number[] }
+export interface Spread { /** 8 de cada 10 veces termina acá adentro */ pos: [number, number]; /** la mitad de las veces termina ahí o mejor */ likely: number; /** posición media */ mean: number; all: number[]; /** puesto de la mitad de las veces de cada auto, por idx */ field: number[] }
 
 /** por vuelta y por auto: abandono, y percance que cuesta segundos (trompo, toque, pinchadura) */
 const DNF_LAP = 0.0028, SLIP_LAP = 0.004;
@@ -76,9 +76,11 @@ export function simulate(q: SimIn, seed: number, focus = -1): Map<number, number
 }
 
 export function spread(q: SimIn, focus: number, seed: number, runs = 24): Spread {
-  const all: number[] = []; for (let i = 0; i < runs; i++) all.push(simulate(q, hashSeed('y-si', seed, i), focus).get(focus) ?? q.cars.length);
+  const all: number[] = [], each = q.cars.map((c) => ({ idx: c.idx, p: [] as number[] })), n = q.cars.length;
+  for (let i = 0; i < runs; i++) { const r = simulate(q, hashSeed('y-si', seed, i), focus); all.push(r.get(focus) ?? n); for (const e of each) e.p.push(r.get(e.idx) ?? n); }
+  const field: number[] = []; for (const e of each) field[e.idx] = e.p.sort((a, b) => a - b)[runs >> 1]!;
   all.sort((a, b) => a - b); const at = (f: number): number => all[clamp(Math.round(f * (runs - 1)), 0, runs - 1)]!;
-  return { pos: [at(0.1), at(0.9)], likely: at(0.5), mean: all.reduce((a, b) => a + b, 0) / runs, all };
+  return { pos: [at(0.1), at(0.9)], likely: at(0.5), mean: all.reduce((a, b) => a + b, 0) / runs, all, field };
 }
 
 /** paradas que un muro imagina para un auto a partir de lo público */

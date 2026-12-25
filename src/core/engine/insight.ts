@@ -26,9 +26,12 @@ export function insightOf(b: Brain, c: CarState): Insight {
   const w = b.wall, N = w.m.N; if (!b.ctx.isRace || c.retired || c.finished || !c.plan) return { pitWindow: null, undercut: null, rejoinPos: 0, rejoinGapAhead: 0, rejoinGapBehind: 0, tyreCliffLap: 0, expectedFinish: c.pos };
   let map = memo.get(b); if (!map) memo.set(b, (map = new Map())); const old = map.get(c.idx), same = old && old.lap === c.lap && old.stops === c.stops; if (same && b.ctx.t - old.t < 2 && b.ctx.t >= old.t) return old.v;
   const loss = w.lossNow() + 0.6 * err(b, c, 'caja'), rj = w.rejoin(c, loss), u = target(b, c);
+  // el pronóstico se rehace una vez por vuelta: antes de largar no hay nada que contar
+  const ex = same || c.lap < 1 ? null : expected(b, c), sesgo = Math.round(0.7 * err(b, c, 'final')), ran = ex && widen(b, c, ex), n = w.racing().length;
   const v: Insight = {
     pitWindow: same ? old.v.pitWindow : pitWindow(b, c), undercut: u, rejoinPos: rj.pos, rejoinGapAhead: Number.isFinite(rj.ahead) ? rj.ahead : 0, rejoinGapBehind: Number.isFinite(rj.behind) ? rj.behind : 0,
-    tyreCliffLap: Math.round(clamp(b.cliffLap(c) + 2.2 * err(b, c, 'goma'), c.lap, N + 1)), expectedFinish: same ? old.v.expectedFinish : c.lap < 1 ? c.pos : Math.round(clamp(expected(b, c).likely + 0.7 * err(b, c, 'final'), 1, w.racing().length)),
+    tyreCliffLap: Math.round(clamp(b.cliffLap(c) + 2.2 * err(b, c, 'goma'), c.lap, N + 1)), expectedFinish: same ? old.v.expectedFinish : !ex ? c.pos : clamp(ex.likely + sesgo, 1, n),
+    ...(same ? { ...(old.v.finishRange ? { finishRange: old.v.finishRange } : {}), ...(old.v.field ? { field: old.v.field } : {}) } : ex && ran ? { finishRange: [Math.min(ran[0], clamp(ex.likely + sesgo, 1, n)), Math.max(ran[1], clamp(ex.likely + sesgo, 1, n))] as [number, number], field: ex.field } : {}),
   };
   map.set(c.idx, { lap: c.lap, stops: c.stops, t: b.ctx.t, v }); return v;
 }

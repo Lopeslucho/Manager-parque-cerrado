@@ -209,7 +209,7 @@ export interface StrategyBrain extends Module {
   onEvent(ev: SimEvent): void;
   onLapDone(car: number, info: LapInfo): void;
   plans(car: number): StrategyPlan[];
-  insight(car: number): { pitWindow: [number, number] | null; undercut: { target: number; gain: number; chance: number } | null; rejoinPos: number; rejoinGapAhead: number; rejoinGapBehind: number; tyreCliffLap: number; expectedFinish: number };
+  insight(car: number): ReturnType<import('../types/session').SessionSim['insight']>;
   decide(id: string, option: string): CommandResult;
   /** el motor le pasa primero los comandos del jugador; null = lo resuelve el motor */
   onPlayerCommand(cmd: SessionCommand): CommandResult | null;

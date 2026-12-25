@@ -47,6 +47,7 @@ export class Vivo {
   readonly sim: SessionSim; readonly loop: RaceLoop; readonly reg: Registro; readonly mios: number[]; readonly esMio: Set<number>;
   readonly geom: TrackGeom; readonly entries: SessionEntry[]; readonly clave: SessionKey | 'simulacro'; readonly esCarrera: boolean; readonly esClasi: boolean; readonly esPractica: boolean;
   readonly pintores = new Set<Pintor>();
+  /** quiénes quieren los sucesos del motor apenas salen (la vista 3D) */ readonly oyentes = new Set<(ev: SimEvent[]) => void>();
   readonly rep = create<EstadoRep>()(() => ({ m: null, t: 0, vel: 0.5, corre: false }));
   /** auto que se mira en el mapa y en los gráficos */
   readonly foco = create<{ car: number; rival: number | null }>()(() => ({ car: 0, rival: null }));
@@ -84,6 +85,7 @@ export class Vivo {
   readonly antes = new Map<number, { ataque: Duelo | null; defensa: Duelo | null }>();
   private calcular(i: number): void { try { if (this.sim.frame().cars[i]!.status !== 'retired') { const m = { ...this.sim.insight(i) }; this.muro.set(i, m); const at = this.detras(i), u = at !== null && !this.esMio.has(at) ? this.sim.insight(at).undercut : null; this.antes.set(i, { ataque: m.undercut && { rival: m.undercut.target, chance: m.undercut.chance }, defensa: u && u.target === i ? { rival: at!, chance: u.chance } : null }); } } catch (e) { console.error('muro:', e); } }
   private alSuceder = (ev: SimEvent[]): void => {
+    for (const f of this.oyentes) f(ev);
     for (const e of ev) {
       const l = linea(this, e); if (l) this.lineas.push(l);
       if (this.esPractica && e.car !== undefined && this.esMio.has(e.car) && (e.type === 'runDone' || e.type === 'setupFeedback')) { const i = e.car; this.garaje.setState((g) => { if (e.type === 'setupFeedback') { const fb = (e.data?.feedback as SetupFeedback[] | undefined) ?? []; g.dijo[i] = (fb.length ? fb.map((x) => x.textKey) : [String(e.data?.textKey)]).slice(0, 3); } else { this.aprender(i, g.saber); g.listo[i] = this.sim.time + 110; } return { ...g }; }); }
@@ -159,7 +161,9 @@ export class Vivo {
   };
   private foto(m: Momento, q: number, f: SessionFrame, base: SessionFrame): void {
     f.t = m.t0 + q * m.paso; f.weather = base.weather; f.wetness = base.wetness; f.flag = 'green'; f.sectorFlags = ['green', 'green', 'green']; f.sc.active = false; f.phase = 'running'; f.order = base.order;
-    for (const c of f.cars) { const [s, d, p, v, y] = leerFoto(m, q, c.idx), b = base.cars[c.idx]!; c.s = s; c.d = d; c.pitS = p === -9 ? -1 : p; c.v = v; c.yaw = y; c.pos = b.pos; c.status = p === -9 ? 'retired' : p >= 0 ? 'pitBox' : 'track'; }
+    for (const c of f.cars) { const [s, d, p, v, y] = leerFoto(m, q, c.idx), b = base.cars[c.idx]!; c.s = s; c.d = d; c.pitS = p === -9 ? -1 : p; c.v = v; c.yaw = y; c.pos = b.pos; c.status = p === -9 ? 'retired' : p >= 0 ? (v < 0.4 ? 'pitBox' : 'pitExit') : 'track'; c.tyre = b.tyre;
+      // la grabación no guarda pedales: salen de cómo cambia la velocidad
+      const a = (leerFoto(m, Math.min(m.n - 1, q + 1), c.idx)[3] - v) / m.paso; c.throttle = a > -2 ? 1 : 0; c.brake = a < -6 ? Math.min(1, -a / 45) : 0; c.gear = Math.max(1, Math.min(8, 1 + Math.floor(v / 11))); c.rpm = 8600 + ((v / 11) % 1) * 3000; }
   }
   repetir(m: Momento): void { this.loop.pause(); if (m.cars[0] !== undefined) this.foco.setState({ car: m.cars[0] }); this.rep.setState({ m, t: m.t0, corre: true }); }
   cerrarRepeticion(): void { this.rep.setState({ m: null, corre: false }); this.foco.setState((f) => ({ car: this.esMio.has(f.car) ? f.car : this.mios[0] ?? f.car })); }
@@ -192,7 +196,7 @@ export class Vivo {
   /** auto que viene atrás en el orden */
   detras(i: number): number | null { const o = this.orden, k = o.indexOf(i), x = o[k + 1]; return k < 0 || x === undefined || this.cuadro.cars[x]!.status === 'retired' ? null : x; }
   delante(i: number): number | null { const o = this.orden, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }
-  dispose(): void { clearInterval(this.reloj); this.loop.dispose(); this.pintores.clear(); }
+  dispose(): void { clearInterval(this.reloj); this.loop.dispose(); this.pintores.clear(); this.oyentes.clear(); }
 }
 
 /** Guarda la sesión a mitad de camino dentro de la partida. */

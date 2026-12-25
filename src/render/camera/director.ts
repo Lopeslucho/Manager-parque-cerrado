@@ -20,8 +20,11 @@ export class TvDirector {
   /** preferencia del jugador: seguir a los propios (0-1) y fijar un auto */
   playerBias = 0.45; pinned: number | null = null;
   onCut: ((label: string, target: number, reason: string) => void) | null = null;
+  private pend: Story | null = null; private hint: number | null = null; private now = 0;
+  /** la dirección automática de la carrera bajó la velocidad por este auto: la cámara va con él. null = que elija sola */
+  propose(car: number | null, kind = 'ritmo'): void { if (car === this.hint) return; this.hint = car; if (car !== null) this.pend = { car, other: -1, score: 2, until: this.now + 12, kind }; }
   constructor(private spots: CameraSpot[]) {}
-  reset(): void { this.shot = null; this.age = 0; this.recent = []; this.cur = null; this.stories = []; }
+  reset(): void { this.pend = null; this.shot = null; this.age = 0; this.recent = []; this.cur = null; this.stories = []; }
 
   private interest(c: CamCtx): Story[] {
     const list: Story[] = this.stories.filter((s) => s.until > c.time && alive(c.states[s.car])); const pl = new Set(c.player);
@@ -29,7 +32,7 @@ export class TvDirector {
     for (let k = 0; k < order.length; k++) {
       const i = order[k]!, s = c.states[i]; if (!alive(s) || s.mode === 2 || s.mode === 3) continue; const cf = c.frame.cars[i]; if (!cf) continue; let sc = 0.25 + Math.max(0, 1 - k / 12) * 0.35; let other = -1; let kind = 'ritmo';
       const nx = order[k + 1]; const gapBehind = nx !== undefined ? c.frame.cars[nx]?.gapAhead ?? 9 : 9; if (s.mode === 0 && nx !== undefined && gapBehind > 0 && gapBehind < 1.6 && alive(c.states[nx]) && c.states[nx]!.mode === 0) { sc += (1.7 - gapBehind) * 0.85 * (1.15 - k / 26); other = nx; kind = 'pelea'; if (cf.inBattle) sc += 0.35; }
-      if (k === 0) sc += 0.3; if (pl.has(i) || (other >= 0 && pl.has(other))) sc += this.playerBias; if (s.mode === 1) sc += 0.15; if (cf.status === 'finished') sc *= k < 3 ? 1 : 0.4; if (cf.lapsDown > 0) sc *= 0.5;
+      if (i === this.hint) sc += 0.9; if (k === 0) sc += 0.3; if (pl.has(i) || (other >= 0 && pl.has(other))) sc += this.playerBias; if (s.mode === 1) sc += 0.15; if (cf.status === 'finished') sc *= k < 3 ? 1 : 0.4; if (cf.lapsDown > 0) sc *= 0.5;
       // relevo: lo que ya se mostró mucho pierde interés
       if (this.cur && this.cur.car === i) sc += 0.35 - this.storyAge * 0.022; list.push({ car: i, other, score: sc, until: 0, kind });
     }
@@ -37,13 +40,14 @@ export class TvDirector {
   }
 
   update(c: CamCtx): { shot: Shot; target: number; cut: boolean } {
-    this.age += c.dt; this.storyAge += c.dt; let urgent: Story | null = null;
-    for (const e of c.events) { if (e.car === undefined || e.weight < 2 || !(e.type in HOLD)) continue; const st: Story = { car: e.car, other: e.other ?? -1, score: 0.4 + e.weight * 0.62 + (c.player.includes(e.car) ? this.playerBias : 0), until: c.time + (HOLD[e.type] ?? 6) * Math.max(1, c.rate), kind: e.type }; this.stories.push(st); if (e.weight >= 4 || (e.weight >= 3 && c.player.includes(e.car))) urgent = st; }
+    this.age += c.dt; this.storyAge += c.dt; this.now = c.time;
+    for (const e of c.events) { if (e.car === undefined || e.weight < 2 || !(e.type in HOLD)) continue; const st: Story = { car: e.car, other: e.other ?? -1, score: 0.4 + e.weight * 0.62 + (c.player.includes(e.car) ? this.playerBias : 0), until: c.time + (HOLD[e.type] ?? 6) * Math.max(1, c.rate), kind: e.type }; this.stories.push(st); if (e.weight >= 4 || (e.weight >= 3 && c.player.includes(e.car))) this.pend = st; }
     this.stories = this.stories.filter((s) => s.until > c.time).slice(-12);
     const ph = c.frame.phase; if ((ph === 'grid' || ph === 'lights' || ph === 'pre') && c.states.some((s) => s.visible && s.mode === 0)) { if (this.shot?.kind !== 'largada') return this.cut(c, new StartShot(), c.frame.order[0] ?? 0, 'largada', 60); return this.keep(); }
     if (this.shot?.kind === 'largada' && this.shot.left(c) > 0) return this.keep();
     const left = this.shot ? this.shot.left(c) : 0; this.lost = left <= 0 ? this.lost + c.dt : 0; const t = c.states[this.target]; const gone = !alive(t);
-    if (urgent && this.age > 1.8 && (urgent.car !== this.target || !this.shot || left < 1)) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); }
+    const urgent = this.pend; if (urgent && (urgent.until < c.time || !alive(c.states[urgent.car]) || this.pinned !== null)) this.pend = null;
+    else if (urgent && this.age > 1.8) { this.pend = null; if (urgent.car !== this.target || !this.shot || left < 1 || (c.states[urgent.car]!.mode === 1 && this.shot.kind !== 'boxes')) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); } }
     if (!this.shot || gone) return this.next(c, 'perdida');
     if (left <= 0.02 && this.age > 1.8) return this.next(c, 'fin-cobertura'); // el auto salió del tramo
     if (left < 1.1 && this.age > 4 && t.v * c.rate > 12) return this.next(c, 'fin-cobertura');

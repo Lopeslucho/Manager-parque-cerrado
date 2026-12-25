@@ -5,7 +5,8 @@ import { navigate } from '@app/router';
 import { query } from '@app/api';
 import { diferencia, num, tiempo, tiempoCarrera } from '@core/util/format';
 import { fechaLarga } from '@core/util/dates';
-import { Button, Causes, Columns, cx, DeltaValue, DriverCell, EmptyState, Flag, IconButton, label, Panel, PosBadge, Row, Screen, Segmented, Table, TeamDot, TrackOutline, TyreBadge, type Column } from '@ui/kit';
+import { Button, Causes, Columns, cx, DeltaValue, DriverCell, EmptyState, Flag, IconButton, Panel, PosBadge, Row, Screen, Segmented, Table, TeamDot, TrackOutline, TyreBadge, type Column } from '@ui/kit';
+import { causa } from '../carrera/textos';
 import { gpShort, mio, plural, raced, teamColor } from './comun';
 
 const NOM: Partial<Record<SessionKey, string>> = { RACE: 'Carrera', SPRINT: 'Sprint', Q: 'Clasificación', SQ: 'Clasificación del sprint' };
@@ -23,7 +24,7 @@ export function Carrera({ s, r }: { s: GameState; r: RoundState }) {
     { key: 'who', head: 'Piloto', slot: 'title', cell: (c) => <DriverCell id={c.driverId} />, sort: (c) => s.drivers[c.driverId]!.last },
     { key: 'team', head: 'Equipo', slot: 'sub', cell: (c) => <span className="cla-equipo"><TeamDot colors={s.teams[c.teamId]!.colors} /> {s.teams[c.teamId]!.name}</span> },
     ...(race ? [
-      { key: 'gap', head: 'Tiempo', align: 'r' as const, slot: 'value' as const, cell: (c: SessionCarResult) => <span className="u-dato">{c.status !== 'finished' ? (c.dnfCause ? label('dnf', c.dnfCause) : c.status === 'dsq' ? 'excluido' : c.status === 'dns' ? 'no largó' : `vuelta ${c.laps + 1}`) : c.pos === 1 ? tiempoCarrera(c.time) : c.lapsDown ? plural(c.lapsDown, 'vuelta', 'vueltas') : diferencia(c.gap)}</span> },
+      { key: 'gap', head: 'Tiempo', align: 'r' as const, slot: 'value' as const, cell: (c: SessionCarResult) => <span className="u-dato">{c.status !== 'finished' ? (c.dnfCause ? causa(c.dnfCause) : c.status === 'dsq' ? 'excluido' : c.status === 'dns' ? 'no largó' : `vuelta ${c.laps + 1}`) : c.pos === 1 ? tiempoCarrera(c.time) : c.lapsDown ? plural(c.lapsDown, 'vuelta', 'vueltas') : diferencia(c.gap)}</span> },
       { key: 'grid', head: 'Largó', align: 'r' as const, cell: (c: SessionCarResult) => (c.gridPos ? `${c.gridPos}.º` : 'boxes'), sort: (c: SessionCarResult) => c.gridPos || 99 },
       { key: 'd', head: 'Ganó', tip: 'Lugares ganados desde la largada', align: 'r' as const, cell: (c: SessionCarResult) => (c.status === 'finished' && c.gridPos ? <DeltaValue v={c.gridPos - c.pos} /> : <span className="u-3">–</span>), sort: (c: SessionCarResult) => (c.status === 'finished' ? (c.gridPos || cl.length) - c.pos : -99), desc: true },
       { key: 'tyre', head: 'Gomas', cell: (c: SessionCarResult) => <span className="cla-gomas">{c.stints.map((x, i) => <span key={i}><TyreBadge kind={x.kind} size={20} /><small className="u-dato">{x.to - x.from + 1}</small></span>)}</span> },

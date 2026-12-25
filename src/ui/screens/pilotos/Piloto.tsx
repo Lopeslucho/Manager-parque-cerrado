@@ -7,7 +7,7 @@ import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { Button, cx, DocPaper, EntityLink, Flag, LinkRow, Meter, Panel, SealTag, Tag } from '@ui/kit';
-import { animo, animoTono, ask, chem, clausulas, contractFor, edad, engineerOf, plural, promesa, promesaCon, promesaRiesgo, RASGO, ROL_PILOTO, seatOf, vinculo, enDias } from './gente';
+import { animo, animoTono, ask, chem, clausulas, contractFor, edad, engineerOf, juniorTeam, lista, plural, promesa, promesaCon, promesaRiesgo, RASGO, ROL_PILOTO, seatOf, upper, vinculo, enDias } from './gente';
 import { causa, licencia, necesita, tranquilo, type Necesidad } from './necesita';
 import { Anio } from './Anio';
 import { anotada, Cita, Salio, ultimaCita } from './Cita';
@@ -61,7 +61,8 @@ export function Ficha({ s, d }: { s: GameState; d: Driver }) {
       <div className="pil-izq">
         <Pide s={s} d={d} />
         {titular ? <Panel title="Su año, carrera por carrera"><Anio s={s} d={d} eva={eva} /></Panel> : <Panel title="Qué tenés en la reserva"><Suplente s={s} d={d} /></Panel>}
-        <Panel title="Qué le movió el ánimo"><Motivos d={d} /></Panel>
+        {d.moraleLog.length > 0 && <Panel title="Qué le movió el ánimo"><Motivos d={d} /></Panel>}
+        <Historia s={s} d={d} />
       </div>
       <aside className="pil-der">
         <Panel title="Cómo está" actions={<span className="pil-id"><Flag c={d.nat} w={20} /> {edad(s, d)} años</span>}>
@@ -81,6 +82,12 @@ export function Ficha({ s, d }: { s: GameState; d: Driver }) {
       <Estatus s={s} open={dlg === 'estatus'} onClose={() => setDlg(null)} /><Banco s={s} d={d} open={dlg === 'banco'} onClose={() => setDlg(null)} /><Rescision s={s} d={d} open={dlg === 'fuera'} onClose={() => setDlg(null)} />
     </div>
   );
+}
+/** De dónde viene: las últimas temporadas y el total de carrera */
+export function Historia({ s, d }: { s: GameState; d: Driver }) {
+  const l = [...d.seasons].sort((a, b) => b.year - a.year).slice(0, 5), k = d.career; if (!l.length && !k.starts) return null;
+  const tot = [k.starts && plural(k.starts, 'gran premio', 'grandes premios'), k.wins && plural(k.wins, 'victoria', 'victorias'), k.podiums && plural(k.podiums, 'podio', 'podios'), k.poles && plural(k.poles, 'pole', 'poles'), k.titles && plural(k.titles, 'título', 'títulos')].filter((x): x is string => !!x);
+  return <Panel title="De dónde viene" note={l.length && tot.length ? `${lista(tot)} en Fórmula 1.` : undefined}>{!l.length && <p className="u-2">{upper(lista(tot))} en Fórmula 1{k.bestFinish && !k.wins ? `. Su mejor resultado es un ${k.bestFinish}.º puesto` : ''}. Suma {num(k.points)} puntos en su carrera.</p>}<ol className="pil-hist">{l.map((x) => <li key={`${x.year}${x.series}${x.team}`}><time>{x.year}</time><span><b>{s.teams[x.team]?.name ?? juniorTeam(x.team)}</b><small>{x.series === 'F1' ? 'Fórmula 1' : x.series}</small></span><span className="u-dato">{x.pos ? `${x.pos}.º` : '–'}</span><span className="u-dato">{plural(x.points, 'punto', 'puntos')}</span><small>{[x.wins && plural(x.wins, 'victoria', 'victorias'), x.podiums && plural(x.podiums, 'podio', 'podios')].filter(Boolean).join(', ')}</small></li>)}</ol></Panel>;
 }
 function Suplente({ s, d }: { s: GameState; d: Driver }) {
   const ok = query('superLicenceOk', (a) => a.superLicenceOk(d, s.year, s.date), null), fp = query('rookieEligible', (a) => a.rookieEligible(s, d.id), null), last = d.seasons[d.seasons.length - 1];

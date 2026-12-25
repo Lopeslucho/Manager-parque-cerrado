@@ -20,8 +20,9 @@ export default function Pilotos({ param }: { param?: string }) {
   }
   const urg = propios.flatMap((d) => necesita(s, d).map((n) => ({ d, n }))).sort((x, y) => y.n.w - x.n.w), top = urg[0], seg = urg.find((x) => x.d !== top?.d && x.n.w >= 30) ?? urg.find((x) => x !== top && x.n.w >= 50);
   const sel = propios.find((d) => d.id === param) ?? top?.d ?? a ?? b, tab = param === 'reglas' ? 'reglas' : 'pilotos';
-  const title = tab === 'reglas' ? 'Las reglas entre compañeros' : !propios.length ? 'No tenés pilotos' : top && top.n.w >= 30 ? top.n.titular : 'Tus pilotos están tranquilos';
-  const lead = tab === 'reglas' ? (t.houseRules ? undefined : 'Escribirlas ahora es gratis. Discutirlas con la carrera en marcha, no.') : top && top.n.w >= 30 ? `${top.n.d}${seg && seg.d !== top.d ? ` ${seg.n.titular}.` : ''}` : a ? tranquilo(a).replace(' No pide nada.', '. Buen momento para hablar de lo que viene.').replace('..', '.') : undefined;
+  const falta = (d?: Driver): boolean => !!d && necesita(s, d).some((n) => n.id === 'contrato'), ambos = top?.n.id === 'contrato' && falta(a) && falta(b);
+  const title = tab === 'reglas' ? 'Las reglas entre compañeros' : !propios.length ? 'No tenés pilotos' : ambos ? `Ni ${a!.last} ni ${b!.last} saben si siguen` : top && top.n.w >= 30 ? top.n.titular : 'Tus pilotos están tranquilos';
+  const lead = tab === 'reglas' ? (t.houseRules ? undefined : 'Escribirlas ahora es gratis. Discutirlas con la carrera en marcha, no.') : top && top.n.w >= 30 ? `${top.n.d}${seg && seg.d !== top.d && !ambos ? ` ${seg.n.titular}.` : ''}` : a || b ? 'Ninguno pide nada hoy. Es buen momento para hablar de lo que viene.' : undefined;
   return (
     <Screen className="pil" title={title} lead={lead} tabs={<Tabs label="Pilotos" value={tab} onChange={(v) => navigate('pilotos', v === 'reglas' ? 'reglas' : undefined)} options={[{ value: 'pilotos', label: 'Los pilotos' }, { value: 'reglas', label: 'Reglas entre compañeros', badge: t.houseRules ? undefined : 1 }]} />}>
       {tab === 'reglas' ? <Reglas key={t.houseRules?.signedOn ?? 'sin'} s={s} /> : !sel ? <EmptyState icon="casco" title="Las dos butacas están vacías" action={<Button kind="primary" onClick={() => navigate('mercado', 'pilotos')}>Buscar pilotos</Button>}>Sin titulares no hay carrera.</EmptyState> : <>

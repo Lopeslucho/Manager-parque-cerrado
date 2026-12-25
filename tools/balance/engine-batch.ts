@@ -7,8 +7,8 @@ import { calib, circuitIds } from './common';
 import { raceConfig } from './strat-common';
 import { avg, med, netOvertakes } from './engine-metrics';
 import { Session } from '../../src/core/engine/session';
-import { TUNE } from '../../src/core/engine/tune';
-Object.assign(TUNE, JSON.parse(process.env.TUNE ?? '{}')); // probar perillas sin tocar el motor
+import { PASS_FIT, TUNE } from '../../src/core/engine/tune';
+Object.assign(TUNE, JSON.parse(process.env.TUNE ?? '{}')); Object.assign(PASS_FIT, JSON.parse(process.env.PASS_FIT ?? '{}')); // probar perillas sin tocar el motor
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')); const wet = process.argv.includes('--wet'); const out = args[0]!;
 const [a, b] = (args[1] ?? '1-3').split('-').map(Number) as [number, number]; const ids = args[2] ? args[2].split(',') : circuitIds(); writeFileSync(out, '');

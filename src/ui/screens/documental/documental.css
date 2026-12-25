@@ -19,7 +19,7 @@
   .doc-anios { display: grid; gap: 3px; margin-top: 12px; } .doc-anios button { width: 100%; padding: 14px 16px; text-align: left; display: grid; gap: 2px; } .doc-anios button:hover { filter: brightness(1.1); } .doc-anios b { font-size: var(--t-8); font-stretch: var(--exp); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 
   /* la función */
-  .doc-cine { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0a0b0b; color: #f1f2ef; overflow: hidden; } .doc-cine:not([open]) { display: none; } .doc-cine::backdrop { background: #0a0b0b; }
+  .doc-cine:focus { outline: 0; } .doc-cine { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0a0b0b; color: #f1f2ef; overflow: hidden; } .doc-cine:not([open]) { display: none; } .doc-cine::backdrop { background: #0a0b0b; }
   .doc-cuadro { position: absolute; inset: 60px 0 104px; overflow: hidden; } .doc-toma { position: absolute; inset: 0; animation: doc-ve .5s both; }
   .doc-cine > header, .doc-cine > footer { position: absolute; left: 0; right: 0; display: flex; align-items: center; transition: opacity .4s; padding: 0 40px; } .doc-cine > header { top: 0; height: 60px; justify-content: space-between; color: #abb1b3; } .doc-cine > header b { color: #f1f2ef; font-weight: 660; } .doc-cine > footer { bottom: 0; height: 104px; gap: 28px; }
   .es-solo > header, .es-solo .doc-mandos { opacity: 0; } .es-solo { cursor: none; } .es-pausa .doc-toma, .es-pausa .doc-toma * { animation-play-state: paused; }

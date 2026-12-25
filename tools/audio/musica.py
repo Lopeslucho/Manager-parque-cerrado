@@ -177,8 +177,8 @@ if quiere('previa'): # viernes a domingo: el paddock se despierta
     p.sala('col',2.2,.3); p.sala('sta',1.6,.25); p.eco('sta',.75,.3,3); p.sala('cue',2.4,.35); p.sala('ban',2.2,.3); p.sala('bat',.7,.1,6500); p.sala('perc',1,.15); p.bombeo('col',.4); p.bombeo('bajo',.25); p.guarda('previa',dict(col=.5,bajo=.62,sta=.5,cue=.62,ban=.8,bat=.72,perc=.5),-17)
 
 if quiere('tension'): # grilla de largada: reloj, corazón y cuerdas que no resuelven
-    p=Pista(120,32,6); prog=['dm','dm','ebmaj7','ebmaj7','dm','dm','bb','a7']
-    for c in range(32):
+    p=Pista(120,48,6); prog=['dm','dm','ebmaj7','ebmaj7','dm','dm','bb','a7']
+    for c in range(48):
         x=prog[c%8]; T=c*4; r=raiz(x,1)
         for t in(0,.75): p.add('bat',bombo(.8 if t==0 else .5,.5,42),T+t); p.add('bat',bombo(.7 if t==0 else .42,.5,42),T+2+t)
         for j in range(16): p.add('ost',cuerda(hz(ac(x,3)[0]+(12 if j%4==3 else 0)),.12,.42+.2*(j%4==0),.12,mudo=True),T+j*.25,.6,.35*(-1)**j); 
@@ -188,7 +188,7 @@ if quiere('tension'): # grilla de largada: reloj, corazón y cuerdas que no resu
         if c%8 in(2,3,6,7): p.add('cue',colchon(hz(m('a5') if c%8<4 else m('bb5') if c%8==6 else m('a5')),4*p.b,2300,.6,1.4,.8),T,.26)
         if c%8==7: p.add('perc',subida(4*p.b,.3),T)
         if c%16==0: p.add('bat',golpe(.5),T)
-    p.sala('ost',1.4,.25); p.sala('cue',3,.5); p.sala('col',2.6,.35); p.sala('bat',1.2,.12,3000); p.sala('perc',1.6,.4); p.guarda('tension',dict(bat=.7,ost=.62,perc=.4,col=.55,sub=.5,cue=.55),-18)
+    p.sala('ost',1.4,.25); p.sala('cue',3,.5); p.sala('col',2.6,.35); p.sala('bat',1.2,.12,3000); p.sala('perc',1.6,.4); p.guarda('tension',dict(bat=.66,ost=.95,perc=.6,col=.7,sub=.26,cue=.7),-18)
 
 if quiere('podio'): # el motivo en mayor, con metales; termina, no gira
     p=Pista(118,26,7,cola=4.5); prog=['d','a','bm','g','d','a','g','asus']*3+['d','d']; MAY=[(0,1.5,'d5'),(1.5,1.5,'a4'),(3,1,'g4'),(4,1.5,'f#4'),(5.5,1.5,'e4'),(7,1,'f#4'),(8,3.5,'d4')]; RM=[(0,1.5,'f#4'),(1.5,1.5,'g4'),(3,1,'a4'),(4,1.5,'b4'),(5.5,1.5,'a4'),(7,1,'g4'),(8,3.6,'a4')]

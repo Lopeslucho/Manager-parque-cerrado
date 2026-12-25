@@ -10,6 +10,7 @@
 - **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).
 
 ## De pantallas-carrera (24/12/2026)
+- **datos (teams.json), de `carrera-vivo` 25/12:** en clasificación el motor da bien la forma de la grilla, pero el nivel de algunos equipos no es el de 2026 (diferencia media con la pole, motor contra real, 22 pistas): Racing Bulls 2,26 % contra 1,40; Red Bull 0,69 contra 0,47; Audi 1,42 contra 1,76; Haas 1,90 contra 2,26; Williams 2,09 contra 2,72; Aston Martin 2,62 contra 3,90; Cadillac 3,45 contra 3,96. Es lo que infla el 5.º puesto (0,80 % contra 0,54). Si los valores representan otro momento del año, borrar esta línea.
 
 
 ## De interfaz (24/12/2026)

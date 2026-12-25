@@ -10,6 +10,13 @@ import { causa } from '../carrera/textos';
 import { gpShort, mio, plural, raced, teamColor } from './comun';
 
 const NOM: Partial<Record<SessionKey, string>> = { RACE: 'Carrera', SPRINT: 'Sprint', Q: 'Clasificación', SQ: 'Clasificación del sprint' };
+const MOTIVO: Record<string, string> = { pace: 'el de atrás venía más rápido', badStop: 'para devolver el lugar perdido en boxes', title: 'por el campeonato', strategy: 'estaban en estrategias distintas' };
+/** Lo que pidió cada muro por radio y si le hicieron caso: primero lo tuyo. */
+function Ordenes({ s, r }: { s: GameState; r: RoundState }) {
+  const res = r.results.RACE, l = [...(res?.orders ?? [])].sort((a, b) => Number(b.teamId === s.playerTeam) - Number(a.teamId === s.playerTeam) || a.lap - b.lap); if (!res || !l.length) return null;
+  const who = (i: number): string => s.drivers[res.classification.find((c) => c.idx === i)?.driverId ?? '']?.last ?? '';
+  return <Panel title="Órdenes de equipo" note="Lo que pidieron los muros por radio."><ul className="cla-ord">{l.slice(0, 8).map((o, i) => { const f = who(o.front), b = who(o.back); return <li key={i} className={cx(o.teamId === s.playerTeam && 'es-mia')}><time>V{o.lap}</time><TeamDot colors={s.teams[o.teamId]!.colors} /><p>{o.order === 'swap' ? <><b>{f}</b> {o.accepted ? (o.done ? 'dejó pasar' : 'aceptó dejar pasar') : 'se negó a dejar pasar'} a <b>{b}</b>{o.accepted && !o.done && ', pero el cambio nunca se hizo'}</> : o.order === 'hold' ? <>Mantener posiciones: <b>{f}</b> adelante, <b>{b}</b> atrás</> : <><b>{f}</b> y <b>{b}</b>, libres para pelear</>}.{o.order === 'swap' && o.reason && MOTIVO[o.reason] && <small>{MOTIVO[o.reason]![0]!.toUpperCase() + MOTIVO[o.reason]!.slice(1)}.</small>}</p></li>; })}</ul></Panel>;
+}
 /** Puesto de tus autos (y del ganador) en cada vuelta. */
 function Vueltas({ s, cl }: { s: GameState; cl: SessionCarResult[] }) {
   const n = Math.max(...cl.map((c) => c.positions.length)), own = cl.filter((c) => c.teamId === s.playerTeam), W = 1000, H = 200, X = (k: number): number => (k / Math.max(1, n)) * W, Y = (p: number): number => 8 + ((p - 1) / (cl.length - 1 || 1)) * (H - 16), path = (c: SessionCarResult): string => [c.gridPos || cl.length, ...c.positions].map((p, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(p).toFixed(1)}`).join('');
@@ -47,6 +54,7 @@ export function Carrera({ s, r }: { s: GameState; r: RoundState }) {
       <Panel title={NOM[k] ?? k} note={win && race && fast ? `Vuelta más rápida: ${s.drivers[fast.driverId]?.last}, ${tiempo(fast.time)}` : undefined} actions={list.length > 1 && <Segmented size="s" label="Sesión" value={k} onChange={setK} options={list.map((x) => ({ value: x, label: NOM[x]! }))} />}>
         <Table key={k} label={NOM[k] ?? k} rows={cl} cols={cols} rowKey={(c) => c.driverId} mine={(c) => c.teamId === me.id} muted={(c) => c.status !== 'finished' && c.teamId !== me.id} dense empty={<EmptyState title="No hay tiempos de esta sesión" />} />
       </Panel>
+      <Ordenes s={s} r={r} />
     </Screen>
   );
 }

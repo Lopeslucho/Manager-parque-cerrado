@@ -10,6 +10,7 @@ import { area, cupo, EL, puestos, temas } from './datos';
 import { Organigrama } from './Organigrama';
 import { Persona, Vacante } from './Persona';
 import { Vence } from './Vence';
+import { Adentro } from './Adentro';
 
 export default function Personal({ param }: { param?: string }) {
   const s = useGame(), compact = useCompact(), t = s.teams[s.playerTeam]!, x = param ? s.staff[param] : undefined, go = (id: string): void => navigate('personal', id);
@@ -24,6 +25,7 @@ export default function Personal({ param }: { param?: string }) {
       {l.length > 1 && <ul className="per-temas">{l.slice(0, 4).map((q) => <li key={q.sel + q.t}><button type="button" className={cx(q.tone && `es-${q.tone}`)} onClick={() => go(q.sel)}><b>{q.t}</b><span>{q.d}</span></button></li>)}</ul>}
       <div className="per-tablero"><Panel strong title="Quién sostiene qué"><Organigrama s={s} sel={sel} onPick={go} /></Panel>{!compact && <aside>{ficha}</aside>}</div>
       <Vence s={s} sel={sel} onPick={go} />
+      <Adentro s={s} />
       {compact && <Modal open={!!param && !!ficha} onClose={() => navigate('personal')} label={p?.name ?? 'Puesto'}>{ficha}</Modal>}
     </Screen>
   );

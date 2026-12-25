@@ -5,6 +5,7 @@ import { CIRCUIT_BY_ID } from '@core/data';
 import { Button, cx, Icono, IconButton, Segmented, Select, Stepper, TrackOutline, TyreBadge } from '@ui/kit';
 import { claveDe, dura, guardarPrograma, leerPrograma, sugerido, tanda, type Programa, type Tanda } from '../carrera/programa';
 import { PROGRAMAS, SESION, vueltas } from '../carrera/textos';
+import { desgaste } from '../calendario/pista';
 import { esFP, pilotoDe, useConsulta } from './datos';
 
 const nombre = (p: RunProgram): string => PROGRAMAS.find((x) => x.v === p)?.nombre ?? '';

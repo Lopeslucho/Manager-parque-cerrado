@@ -1,6 +1,7 @@
 /** Qué pide cada pista, cómo le cae a tu auto y a qué hora se corre. */
 import { CIRCUIT_BY_ID, CIRCUITS, SESSION_TIMES, type SessionSlot } from '@core/data';
 import { circuitWear } from '@core/engine/tyres';
+import { publicError } from '@core/mgmt/tech/level';
 import { areaWeights, carScore, PCT_PER_POINT } from '@core/mgmt/quickResult';
 import type { CarRatings, GameState, PuRatings, RawCircuit, RoundState } from '@core/types';
 import { addDays, diffDays } from '@core/util/dates';
@@ -8,11 +9,11 @@ import { query } from '@app/api';
 
 export type Round = RoundState;
 export interface Fit { /** puesto de tu auto en esa pista, con lo que se sabe de los rivales */ pos: number; lo: number; hi: number; /** cuántos puestos mejor (+) o peor (−) que en una pista promedio */ vs: number; gaps: { team: string; s: number }[] }
-/** Lo que los ingenieros no saben de los rivales, en puntos de nota: mueve el puesto dentro de un rango. */
-const FOG = 1.6;
 const AVG: RawCircuit = { ...CIRCUITS[0]!, ...(Object.fromEntries((['lengthM', 'refPole', 'downforce', 'powerSens', 'brakeWear', 'tyreWear'] as const).map((k) => [k, CIRCUITS.reduce((a, c) => a + c[k], 0) / CIRCUITS.length])) as Pick<RawCircuit, 'lengthM'>) };
 
 export function fits(s: GameState): (circuit: string) => Fit | null {
+  // lo que no se sabe de los rivales, en puntos de nota del auto entero: el error por área se compensa en parte
+  const FOG = 0.55 * publicError(s);
   const cars = s.teamOrder.map((id) => { const t = s.teams[id]!, mine = id === s.playerTeam, r = mine ? query('carRatings', (a) => a.carRatings(s, id, 0), null) : query('estimatedRatings', (a) => a.estimatedRatings(s, id), null); return r && { id, mine, r: r as CarRatings, pu: s.puMakers[t.pu.pu]!.ratings as PuRatings }; }).filter((x) => !!x);
   const me = cars.find((c) => c.mine), at = (c: RawCircuit): { pos: number; lo: number; hi: number; gaps: Fit['gaps'] } => {
     const sc = cars.map((x) => ({ id: x.id, mine: x.mine, v: carScore(x.r, x.pu, c) })), m = sc.find((x) => x.mine)!.v, top = Math.max(...sc.map((x) => x.v)), rank = (d: number): number => 1 + sc.filter((x) => !x.mine && x.v + d > m).length;

@@ -10,7 +10,7 @@ import { milestones } from '@app/milestones';
 import { goBack, navigate } from '@app/router';
 import { useGame } from '@app/store';
 import { Causes, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, Meter, PosBadge, Screen, Tag, TrackOutline, TyreBadge, useMobile } from '@ui/kit';
-import { fits, fitWord, gapWeeks, mean, sameClock, schedule, weigh, type Fit, type Round } from './pista';
+import { fits, fitWord, gapWeeks, mean, pide, sameClock, schedule, weigh, type Fit, type Round } from './pista';
 import './calendario.css';
 
 const lugar = (gp: string): string => gp.replace(/^Gran Premio (de |del )?(la |los |las )?/i, '');

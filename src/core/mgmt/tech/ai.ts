@@ -6,7 +6,7 @@ import type { GameState, PartType, ProjectFocus, RoundState, Team } from '../../
 import { diffDays } from '../../util/dates';
 import { clamp, clamp01, smooth } from '../../util/math';
 import { chance, hashSeed, normal, Rng, rnd } from '../../util/rng';
-import { aiQuality, aiTeams, allTeams, delegated, isShutdown, reportDelegated, teamStanding } from '../common';
+import { addLedger, aiQuality, aiTeams, allTeams, delegated, isShutdown, reportDelegated, teamStanding } from '../common';
 import { atrWeekly } from './atr';
 import { activeProjects, freeEngineers, hireFor, inDesign, partEngineers, projectCostM, refreshEta, runsNeeded, startFor, theoreticalGain, updateFor } from './develop';
 import { engineerCapacity, equipmentYearM, FACILITIES, facLevel, upgradeCostM, upgradeFacilityFor } from './facilities';
@@ -148,17 +148,23 @@ function trackKits(s: GameState, t: Team): void {
 
 export function aiMonth(s: GameState): void {
   if (isShutdown(s)) return;
+  const sum = (t: Team): number => FACILITIES.reduce((a, k) => a + t.facilities[k].level, 0), usual = s.teamOrder.reduce((a, id) => a + sum(s.teams[id]!), 0) / s.teamOrder.length;
   for (const t of aiTeams(s)) {
     const p = profile(t), room = biz.techBudget(s, t.id);
-    // obras: sólo con caja holgada y de a una
-    if (!FACILITIES.some(k => t.facilities[k].upgrading) && chance(s, 0.05 + 0.1 * p.spend)) {
+    // el que tiene la fábrica muy por debajo del resto arma un plan de obras y los dueños ponen la mitad larga: sin eso el último no salía nunca (Haas sumó simulador con Toyota; Williams, 100 M de Dorilton)
+    const behind = usual - sum(t) >= 8 && !biz.frozen(s, t.id), works = FACILITIES.filter(k => t.facilities[k].upgrading).length;
+    // obras: sólo con caja holgada y de a una (dos, si hay que ponerse al día y la plata está)
+    if (works < (behind && t.finance.cashM > 45 ? 2 : 1) && chance(s, behind ? 0.24 : 0.05 + 0.1 * p.spend)) {
       // sin escritorios libres no se puede crecer: la sede pasa primero
       const full = t.engineers + 14 > engineerCapacity(facLevel(t, 'hq')) && biz.projectedCapM(s, t.id) < t.finance.capLimitM - 10, w = { windTunnel: 1.25, cfd: 1.05, factory: 1.05, designOffice: 1.15, simulator: 0.95, pitTraining: 0.7, academy: 0.6, hq: full ? 4 : 0.6 };
       const k = [...FACILITIES].filter(x => t.facilities[x].level < 10).sort((a, b) => (10 - facLevel(t, b)) * w[b] - (10 - facLevel(t, a)) * w[a])[0];
       if (k) {
-        const to = t.facilities[k].level + 1, cost = upgradeCostM(k, to, s.year), capLeft = t.finance.capLimitM - biz.projectedCapM(s, t.id);
+        const to = t.facilities[k].level + 1, price = upgradeCostM(k, to, s.year), grant = behind ? price * 0.6 : 0, cost = price - grant, capLeft = t.finance.capLimitM - biz.projectedCapM(s, t.id);
         // la caja sola no alcanza: la máquina nueva se amortiza dentro del tope todos los años
-        if (room.cashRoomM - Math.max(0, room.planM) > cost * 1.5 && t.finance.cashM > cost * 1.6 + 10 && capLeft > equipmentYearM(k, to, s.year) - equipmentYearM(k, to - 1, s.year) - 1) upgradeFacilityFor(s, t.id, k);
+        if ((behind || room.cashRoomM - Math.max(0, room.planM) > cost * 1.5) && t.finance.cashM > cost * 1.6 + (behind ? 6 : 10) && capLeft > equipmentYearM(k, to, s.year) - equipmentYearM(k, to - 1, s.year) - 1) {
+          if (grant) addLedger(s, t.id, 'owner', grant, { inCap: false, noteKey: 'led.ownerExtra' });
+          if (!upgradeFacilityFor(s, t.id, k).ok && grant) addLedger(s, t.id, 'owner', -grant, { inCap: false, noteKey: 'led.ownerExtra' });
+        }
       }
     }
     // plantel: crece si sobra tope, se achica si aprieta

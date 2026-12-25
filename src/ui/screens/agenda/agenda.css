@@ -26,4 +26,5 @@
   @media (max-width: 759px) {
     .age-plan { padding: 14px; } .age-plan > header { flex-direction: column; align-items: start; gap: 8px; } .age-plan ol { grid-template-columns: 1fr; } .age-plan ol > li, .age-plan ol > li:first-child { min-height: 0; border-left: 0; border-top: 1px solid var(--linea-2); padding: 9px 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); } .age-dia { grid-row: 1 / span 6; } .age-plan ol > li > :not(.age-dia) { grid-column: 2; } .age-ene { grid-template-columns: auto minmax(0, 1fr); } .age-ene p { grid-column: 1 / -1; } .age-grupos { columns: 1; }
   }
+  .age-ven { display: grid; gap: 14px; } .age-ven p { margin-top: 4px; }
 }

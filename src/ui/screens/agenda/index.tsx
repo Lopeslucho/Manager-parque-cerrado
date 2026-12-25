@@ -1,13 +1,13 @@
 /** Agenda: ¿en qué gasto la semana? Un planificador de papel, lo que se puede hacer y lo que queda sin atender. */
 import { useMemo, useState } from 'react';
 import type { AgendaActivity, AgendaSlot, GameState } from '@core/types';
-import { freeSlots, suggest } from '@core/mgmt/world/agenda';
+import { freeSlots, raceBoosts, suggest } from '@core/mgmt/world/agenda';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run, useGame } from '@app/store';
 import { addDays, dayOf, mesLargo, monthOf, weekday } from '@core/util/dates';
 import { num } from '@core/util/format';
-import { Button, cx, EmptyState, IconButton, Icono, Notice, Panel, say, Screen, Segmented } from '@ui/kit';
+import { Button, cx, EmptyState, IconButton, Icono, Meter, Notice, Panel, say, Screen, Segmented } from '@ui/kit';
 import './agenda.css';
 import { chance, gpShort, plural } from '../clasificacion/comun';
 import { falta, GRUPOS, lunes, mejorBlanco, MUEVE, nombre, reparto, semanas, type Opcion } from './semana';
@@ -56,6 +56,12 @@ function Afuera({ s, opts }: { s: GameState; opts: Opcion[] }) {
   const taken = new Set([...s.agenda.planned, ...s.agenda.log.filter((x) => x.week === s.agenda.week)].map((p) => p.activity)), rest = opts.filter((o) => o.activity !== 'rest' && !taken.has(o.activity) && (o.available || /ranura/.test(o.reason ?? ''))).map((o) => ({ o, r: reparto(s, o.activity, mejorBlanco(s, o)) })).filter((x) => x.r.need * x.r.fresh > 0.22).sort((a, b) => b.r.need * b.r.fresh - a.r.need * a.r.fresh).slice(0, 5);
   return <Panel title="Lo que dejás para otra semana" note="Lo que más falta hace y no está anotado."><ul className="age-fuera">{rest.map(({ o, r }) => <li key={o.activity}><b>{nombre(o.activity)}</b><span>{MUEVE[o.activity][1]}.</span><em className={cx(r.need >= 0.7 && 'es-urge')}>{falta(r.need)}</em></li>)}{!rest.length && <li><span>Nada importante queda afuera.</span></li>}</ul></Panel>;
 }
+/** Lo que tus horas ya le sumaron a la próxima carrera: se gasta ahí. */
+function Ventaja({ s }: { s: GameState }) {
+  const b = raceBoosts(s), r = s.season.rounds.find((x) => x.status !== 'done' && x.status !== 'cancelled'), l = [[b.setup, 'Puesta a punto', 'Tus ingenieros llegan mejor preparados al viernes'], [b.strategy, 'Estrategia', 'El muro llega con más escenarios estudiados']].filter((x) => (x[0] as number) >= 0.5) as [number, string, string][];
+  if (!r || !l.length) return null;
+  return <Panel title={`Lo que ya sumaste para ${gpShort(r)}`}><div className="age-ven">{l.map(([v, n, d]) => <div key={n}><Meter label={n} value={v * 10} right={`${num(v, 1)} de 10`} /><p className="u-3 u-chico">{d}</p></div>)}</div></Panel>;
+}
 function Hechas({ s }: { s: GameState }) {
   const [all, setAll] = useState(false), l = s.agenda.log.slice(0, all ? 40 : 6);
   if (!l.length) return null;
@@ -77,6 +83,7 @@ export default function Agenda({ param }: { param?: string }) {
         </section>
         <aside>
           <Afuera s={s} opts={opts} />
+          <Ventaja s={s} />
           <Panel title="Las que vienen"><ol className="age-sem">{next.map((w) => <li key={w.monday}><time>{dayOf(w.monday)} {mesLargo(monthOf(w.monday)).slice(0, 3)}</time><span>{w.race ?? w.kind}</span><em>{plural(w.slots, 'ranura', 'ranuras')}</em></li>)}</ol></Panel>
           <Hechas s={s} />
         </aside>

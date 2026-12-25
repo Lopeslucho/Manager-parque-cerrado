@@ -251,7 +251,7 @@ export const PISTA: BancoCarrera = {
     Cambio de puestos en {eq}: {o} adelante de {q}.
     {eq} ordena y {q} cumple: pasa {o}.
     {q} levanta y deja pasar a {o}.
-    {eq} acomoda sus autos: {o} pasa a estar delante de {q}.
+    {eq} acomoda sus autos: {o} queda delante de {q}.
   `),
   'orden.negada': P('', `
     {eq} le pide a {q} que deje pasar a {o}. No hace caso.

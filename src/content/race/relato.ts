@@ -307,6 +307,15 @@ export const RELATO: BancoCarrera = {
     pierde ~ En la tabla, hoy {campRival} te está sacando {campCorte|punto|puntos}.
     sube ~ Si terminás así, dejás atrás a {campRival} en el campeonato.
     corta ~ {campCorte|punto|puntos} menos con {campRival} en la tabla, si esto termina así.
+    baja ~ Ojo con {campRival}: si esto termina así, te deja atrás en el campeonato.
+    baja ~ Hoy {campRival} te está ganando el lugar en la tabla. Un puesto más y se arregla.
+    pierde ~ {campRival} viene sumando {campCorte|punto|puntos} más que vos. Es el que tenés arriba en la tabla.
+    pierde ~ Si termina así, {campRival} se te va {campCorte|punto|puntos} más en el campeonato.
+    corta ~ Vas mejor que {campRival}, y es el que tenés arriba en la tabla: {campCorte|punto|puntos} menos.
+    lidera ~ No quería distraerte, pero así como está la carrera, el líder del campeonato sos vos.
+    lidera ~ Si termina así, salís de acá como líder del campeonato.
+    tituloHoy ~ Con este puesto alcanza para el título. Nada de heroísmos.
+    tituloHoy ~ Hoy se puede cerrar el campeonato. Traelo entero.
   `),
   campEquipo: I('', `
     subeE ~ Con estos puestos, {eq} pasa a {eqRival} en el campeonato de equipos.
@@ -316,6 +325,11 @@ export const RELATO: BancoCarrera = {
     unoE ~ Por ahora {eq} suma {eqHoy|punto|puntos}, y son todos tuyos.
     subeE ~ Hoy le estamos ganando el lugar a {eqRival} en el campeonato de equipos. Cuidá ese auto.
     bajaE ~ {eqRival} nos está pasando en el campeonato de equipos. Si aparece un hueco, usalo.
+    sumaE ~ Están sumando los dos: {eqHoy|punto|puntos} para {eq} si termina así.
+    sumaE ~ Dos autos en los puntos, {eqHoy} para {eq}. No hagamos macanas.
+    unoE ~ Sos el único auto nuestro que suma: {eqHoy|punto|puntos}. Cuidalo.
+    unoE ~ {eqHoy|punto|puntos} para {eq}, y los estás trayendo vos.
+    bajaE ~ Con estos puestos perdemos un lugar contra {eqRival} entre los equipos. Vale plata a fin de año.
   `),
   // ───────────── clima ─────────────
   lluviaViene: I('', `
@@ -432,6 +446,10 @@ export const RELATO: BancoCarrera = {
     lap ~ Carrera larga la de hoy. Gracias por no aflojar.
   `),
   'fin.camp': I('', `
+    lidera ~ Sos el nuevo líder del campeonato. {campPts} puntos. Disfrutalo.
+    campPos ~ {campPos}.º en el campeonato, {campPts} puntos. Buen viaje de vuelta.
+    campPos ~ Con lo de hoy llegás a {campPts} puntos: {campPos}.º en el campeonato.
+    sube ~ Ganaste un lugar en el campeonato: {campPos}.º, y {campRival} queda atrás.
     campeon ~ ¡Sos campeón del mundo! ¡Campeón del mundo!
     lidera ~ Y una cosa más: sos líder del campeonato, por {campVent|punto|puntos}.
     campPos ~ En el campeonato quedás {campPos}.º, con {campPts} puntos.

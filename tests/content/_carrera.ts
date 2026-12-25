@@ -5,10 +5,18 @@ import { Registro } from '../../src/ui/screens/carrera/registro';
 import { Relato } from '../../src/ui/screens/carrera/relato';
 import type { Vivo } from '../../src/ui/screens/carrera/sesion';
 import { linea, type Linea } from '../../src/ui/screens/carrera/textos';
+import { useApp } from '../../src/app/store';
+import type { GameState } from '../../src/core/types/game';
 import { raceConfig, teams, type CfgOpts } from '../../tools/balance/strat-common';
 
-export async function correr(id: string, o: CfgOpts & { cada?: number } = {}): Promise<{ v: Vivo; lineas: Linea[]; eventos: SimEvent[] }> {
-  const cfg: SessionConfig = raceConfig(id, { player: 'williams', ...o }), sim = new Session(cfg), carrera = cfg.kind === 'RACE' || cfg.kind === 'SPRINT', mios = cfg.entries.filter((e) => e.isPlayer).map((e) => e.idx), esMio = new Set(mios), reg = new Registro(cfg), lineas: Linea[] = [], eventos: SimEvent[] = [], muro = new Map<number, unknown>();
+/** Un campeonato apretado antes de la fecha 20, para que haya algo en juego. */
+function campeonato(cfg: SessionConfig, paso: number): GameState {
+  const fila = (id: string, k: number, p: number): object => ({ id, points: Math.max(0, 200 - k * p), wins: k < 3 ? 3 - k : 0 }), eq = [...new Set(cfg.entries.map((e) => e.teamId))];
+  return { weekend: { round: 20 }, season: { rounds: Array.from({ length: 24 }, (_, k) => ({ round: k + 1, status: k < 19 ? 'done' : 'future', sprint: false, results: k < 19 ? { RACE: {} } : {} })), drivers: cfg.entries.map((e, k) => fila(e.driverId, (k * 7) % cfg.entries.length, paso)), teams: eq.map((t, k) => fila(t, (k * 3) % eq.length, paso * 2)) } } as unknown as GameState;
+}
+export async function correr(id: string, o: CfgOpts & { /** puntos entre un piloto y el siguiente */ campeonato?: number } = {}): Promise<{ v: Vivo; lineas: Linea[]; eventos: SimEvent[] }> {
+  const cfg: SessionConfig = raceConfig(id, { player: 'williams', ...o }); useApp.setState({ game: o.campeonato ? campeonato(cfg, o.campeonato) : null });
+  const sim = new Session(cfg), carrera = cfg.kind === 'RACE' || cfg.kind === 'SPRINT', mios = cfg.entries.filter((e) => e.isPlayer).map((e) => e.idx), esMio = new Set(mios), reg = new Registro(cfg), lineas: Linea[] = [], eventos: SimEvent[] = [], muro = new Map<number, unknown>();
   const auto = (i: number): SessionFrame['cars'][number] => sim.frame().cars[i]!, plan = (i: number): StrategyPlan | undefined => auto(i).plan ?? cfg.entries[i]!.plan, tramo = (i: number): number => auto(i).stops;
   const v = {
     cfg, geom: cfg.geom, entries: cfg.entries, mios, esMio, reg, sim, lineas, muro, clave: cfg.kind, gp: `Gran Premio de ${cfg.circuit.country}`, esCarrera: carrera, esClasi: cfg.kind === 'Q' || cfg.kind === 'SQ', esPractica: cfg.kind.startsWith('FP'),

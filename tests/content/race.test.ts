@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dicho } from '../../src/audio/frases';
-import { BANCOS, decible, enJuego, nombreCurva, proyectar, type Tabla } from '../../src/content/race';
+import { BANCOS, nombreCurva, proyectar, type Tabla } from '../../src/content/race';
 import { fill } from '../../src/content/text';
 import { correr } from './_carrera';
 
@@ -34,4 +34,19 @@ describe('relato y radio', () => {
     if (process.env.MUDAS) writeFileSync(process.env.MUDAS, mudas.join('\n')); expect(mal).toEqual([]);
   });
   it('los nombres de curva llevan su artículo', () => { expect([nombreCurva(4), nombreCurva(1, 'S de Senna'), nombreCurva(9, 'Copse'), nombreCurva(2, 'Nigel Mansell'), nombreCurva(11, 'Alboreto (Parabolica)')]).toEqual(['la curva 4', 'la S de Senna', 'Copse', 'la curva 2', 'la Parabólica']); });
+  it('el campeonato en vivo suma bien', () => {
+    const f = (id: string, puntos: number, pos: number) => ({ id, puntos, pos, victorias: 0 }), t: Tabla = { pilotos: [f('a', 100, 1), f('b', 90, 2), f('c', 80, 3)], equipos: [], quedan: 50, fechas: 5 };
+    expect(proyectar(t, new Map([['b', 25], ['a', 10], ['c', 0]]), 'pilotos').map((x) => `${x.id}${x.puntos}`)).toEqual(['b115', 'a110', 'c80']); expect(proyectar(t, new Map([['b', 10]]), 'pilotos')[0]!.id).toBe('a');
+  });
+  it('en carrera: nada mal armado, poca repetición y sin hablarle al que no es tuyo', async () => {
+    const total: string[] = []; for (const [id, seed, player, campeonato] of [['interlagos', 4, 'mclaren', 3], ['spa', 2, 'haas', 5]] as const) {
+      const { lineas, v } = await correr(id, { seed, weatherSeed: seed * 7, player, campeonato }), con = lineas.filter((l) => l.k); total.push(...lineas.map((l) => `V${l.lap} ${l.voz.slice(0, 3)} ${l.car === undefined ? '-' : v.entries[l.car]!.code} [${l.k ?? ''}] ${l.texto}`));
+      expect(lineas.filter((l) => MAL.test(l.texto)).map((l) => l.texto)).toEqual([]); expect(new Set(lineas.map((l) => l.id)).size).toBe(lineas.length);
+      expect(lineas.filter((l) => l.voz === 'ingeniero' && l.car !== undefined && !v.esMio.has(l.car)).map((l) => l.texto)).toEqual([]);
+      // una misma variante no vuelve hasta que se dijeron las otras del grupo que eran ciertas: pocas pasan de dos usos
+      const usos = new Map<string, number>(); for (const l of con) if (l.voz !== 'direccion' && l.voz !== 'muro') usos.set(l.k!, (usos.get(l.k!) ?? 0) + 1); expect([...usos].filter(([k, n]) => n > 3 && !/^(plan|info|radio\.box|pitStop)/.test(k))).toEqual([]);
+      const hab = lineas.filter((l) => l.voz !== 'direccion'); expect(new Set(hab.map((l) => l.texto)).size / hab.length).toBeGreaterThan(0.97);
+    }
+    if (process.env.VER) writeFileSync(process.env.VER, total.join('\n')); expect(total.length).toBeGreaterThan(200); expect(total.some((x) => /\[camp(Piloto|Equipo)#/.test(x))).toBe(true);
+  }, 60000);
 });

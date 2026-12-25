@@ -1,6 +1,5 @@
 # Pendientes cruzados (de los informes de cierre)
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
-- **tecnica:** la filosofía audaz del auto nuevo parece algo favorecida; medir con 25 partidas antes de tocarla.
 
 ## De geodatos (24/12/2026)
 - **Usuario/main:** decidir si se acepta OpenF1 (CC BY-NC-SA, no comercial) y MultiViewer (sin licencia conocida) como base de `public/tracks/*/track.json` en un repo público.
@@ -13,9 +12,10 @@
 - **motor (energía):** lo eléctrico casi no vale en sesión: 10 puntos más de `ersHarvest` dan 0,00 s en clasificación y 0,01 en carrera; de `ersDeploy`, 0,07 y 0,04 (en la vuelta teórica, 0,09 y 0,13). El umbral de reparto (`thetaFor`, `cal.thetas`) sale del auto de referencia, así que un auto que recupera o gasta mejor termina con batería sin usar. Habría que corregir el umbral con el `hEff`/`kEff` de cada auto. Después, medir de nuevo con `npx tsx tools/balance/sens-report.ts Q 0|1` y pasar los valores a `mgmt/tech/lapgain.ts` y al generador `tools/season/teams_pu.py`.
 - **motor (clasificación):** los niveles de `teams.json` ya son los reales; lo que infla al 5.º (0,80 % contra 0,62 en las fechas 1-6) es ruido: el mejor auto de cada equipo varía 0,55 de una fecha a otra (real 0,36-0,41) y el segundo de los cuatro grandes queda a 0,43 de su compañero (real 0,20). Sólo en clasificación, con `lapNoise` y `cornerNoise` a la mitad el 5.º baja a 0,75, y con `errRate` 0,3 a 0,73. Además la pista mejora poco de Q1 a Q3 (0,45 %; real cerca de 0,9): por eso los últimos quedan a 3,3 % y no a 4,1. Medir con `tools/balance/level-report.ts` (acepta `TUNE='{...}'`).
 - **guion (de gestion-2), `content/press/temporada.ts`:** la rueda de la presentación del auto (`launch`) ya sale, y es antes de los ensayos: sacarle `launch` a `t-pretemporada` («En los ensayos nadie muestra todo») y sumar tres o cuatro preguntas propias de ese día.
+- **guion (de gestion-2), `content/press/facts.ts`:** `transferLog` tiene lo más nuevo adelante; el `.reverse()` de la línea 62 hace que `L.find` tome el pase más viejo de los últimos 45 días. Sacarlo.
+- **créditos (de gestion-2), `docs/creditos/negocio.md`:** sumar las fuentes de ingresos 2025 por equipo (BlackBook Motorsport, «F1 team financial performance»; Sportico) y la del tope de Williams (formula1.com, revisión del tope 2025).
 
 ## De gestion (24/12/2026)
-- **gestion (sigue):** balance a 10 años, `bots.ts`, tabla de jefes y juveniles. Orden en `gestion.md`.
 - **gestion:** `consultame` sigue sin efecto propio (opciones no lo muestra); borrarlo del tipo o darle uno.
 - **tipos (de motor, `session.ts`):** pasar ahí lo que queda en `mgmt/augment.ts` (`PuElementState.km/since`) y borrar ese archivo.
 

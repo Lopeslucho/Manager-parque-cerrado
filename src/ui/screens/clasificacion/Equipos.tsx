@@ -17,9 +17,10 @@ export function Equipos({ s }: { s: GameState }) {
   const start = rows.map((r) => ({ id: r.id, p: lastPos(s, r.id) ?? rows.length })), cols = h.rounds.length + 1, X = (k: number): number => (cols < 2 ? 14 : 14 + (k * (w - (mob ? 34 : 22) - 14)) / (cols - 1)), Y = (p: number): number => (p - 0.5) * H;
   const step = w ? (w - 36) / Math.max(1, cols - 1) : 0, every = Math.max(1, Math.ceil(17 / Math.max(1, step)));
   const near = mine ? [rows[mine.pos - 2]?.id, rows[mine.pos]?.id] : [], order = [...rows].sort((a, b) => Number(a.id === me.id) - Number(b.id === me.id) || Number(a.id === on) - Number(b.id === on));
+  const antes = !h.rounds.length;
   return (
-    <Panel strong title="De Australia hasta hoy, puesto por puesto" note={o ? `La última columna estima el final a partir de las últimas ${o.base} fechas. No sabe qué mejoras vienen: ahí está tu trabajo.` : 'Desde la tercera fecha se puede estimar dónde termina cada uno.'}>
-      <div className="cla-todo" style={{ '--h': `${H}px` } as CSSProperties}>
+    <Panel strong title={antes ? 'Con qué orden arrancan' : 'De Australia hasta hoy, puesto por puesto'} note={antes ? `Así terminaron ${s.year - 1}. Cuando se corra la primera, acá vas a ver cómo se mueve cada equipo.` : o ? `La última columna estima el final a partir de las últimas ${o.base} fechas. No sabe qué mejoras vienen: ahí está tu trabajo.` : 'Desde la tercera fecha se puede estimar dónde termina cada uno.'}>
+      <div className={cx('cla-todo', antes && 'es-antes')} style={{ '--h': `${H}px` } as CSSProperties}>
         <div className="cla-hist">
           <div className="cla-fechas" aria-hidden><small style={{ left: X(0) }}>{s.year - 1}</small>{w > 0 && h.rounds.map((r, k) => (k + 1) % every === 0 && <Tip key={r.round} text={`${gpShort(r)}, ${fechaCorta(r.dates[1])}`}><button type="button" tabIndex={-1} style={{ left: X(k + 1) }} onClick={() => navigate('clasificacion', String(r.round))}><Flag c={r.nat} w={14} /></button></Tip>)}</div>
           <div ref={box} className="cla-lineas" style={{ height: H * rows.length }}>
@@ -73,9 +74,9 @@ export function EnJuego({ s }: { s: GameState }) {
           {prize.length > 0 && r.pos < rows.length && <li><b>{dinero(m(r.pos) - m(r.pos + 1))} por bajar uno</b><span>{down !== null ? `Terminar más abajo que hoy: ${chance(down)}.` : ''}</span></li>}
         </ul>
       </Panel>
-      <Panel title="Contra quién corrés" note="Puntos por fecha en las últimas cinco">
+      {!s.season.rounds.some((x) => x.results.RACE) ? null : <Panel title="Contra quién corrés" note="Puntos por fecha en las últimas cinco">
         <div className="cla-vecinos">{ahead && <Vecino s={s} me={r} r={ahead} up />}{behind && <Vecino s={s} me={r} r={behind} up={false} />}</div>
-      </Panel>
+      </Panel>}
     </div>
   );
 }

@@ -14,6 +14,7 @@
   .box-quien { display: grid; gap: 14px; } .box-quien small { color: var(--txt-3); font-size: var(--t-2); } .box-quien h3 { display: flex; align-items: center; gap: 10px; font-size: var(--t-6); font-weight: 700; line-height: 1.2; } .box-quien p { color: var(--txt-2); font-size: var(--t-3); line-height: 1.5; }
   .box-lista button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; min-height: 48px; padding: 6px 10px; border-top: 1px solid var(--linea-2); line-height: 1.3; } .box-lista .es-elegida { background: var(--asf-2); } .box-lista b { display: block; font-size: var(--t-3); } .box-lista small { color: var(--txt-3); font-size: var(--t-2); } .box-lista em { font-style: normal; }
 
+  .box-col .box-cuad { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 1179px) { .box-tablero, .box-cuad { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 759px) { .box-p-cab, .box-parr li { grid-template-columns: 62px minmax(0, 1fr) 56px; gap: 10px; } .box-eq > span:last-child, .box-p-cab > :nth-child(3), .box-parr .box-malas { display: none; } .box-eq { gap: 6px; } .box-eq b { width: 20px; } .box-carr { padding-left: 40px; } .box-carr p { margin-left: -40px; } .box-c-eje small::after { left: 40px; } .box-carr li .bandera { width: 14px; } }
 }

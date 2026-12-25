@@ -54,6 +54,7 @@ export function milestones(s: GameState): Milestone[] {
   const add = (key: string, date: string | undefined, until: string, title: string, kind: Milestone['kind'], weight: number, link?: Milestone['link']): void => { if (date && diffDays(s.date, date) > 0) out.push({ key, date, until, title, kind, weight, link, when: when(date) }); };
   const r = nextRace(s);
   if (r) add(`gp${r.round}`, r.from, `el ${r.gp}`, r.gp, 'gp', 5, { screen: 'calendario', id: r.circuit });
+  if (s.manager.unemployed) return out;
   for (const p of t.projects) if (p.stage !== 'done') add(p.id, p.eta, `que esté listo ${art(p.type)}`, `Termina el diseño: ${art(p.type)}`, 'part', p.ambition === 'major' ? 4 : 3, { screen: 'desarrollo', id: p.id });
   const byDay = new Map<string, { n: number; type: string }>();
   for (const u of t.units) if (u.readyOn && diffDays(s.date, u.readyOn) > 0) { const d = t.designs.find((x) => x.id === u.designId); if (d) { const k = `${u.readyOn}|${d.id}`, c = byDay.get(k); byDay.set(k, { n: (c?.n ?? 0) + 1, type: d.type }); } }

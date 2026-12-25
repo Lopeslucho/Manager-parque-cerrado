@@ -18,8 +18,8 @@ export default function Boxes() {
   return (
     <Screen className="box" title={title} lead={lead}>
       {baja && <Notice tone="warn" action={<Button size="s" kind="primary" onClick={() => navigate('correo', baja.id)}>Resolverlo</Button>}>{baja.subject}. {baja.expires ? `Si no contestás antes del ${fechaCorta(baja.expires)}, entra el suplente.` : ''}</Notice>}
-      <div className="box-tablero"><div className="box-col"><Panel title="Contra la parrilla">{hay ? <Parrilla s={s} rows={rows} /> : <><EmptyState icon="cronometro" title="Acá va a quedar cada parada del año">Un punto por parada, equipo por equipo.</EmptyState><FieldStrip label="Lo que se espera" right={`${est}.º de ${s.teamOrder.length}`} lowIsGood format={(v) => `${num(v, 2)} s`} points={all.map((x) => ({ id: x.id, v: x.v, color: s.teams[x.id]!.colors.primary, name: s.teams[x.id]!.name, mine: x.id === t.id }))} /></>}</Panel>{hay && <Panel title="Carrera por carrera"><Carreras s={s} /></Panel>}</div><Entrena s={s} real={hay ? me.tipica : undefined} /></div>
-      <Cuadrilla s={s} />
+      <div className="box-tablero"><div className="box-col"><Panel title="Contra la parrilla">{hay ? <Parrilla s={s} rows={rows} /> : <><EmptyState icon="cronometro" title="Acá va a quedar cada parada del año">Un punto por parada, equipo por equipo.</EmptyState><FieldStrip label="Lo que se espera" right={`${est}.º de ${s.teamOrder.length}`} lowIsGood format={(v) => `${num(v, 2)} s`} points={all.map((x) => ({ id: x.id, v: x.v, color: s.teams[x.id]!.colors.primary, name: s.teams[x.id]!.name, mine: x.id === t.id }))} /></>}</Panel>{hay ? <Panel title="Carrera por carrera"><Carreras s={s} /></Panel> : <Cuadrilla s={s} />}</div><Entrena s={s} real={hay ? me.tipica : undefined} /></div>
+      {hay && <Cuadrilla s={s} />}
     </Screen>
   );
 }

@@ -33,6 +33,7 @@
   .cla-podio { display: grid; gap: 12px; justify-items: start; } .cla-podio > :first-child { margin-bottom: 4px; } .cla-gomas { display: inline-flex; gap: 8px; } .cla-gomas > span { display: inline-flex; align-items: center; gap: 3px; } .cla-gomas small { color: var(--txt-3); }
   .cla-vv { display: grid; gap: 8px; } .cla-vv svg { width: 100%; height: 190px; background: var(--asf-0); } .cla-vv path { fill: none; stroke-width: 1.2; opacity: .3; vector-effect: non-scaling-stroke; } .cla-vv path.es-mia { stroke: var(--equipo-texto); stroke-width: 3; opacity: 1; } .cla-vv path.es-dos { stroke-dasharray: 7 4; } .cla-vv figcaption { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: var(--t-3); color: var(--txt-2); } .cla-vv figcaption span { display: flex; align-items: center; gap: 8px; } .cla-vv figcaption i { width: 22px; height: 0; border-top: 3px solid var(--equipo-texto); } .cla-vv figcaption .es-dos { border-top-style: dashed; }
 
+  .cla-todo.es-antes { grid-template-columns: minmax(0, 820px); } .es-antes .cla-hist { display: none; }
   @media (max-width: 1179px) { .cla-todo, .cla-juego { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 759px) {
     .cla-cab, .cla-r { grid-template-columns: minmax(0, 1fr) 46px 58px 62px; gap: 0 8px; padding: 0 6px; } .cla-r { height: 48px; } .cla-cab > :nth-child(3), .cla-r > :nth-child(3) { display: none; } .cla-prob i { display: none; } .cla-pts i { display: none; } .cla-pts { justify-content: flex-end; } .cla-vecinos { grid-template-columns: 1fr; }

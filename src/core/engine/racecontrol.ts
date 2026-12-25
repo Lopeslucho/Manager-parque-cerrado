@@ -142,7 +142,7 @@ export class Control implements RaceControl {
         // clasificación y prácticas: un auto parado casi siempre es roja, salvo que quede en una abertura
         if (stuck && r.chance(i.kind === 'mechanical' ? 0.5 : 0.72 + 0.25 * i.severity)) { h.need = 'red'; h.needAt = t + r.range(6, 22); h.clearAt = h.needAt + 600; }
       } else if (r.chance(neutralProb(cir.scProb, w, EXPECTED_WEIGHT.sc))) {
-        const redP = clamp((cir.redFlagProb / Math.max(0.08, cir.scProb)) * (i.kind === 'crash' ? 0.35 + 1.5 * i.severity : 0.15) * (first ? 1.5 : 1), 0, 0.85);
+        const redP = clamp((cir.redFlagProb / Math.max(0.08, cir.scProb)) * (i.kind === 'crash' ? 0.7 + 2.6 * i.severity : 0.25) * (first ? 1.5 : 1), 0, 0.85);
         h.need = r.chance(redP) ? 'red' : 'sc'; h.needAt = t + (h.need === 'red' ? r.range(14, 45) : r.range(7, 24)); h.clearAt = t + clamp(210 * Math.exp(r.normal(0, 0.4)) * (0.8 + 0.7 * i.severity), 110, 660);
       } else if (r.chance(neutralProb(cir.vscProb, w, EXPECTED_WEIGHT.vsc))) {
         h.need = 'vsc'; h.needAt = t + r.range(10, 34); h.clearAt = h.needAt + clamp(115 * Math.exp(r.normal(0, 0.38)), 50, 270);

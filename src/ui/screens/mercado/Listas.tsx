@@ -7,7 +7,7 @@ import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { cx, DriverCell, EmptyState, EntityLink, Modal, PersonAvatar, RangeBar, Segmented, Select, Table, useCompact, type Column } from '@ui/kit';
 import { bidFor, donde, edad, lower, nombre, plantel, plural, retiring, ROL, texto } from '../pilotos/gente';
-import { contraQuien, FichaPiloto, FichaStaff, Ganas, mitad, nivelStaff, venceEn, visto } from './Ficha';
+import { Contra, contraQuien, FichaPiloto, FichaStaff, Ganas, mitad, nivelStaff, venceEn, visto } from './Ficha';
 
 type M = ReturnType<GameApi['marketDrivers']>[number];
 type S = ReturnType<GameApi['marketStaff']>[number];
@@ -21,7 +21,7 @@ export function Pilotos({ s, sel }: { s: GameState; sel?: string }) {
   const cols: Column<M>[] = [
     { key: 'n', head: 'Piloto', slot: 'title', cell: (r) => <DriverCell id={r.driver.id} sub={donde(s, r.driver)} />, sort: (r) => r.driver.last },
     { key: 'e', head: 'Edad', align: 'r', w: 64, slot: 'detail', cell: (r) => edad(s, r.driver), sort: (r) => edad(s, r.driver) },
-    { key: 'l', head: 'Nivel', tip: `Lo que sabemos hoy.${mio ? ` La marca es ${mio.last}.` : ''}`, w: 170, desc: true, slot: 'sub', cell: (r) => <RangeBar compact range={visto(s, r.driver.id).overall} compare={mv} />, sort: (r) => mitad(visto(s, r.driver.id).overall) },
+    { key: 'l', head: mio ? `Contra ${mio.last}` : 'Nivel', tip: mio ? `Cuántos puntos de nivel le saca o le falta para llegar a ${mio.last}, con lo que sabemos hoy.` : 'Lo que sabemos hoy.', w: 210, desc: true, slot: 'sub', cell: (r) => (mv === undefined ? <RangeBar compact range={visto(s, r.driver.id).overall} /> : <Contra r={visto(s, r.driver.id).overall} mv={mv} />), sort: (r) => mitad(visto(s, r.driver.id).overall) },
     { key: 'c', head: 'Contrato', slot: 'detail', cell: (r) => (r.driver.nextContract ? `Va a ${s.teams[r.driver.nextContract.team]?.name}` : bidFor(s, r.driver.id) ? <span className="u-ojo">Con oferta</span> : venceEn(s, r.driver)), sort: (r) => r.driver.contract?.until ?? 0 },
     { key: 'i', head: 'Interés', desc: true, slot: 'detail', cell: (r) => <Ganas v={r.interest} why={d ? undefined : texto(r.reason)} />, sort: (r) => r.interest },
     { key: 's', head: 'Pediría', align: 'r', desc: true, slot: 'value', cell: (r) => dinero(r.askSalaryM), sort: (r) => r.askSalaryM },
@@ -31,7 +31,7 @@ export function Pilotos({ s, sel }: { s: GameState; sel?: string }) {
       <section>
         <header className="mer-barra"><Segmented size="s" label="Qué pilotos ver" value={v} onChange={setV} options={[{ value: 'libres', label: 'Libres' }, { value: 'grilla', label: 'En la parrilla' }, { value: 'juveniles', label: 'F2 y F3' }, { value: 'todos', label: 'Todos' }]} /><Select label="Tope de sueldo" value={tope} options={TOPES} onChange={setTope} /></header>
         <Table label="Pilotos" rows={rows} cols={d && !compact ? cols.filter((c) => c.key !== 'e' && c.key !== 'c') : cols} rowKey={(r) => r.driver.id} selected={sel} onRow={(r) => navigate('mercado', r.driver.id, { replace: !!sel })} max={24} initialSort={{ key: 'l', dir: -1 }} empty={<EmptyState icon="buscar" title="Nadie cumple con eso">Probá con otro tope de sueldo o mirá toda la parrilla.</EmptyState>} />
-        <p className="mer-leyenda">La franja rayada es lo que no sabemos: se angosta cuando un ojeador lo sigue.</p>
+        <p className="mer-leyenda">La raya del medio es quien tenés hoy. Cuanto más larga la barra, menos lo conocemos: se angosta cuando un ojeador lo sigue.</p>
       </section>
       {compact ? <Modal open={!!d} onClose={() => navigate('mercado', 'pilotos')} label={d ? nombre(d) : ''}>{d && <FichaPiloto key={d.id} s={s} d={d} />}</Modal> : d && <aside className="mer-lado"><FichaPiloto key={d.id} s={s} d={d} onClose={() => navigate('mercado', 'pilotos')} /></aside>}
     </div>
@@ -44,7 +44,7 @@ export function Personal({ s, sel, rol }: { s: GameState; sel?: string; rol?: st
   const hoy = plantel(s, t, r), ref = hoy.length ? Math.min(...hoy.map((x) => mitad(nivelStaff(x)))) : undefined, rows = useMemo(() => query('marketStaff', (a) => a.marketStaff(s, r), [] as S[]).filter((m) => m.staff.team !== s.playerTeam), [s, s.date, r, s.market.negotiations.length]);
   const cols: Column<S>[] = [
     { key: 'n', head: 'Nombre', slot: 'title', cell: (m) => <EntityLink kind="staff" id={m.staff.id} plain className="celda"><PersonAvatar name={m.staff.name} colors={m.staff.team ? s.teams[m.staff.team]?.colors : undefined} size={26} /><span><span>{m.staff.name}</span><small>{m.staff.team ? s.teams[m.staff.team]?.name : 'Libre'}</small></span></EntityLink>, sort: (m) => m.staff.name },
-    { key: 'l', head: 'Nivel para el puesto', desc: true, w: 190, slot: 'sub', tip: hoy.length ? 'La marca es quien tenés hoy.' : 'Hoy el puesto está vacante.', cell: (m) => <RangeBar compact range={nivelStaff(m.staff)} compare={ref} />, sort: (m) => mitad(nivelStaff(m.staff)) },
+    { key: 'l', head: hoy.length ? 'Contra quien tenés' : 'Nivel para el puesto', desc: true, w: 210, slot: 'sub', tip: hoy.length ? 'Cuánto más o menos hace por el equipo que quien ocupa hoy el puesto.' : 'Hoy el puesto está vacante.', cell: (m) => (ref === undefined ? <RangeBar compact range={nivelStaff(m.staff)} /> : <Contra r={nivelStaff(m.staff)} mv={ref} />), sort: (m) => mitad(nivelStaff(m.staff)) },
     { key: 'c', head: 'Contrato', slot: 'detail', cell: (m) => (m.staff.next ? `Va a ${s.teams[m.staff.next.team]?.name}` : m.staff.gardeningUntil && m.staff.gardeningUntil > s.date ? `En receso hasta ${fechaCorta(m.staff.gardeningUntil)}` : m.staff.team && m.staff.contract ? `Hasta ${m.staff.contract.until}` : 'Libre'), sort: (m) => m.staff.contract?.until ?? 0 },
     { key: 'i', head: 'Interés', desc: true, slot: 'detail', cell: (m) => <Ganas v={m.interest} />, sort: (m) => m.interest },
     { key: 's', head: 'Pediría', align: 'r', desc: true, slot: 'value', cell: (m) => dinero(m.askSalaryM), sort: (m) => m.askSalaryM },

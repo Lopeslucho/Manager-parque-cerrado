@@ -24,7 +24,7 @@ export default function Desarrollo({ param }: { param?: string }) {
       : vence ? `Son del período que cierra el ${fechaCorta(b.v.to)} y nadie las tiene asignadas. ${soon && r ? `Lo próximo que llega es ${PART[soon.type].the}, para ${gpShort(r)}.` : 'Los rivales sí están trabajando.'}`
         : soon ? `Es ${PART[soon.type].the}. ${list.length > 1 ? `Hay ${list.length} proyectos abiertos.` : 'Es el único proyecto abierto.'}` : 'Los rivales sí están trabajando.';
   return (
-    <Screen className="des" title={title} lead={lead} actions={!next && <Button kind="primary" icon="sumar" onClick={() => navigate('desarrollo', 'nuevo')}>Proyecto nuevo</Button>}
+    <Screen className="des" title={title} lead={lead} actions={!next && <Button kind={!list.length || vence ? 'secondary' : 'primary'} icon="sumar" onClick={() => navigate('desarrollo', 'nuevo')}>Proyecto nuevo</Button>}
       tabs={<Tabs label="Qué auto" value={next ? 'next' : 'now'} onChange={(x) => navigate('desarrollo', x === 'next' ? 'proximo' : undefined, { replace: true })} options={[{ value: 'now', label: 'Este año' }, { value: 'next', label: `Auto ${s.year + 1}` }]} />}>
       {next ? <NextCar s={s} /> : <>
         <Tunnel s={s} />

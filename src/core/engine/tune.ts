@@ -13,3 +13,10 @@ export const TUNE = {
   // fallas y toques
   mechRate: 1.42, contact: 2.4,
 };
+/**
+ * Corrección por pista para que los pases del motor den los de verdad (2026, llevado hacia el índice histórico `overtaking` porque es una sola carrera por pista).
+ * Multiplica el índice sólo en la pelea; la estrategia usa el índice tal cual. Se rehace con engine-batch: factor nuevo = factor × objetivo / simulado.
+ */
+export const PASS_FIT: Record<string, number> = {
+  'albert-park': 0.93, shanghai: 1.99, suzuka: 0.73, miami: 1.5, montreal: 1.1, monaco: 0.47, barcelona: 0.53, 'red-bull-ring': 1.02, silverstone: 1.12, spa: 1.06, hungaroring: 1.49, zandvoort: 1.2, monza: 1.56, madring: 0.6, baku: 1.32, singapore: 0.67, cota: 1.38, mexico: 1.57, interlagos: 1.94, 'las-vegas': 3.08, lusail: 0.59, 'yas-marina': 1.17,
+};

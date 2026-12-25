@@ -15,7 +15,7 @@ import { driverGrip, engineTables, paceModeDelta, rubberLoss } from './pace';
 import { BASE, G, V_HIGH, V_LOW, V_MID, carPhys } from './physics';
 import { drivePit, pitApproach, pitMap, toGarage, tryPitEntry } from './pits';
 import type { TrackTables } from './track';
-import { TUNE } from './tune';
+import { PASS_FIT, TUNE } from './tune';
 import { PACE_WEAR, QUALI_PACE, axleGrip, carWear, circuitWear, condWear, mountTyre, softShift, specOf, stepTyre, type TyreStep } from './tyres';
 
 export const DT = 0.1;
@@ -58,7 +58,7 @@ export class Sim implements EngineCtx {
     let eL = 0; let eX = 0; let tt = 0;
     for (let i = 0; i < tr.n; i++) { const v = tr.vref[i]!; const nx = tr.vref[(i + 1) % tr.n]!; const h = tr.ds / v; const ay = v * v * tr.kr[i]!; const ax = (nx * nx - v * v) / (2 * tr.ds); eL += ay * ay * h; eX += ax * ax * h; tt += h; }
     this.eRefLat = eL / tt; this.eRefLon = eX / tt;
-    this.ovF = (Math.pow(cfg.circuit.overtaking / 50, 1.15) + 0.02) / Math.max(0.3, tr.corners.reduce((a, c) => a + c.opp, 0));
+    this.ovF = (Math.pow((cfg.circuit.overtaking * (PASS_FIT[cfg.circuit.id] ?? 1)) / 50, 1.15) + 0.02) / Math.max(0.3, tr.corners.reduce((a, c) => a + c.opp, 0));
     let s = tr.pitEntryS; const pe = tr.tRef(s); for (let q = 0; q < tr.n; q++) { s = (s - tr.ds + L) % L; if ((((pe - tr.tRef(s)) % tr.lapRef) + tr.lapRef) % tr.lapRef >= 9) break; } this.decS = s;
     this.k = { dt: 0.5, eLat: 1, eLon: 1, side: 0, v: 50, trackTemp: 35, airTemp: 25, water: 0, thermal: (cfg.circuit.tyreThermal - 50) * 0.16, warmMul: 1, wearLap: 0.03, lapRef: this.cal.refLap, dirty: 0, balance: 0, sens: this.cal.sens, braking: 0, paceMul: 1, shift: softShift(cfg.compounds[2]) };
     this.act = this.actions();

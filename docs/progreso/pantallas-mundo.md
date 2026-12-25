@@ -10,8 +10,9 @@ Carpetas mías: finanzas, patrocinadores, directorio, agenda, prensa, politica, 
 5. **directorio**: hecha (carta de los dueños, escalera confianza→aviso→plazo→afuera, qué pasa según el puesto final). Probado: anotar reunión, plazo forzado, renunciar.
 6. **politica**: hecha (hemiciclo de la Comisión con FIA y FOM como llaves, pasillo, proponer, comisarios). Probado: votar, pasillo, proponer, protestar.
 7. **rivales**: hecha (carriles por equipo con ritmo y estrenos por fecha; `#rivales/<equipo>` con duelo fecha por fecha pasado y calculado, zonas, operaciones, memoria). Probado: mandar fotos, entrar por fila.
-8. Siguen, en orden: prensa, cuaderno, historia, logros, documental.
-9. Al final: pasada de mejora (regla 18), 390 px, otros equipos, listas vacías y largas.
+8. **prensa**: hecha (conferencia con frases, contradicciones y promesas avisadas antes de contestar; tapa por edición con cabezal propio de cada medio; lo que dijiste; trato de cada medio). Probado: 3 respuestas, navegar notas, tapa llena y con una sola nota.
+9. Siguen, en orden: cuaderno, historia, logros, documental.
+10. Al final: pasada de mejora (regla 18), 390 px, otros equipos, listas vacías y largas.
 
 ## Decisiones
 - Una pregunta por pantalla y una forma distinta para cada una. Finanzas: «¿Llego a diciembre?» (caja con franja) y «¿Entro en el tope?» (barra por tramos).

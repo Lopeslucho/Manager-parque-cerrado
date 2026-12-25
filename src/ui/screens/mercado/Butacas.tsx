@@ -23,7 +23,7 @@ function Asiento({ s, r, on, pick }: { s: GameState; r: Row; on: string | null; 
       <p>{r.status === 'option' ? 'El equipo tiene la opción' : r.rumors.length ? 'Abierta' : 'Abierta, y nadie suena'}</p>
       {r.rumors.map((q) => { const x = s.drivers[q.driver]; return x && (
         <button key={q.driver} type="button" className={cx('mer-rumor', on === x.id && 'es-elegido')} onClick={() => pick(x.id)} style={{ '--v': `${q.credibility}%` } as React.CSSProperties}>
-          <span className="u-corta">{x.last}</span><i aria-hidden /><Tip text={`${texto(q.sourceKey)}. Le creemos un ${q.credibility} %.`}><small>{q.sourceKey === 'src.incumbent' ? 'sigue' : credito(q.credibility)}</small></Tip>
+          <span className="u-corta">{x.last}</span><i aria-hidden /><Tip text={`${texto(q.sourceKey)}. Le creemos un ${q.credibility} %.`}><small>{q.sourceKey === 'src.incumbent' ? 'está hoy' : credito(q.credibility)}</small></Tip>
         </button>); })}
     </div>
   );
@@ -45,7 +45,7 @@ export default function Butacas({ s }: { s: GameState }) {
             <span className="mer-equipo"><TeamMark team={t} size={30} /><b>{t.name}</b></span>
             {r.map((x) => <Asiento key={x.seat} s={s} r={x} on={sel} pick={setSel} />)}
           </li>))}</ol>
-        <p className="mer-leyenda">La barra dice cuánto le creemos a cada versión. Baja sola si nadie la repite.</p>
+        <p className="mer-leyenda">La barra dice cuánto le creemos a cada versión y baja sola si nadie la repite. «Está hoy» es quien ocupa la butaca: ahí la barra es la chance de que renueve.</p>
       </section>
       {ficha && !compact ? <aside className="mer-lado">{ficha}</aside> : (
         <aside className="mer-lado">

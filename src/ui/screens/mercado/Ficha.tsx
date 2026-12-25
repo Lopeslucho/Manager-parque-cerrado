@@ -19,6 +19,11 @@ export function Ganas({ v, why, short }: { v: number; why?: string; short?: bool
   return <span className="mer-ganas"><i aria-hidden>{[1, 2, 3, 4, 5].map((k) => <b key={k} className={cx(k <= n && 'es-on')} />)}</i>{!short && <span>{ganas(v)}{why && <small>{why}</small>}</span>}</span>;
 }
 /** el titular tuyo contra el que tiene sentido comparar: el que queda libre primero o, si no, el de menor nivel */
+/** Diferencia de nivel contra quien tenés: a la derecha es mejor, a la izquierda peor. El largo es lo que no se sabe. */
+export function Contra({ r, mv }: { r: readonly [number, number]; mv: number }) {
+  const T = 24, X = (v: number): number => 50 + (Math.max(-T, Math.min(T, v)) / T) * 50, a = Math.round(r[0] - mv), b = Math.round(r[1] - mv), t = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+  return <span className="mer-contra" aria-label={`Entre ${t(a)} y ${t(b)}`}><span aria-hidden><i className={a >= 0 && b > 0 ? 'es-mejor' : b <= 0 ? 'es-peor' : undefined} style={{ left: `${X(a)}%`, width: `${Math.max(3, X(b) - X(a))}%` }} /></span><b className="u-dato">{a === b ? t(a) : `${t(a)} a ${t(b)}`}</b></span>;
+}
 export function contraQuien(s: GameState): Driver | null {
   const l = s.teams[s.playerTeam]!.drivers.map((x) => (x ? s.drivers[x] : undefined)).filter((d): d is Driver => !!d); if (!l.length) return null;
   return [...l].sort((a, b) => Number(isRace(contractFor(a, s.year + 1))) - Number(isRace(contractFor(b, s.year + 1))) || mitad(visto(s, a.id).overall) - mitad(visto(s, b.id).overall))[0]!;

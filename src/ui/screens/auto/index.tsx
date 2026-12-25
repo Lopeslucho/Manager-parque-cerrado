@@ -51,7 +51,7 @@ export default function Auto({ param }: { param?: string }) {
 
   const worst = rows.map((r) => ({ k: r.key, x: r.teams.find((q) => q.team === rival)?.s ?? 0 })).sort((a, b) => b.x - a.x), diff = (meR?.paceGapS ?? 0) - (rank.find((r) => r.team === rival)?.paceGapS ?? 0), R = s.teams[rival];
   const flaco = worst.filter((w) => w.x > 0.02).slice(0, 2).map((w) => PACE[w.k].name.toLowerCase()), auto = t.chassis || 'auto';
-  const title = !rows.length || !R ? (t.chassis ? `El ${t.chassis}` : 'El auto') : diff > 0.02 && flaco[0] ? `Al ${auto} le falta ${flaco[0]}` : myPos === 1 ? `El ${auto} es el auto a batir` : diff < -0.02 ? `El ${auto} es mejor que el de ${R.name}` : `El ${auto} está a la par de ${R.name}`;
+  const title = !rows.length || !R ? (t.chassis ? `El ${t.chassis}` : 'El auto') : diff > 0.02 && flaco[0] ? `El ${auto} pierde en ${flaco[0]}` : myPos === 1 ? `El ${auto} es el auto a batir` : diff < -0.02 ? `El ${auto} es mejor que el de ${R.name}` : `El ${auto} está a la par de ${R.name}`;
   const lead = !rows.length || !R ? undefined : diff > 0.02
     ? `${R.name} te saca ${seg(diff)} por vuelta${where === 'next' && next ? ` para ${gpShort(next)}` : ''} y sos ${myPos}.º en ritmo.${flaco[1] ? ` Después de eso, lo que más pesa es ${flaco[1]}.` : ''}`
     : diff < -0.02 ? `Le sacás ${seg(diff)} por vuelta a ${R.name}.${worst[0] && worst[0].x > 0.02 ? ` Todavía te gana en ${PACE[worst[0].k].name.toLowerCase()}.` : ''}` : `Estás a la par de ${R.name}. La diferencia la hacen los detalles.`;

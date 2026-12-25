@@ -6,10 +6,10 @@
 import '../../src/core/mgmt/subsystems'; // primero: fija el orden de carga (people importa subsystems)
 import type { GameState, LedgerCat, NewGameOptions } from '../../src/core/types';
 import { advance } from '../../src/core/mgmt/advance';
-import { defaultSettings } from '../../src/core/mgmt/defaults';
 import { newGame } from '../../src/core/mgmt/newgame';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
 import { boss as bossWeek, type BossKind } from './manager-bot';
+import { careerOptions } from './manager-options';
 import { heat } from '../../src/core/mgmt/business/sponsors';
 
 const arg = (k: string, d: string): string => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] ?? d : d; };
@@ -17,11 +17,7 @@ const years = Number(arg('years', '10')), seed0 = Number(arg('seed', '1')), seed
 
 const botKind: BossKind | null = process.argv.includes('--bot') ? (['prolijo', 'dejado', 'manirroto'] as const).find(k => k === arg('bot', 'prolijo')) ?? 'prolijo' : null;
 
-export function options(seed: number): NewGameOptions {
-  const settings = defaultSettings(); for (const a of Object.values(settings.delegate)) { a.mode = 'resolve'; delete a.maxM; delete a.notIf; }
-  const base: NewGameOptions = { mode: 'career', seed, saveName: `n${seed}`, createdOn: '2026-01-05', manager: { name: 'Prueba', nat: 'AR', avatar: 'a1', background: 'business' }, team, settings };
-  return nt ? { ...base, mode: 'newTeam', newTeam: { name: 'Pampa', fullName: 'Pampa Racing F1', shortCode: 'PAM', nat: 'AR', base: { city: 'Buenos Aires', country: 'Argentina', lat: -34.6, lon: -58.4 }, colors: { primary: '#1c4ba0', secondary: '#ffffff', accent: '#f2b632', text: '#ffffff' }, livery: 'l1', pu: 'honda', budget: nt as 'solid', drivers: null, specialty: 'operations' } } : base;
-}
+export const options = (seed: number): NewGameOptions => careerOptions(seed, team, nt);
 const IN: LedgerCat[] = ['prize', 'sponsor', 'owner', 'merch', 'engineSales', 'other_in'], OUT: LedgerCat[] = ['salDrivers', 'salStaff', 'salEngineers', 'development', 'manufacture', 'crash', 'pu', 'facilities', 'facilityBuild', 'logistics', 'hospitality', 'marketing', 'academy', 'scouting', 'politics', 'entryFee', 'interest', 'fines', 'other_out'];
 interface Tally { sacked: number; crisis: Set<string>; admin: Set<string>; sales: number; caps: string[]; warnings: number; ultimatums: number; fired: number }
 function run(seed: number): { s: GameState; t: Tally } {

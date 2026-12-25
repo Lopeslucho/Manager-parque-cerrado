@@ -131,7 +131,7 @@ export const VOICE_LINES: Record<VoiceRole, Lines> = {
     goodbye: ['Dejo las llaves en la oficina y el mapa de las estaciones buenas en la guantera. Cuiden la caja de cambios, que en segunda rasca. Chau, {equipo}.'],
   },
   composites: {
-    intro: ['{compuestos}, compuestos. En mi sala no se entra sin guantes ni se dice «es sólo una capa más». El resto lo vamos viendo.', 'Soy {compuestos}. Un piso son cientos de horas de manos. Cuando alguien te diga «hacé otro», acordate de esto.'],
+    intro: ['{compuestos}, compuestos. En mi sala no se entra sin guantes ni se dice “es sólo una capa más”. El resto lo vamos viendo.', 'Soy {compuestos}. Un piso son cientos de horas de manos. Cuando alguien te diga “hacé otro”, acordate de esto.'],
     win: ['Corté un retazo del piso de {ultimoLugar} y lo puse en la pared con los otros. Hay lugar para más, dejé la fila empezada.', 'El turno noche vio ganar a {piloto} en un teléfono apoyado en el autoclave. Se quedaron hasta el podio. Las horas las pongo yo, no me discutas.'],
     good: ['{ultimosPuntos} {ultimosPuntos#punto|puntos} en {ultimoLugar} con un alerón que la semana pasada era una pila de telas. Avisale a mi gente, que por acá no pasa la televisión.'],
     crash: ['Me mandaron la foto del auto de {piloto}. Ese piso lo cerraron dos chicas en su primer mes. Decile a él que sirvió para algo: salió caminando.', 'Lo que se rompió en {ultimoLugar} tiene nueve días de reposición. Puedo hacerlo en siete. Con menos de siete, buscate otro horno.'],

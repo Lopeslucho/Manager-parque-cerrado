@@ -7,7 +7,7 @@ import { sfx } from '@app/audio';
 import { useHotkeys } from '@app/hotkeys';
 import { cuando, milestones, type Milestone } from '@app/milestones';
 import { navigate, useRouter } from '@app/router';
-import { useApp } from '@app/store';
+import { run, useApp } from '@app/store';
 import { num } from '@core/util/format';
 import { Button, cx, Icono, PosBadge, useMobile, type IconName } from '@ui/kit';
 
@@ -17,13 +17,13 @@ const ICON: Record<Milestone['kind'], IconName> = { gp: 'bandera', part: 'taller
 /** con el fin de semana abierto, el botón lleva a la sesión que sigue: cómo se dice entera y en la barra del celular */
 const SESION: Record<SessionKey, [string, string]> = { FP1: ['Ir a la práctica 1', 'Práctica 1'], FP2: ['Ir a la práctica 2', 'Práctica 2'], FP3: ['Ir a la práctica 3', 'Práctica 3'], SQ: ['Ir a la clasificación sprint', 'Clasificar'], SPRINT: ['Ir al sprint', 'Sprint'], Q: ['Ir a la clasificación', 'Clasificar'], RACE: ['Ir a la carrera', 'Carrera'] };
 /** Qué hace el botón ahora: decidir, ir al circuito o avanzar hasta el próximo hito con nombre. */
-export const useNextStep = (): { mode: 'decide' | 'weekend' | 'advance'; title: string; /** para la barra del celular */ short?: string; sub: string; list: Milestone[]; go: () => void } => {
-  const g = useApp((s) => s.game); useApp((s) => s.rev);
+export const useNextStep = (): { mode: 'decide' | 'weekend' | 'advance'; title: string; /** para la barra del celular */ short?: string; sub: string; list: Milestone[]; go: () => void; /** sin menú de opciones al lado */ solo?: boolean } => {
+  const g = useApp((s) => s.game), enFinde = useRouter((r) => r.screen === 'finde'); useApp((s) => s.rev);
   if (!g) return { mode: 'advance', title: 'Avanzar', sub: '', list: [], go: () => undefined };
   const must = mustDecide(), list = milestones(g).filter((m) => m.kind !== 'mail' && m.when !== 'year');
   const gp = roundNow(g);
   if (g.weekend && gp) {
-    const w = g.weekend; if (w.stage === 'debrief' || w.stage === 'done') return { mode: 'weekend', title: 'Ver cómo salió', short: 'Informe', sub: gp.gp, list, go: () => navigate('finde', 'informe') };
+    const w = g.weekend; if (w.stage === 'debrief' || w.stage === 'done') return enFinde ? { mode: 'weekend', solo: true, title: 'Volver a la fábrica', short: 'Volver', sub: `cierra el ${gp.gp}`, list, go: () => { run((a, s) => a.finishWeekend(s)); navigate('escritorio'); } } : { mode: 'weekend', solo: true, title: 'Ver cómo salió', short: 'Informe', sub: gp.gp, list, go: () => navigate('finde', 'informe') };
     const [title, short] = SESION[w.nextSession]; return { mode: 'weekend', title: w.liveSave ? title.replace(/^Ir (a |al )/, (_, x: string) => `Retomar ${x === 'al ' ? 'el ' : ''}`) : title, short, sub: gp.gp, list, go: () => navigate('carrera', w.nextSession) };
   }
   if (must.length) return { mode: 'decide', title: must.length === 1 ? 'Falta tu respuesta' : `Faltan ${must.length} respuestas`, sub: must[0]!.subject, list, go: () => navigate('correo', must[0]!.id) };
@@ -43,7 +43,7 @@ export function AdvanceButton({ compact }: { compact?: boolean }) {
   return (
     <div className={cx('avz', `avz-${step.mode}`, running && 'es-corriendo')}>
       <button type="button" className="avz-btn" onClick={press} title="Barra espaciadora"><span className="u-crece"><b>{running ? 'Frenar' : step.title}</b><small>{running ? 'termina el día y para' : step.sub}</small></span><Icono n={running ? 'pausa' : step.mode === 'decide' ? 'correo' : step.mode === 'weekend' ? 'bandera' : 'avanzar'} size={24} /></button>
-      {step.mode !== 'decide' && !running && <button ref={btn} type="button" className="avz-mas" aria-label={step.mode === 'weekend' ? 'Más opciones' : 'Elegir hasta cuándo avanzar'} aria-expanded={menu} onClick={() => { sfx('tap'); setMenu((v) => !v); }}><Icono n="chevAbajo" size={18} /></button>}
+      {step.mode !== 'decide' && !step.solo && !running && <button ref={btn} type="button" className="avz-mas" aria-label={step.mode === 'weekend' ? 'Más opciones' : 'Elegir hasta cuándo avanzar'} aria-expanded={menu} onClick={() => { sfx('tap'); setMenu((v) => !v); }}><Icono n="chevAbajo" size={18} /></button>}
       {menu && date && (
         <div ref={pop} popover="auto" className="flotante avz-menu" onToggle={(e) => { if (e.newState === 'closed') setMenu(false); }}>
           {step.mode === 'weekend' ? <>{step.short && <button type="button" onClick={() => { setMenu(false); step.go(); }}><Icono n="bandera" size={18} /><span className="u-crece">{step.title}</span></button>}<button type="button" onClick={() => { setMenu(false); enterWeekend(); }}><Icono n="lista" size={18} /><span className="u-crece">{step.short ? 'Ver el fin de semana' : 'Ir al circuito'}</span></button><button type="button" onClick={() => { setMenu(false); void delegateWeekend(); }}><Icono n="gente" size={18} /><span className="u-crece">Que lo corra tu gente</span></button><p>Tu gente decide todo el fin de semana y vos ves el resultado.</p></> : <>

@@ -1,6 +1,7 @@
 /** Después de la bandera: por qué salió así, el resultado, los papeles que lo cierran y lo que viene. */
 import { useState } from 'react';
 import type { GameState, RoundState, SessionCarResult, SessionKey, StrategyPlan, TyreSet } from '@core/types';
+import { tiempoCarrera } from '@core/util/format';
 import { api, query } from '@app/api';
 import { loadTrack } from '@app/assets';
 import { cuando, milestones } from '@app/milestones';
@@ -19,7 +20,7 @@ export function Resultado({ s, r, k }: { s: GameState; r: RoundState; k: Session
     { key: 'pos', head: '', cell: (c) => <PosBadge pos={c.pos} mine={c.teamId === s.playerTeam} dnf={c.status !== 'finished' && carrera} />, w: 48, slot: 'lead' },
     { key: 'pil', head: 'Piloto', cell: (c) => <><b>{s.drivers[c.driverId]?.last}</b> <span className="u-2">{s.teams[c.teamId]?.name}</span></>, slot: 'title' },
     ...(carrera ? [
-      { key: 'dif', head: 'Diferencia', align: 'r' as const, cell: (c: SessionCarResult) => <span className="u-dato">{c.status !== 'finished' ? `Fuera por ${causa(c.dnfCause)}` : c === a ? cron(c.time, 1) : c.laps < a.laps ? `+${vueltas(a.laps - c.laps)}` : `+${n1(c.time - a.time, 1)}`}</span>, slot: 'value' as const },
+      { key: 'dif', head: 'Diferencia', align: 'r' as const, cell: (c: SessionCarResult) => <span className="u-dato">{c.status !== 'finished' ? `Fuera por ${causa(c.dnfCause)}` : c === a ? tiempoCarrera(c.time) : c.laps < a.laps ? `+${vueltas(a.laps - c.laps)}` : `+${n1(c.time - a.time, 1)}`}</span>, slot: 'value' as const },
       { key: 'lar', head: 'Largó', align: 'r' as const, cell: (c: SessionCarResult) => <span className="u-dato">{c.gridPos > 0 ? `${c.gridPos}.º` : 'boxes'}</span> },
       { key: 'gom', head: 'Tandas', cell: (c: SessionCarResult) => <span className="fin-tandas">{c.stints.map((x, i) => <span key={i}><TyreBadge kind={x.kind} size={16} />{Math.max(1, x.to - x.from + 1)}</span>)}</span> },
       { key: 'mv', head: 'Mejor vuelta', align: 'r' as const, cell: (c: SessionCarResult) => <span className={cx('u-dato', q.fastest?.driverId === c.driverId && 'vt-mejor')}>{c.bestLap > 0 ? cron(c.bestLap) : '–'}</span> },

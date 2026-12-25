@@ -10,16 +10,18 @@ Sigue a nucleo, negocio, personas, tecnica y mundo (sus notas valen salvo lo que
 | Equipo y jefe | Semillas 1, 2 y 3 | Promedio |
 |---|---|---|
 | Haas prolijo | 10-9-10-10-8-7 · 8-9-7-8-10-6 · 9-10-10-8-5-7 | 9,0 9,3 9,0 8,7 7,7 6,7 |
-| Haas dejado | 10-10-11-11-11-11 · 8-10-11-9-11-11 · FALTA_S3 | despedido en 2030 y 2031 |
+| Haas dejado | 10-10-11-11-11-11 · 8-10-11-9-11-11 · 9-11-10-10-10-11 | 9,0 10,3 10,7 10,0 10,7 11,0; 3 despidos (2028-31) |
+| Haas manirroto | 10-11-11-11-11-11 · 9-11-11-11-11-11 · 9-11-11-11-11-11 | 9,3 y 11 fijo; 3 administraciones (2028-29) |
 | Racing Bulls prolijo | 6-7-4-6-6-7 · 6-8-6-3-5-5 · 6-6-6-5-3-9 | 6,0 7,0 5,3 4,7 4,7 7,0 |
-| Racing Bulls dejado | 6-7-10-9-10-10 · 6-9-10-8-9-9 · FALTA_RB3 | — |
+| Racing Bulls dejado | 6-7-10-9-10-10 · 6-9-10-8-9-9 · 6-9-8-8-10-10 | 6,0 8,3 9,3 8,3 9,7 9,7 |
+| Racing Bulls manirroto | 7-10-9-9-10-10 · 7-5-11-11-10-11 · 7-7-10-9-10-10 | 7,0 7,3 10,0 9,7 10,0 10,3 |
 
+Parrilla: grandes 97-100 % del tope; medianos 77-91 % en 2026-27 y 91-95 % en 2031 (12-23 M sin usar; antes 45-64); **Haas en manos de la IA se hunde**: del 68 al 49 % del tope y 11.º. Caja de cierre de Mercedes 146-180 M (antes 443). Campeones variados salvo una corrida con seis de Mercedes (tanda de Haas, 3.ª lista).
 Haas prolijo con 6 semillas, sin `CAP_MARGIN` ni el cambio de nextcar: 8,8 9,2 9,0 8,3 8,7 7,3; ritmo contra la media de los rivales −0,55 → −0,04 s/vuelta.
 **Meta a medias:** dejar el equipo solo se paga y llevarlo bien rinde, pero Haas mejora claro recién al 5.º o 6.º año (se pedía 3 a 5). Elegir concepto audaz, más obras, más foco en el auto siguiente o esperar a octubre por los pilotos no dio mejor puesto (6 semillas; diferencias dentro del azar).
 **Problema visto:** Racing Bulls prolijo gasta 102-113 % del tope desde 2029: `manager-bot.ts` contrata ingenieros sin mirar el lugar en el tope. Sus puestos de esos años están inflados.
-Equipo nuevo: sólo la medición anterior a todo (prolijo 12-12-11,7-11,3-11-11, administración en 2 de 3).
-Tope usado (antes de 3 y 4): grandes 99-105 %, medianos 82-91 % en 2026-28 y 93-97 % en 2031, Haas 62-74 %. Cierre de caja de Mercedes 145-185 M (antes 443).
+Equipo nuevo prolijo con todo junto: una sola semilla, 12-12-12-10-10-9, sin administración. Medición anterior a todo (prolijo 12-12-11,7-11,3-11-11, administración en 2 de 3).
 **Por qué cuesta subir:** cada invierno se copia ~35 % de la distancia al mejor, así que 0,1 s más de desarrollo por año valen ~0,3 s recién a los 3-4 años. La calidad técnica (Haas 1,02; grandes 1,17) pesa más que la plata: 60 M extra por año no alcanzaron. En 2027-28 Haas queda corto de caja y pierde ingenieros.
-**Sin comprobar:** manirroto y `--newteam solid` con todo junto; efecto de `lateMarket` en sueldos y campeones.
+**Sin comprobar:** `--newteam solid` con 3 semillas; efecto de `lateMarket` en sueldos y campeones.
 **Falta, en orden:** (a) que el bot respete el tope, repetir la tabla y mirar la caja corta de 2027-28; (b) administración del equipo nuevo bien manejado; (c) `season-report` 10 años × 3 semillas; (d) juveniles (personas.md): F2 y F3 crecen de más hasta 2029; (e) `bots.ts`, nunca ejecutado: que `equilibrado` use `boss(s,'prolijo')`; (f) pruebas de prácticas 1 vendidas, dificultad, `spareMail`, amortización, impuesto, dividendo y `lateMarket`; (g) concepto audaz con 25 partidas (`tech-report.ts concepto 25 alpine`); (h) autopsia con `Session.fork`, `SessionResult.orders` en noticias, `augment.ts`, exportaciones de `world/index.ts`; (i) triunfos 2025 en 0 (newgame.ts:49).
 **Trampas:** 6 años ≈ 14 s por partida; ~1 min por tanda en 2 procesos. Todo cambio que gaste azar mueve las semillas: comparar promedios de 6. `calib2026.json` nunca se importa en el juego.

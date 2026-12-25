@@ -16,6 +16,10 @@ No se redistribuye ningún archivo ajeno: sólo cifras citadas. Las marcas y los
 - Sueldos de jefes de equipo (estimaciones de prensa): frontofficesports.com.
 - Piezas de cliente 2026: speedcafe.com y prensa especializada. Montos **estimados**; el acuerdo de caja de Racing Bulls no está confirmado.
 - Administración de Force India 2018 (once días hasta la venta): Wikipedia, «Racing Point Force India F1 Team».
+- Balances 2025 (ingresos y resultado por equipo) y dividendo de Mercedes en dos pagos: racingnews365.
+- Haas, único equipo que en 2026 no gasta al tope, y llegó a él por primera vez en 2025 (Komatsu): The Race y Autosport, 2026.
+- Desde 2026 sin límite de inversión aparte, amortización dentro del tope: formula1.com y motorsport.com.
 
 ## Estimaciones propias, sin fuente directa
 Inflación 3 %, crecimiento del fondo de premios 3,5 %, personal de apoyo por ingeniero, parte computable de cada partida, logística por kilómetro, margen de motores y piezas, aportes de cada dueño, probabilidad de venta o recorte.
+También: años de uso de cada instalación, costo comercial de los socios grandes (`ACTIVATION`), impuesto efectivo por país y rebaja de fin de año de los pilotos sin butaca (`lateMarket`).

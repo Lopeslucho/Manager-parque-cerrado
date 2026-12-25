@@ -10,9 +10,7 @@
 - **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).
 
 ## De pantallas-carrera (24/12/2026)
-- **motor (`insight.ts`, pronóstico de llegada):** `expectedFinish` y `whatIf` erran más que suponer que nadie se mueve. Medido el 24/12 en 22 carreras (Baréin 8, Mónaco 6, Monza 8; 6 autos por carrera, sólo los que terminan; `strategy.ts` cambió ese mismo rato, conviene repetirlo). Error medio en puestos de `expectedFinish` contra el puesto actual, al 15, 35, 55 y 75 % de carrera: Baréin 3,3/2,7/2,8/2,0 contra 2,7/2,4/1,9/1,4; Mónaco 3,3/3,3/2,9/2,5 contra 4,0/3,7/2,1/1,6; Monza 4,3/3,6/2,8/1,8 contra 1,9/1,7/2,6/1,0. El rango de `whatIf` (misma orden de ritmo) contiene el puesto final 24 a 50 % de las veces, con 1,4 a 4,2 puestos de ancho. Ese rango es el «Termina 13.º a 16.º» de las tarjetas y de «¿Y si…?», así que hoy promete más de lo que sabe. No mostramos `expectedFinish`.
-- **motor (`undercutGain`):** promete de más. Medido el 24/12 en 24 carreras (Baréin, Monza, Barcelona; 82 casos en los que el de adelante contestó 1 a 3 vueltas después): con margen anunciado de 0,7 a 2 s se gana el puesto 50 % de las veces (n=16), de 0 a 0,7 s 19 % (n=16), de −0,7 a 0 s 36 % (n=14), menos de −0,7 s 13 a 19 % (n=36). Los rivales deciden con esta misma cuenta. La pantalla no muestra los segundos.
-- **motor (bandera roja con lluvia):** Mónaco, `weatherSeed` 41×7717, partida de muestra. Colapinto tenía ordenada una parada, salió la roja, pasó a intermedios en la calle, corrió una vuelta y volvió a entrar solo a poner DUROS con la pista en 0,48; a la vuelta siguiente el muro pidió intermedios otra vez. Sospecha sin comprobar: la orden de parar sobrevive a la bandera roja y se cumple con la goma del plan de seco. Además `strategies()` sólo da planes de seco con la pista mojada (la pantalla los esconde desde 0,1 de agua).
+- **motor (undercut):** sigue prometiendo de más. Medido el 25/12 en 44 carreras: cuando anuncia 60 a 80 % de chance, sale 49 % (n 41). Las pantallas no deben mostrar el porcentaje.
 - **interfaz (`Shell.tsx`):** con el fin de semana abierto, el botón celeste de arriba sigue diciendo «Ir al circuito». Convendría que diga la sesión que sigue («Ir a la práctica 1») y lleve a `carrera/<sesión>`.
 
 
@@ -22,7 +20,7 @@
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.
 - **voces y noticias (nucleo/mundo):** `SessionResult.orders` trae las órdenes de equipo de la carrera (`{lap, teamId, order, front, back, accepted, done, reason}`), propias y ajenas.
 - **datos (circuits.json):** `tyreWear` no da las paradas reales en varias pistas (Miami, Montreal, Hungaroring y Zandvoort altos; Suzuka, Silverstone, Barcelona y Lusail bajos). El motor usa `WEAR_FIT` de `engine/tyres.ts` en su lugar; las pantallas que muestren desgaste por circuito deberían leer `circuitWear()` para no contradecirlo.
-- **motor:** se aflojaron a ojo dos límites de tests que fallaban: velocidad con VSC (0,78 → 0,82) y vuelta con lluvia (1,07 → 1,03). Buscar el dato real y decidir si se corrige el motor o el límite.
+- **motor:** siguen a ojo dos límites de tests: velocidad con VSC (0,82) y vuelta con lluvia (1,03). Dato real ya buscado (2019-26): vuelta con VSC 1,345 veces la verde; mejor vuelta con intermedias 1,06 a 1,20 de la pole seca. Falta medir el motor igual y corregirlo.
 
 ## De gestion (24/12/2026)
 - **guion (de gestion):** falta texto de `led.tax` (impuesto a la ganancia); revisar el del correo `dividendInterim` (business/texts.ts).

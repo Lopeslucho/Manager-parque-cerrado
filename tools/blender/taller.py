@@ -190,14 +190,21 @@ def auricular(loc, rot=0):
         for s in (-1, 1): cil((s * .088, 0, .04), .043, .04, n, (0, rad(90), 0), bisel=.01); cil((s * .066, 0, .04), .038, .018, g, (0, rad(90), 0))
         curva([(-.095, -.02, .02), (-.075, -.10, -.0), (-.02, -.125, .005)], .003, n)
     grupo(nuevos(a), loc, rot)
+def bloque(cajas, nm='bloque'):
+    """muchas cajas en una sola malla (rapido): [(centro, medidas, material)]"""
+    M = []; V = []; F = []; I = []
+    for c, d, m in cajas:
+        if m not in M: M.append(m)
+        o = len(V); V += [(c[0] + sx * d[0] / 2, c[1] + sy * d[1] / 2, c[2] + sz * d[2] / 2) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]; F += [tuple(o + i for i in q) for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))]; I += [M.index(m)] * 6
+    me = bpy.data.meshes.new(nm); me.from_pydata(V, [], F); [me.materials.append(m) for m in M]; me.polygons.foreach_set('material_index', I); o = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(o); return o
 def rack(alto=2.1, sem=0, leds=True):
-    """gabinete de servidores mirando a -Y"""
-    R = random.Random(sem); n = liso('rack', (.016, .017, .019), .42, .4); q = liso('rack2', (.035, .037, .04), .5, .5); caja((0, .5, alto / 2), (.60, 1.0, alto), n, bisel=.004)
+    """gabinete de servidores mirando a -Y, en una sola malla"""
+    R = random.Random(sem); n = liso('rack', (.016, .017, .019), .42, .4); q = liso('rack2', (.045, .047, .05), .45, .6); B = [((0, .5, alto / 2), (.60, 1.0, alto), n)]
     for i in range(int((alto - .2) / .09)):
-        z = .12 + i * .09; caja((0, -.004, z + .04), (.50, .012, .078), q, bisel=.002)
-        if leds:
-            for k in range(R.randint(1, 5)): caja((-.20 + k * .022, -.0125, z + .058), (.007, .004, .005), luz('led%d' % (k % 3), ((.2, 1, .45), (.25, .6, 1), (1, .55, .1))[k % 3], 14))
-            for k in range(8): caja((.02 + k * .028, -.0105, z + .035), (.016, .003, .045), n)
+        z = .12 + i * .09; B.append(((0, -.004, z + .04), (.50, .012, .078), q))
+        if leds: B += [((-.20 + k * .022, -.0125, z + .058), (.008, .004, .006), luz('led%d' % (k % 3), ((.2, 1, .45), (.25, .6, 1), (1, .55, .1))[k % 3], 20)) for k in range(R.randint(1, 5))]
+        B += [((.02 + k * .028, -.0105, z + .035), (.016, .003, .045), n) for k in range(8)]
+    return bloque(B, 'rack')
 def extintor(loc): objeto('korean_fire_extinguisher_01', loc)
 def tubos_techo(x0, x1, y0, y1, z, nx, ny, f=6., col=(1, .97, .93), ancho=.12, largo=1.5, cuelga=0):
     m = luz('tubo%.1f' % f, col, f); c = liso('carc', (.05, .05, .055), .5, .6)

@@ -32,7 +32,7 @@ export function freno(s: GameState): Freno {
 export function Marcha({ s }: { s: GameState }) {
   const l = tandas(s), v = query('factoryView', (a) => a.factoryView(s), null), f = freno(s), c = cierre(s), far = l.reduce((a, x) => (x.on > a ? x.on : a), addDays(s.date, 45)), span = Math.max(30, diffDays(s.date, far) + 6), X = (d: string): number => Math.max(0, Math.min(100, (diffDays(s.date, d) / span) * 100)), gps = upcoming(s).filter((r) => X(r.dates[0]) < 99 && r.dates[0] >= s.date), rule = s.settings.delegate.manufacture;
   return (
-    <div className="fab-marcha">
+    <>
       <Panel title="En producción">
         {l.length ? <div className="fab-linea"><div className="fab-l-cab" aria-hidden><span /><div>{gps.map((r) => <Tip key={r.round} text={`${gpShort(r)}, ${fechaCorta(r.dates[0])}`}><span style={{ left: `${X(r.dates[0])}%` }}><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={18} /></span></Tip>)}</div><span /></div>
           <ul>{l.slice(0, 12).map((x) => { const gp = upcoming(s).find((q) => x.on <= q.dates[0]); return (
@@ -42,11 +42,11 @@ export function Marcha({ s }: { s: GameState }) {
           {c && !c.now && X(c.from) < 100 && <p className="fab-cierra"><s /> La fábrica cierra por reglamento, {fechaCorta(c.from)} al {fechaCorta(c.to)}</p>}</div>
           : <p className="u-2">No hay nada en las máquinas. Los repuestos se encargan arriba; las piezas nuevas salen de <button type="button" className="enlace" onClick={() => navigate('desarrollo')}>Desarrollo</button>.</p>}
       </Panel>
-      <Panel title="Qué frena a la fábrica">
+      <Panel title="Qué frena a la fábrica" className="fab-frena">
         <div className={cx('fab-freno', f.tone && `es-${f.tone}`)}><h3>{f.t}</h3><p>{f.d}</p>{f.to && <Button size="s" onClick={() => navigate(f.to![0], f.to![1])}>{f.to[2]}</Button>}</div>
         {v && <div className="fab-cupo"><div role="meter" aria-label="Lugares ocupados en el taller" aria-valuemin={0} aria-valuemax={v.capacity} aria-valuenow={v.inProduction}>{Array.from({ length: Math.max(v.capacity, v.inProduction) }, (_, i) => <i key={i} className={cx(i < v.inProduction && 'es-usado', i >= v.capacity && 'es-extra')} />)}</div><p><b className="u-dato">{num(v.inProduction)} de {num(v.capacity)}</b> lugares ocupados. Pasado eso, se atrasa todo.</p></div>}
         <Switch label="Que el taller reponga solo" hint={rule.mode === 'resolve' ? `Encarga y repara sin preguntarte${rule.maxM ? `, hasta ${dinero(rule.maxM)} por pedido` : ''}${rule.notIf?.includes('tope') ? ', salvo que complique el tope' : ''}.` : 'Hoy cada repuesto lo decidís vos.'} checked={rule.mode === 'resolve'} onChange={(on) => run((a, g) => a.updateSettings(g, { delegate: { ...g.settings.delegate, manufacture: { ...rule, mode: on ? 'resolve' : 'yo' } } }), { ok: on ? 'El taller repone solo' : 'Los repuestos los decidís vos' })} />
       </Panel>
-    </div>
+    </>
   );
 }

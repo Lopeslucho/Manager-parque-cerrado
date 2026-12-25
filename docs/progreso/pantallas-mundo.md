@@ -5,8 +5,9 @@ Carpetas mías: finanzas, patrocinadores, directorio, agenda, prensa, politica, 
 ## Estado
 1. **clasificacion**: hecha. Probado con clic «Respaldar a Colapinto». Falta mirar: 390 px, sin carreras, Ferrari/Mercedes, 1920.
 2. **finanzas**: hecha (Caja y tope / Presupuesto / Conseguir plata / Libro). Probado con clic: cambiar 2 partidas, pedir a los dueños, préstamo. Falta: crisis, exceso de tope, 390 px.
-3. Siguen, en orden: agenda, patrocinadores, directorio, politica, rivales, prensa, cuaderno, historia, logros, documental.
-4. Al final: pasada de mejora (regla 18), 390 px, otros equipos, listas vacías y largas.
+3. **agenda**: hecha (planificador de papel, reparto exacto de resultados, lo que queda afuera). Probado: anotar 3, sacar 1, avanzar 3 días.
+4. Siguen, en orden: patrocinadores, directorio, politica, rivales, prensa, cuaderno, historia, logros, documental.
+5. Al final: pasada de mejora (regla 18), 390 px, otros equipos, listas vacías y largas.
 
 ## Decisiones
 - Una pregunta por pantalla y una forma distinta para cada una. Finanzas: «¿Llego a diciembre?» (caja con franja) y «¿Entro en el tope?» (barra por tramos).

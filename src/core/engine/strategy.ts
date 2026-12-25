@@ -3,8 +3,8 @@
  * Decide paradas (ventana, undercut, cubrir, SC/VSC, lluvia, daño), modos de ritmo y batería, y órdenes de equipo.
  * A los autos del jugador con auto=false les ejecuta el plan, les avisa y les pregunta (decisions.ts); nunca decide por encima.
  */
-import type { TyreSet } from '../types/data';
-import type { CommandResult, ErsMode, FightMode, Flag, PaceMode, SessionCommand, SimEvent, StrategyPlan } from '../types/session';
+import type { Compound, TyreSet } from '../types/data';
+import type { CommandResult, ErsMode, FightMode, Flag, PaceMode, SessionCommand, SimEvent, StrategyPlan, TyreSetState } from '../types/session';
 import { clamp } from '../util/math';
 import { Decisions, type DecSave } from './decisions';
 import { insightOf, whatIf, type Insight, type WhatIf, type WhatIfQ } from './insight';
@@ -195,6 +195,10 @@ export class Brain implements StrategyBrain {
     if (c.pitRequest || this.st.hold[c.idx]! >= c.lap || !c.plan) return; const st = c.plan.stints[c.stops], nx = c.plan.stints[c.stops + 1], R = this.wall.m.N - c.lap;
     const f = this.forced(c, R + 1); if (f && f.why !== 'damage') { this.pit(c, f.set, f.why, 'engineer'); return; }
     if (!st || !nx || c.lap < st.endLap || R < 1) return;
+    // el plan se hizo con otro tiempo: el muro no monta secas con la pista mojada ni intermedias con la pista seca
+    const water = this.wall.cond().water;
+    if (isSlick(nx.kind) && water > CROSS.inter) { const x = isSlick(c.tyre.kind) ? this.wall.best(c.tyreSets, water > CROSS.wet ? 'W' : 'I', c.tyre.set) : undefined; if (x) this.pit(c, x.id, 'rain', 'engineer'); else st.endLap = c.lap + 1; return; }
+    if (!isSlick(nx.kind) && isSlick(c.tyre.kind) && water < CROSS.inter * 0.5) { this.replan(c); return; }
     const s = c.tyreSets.find((x) => x.id === nx.set && x.id !== c.tyre.set) ?? this.wall.best(c.tyreSets, nx.kind, c.tyre.set); if (s) this.pit(c, s.id, 'plan', 'engineer');
   }
   /** reescribe el plan: tramos ya corridos + lo que queda */
@@ -235,7 +239,12 @@ export class Brain implements StrategyBrain {
     if (!id) return; if (this.mine(c)) this.dec.red(c, id); else this.pit(c, id, 'red', 'ai');
   }
   onEvent(ev: SimEvent): void {
-    if (!this.ctx.isRace || ev.car === undefined) { if (ev.type === 'rainStart' || ev.type === 'rainHeavy') this.wall.rebias(); return; }
+    if (!this.ctx.isRace || ev.car === undefined) {
+      if (ev.type === 'rainStart' || ev.type === 'rainHeavy') this.wall.rebias();
+      // tras la roja, el que cambió de goma en la calle ya no puede seguir el plan de antes
+      else if (ev.type === 'restart' && this.ctx.isRace) for (const c of this.wall.racing()) if (c.plan?.stints[c.stops]?.set !== c.tyre.set) this.replan(c);
+      return;
+    }
     const c = this.ctx.cars[ev.car]; if (!c) return;
     if (ev.type === 'pitIn') { this.wall.pitLap[c.idx] = c.lap; const s = c.plan?.stints[c.stops]; if (s) s.endLap = c.lap; }
     else if (ev.type === 'pitOut') {
@@ -345,13 +354,32 @@ export class Brain implements StrategyBrain {
   // ───────────── Interfaz ─────────────
   plans(car: number): StrategyPlan[] {
     const c = this.ctx.cars[car]!; if (!this.ctx.isRace) return []; const old = this.planCache.get(car); if (old && old.lap === c.lap && c.lap > 0) return old.v; let v: StrategyPlan[];
-    if (this.ctx.phase === 'pre' || c.lap < 1) v = racePlans(this.ctx.cfg, c.entry, this.wall.bel[c.team], { ...this.wall.cond(), water: 0 }, this.wall.m);
+    const wet = this.wetPlans(c); if (wet.length) v = wet;
+    else if (this.ctx.phase === 'pre' || c.lap < 1) v = racePlans(this.ctx.cfg, c.entry, this.wall.bel[c.team], { ...this.wall.cond(), water: 0 }, this.wall.m);
     else if (!isSlick(c.tyre.kind)) v = c.plan ? [c.plan] : [];
     else {
       const base = this.wall.pace(c, c.team) * (this.wall.m.N - c.lap + 1), past = (c.plan?.stints ?? []).slice(0, c.stops), all = optimise(this.wall.m, this.input(c, { maxStops: c.lap > this.wall.m.N * 0.6 ? 2 : 3 }), this.caches[car]);
       v = pickPlans(all, 5, 18).map((p, i) => { const q = toPlan(p, `v${c.lap}-${i + 1}`, planRisk(this.wall.m, c.entry, p, c.lap, this.wall.cond(), this.wall.bel[c.team]!, this.wall.tyre(c, c.team)), base + p.cost, this.ctx.cfg); q.stints[0]!.set = c.tyre.set; return { ...q, stints: [...past, ...q.stints], label: planLabel(p.kinds) }; });
     }
     this.planCache.set(car, { lap: c.lap, v }); return v;
+  }
+  /** con agua en la línea (o por llegar en las próximas vueltas) los caminos son otros: qué goma de agua y hasta cuándo, según lo que ve el meteorólogo */
+  private wetPlans(c: CarState): StrategyPlan[] {
+    const w = this.wall, m = w.m, v = w.rainView(c.team), now = v.water[0]!, pre = this.ctx.phase === 'pre' || c.lap < 1, lap = pre ? 1 : c.lap, k = w.cond(); if (now < CROSS.inter && (isSlick(c.tyre.kind) || pre) && v.toInter > 6) return [];
+    const past = (c.plan?.stints ?? []).slice(0, pre ? 0 : c.stops), base = w.pace(c, c.team, { kind: 'M', ...(compoundOf(this.ctx.cfg, 'M') ? { compound: compoundOf(this.ctx.cfg, 'M')! } : {}), wear: 0.15, age: 8 }, 0), dry = w.best(c.tyreSets, 'M', c.tyre.set) ?? w.best(c.tyreSets, 'S', c.tyre.set) ?? w.best(c.tyreSets, 'H', c.tyre.set), out: StrategyPlan[] = [];
+    const at = (l: number): number => v.water[Math.min(v.water.length - 1, l - lap)]!, drys = v.water.findIndex((x, i) => i >= Math.max(0, v.toInter < 99 ? v.toInter + 2 : 0) && x < CROSS.inter), toDry = drys < 0 ? 99 : lap + drys;
+    /** segundos de la secuencia, con el agua prevista vuelta a vuelta */
+    const time = (seq: { kind: TyreSet; compound?: Compound; end: number }[]): number => { let t = 0, l = lap; seq.forEach((s, j) => { if (j) t += m.loss.green + m.warm(c.entry, s.kind, s.compound, k); for (let age = j || pre ? 0 : c.tyre.age; l <= s.end; l++, age++) t += base + m.pace(c.entry, { kind: s.kind, ...(s.compound ? { compound: s.compound } : {}), wear: Math.min(1, age * 0.012), age }, { ...k, water: at(l) }) + (isSlick(s.kind) && at(l) > 0.05 ? (at(l) - 0.05) * 22 : 0); }); return t; };
+    const add = (first: TyreSetState | null, from: number, risk: number): void => { // first = null: sigue con lo puesto
+      const seq: { kind: TyreSet; compound?: Compound; end: number; set: string }[] = [], st = (s: TyreSetState | null, end: number): void => { const kind = s?.kind ?? c.tyre.kind, comp = s ? s.compound ?? compoundOf(this.ctx.cfg, s.kind) : c.tyre.compound; seq.push({ kind, ...(comp ? { compound: comp } : {}), end, set: s?.id ?? c.tyre.set }); };
+      if (!pre && first) st(null, Math.min(m.N, from)); const cur = first ? first.kind : c.tyre.kind; if (first && (pre || from < m.N)) st(first, m.N); else if (!first) st(null, m.N);
+      if (!isSlick(cur) && dry && toDry < m.N - 1 && toDry > (pre ? 1 : from)) { seq[seq.length - 1]!.end = toDry; st(dry, m.N); }
+      const lb = planLabel(seq.map((s) => s.kind)); if (out.some((p) => p.label === lb)) return;
+      out.push({ id: `w${c.lap}-${out.length + 1}`, label: lb, risk, expectedTime: time(seq), stints: [...past, ...seq.map((s) => ({ set: s.set, kind: s.kind, ...(s.compound ? { compound: s.compound } : {}), endLap: s.end, pace: 3 as const }))] });
+    };
+    const I = w.best(c.tyreSets, 'I', c.tyre.set), W = w.best(c.tyreSets, 'W', c.tyre.set), when = now > CROSS.inter ? lap : Math.min(m.N, lap + Math.min(v.toInter, 40));
+    if (!pre) add(null, lap, isSlick(c.tyre.kind) ? 0.85 : 0.4); if (I && (pre || c.tyre.kind !== 'I')) add(I, when, 0.4); if (W && v.peak > CROSS.wet * 0.7 && (pre || c.tyre.kind !== 'W')) add(W, when, v.peak > CROSS.wet ? 0.35 : 0.6); if (pre && dry) add(dry, lap, 0.85); if (!pre && c.tyre.kind === 'I' && I && c.tyre.wear > 0.35) add(I, lap, 0.45);
+    return out.sort((a, b) => a.expectedTime! - b.expectedTime!);
   }
   insight(car: number): Insight { return insightOf(this, this.ctx.cars[car]!); }
   whatIf(car: number, q: WhatIfQ): WhatIf { return whatIf(this, this.ctx.cars[car]!, q); }

@@ -23,8 +23,7 @@ export default function Fabrica({ param }: { param?: string }) {
   const g0 = gast[0], title = gast.length > 1 ? `Hay ${gast.length} piezas para cambiar antes de ${next ? gpShort(next) : 'correr'}` : g0 ? `Hay que cambiar ${PART[g0.type].the}${g0.cambiar.length === 1 ? ` de ${lastName(s, t.drivers[g0.cambiar[0]!])}` : ''}` : malos.length === 1 ? `No hay repuesto de ${PART[malos[0]!.type].name.toLowerCase()}${para}` : malos.length ? `Faltan repuestos de ${malos.length} piezas${para}` : `Estás cubierto${para}`;
   return (
     <Screen className="fab" title={title} lead={`${l.length ? `Hay ${l.length === 1 ? 'una tanda' : `${l.length} tandas`} en producción; lo próximo sale el ${fechaCorta(l[0]!.on)}.` : 'No hay nada en producción.'}${f.tone ? ` ${f.t}.` : ''}`} tabs={tabs}>
-      <div className="fab-taller"><Panel title="El depósito"><Stock s={s} rows={rows} sel={sel.type} onPick={(x) => navigate('fabrica', x)} /></Panel><div className="fab-lado" key={sel.type}><Encargo s={s} r={sel} /><Unidades s={s} r={sel} /></div></div>
-      <Marcha s={s} />
+      <div className="fab-taller"><div className="fab-lado"><Panel title="El depósito"><Stock s={s} rows={rows} sel={sel.type} onPick={(x) => navigate('fabrica', x)} /></Panel><Marcha s={s} /></div><div className="fab-lado" key={sel.type}><Encargo s={s} r={sel} /><Unidades s={s} r={sel} /></div></div>
     </Screen>
   );
 }

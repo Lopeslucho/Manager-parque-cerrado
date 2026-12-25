@@ -11,6 +11,8 @@ export interface OwnerState {
   /** aporte máximo por año que está dispuesto a poner */
   commitM: number;
   since: ISODate; askedYear: number; askedM: number; lastDemand: ISODate; missedYears: number;
+  /** socio minoritario: compró una parte y puso plata, los dueños siguen siendo los mismos */
+  partner?: { name: string; sharePct: number; year: number };
 }
 export interface DealMeta { events: number; eventsDone: number; eventsDue: number; signedPos: number; warned?: boolean; satLog: { date: ISODate; delta: number; key: string }[] }
 export interface OfferMeta { reserveM: number; mood: number; events: number; renewalOf?: Id; counter?: boolean }

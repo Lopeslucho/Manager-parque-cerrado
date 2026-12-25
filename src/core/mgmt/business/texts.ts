@@ -57,6 +57,7 @@ const MAIL: Record<string, [string, string]> = {
   saleRumor: ['Movimientos en la propiedad', 'Nos confirman que hay conversaciones para vender {equipo}. Todavía no hay oferta firme. Mientras tanto, las decisiones grandes de plata van a tardar más.'],
   saleTalks: ['{comprador} negocia la compra', '{comprador} está revisando las cuentas y quiere hablar con vos antes de firmar. Es una oportunidad para decir qué necesita este equipo.'],
   saleClosed: ['{comprador} es el nuevo dueño', 'La operación se cerró en {precio}. {rumbo}\n\nMetas nuevas: {objetivo}.'],
+  stake: ['{socio} entra como socio', '{socio} compró el {parte} % de {equipo} por {monto}. {dueno} sigue al mando.\n\nUna parte entra ahora a la caja y el resto llega como un aporte anual más grande. A cambio, van a esperar resultados antes.'],
   saleOff: ['La venta se cayó', '{comprador} se retiró de la negociación. Seguimos con los mismos dueños.'],
   // ── Trabajo
   jobOffer: ['{equipo} quiere contratarte', 'Nos gustaría que dirijas {equipo} desde el año que viene. Ofrecemos {sueldo} por año hasta {hasta}. La meta sería terminar {pos}.º o mejor.\n\n{caja}'],
@@ -116,6 +117,7 @@ const NEWS: Record<string, { key: string; h: string; b: string; big?: boolean }>
   ownerCut: { key: 'fin.ownerCut', h: 'Los dueños de {equipo} recortan su aporte', b: 'El equipo recibirá {monto} menos por año.' },
   bossLeft: { key: 'boss.left', h: '{jefe} deja {equipo}', b: 'La salida fue de común acuerdo. El equipo ya busca reemplazo.', big: true },
   saleRumor: { key: 'rumor.sale', h: 'Hay interesados en comprar {equipo}', b: 'Por ahora son conversaciones preliminares.' },
+  stake: { key: 'fin.stake', h: '{equipo} suma un socio', b: '{socio} compra el {parte} % del equipo por {monto}. {dueno} conserva el control.', big: true },
   sale: { key: 'fin.sale', h: '{equipo} tiene nuevos dueños', b: '{comprador} se queda con el equipo. El precio informado es de {monto}.', big: true },
   capMinor: { key: 'pol.cap.minor', h: '{equipo} acepta una sanción por exceder el tope de gastos', b: 'Multa de {monto} y menos horas de túnel.', big: true },
   capMaterial: { key: 'pol.cap.material', h: '{equipo} pierde puntos por exceder el tope de gastos', b: 'La FIA consideró material la infracción. La multa es de {monto}.', big: true },

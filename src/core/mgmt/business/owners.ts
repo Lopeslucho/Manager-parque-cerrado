@@ -53,8 +53,10 @@ export function initialOwner(s: GameState, raw: RawTeam, custom: boolean, budget
 }
 /** Nombres ficticios para compradores. */
 const BUYERS: Record<OwnerKind, string[]> = {
-  manufacturer: ['Grupo Kaskel Motors', 'Norvik Automotriz', 'Tianhe Motor'], fund: ['Aldergate Capital', 'Fondo Bahía Norte', 'Meridian Partners'],
+  manufacturer: ['Grupo Kaskel Motors', 'Norvik Automotriz', 'Tianhe Motor'], fund: ['Aldergate Capital', 'Fondo Bahía Norte', 'Meridian Partners', 'Cerro Alto Capital', 'Brackwater Deportes', 'Fondo Ribera Sur'],
   tycoon: ['Holding Varenne', 'Grupo Oskarsson', 'Inversiones Lacroix-Mendes'], family: ['Familia Bellandi', 'Hermanos Achterberg'],
   energyDrink: ['Voltara Bebidas', 'Rayo Energy'], corporate: ['Consorcio Halden', 'Grupo Pacífico Sur', 'Stellmark Industries'], founder: ['Sociedad de Empleados y Socios'],
 };
+/** Cómo gasta un equipo manejado por la IA según quién pone la plata. */
+export const spendProfile = (o: OwnerState): number => Math.round(clamp((o.wealth - o.frugality) / 100 + 0.5, 0.1, 0.95) * 100) / 100;
 export const buyerName = (s: GameState, k: OwnerKind): string => pick(s, BUYERS[k]);

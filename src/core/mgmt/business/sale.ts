@@ -6,7 +6,7 @@ import { chance, rndInt, rndRange, weighted } from '../../util/rng';
 import { dinero } from '../../util/format';
 import { addLedger, addMoment, allTeams, boardEvent, logDecision, unflag } from '../common';
 import { biz, type OwnerKind, type SaleState } from './state';
-import { KINDS, buyerName, makeOwner } from './owners';
+import { KINDS, buyerName, makeOwner, spendProfile } from './owners';
 import { T, ownIncomeM, reserveM } from './flows';
 import { goalText, isBoss, newBoss, setGoals } from './board';
 import { addReputation } from './fans';
@@ -25,9 +25,24 @@ export function startSale(s: GameState, team: TeamId, forced = false): SaleState
 }
 /** Equipo sin fondos: de los últimos tres años, los que gastó menos del 70 % del tope. Desde el segundo, el dueño busca comprador: así se sale del último puesto crónico (Minardi, Jordan, Manor), no con plata regalada. */
 const drained = (s: GameState, team: TeamId): number => 0.16 * Math.max(0, (biz(s).books[team] ?? []).slice(-3).filter(k => k.limitM > 0 && k.capM < 0.7 * k.limitM).length - 1);
+/**
+ * La otra salida del equipo hundido, la más común desde que hay tope: entra un socio con una parte minoritaria y los dueños siguen (Otro Capital, 24 % de Alpine en 2023
+ * por 200 M de dólares, con el equipo valuado en unos 900). Buena parte va al equipo: algo de entrada y el resto como aporte anual mayor. Vale igual para el jugador.
+ */
+export function investorSeason(s: GameState): void {
+  const b = biz(s); for (const t of allTeams(s)) {
+    const o = b.owners[t.id]!; if (saleOf(s, t.id) || b.crisis[t.id] || (o.partner && s.year - o.partner.year < 5)) continue;
+    const poor = (b.books[t.id] ?? []).slice(-3).filter(k => k.limitM > 0 && k.capM < 0.75 * k.limitM).length, low = t.history.slice(-2).filter(h => h.pos >= s.teamOrder.length - 1).length;
+    if (poor < 2 || !chance(s, 0.35 + 0.15 * low)) continue;
+    const sharePct = rndInt(s, 18, 30), priceM = round((valuationM(s, t.id) * sharePct) / 100, 0), freshM = priceM * rndRange(s, 0.6, 0.85), taken = new Set(allTeams(s).flatMap(x => [b.owners[x.id]!.name, b.owners[x.id]!.partner?.name])); let name = buyerName(s, 'fund'); for (let i = 0; i < 6 && taken.has(name); i++) name = buyerName(s, 'fund');
+    o.partner = { name, sharePct, year: s.year }; o.commitM += Math.round(clamp(freshM / 3, 15, 60)); o.wealth = clamp(o.wealth + 14, 5, 98); o.frugality = clamp(o.frugality - 14, 5, 98); o.ambition = clamp(o.ambition + 10, 5, 98); o.patience = clamp(o.patience - 6, 5, 98); t.aiProfile.spend = spendProfile(o);
+    addLedger(s, t.id, 'owner', round(freshM * 0.25, 1), { inCap: false, noteKey: 'led.owner' }); const vars = { socio: name, parte: sharePct, monto: dinero(priceM), dueno: o.name, equipo: t.name };
+    bizNews(s, 'stake', t.id, vars, 0.3); if (isBoss(s, t.id)) mail(s, 'stake', vars, { kind: 'board', link: { screen: 'board' } });
+  }
+}
 /** Una vez al año, por equipo: dueños cansados o tentados venden. */
 export function saleSeason(s: GameState): void {
-  for (const t of allTeams(s)) { const o = biz(s).owners[t.id]!; if (diffDays(o.since, s.date) < 900 && s.year > 2028) continue; const p = KINDS[o.kind].sellP * (1 + 0.6 * o.missedYears) * (biz(s).crisis[t.id] ? 3 : 1) * (s.year < 2028 ? 0.4 : 1) + drained(s, t.id); if (chance(s, clamp(p, 0, 0.45))) startSale(s, t.id); }
+  for (const t of allTeams(s)) { const o = biz(s).owners[t.id]!; if ((diffDays(o.since, s.date) < 900 && s.year > 2028) || (o.partner && s.year - o.partner.year < 3)) continue; const p = KINDS[o.kind].sellP * (1 + 0.6 * o.missedYears) * (biz(s).crisis[t.id] ? 3 : 1) * (s.year < 2028 ? 0.4 : 1) + drained(s, t.id); if (chance(s, clamp(p, 0, 0.45))) startSale(s, t.id); }
 }
 function drop(s: GameState, x: SaleState): void { biz(s).sales = biz(s).sales.filter(y => y !== x); unflag(s, `biz.sale.${x.team}`); }
 /** Lunes: avanza cada operación. */
@@ -53,7 +68,7 @@ const COURSE: Record<OwnerKind, string> = {
 export function closeSale(s: GameState, x: SaleState): void {
   const b = biz(s), t = T(s, x.team), ask = String(s.flags[`biz.saleAsk.${x.team}`] ?? ''), o = makeOwner(s, x.kind, x.name, s.date), mine = isBoss(s, x.team);
   if (ask === 'money') { o.commitM = Math.round(o.commitM * 1.25); o.patience = clamp(o.patience - 12, 5, 98); } if (ask === 'time') { o.patience = clamp(o.patience + 15, 5, 98); o.commitM = Math.round(o.commitM * 0.88); }
-  b.owners[x.team] = o; const c = b.crisis[x.team], debt = (c?.owedM ?? 0) + (x.forced ? t.finance.loan?.principalM ?? 0 : 0), inject = round(Math.max(0, reserveM(s, x.team) * (o.wealth / 80) - t.finance.cashM) + (x.kind === 'tycoon' || x.kind === 'manufacturer' ? 15 : 5), 1);
+  b.owners[x.team] = o; t.aiProfile.spend = spendProfile(o); const c = b.crisis[x.team], debt = (c?.owedM ?? 0) + (x.forced ? t.finance.loan?.principalM ?? 0 : 0), inject = round(Math.max(0, reserveM(s, x.team) * (o.wealth / 80) - t.finance.cashM) + (x.kind === 'tycoon' || x.kind === 'manufacturer' ? 15 : 5), 1);
   addLedger(s, x.team, 'owner', inject + debt, { inCap: false, noteKey: 'led.newOwner' }); if (debt) addLedger(s, x.team, 'other_out', -debt, { inCap: false, noteKey: 'led.arrears' }); if (x.forced) delete t.finance.loan; if (c) { delete b.crisis[x.team]; }
   for (const k of [`biz.unpaid.${x.team}`, `biz.freeze.${x.team}`, `biz.admin.${x.team}`, `biz.saleAsk.${x.team}`]) unflag(s, k); t.bankruptRisk = 0; t.finance.ownerBudgetM = Math.max(t.finance.ownerBudgetM, round(o.commitM * 0.6, 1)); s.flags[`biz.owner.${x.team}`] = x.name; addReputation(s, x.team, x.forced ? -2 : 1);
   // dueños nuevos suelen traer a su gente; al jugador le dan su propia evaluación

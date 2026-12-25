@@ -6,7 +6,7 @@ import { addDays, dayOf, diffDays, monthOf } from '../../util/dates';
 import { clamp, round } from '../../util/math';
 import { allTeams, fail, staffOf } from '../common';
 import { biz, emptyBiz } from './state';
-import { initialOwner, KINDS } from './owners';
+import { initialOwner, KINDS, spendProfile } from './owners';
 import { closeMonth, closeYear, openYear } from './books';
 import { bookPrizes, initHeritage, payInstalments, recordHeritage } from './prizes';
 import { bills, clearArrears, entryFees, ownerInstalment, payroll, raceBonuses, roundCosts, seasonBonuses, shopAndLoans, sponsorQuarter } from './money';
@@ -18,7 +18,7 @@ import { adjustPlan, budgetMail, dividends, ownerShock, planYear, profitTax, set
 import { fansAfterRound, fansMonth, reputationYear } from './fans';
 import { forecastFor, prizeEstimate } from './forecast';
 import { crisisWeek } from './crisis';
-import { saleSeason, salesWeek } from './sale';
+import { investorSeason, saleSeason, salesWeek } from './sale';
 import { demandSettled, demandsMonth } from './demands';
 import { resolveDecisions, reviewCommitments } from './commitments';
 import { sponsorAsks } from './actions';
@@ -41,7 +41,7 @@ function init(s: GameState, ctx: InitContext): void {
   const raw = (id: TeamId): RawTeam => ctx.raw[id]!;
   for (const t of allTeams(s)) {
     const custom = t.id === ctx.customTeam, o = b.owners[t.id] = initialOwner(s, raw(t.id), custom, custom ? ctx.opts.newTeam?.budget : undefined); s.flags[`biz.owner.${t.id}`] = o.name;
-    b.lastPos[t.id] = clamp(raw(t.id).results2025.position, 1, s.teamOrder.length); t.aiProfile.spend = round(clamp((o.wealth - o.frugality) / 100 + 0.5, 0.1, 0.95), 2); t.aiProfile.patience = round(o.patience / 100, 2);
+    b.lastPos[t.id] = clamp(raw(t.id).results2025.position, 1, s.teamOrder.length); t.aiProfile.spend = spendProfile(o); t.aiProfile.patience = round(o.patience / 100, 2);
   }
   b.parts = PARTS.filter(p => s.teams[p.seller] && s.teams[p.buyer]).map(p => ({ ...p })); 
   bookPrizes(s, s.year, [...s.teamOrder].filter(id => raw(id).results2025.points > 0).sort((x, y) => b.lastPos[x]! - b.lastPos[y]!));
@@ -75,7 +75,7 @@ function onWeek(s: GameState): void {
 }
 function onMonth(s: GameState): void { closeMonth(s); boardMonth(s); sponsorsMonth(s); fansMonth(s); for (const t of allTeams(s)) adjustPlan(s, t.id); spareMail(s); underfunding(s); ownerShock(s); capWarning(s); demandsMonth(s); }
 function onSeasonEnd(s: GameState): void {
-  seasonBonuses(s); settleObjectives(s); boardSeasonEnd(s); careerSeasonEnd(s); reputationYear(s); const order = s.season.teams.map(r => r.id); recordHeritage(s, s.year, order); order.forEach((id, i) => { biz(s).lastPos[id] = i + 1; }); bossMoves(s); saleSeason(s);
+  seasonBonuses(s); settleObjectives(s); boardSeasonEnd(s); careerSeasonEnd(s); reputationYear(s); const order = s.season.teams.map(r => r.id); recordHeritage(s, s.year, order); order.forEach((id, i) => { biz(s).lastPos[id] = i + 1; }); bossMoves(s); investorSeason(s); saleSeason(s);
 }
 /** Jefes que se van por voluntad propia: ciclos largos, retiros, cansancio. */
 function bossMoves(s: GameState): void {

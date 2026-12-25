@@ -18,7 +18,11 @@ import { marketSalary } from '../../src/core/mgmt/people/model';
 import { usedRuns } from '../../src/core/mgmt/tech/develop';
 import { estimatedRatings, publicError } from '../../src/core/mgmt/tech/level';
 import { dailyNews } from '../../src/core/mgmt/world/news';
-import { compact, packSave, unpackSave } from '../../src/core/mgmt/save';
+import { compact, migrate, packSave, unpackSave } from '../../src/core/mgmt/save';
+import { archiveSeason } from '../../src/core/mgmt/season';
+import { recomputeStandings } from '../../src/core/mgmt/standings';
+import { biz } from '../../src/core/mgmt/business/state';
+import { investorSeason } from '../../src/core/mgmt/business/sale';
 import { dailyPress } from '../../src/core/mgmt/world/press';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
 import { addDays } from '../../src/core/util/dates';
@@ -141,5 +145,30 @@ describe('presentación del auto', () => {
   it('trae una rueda corta ese día, una sola vez, y no reemplaza la de la primera fecha', () => {
     const s = fresh(); let launch = 0, season = 0, last = ''; play(s, 75, x => { if (x.press && x.press.id !== last) { last = x.press.id; if (x.press.context === 'launch') { launch++; expect(x.press.questions.length).toBeLessThanOrEqual(2); } if (x.press.context === 'season') season++; } }); expect(launch).toBe(1); expect(season).toBe(1);
     dailyPress(s); expect(s.press?.context).not.toBe('launch');
+  });
+});
+
+describe('equipo hundido y sin plata', () => {
+  it('termina entrando un socio: más plata, los mismos dueños; al que gasta normal no le pasa', () => {
+    const s = fresh(), b = biz(s), poor = 'cadillac', o = b.owners[poor]!, was = { name: o.name, commit: o.commitM, cash: s.teams[poor]!.finance.cashM };
+    const book = (capM: number, year: number): (typeof b.books)[string][number] => ({ year, byCat: {}, capM, limitM: 215, endCashM: 0, pos: 11 });
+    for (const t of s.teamOrder) b.books[t] = [2023, 2024, 2025].map(y => book(t === poor ? 120 : 200, y));
+    for (let i = 0; i < 20 && !o.partner; i++) investorSeason(s);
+    expect(o.partner).toBeTruthy(); expect(o.name).toBe(was.name); expect(o.commitM).toBeGreaterThan(was.commit + 10); expect(s.teams[poor]!.finance.cashM).toBeGreaterThan(was.cash); expect(s.teamOrder.filter(t => b.owners[t]!.partner)).toEqual([poor]);
+    const n = o.commitM; investorSeason(s); expect(o.commitM).toBe(n); // no entra otro enseguida
+  });
+});
+
+describe('archivo del año', () => {
+  it('guarda el puesto después de cada fecha y el día de cada carrera', () => {
+    const s = fresh(); for (let i = 0; i < 3; i++) { play(s, 60); if (s.season.rounds.filter(r => r.results.RACE).length >= 3) break; }
+    recomputeStandings(s); const ran = s.season.rounds.filter(r => r.results.RACE); expect(ran.length).toBeGreaterThan(1); archiveSeason(s); const a = s.archive.at(-1)!;
+    expect(a.rounds.map(r => r.date)).toEqual(ran.map(r => r.dates[1])); for (const l of [a.drivers, a.teams]) { for (const x of l) { expect(x.posRound).toHaveLength(ran.length); expect(x.perRound).toHaveLength(ran.length); expect(x.posRound!.at(-1)).toBe(x.pos); } expect([...l.map(x => x.posRound![0])].sort((x, y) => x! - y!)).toEqual(l.map((_, i) => i + 1)); }
+  });
+});
+
+describe('delegación vieja', () => {
+  it('«consultame» pasa a como se comportaba: en motor resuelven, en el resto decide el jugador', () => {
+    const s = fresh(); s.settings.delegate.pu = { mode: 'consultame' }; s.settings.delegate.staff = { mode: 'consultame' }; const m = migrate(JSON.parse(JSON.stringify(s))); expect(m.settings.delegate.pu.mode).toBe('resolve'); expect(m.settings.delegate.staff.mode).toBe('yo');
   });
 });

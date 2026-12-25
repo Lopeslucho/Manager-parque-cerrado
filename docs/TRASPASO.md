@@ -1,12 +1,12 @@
 # Traspaso: estado del proyecto y cómo seguir
 
-Escrito el 24-12-2026. Para quien retome el trabajo (persona o agente) sin haber visto lo anterior.
+Escrito el 24-12-2026 y puesto al día el 25-12 a las 16:30 (hora argentina). Para quien retome el trabajo (persona o agente) sin haber visto lo anterior.
 Leé primero `AGENTS.md` (reglas) y después esto.
 
 ## 1. Qué es y en qué punto está
 «Parque Cerrado» es un simulador de jefe de equipo de F1 para navegador: gestión completa (fábrica, plata, gente, política, prensa, academia) y carreras en 3D con mapa táctico, a distancia completa y acelerables. Arranca en 2026 con datos reales.
 
-**Ya se juega un fin de semana entero en PC con el motor real:** nueva partida → firmar → escritorio y correo → decidir → avanzar días → práctica, clasificación y carrera en vivo con mapa 2D (o que la corra tu gente) → informe con causas → siguiente fecha. Se guarda y se sigue, también a mitad de carrera. La carrera también se ve en 3D y tiene sonido y radio hablada. **Faltan** probar el 3D con una placa de video, terminar las imágenes, una prueba general de una temporada entera y pulir.
+**Ya se juega un fin de semana entero en PC con el motor real:** nueva partida → firmar → escritorio y correo → decidir → avanzar días → práctica, clasificación y carrera en vivo con mapa 2D (o que la corra tu gente) → informe con causas → siguiente fecha. Se guarda y se sigue, también a mitad de carrera. La carrera también se ve en 3D y tiene sonido y radio hablada. **Faltan** ver el 3D en movimiento con una placa de video, escuchar el sonido, el celular de punta a punta y pulir.
 
 ## 2. Estado por parte
 La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el encargo completo está en `docs/encargos/`.
@@ -15,38 +15,36 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 |---|---|---|
 | Datos 2026, historia, circuitos, F2/F3 | `src/core/data/json` | **Terminado** y validado |
 | Diseño de juego | `docs/DISENO-JUEGO.md` | **Terminado** |
-| Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo; `tests/mgmt` pasa 168 de 168. A 10 años: 4 a 6 pilotos campeones, sin trucos que ganen siempre (`gestion.md`) |
+| Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo; `tests/mgmt` pasa 175 de 175. 18 partidas de 3 años y 3 de 7 sin trabas ni valores imposibles (`tools/balance/fuzz.ts`) |
 | Técnica y fábrica | `src/core/mgmt/tech` | Completo, 30 pruebas pasan. Falta: Mercedes sale campeón 8 de 8 en 2026, concepto audaz algo favorecido, unas 75 claves sin texto |
 | Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Completo; ya firma dentro del presupuesto. Falta: F2 y F3 crecen de más hasta 2029 |
-| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo. Haas bien llevado pasa de 8,7.º a 6,3.º en 6 años y descuidado cae a 10,7.º. Falta: Haas en manos de la IA se hunde en 2 de 4 partidas largas (`gestion.md`) |
+| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo. Un equipo hundido puede conseguir un socio. Falta: un Haas bien llevado no sube de 8.º-9.º, y los equipos cambian 5 puestos o más en un año demasiado seguido (5-7 % contra 1,2 % real) (`gestion.md`) |
 | Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
-| Motor de carrera completo (física, clima, estrategia, dirección, prácticas, clasificación) | `src/core/engine` | Calibrado contra 2026, 35 pruebas. Falta: 5.º en clasificación lejos (nivel de equipos en `teams.json`) y pocos pases en Mónaco, Madring y Las Vegas (`motor.md`) |
+| Motor de carrera completo (física, clima, estrategia, dirección, prácticas, clasificación) | `src/core/engine` | Calibrado contra 2026, 35 pruebas. Lluvia, batería, clasificación y rectas largas corregidas el 25/12. Falta: afinar pases en Monza y Spa (de más), Barcelona, Zandvoort y Madring (de menos), y el VSC con lluvia (`motor.md`) |
 | Textos: historias y personajes | `src/content` | 32 historias y 182 sucesos, 26 con consecuencias a largo plazo. Faltan correos de plantilla, escenarios y dueños (`guion-historias.md`) |
 | Textos: prensa, noticias, radio y ayuda | `src/content/{press,news,race,help}` | **Completo:** 190 preguntas, 187 claves de noticias, unas 800 frases de radio y relato, 150 términos de ayuda. 152 frases esperan conectarse a su voz (`audio-frases.md`) |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
-| Pantallas | `src/ui/screens` | **Completas,** con segunda pasada, ayudas, logros y documental. Faltan algunos clics sin probar (`pantallas.md`) |
-| Trazados y escenas | `public/tracks` | **Terminado:** 24 circuitos de 2026 más Imola con trazado, terreno, edificios, agua y árboles reales (29 MB). En 7 la calle de boxes se encima con la pista (`geodatos.md`) |
-| Auto 3D | `tools/blender`, `public/models` | Modelo, decoraciones de los 11 equipos y Safety Car hechos; falta poner `safetycar.glb` en la pista (`PENDIENTES.md`) |
+| Pantallas | `src/ui/screens` | **Completas** y jugadas con clics en PC (`prueba.md`). Falta el celular de punta a punta |
+| Trazados y escenas | `public/tracks` | **Terminado:** 24 circuitos de 2026 más Imola con trazado, terreno, edificios, agua y árboles reales (29 MB) |
+| Auto 3D | `tools/blender`, `public/models` | **Terminado:** modelo, decoraciones de los 11 equipos y del propio, Safety Car |
 | Render de autos | `src/render/cars` | Funciona en carrera, con cámaras y efectos. Falta animación fina |
-| Render del circuito | `src/render/{core,world}` | Funciona y está montado en la carrera: día, noche, lluvia, cuatro calidades, siete cámaras. Falta medir fluidez con placa de video, explanadas vacías en los callejeros, Safety Car y mecánicos de cerca (`pista3d.md`) |
-| Audio (motores, música, ambiente, radio hablada en español) | `src/audio`, `public/audio`, `tools/audio` | Funciona en carrera: motores, ocho músicas, efectos y radio con nueve voces. Está medido, pero nadie lo escuchó. Falta probar en carrera las cinco voces nuevas y revisar la mezcla (`audio.md`) |
-| Arte (autos, ambientes, cascos, trofeos, portada) | `public/img`, `tools/blender` | Guiones listos y conectados; una cola de 107 renders los va generando sola (`arte.md`). Falta mirar los finales. Campus en 3D sin empezar |
+| Render del circuito | `src/render/{core,world}` | Funciona en la carrera: día, noche, lluvia, cuatro calidades, siete cámaras, callejeros con calles y parques. Falta medir fluidez y ver la calidad ultra con placa de video (`pista3d.md`) |
+| Audio (motores, música, ambiente, radio hablada en español) | `src/audio`, `public/audio`, `tools/audio` | Funciona en carrera, con nueve voces y el muro. Está medido, pero nadie lo escuchó: falta revisar la mezcla y grabar `audio-frases.md` (`audio.md`) |
+| Arte (autos, ambientes, cascos, trofeos, portada) y sede en 3D | `public/img`, `tools/blender`, `src/render/campus` | **Terminado:** 107 renders y la sede con sus ocho instalaciones, montada en la fábrica (`arte.md`) |
 | Herramientas y repos | `docs/HERRAMIENTAS.md` | Sólo gráficos, y a medias. Sonido y voces sin investigar |
 
 ## 3. Números para saber si anda bien
-Motor de carrera contra lo real: gana la pole 52 % (56 % en 2019-25, 65 % en 2026), lidera la vuelta 1 el 69 % (72 y 60 %), paradas 1,53 (1,54), abandonos 3,9 (4,1), vuelta con VSC 1,35 (1,345), pases 38-40 (47), 5.º en clasificación a 0,80 % de la pole (0,54). El pronóstico de llegada erra 1,09 puestos. Se mide con `tools/balance/engine-*.ts`.
-`quickResult` (simulación rápida) ya está calibrada: pole gana 52 %, paradas 1,54, adelantamientos 44, SC 51 %.
+Motor de carrera contra lo real (88 carreras secas): gana la pole 57 % (56 % en 2019-25, 65 % en 2026), pases 41 (39 comparables), Safety Car 44 % (48), VSC 61 % (70), abandonos 4,1 (4,1), paradas 1,55 (1,54), 5.º en clasificación a 0,66 % de la pole (0,54). El detalle y cómo se mide, en `motor.md`.
+`quickResult` (simulación rápida) coincide con el motor en pases, pole y paradas; en cambios de líder da 2,6 contra 3,5.
 La fuente de comparación es `src/core/data/json/calib2026.json`.
 
 ## 4. Orden recomendado para seguir
-1. **Arte:** revisar los renders que hizo la cola y rehacer los flojos (`arte.md`).
-2. **Motor:** batería que casi no cambia el tiempo, ruido de clasificación, pases bajo Safety Car, plancha de 8 mm (`PENDIENTES.md`).
-3. **Carrera en 3D:** lo que quedó sin mirar de la «Vista 3D» en `pantallas-carrera.md` y lo que falta en `pista3d.md`.
-4. **Audio:** conectar el campo `dice`, grabar `audio-frases.md`, probar las voces nuevas y escuchar todo (`audio.md`).
-5. **Prueba general:** una temporada entera jugada con clics, en PC y celular.
-6. **Gestión:** lo que sigue en `gestion.md`.
-7. **Campus** de la fábrica en 3D (`docs/encargos/arte-fabrica.md`, punto 1).
-8. **Pruebas** en PC y celular, créditos en pantalla y publicación. Es un sitio estático: `npm run build` deja todo en `dist/`.
+1. **Lo que cuente el usuario** después de jugar el link privado (`publicar.md`): fluidez del 3D, sonido y mezcla, lo que no entienda.
+2. **Celular** de punta a punta y lo que falta en `prueba.md`.
+3. **Gestión:** que llevar bien un equipo chico rinda más y menos saltos de puesto de un año a otro (`gestion.md`).
+4. **Audio:** grabar `audio-frases.md` y corregir la mezcla (`audio.md`).
+5. **Motor:** pases en Monza, Spa, Barcelona, Zandvoort y Madring; VSC con lluvia; prácticas 2 y 3 (`motor.md`).
+6. **Antes de compartirlo con alguien más:** licencias de los trazados (`PENDIENTES.md`).
 
 Conviene trabajar **con 2 agentes como mucho y sin pausas**: cada uno que retoma relee todo y gasta mucho. Con una tarea por área y leyendo su nota de progreso alcanza.
 

@@ -5,7 +5,8 @@
 - **Equipo propio:** Escudería Pampa desde cero, simulacro y cinco fechas delegadas. Su decoración se ve en título y en partidas guardadas.
 - **Celular (390 px):** de la partida nueva a la vuelta 32 de Australia. Pantallas sin desborde.
 - **Sonido (Alpine, mapa):** en las líneas que sonaron, cada auto usó su ingeniero (`ing1`, `ing3`) y hablaron el muro (`ing2`) y dirección de carrera. Los pilotos tienen voz propia asignada (`pil4`, `pil1`), pero no se registró ninguna frase suya sonando.
-- **3D:** grilla de China y sede. Sin placa de video no se llegó a ver una carrera en movimiento.
+- **3D:** grilla de China, sede, y la largada y el primer tramo del simulacro en movimiento (versión publicable, dibujado por software: no dice nada de la fluidez).
+- **Versión publicable** (`dist`, marco aislado con CSP estricta, PC 1100×700): título, partida de Alpine, simulacro entero con sonido y 3D, escritorio, cerrar, volver y Continuar. El simulacro son 12 vueltas; un fin de semana entero no se corrió ahí.
 
 ## Arreglado
 - **Clasificación:** tus autos no salían si no dabas la orden. Ahora los mandan los ingenieros salvo que lo apagues (`ingenieroEnClasi`, `carrera/sesion.ts`).
@@ -21,7 +22,7 @@
 - **De PENDIENTES:** campo `dice`, `SaveMeta.livery`, preguntas de la presentación, `facts.ts`, «consultame», `posRound` y día de carrera, socio minoritario, noticia `fin.stake`, créditos.
 
 ## Falta, en orden
-1. Carrera entera en 3D en una PC con placa de video.
+1. Carrera entera en 3D en una PC con placa de video: fluidez y cámaras.
 2. Oír a los pilotos por radio en una carrera.
 3. Celular: final de la primera carrera, informe y semana siguiente; mirar el margen nuevo del mapa.
 4. Rehacer las muestras con `npx tsx src/app/muestra.mts`.

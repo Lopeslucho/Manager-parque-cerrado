@@ -102,7 +102,7 @@ export class CarreraSonora {
       this.estado[i] = c.status; const q = this.pos.get(i); if (q !== undefined && c.pos < q && f.phase === 'running' && this.s.esCarrera && v <= 4 && c.status === 'track') this.publico = Math.min(1, this.publico + 0.12); this.pos.set(i, c.pos);
     }
   }
-  private exactas = new Map<string, string>();
+  private exactas = new Map<string, string>(); private ultPuesto = -1e9;
   /** las líneas nuevas de la radio de pantalla, dichas */
   private hablar(v: number): void {
     const l = this.s.lineas; if (l.length < this.visto) this.visto = l.length; if (l.length === this.visto) return; const nuevas = l.slice(this.visto); this.visto = l.length;
@@ -110,6 +110,7 @@ export class CarreraSonora {
     for (const x of nuevas) {
       const mio = x.car !== undefined && this.s.mios.includes(x.car); this.efecto(x, mio); let y = dicho(x.voz, x.texto, this.exactas), car = x.car; if (!y) continue;
       if (y.papel === 'rel' && / pasa a /.test(x.texto)) { const o = this.superado(x.texto); if (o >= 0 && !mio) { y = { papel: 'ing', claves: ['puestoPerdido'] }; car = o; } else if (mio && o < 0 && Math.random() < 0.5) y = { papel: 'ing', claves: ['puestoGanado'] }; }
+      if (/^puesto|^pasa$/.test(y.claves[0]!)) { const h = performance.now(); if (h - this.ultPuesto < 10_000) continue; if (mio || car !== x.car || x.peso >= 4) this.ultPuesto = h; } // en la primera vuelta hay un cambio por segundo
       const grave = /roja|Safety Car en pista|Safety Car virtual\.|Choque de/.test(x.texto), peso = grave ? 4 : /boxes, a boxes|Entrás en esta|salir ya|Gana/.test(x.texto) ? 3 : mio || car !== x.car ? 2 : 1;
       if (peso < 2 && x.voz !== 'direccion' && x.voz !== 'muro' && x.peso < 3 && y.papel !== 'rel') continue; if (y.papel === 'rel' && (!mio && x.peso < 4)) continue; if (v > 8.5 && peso < 3) continue;
       const persona: Persona | undefined = y.papel === 'ing' ? this.voces.ing[((car ?? 0) % 2) as 0 | 1] : y.papel === 'pil' ? this.voces.pil.get(x.car ?? -1) : y.papel === 'muro' ? this.voces.muro : undefined;

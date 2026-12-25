@@ -20,5 +20,5 @@ export const TUNE = {
  * Multiplica el índice sólo en la pelea; la estrategia usa el índice tal cual. Se rehace con engine-batch: los pases responden poco al factor (×20 da ×1,6), así que no hay que perseguir cada pista.
  */
 export const PASS_FIT: Record<string, number> = {
-  'albert-park': 0.47, shanghai: 2.89, suzuka: 0.96, miami: 1.56, montreal: 0.65, monaco: 0.32, barcelona: 0.64, 'red-bull-ring': 1.43, silverstone: 0.95, spa: 0.96, hungaroring: 2.02, zandvoort: 1.58, monza: 1.38, madring: 0.42, baku: 1.13, singapore: 0.81, cota: 1.67, mexico: 1.62, interlagos: 2.16, 'las-vegas': 3, lusail: 0.66, 'yas-marina': 1.32,
+  'albert-park': 0.3, shanghai: 3, suzuka: 0.84, miami: 1.46, montreal: 0.73, monaco: 0.3, barcelona: 0.46, 'red-bull-ring': 1.7, silverstone: 0.83, spa: 1.18, hungaroring: 2.42, zandvoort: 1.29, monza: 1.89, madring: 0.35, baku: 0.98, singapore: 1.08, cota: 2.34, mexico: 1.84, interlagos: 2.77, 'las-vegas': 3, lusail: 0.46, 'yas-marina': 1.04,
 };

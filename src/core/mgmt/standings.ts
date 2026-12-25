@@ -29,6 +29,8 @@ export function recomputeStandings(s: GameState): void {
   const get = (m: Map<string, StandingRow>, id: string): StandingRow => { let r = m.get(id); if (!r) { r = row(id, n); m.set(id, r); } return r; };
   const seen = (id: string): void => { if (!order.has(id)) order.set(id, order.size); };
   for (const t of s.teamOrder) { get(T, t); seen(t); for (const d of s.teams[t]!.drivers) if (d) { get(D, d); seen(d); } }
+  const sort = (m: Map<string, StandingRow>, q?: Map<string, number[]>): StandingRow[] =>
+    [...m.values()].sort((a, b) => compareRows(a, b, q) || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map((r, i) => { r.pos = i + 1; return r; });
   s.season.rounds.forEach((rd, i) => {
     const q = rd.results.Q; q?.classification.forEach((c, k) => { const l = qd.get(c.driverId) ?? []; l[k] = (l[k] ?? 0) + 1; qd.set(c.driverId, l); });
     const pole = q?.classification[0]; if (pole) { get(D, pole.driverId).poles++; get(T, pole.teamId).poles++; }
@@ -42,9 +44,8 @@ export function recomputeStandings(s: GameState): void {
         }
       }
     }
+    if (rd.results.RACE) for (const l of [sort(D, qd), sort(T)]) for (const x of l) (x.posRound ??= Array<number | null>(n).fill(null))[i] = x.pos;
   });
-  const sort = (m: Map<string, StandingRow>, q?: Map<string, number[]>): StandingRow[] =>
-    [...m.values()].sort((a, b) => compareRows(a, b, q) || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map((r, i) => { r.pos = i + 1; return r; });
   s.season.drivers = sort(D, qd); s.season.teams = sort(T);
 }
 

@@ -7,7 +7,7 @@ import { CIRCUIT_BY_ID, SESSION_TIMES, type SessionSlot } from '../data';
 import { addDays, diffDays, monthOf } from '../util/dates';
 import { clamp, clamp01 } from '../util/math';
 import { hashSeed, Rng } from '../util/rng';
-import { addInbox, addMoment, aiQuality, allTeams, consults, delegated, driverName, explain, fail, flag, log, numFlag, ok, player, reportDelegated, requestStop, unflag, upcomingRound } from './common';
+import { addInbox, addMoment, aiQuality, allTeams, delegated, driverName, explain, fail, flag, log, numFlag, ok, player, reportDelegated, requestStop, unflag, upcomingRound } from './common';
 import { carRatings, climateMods, crewFor, engineerRating, frontWingSpares, puRatings, raceBoosts, rookieEligible, sessionDriver, lendCar, staffEffect, substituteFor } from './bridge';
 import { PU_TYPES, SETUP_KEYS } from './defaults';
 import { initialKnowledge, suggestSetup } from '../engine/setup';
@@ -65,7 +65,7 @@ export function startWeekend(s: GameState): ActionResult {
     ensureDriver(s, t, c); const slot = t.cars[c];
     slot.tyreSets = allocateTyres(r, Number(s.regs.extra.tyreSets ?? 13) - 13); slot.setupKnowledge = baseline(s, t, c, r); slot.setup = suggestSetup(slot.setupKnowledge);
     if (slot.gearboxWear > 0.82) slot.gearboxWear = 0;
-    if (!t.isPlayer || delegated(s, 'pu') || consults(s, 'pu')) reportPu(s, t, c, managePu(s, t, c));
+    if (!t.isPlayer || delegated(s, 'pu')) reportPu(s, t, c, managePu(s, t, c));
   }
   const ses = sessionsOf(r), c = circuitNow(s, r.circuit), order = expectedOrder(s, r.circuit), mine = order.filter(x => x.team === s.playerTeam).map(x => x.pos), clim = c.climate.find(x => x.month === monthOf(r.dates[1])) ?? c.climate[0], g = new Rng(hashSeed(r.weatherSeed, 'haz'));
   // índice de calor previsto por encima de 31 °C (B1.5.10) y más de 40 % de lluvia (B1.5.11)

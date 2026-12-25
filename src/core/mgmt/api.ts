@@ -1,5 +1,4 @@
 /** Todo lo que la interfaz puede pedirle a la gestión. Une el núcleo con los cuatro subsistemas. */
-import './augment';
 import type { ActionResult, CoreApi, GameApi, GameSettings, GameState } from '../types';
 import { fail } from './common';
 import { fromWorld } from './bridge';

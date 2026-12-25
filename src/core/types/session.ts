@@ -49,7 +49,7 @@ export interface TyreSetState {
 }
 
 // ───────────── Entradas ─────────────
-export interface PuElementState { type: 'ICE' | 'TC' | 'ES' | 'CE' | 'MGUK' | 'EXH'; wear: number; index: number } // wear 0-1, index = nº usado
+export interface PuElementState { type: 'ICE' | 'TC' | 'ES' | 'CE' | 'MGUK' | 'EXH'; wear: number; index: number; /** kilómetros recorridos */ km?: number; /** número de fecha en la que se montó */ since?: number } // wear 0-1, index = nº usado
 
 export interface SessionEntry {
   idx: number;                // índice estable 0..n-1

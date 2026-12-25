@@ -19,6 +19,8 @@ export function migrate(raw: unknown): GameState {
   fresh('odds', { buckets: [] }); fresh('flags', {}); fresh('records', {}); fresh('debriefs', {}); fresh('climate', { factoryMorale: 65, pressure: 30, unity: 65, leaks: 10 });
   const def = defaultSettings(); s.settings = { ...def, ...s.settings, stopOn: { ...def.stopOn, ...s.settings?.stopOn } }; const dl = defaultDelegation(false);
   for (const a of Object.keys(dl) as (keyof typeof dl)[]) { const v = (s.settings.delegate as unknown as Record<string, unknown> | undefined)?.[a]; dl[a] = v && typeof v === 'object' ? (v as (typeof dl)[typeof a]) : v === true ? { mode: 'resolve' } : dl[a]; }
+  // «consultame» no hacía nada propio: en motor resolvían igual y en el resto decidía el jugador. Las partidas viejas quedan como se comportaban
+  for (const a of Object.keys(dl) as (keyof typeof dl)[]) if ((dl[a].mode as string) === 'consultame') dl[a] = { ...dl[a], mode: a === 'pu' ? 'resolve' : 'yo' };
   s.settings.delegate = dl;
   for (const t of Object.values(s.teams)) { t.wall ??= { authority: 60, overrides: [] }; t.curfew ??= { used: 0, allowed: 4 }; }
   return s;

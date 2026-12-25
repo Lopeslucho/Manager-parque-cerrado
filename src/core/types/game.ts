@@ -177,7 +177,7 @@ export interface Team {
 }
 
 // ───────────── Temporada ─────────────
-export interface StandingRow { id: string; points: number; wins: number; podiums: number; poles: number; positions: number[] /* cantidad de 1º,2º,... */; perRound: (number | null)[]; pos: number }
+export interface StandingRow { id: string; points: number; wins: number; podiums: number; poles: number; positions: number[] /* cantidad de 1º,2º,... */; perRound: (number | null)[]; pos: number; /** puesto en el campeonato después de cada fecha (con el desempate oficial); falta en los años archivados antes del 25-12-2026 */ posRound?: (number | null)[] }
 export interface RoundState extends RawRound {
   status: 'future' | 'live' | 'done' | 'cancelled'; results: Partial<Record<SessionKey, SessionResult>>; grid?: DriverId[]; sprintGrid?: DriverId[];
   weatherSeed: number; summaryKey?: string;
@@ -290,7 +290,7 @@ export interface Explanation { key: string; weight: number; vars?: Record<string
 export interface ScheduledEvent { date: ISODate; type: string; data?: Record<string, unknown>; id: Id }
 
 export type DelegateArea = 'setup' | 'strategy' | 'parts' | 'pu' | 'sponsors' | 'press' | 'scouting' | 'pitTraining' | 'manufacture' | 'staff';
-export interface DelegateRule { mode: 'yo' | 'consultame' | 'resolve'; maxM?: number; notIf?: ('armonia' | 'legalidad' | 'tope')[] }
+export interface DelegateRule { mode: 'yo' | 'resolve' | /** retirado el 25-12-2026: al abrir la partida pasa a 'yo' o 'resolve' (save.ts). Se borra de acá cuando `opciones/delegar.ts` deje de nombrarlo */ 'consultame'; maxM?: number; notIf?: ('armonia' | 'legalidad' | 'tope')[] }
 
 export interface GameSettings {
   difficulty: 'accesible' | 'realista' | 'exigente' | 'leyenda'; autosave: boolean; rookieHelp: boolean;
@@ -305,7 +305,7 @@ export interface GameState {
   playerTeam: TeamId; manager: Manager; settings: GameSettings;
   teams: Record<TeamId, Team>; teamOrder: TeamId[]; drivers: Record<DriverId, Driver>; staff: Record<StaffId, Staff>; puMakers: Record<PuId, PuMaker>;
   season: Season; regs: Regulations; nextRegs: Regulations; weekend: WeekendState | null;
-  archive: { year: number; drivers: StandingRow[]; teams: StandingRow[]; rounds: { circuit: CircuitId; gpName: string; winner: DriverId; pole: DriverId; fastest: DriverId; podium: DriverId[]; sprintWinner?: DriverId }[]; awards: Record<string, string> }[];
+  archive: { year: number; drivers: StandingRow[]; teams: StandingRow[]; rounds: { circuit: CircuitId; gpName: string; /** día de la carrera; falta en los años archivados antes del 25-12-2026 */ date?: ISODate; winner: DriverId; pole: DriverId; fastest: DriverId; podium: DriverId[]; sprintWinner?: DriverId }[]; awards: Record<string, string> }[];
   market: { negotiations: Negotiation[]; rumors: Rumor[]; scouting: ScoutAssignment[]; reports: ScoutReport[]; transferLog: { date: ISODate; who: string; from?: TeamId; to?: TeamId; kind: string; salaryM?: number }[] };
   agenda: Agenda; storylines: Storyline[]; climate: TeamClimate; debriefs: Record<string, Explanation[]>;
   decisions: DecisionRecord[]; commitments: Commitment[]; moments: Moment[]; odds: OddsLedger; voices: FactoryVoice[];

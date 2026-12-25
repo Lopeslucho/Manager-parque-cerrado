@@ -60,8 +60,6 @@ export function delegated(s: GameState, a: DelegateArea, o: { costM?: number; to
   if (s.manager.unemployed) return true; const r = rule(s, a);
   return r.mode === 'resolve' && !(r.maxM !== undefined && (o.costM ?? 0) > r.maxM) && !(r.notIf ?? []).some(x => o.touches?.includes(x));
 }
-/** ¿Hay que consultarle al jugador (correo con opciones)? En modo 'yo' tampoco se hace nada solo: se le avisa. */
-export const consults = (s: GameState, a: DelegateArea): boolean => rule(s, a).mode === 'consultame';
 /** Anota algo resuelto por delegación: sale en el parte único de los lunes, no como correo suelto. `text` en español, una línea. */
 export function reportDelegated(s: GameState, a: DelegateArea, text: string): void { const k = 'core:parte', prev = s.flags[k]; s.flags[k] = `${typeof prev === 'string' && prev ? `${prev}\n` : ''}${a}|${text}`; }
 

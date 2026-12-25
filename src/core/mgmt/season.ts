@@ -1,5 +1,5 @@
 /** Calendarios, creación de temporadas y cambio de año. */
-import type { CircuitId, DriverId, GameState, RawRound, RoundState, Season } from '../types';
+import type { CircuitId, DriverId, GameState, RawRound, RoundState, Season, StandingRow } from '../types';
 import { CALENDARS, CIRCUIT_BY_ID } from '../data';
 import { hashSeed, Rng } from '../util/rng';
 import { addDays, dayOf, diffDays, monthOf, weekday } from '../util/dates';
@@ -142,9 +142,11 @@ export function archiveSeason(s: GameState): void {
   if (s.archive.some(a => a.year === s.year)) return;
   recomputeStandings(s);
   const poles = new Map<string, number>(); for (const r of s.season.drivers) poles.set(r.id, r.poles);
+  // una fila por fecha corrida, en el mismo orden que `rounds`: las canceladas no quedan en el archivo
+  const ran = (l: StandingRow[]): StandingRow[] => { const keep = <V>(v: V[]): V[] => v.filter((_, i) => s.season.rounds[i]?.results.RACE); return l.map(x => ({ ...structuredClone(x), perRound: keep(x.perRound), ...(x.posRound ? { posRound: keep(x.posRound) } : {}) })); };
   s.archive.push({
-    year: s.year, drivers: structuredClone(s.season.drivers), teams: structuredClone(s.season.teams),
-    rounds: s.season.rounds.filter(r => r.results.RACE).map(r => { const c = r.results.RACE!.classification; return { circuit: r.circuit, gpName: r.gpName, winner: c[0]!.driverId, pole: r.results.Q?.classification[0]?.driverId ?? r.grid?.[0] ?? c[0]!.driverId, fastest: r.results.RACE!.fastest?.driverId ?? c[0]!.driverId, podium: c.slice(0, 3).map(x => x.driverId), ...(r.results.SPRINT ? { sprintWinner: r.results.SPRINT.classification[0]!.driverId } : {}) }; }),
+    year: s.year, drivers: ran(s.season.drivers), teams: ran(s.season.teams),
+    rounds: s.season.rounds.filter(r => r.results.RACE).map(r => { const c = r.results.RACE!.classification; return { circuit: r.circuit, gpName: r.gpName, date: r.dates[1], winner: c[0]!.driverId, pole: r.results.Q?.classification[0]?.driverId ?? r.grid?.[0] ?? c[0]!.driverId, fastest: r.results.RACE!.fastest?.driverId ?? c[0]!.driverId, podium: c.slice(0, 3).map(x => x.driverId), ...(r.results.SPRINT ? { sprintWinner: r.results.SPRINT.classification[0]!.driverId } : {}) }; }),
     awards: awards(s),
   });
   const wd = s.season.drivers[0], wc = s.season.teams[0];

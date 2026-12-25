@@ -506,7 +506,7 @@ export class Sim implements EngineCtx {
   load(saved: unknown): void {
     const o = JSON.parse(JSON.stringify(saved)) as Record<string, unknown>; const me = this as unknown as Record<string, unknown>; for (const k of PLAIN) me[k] = o[k]; this.t = this.tick / 10; const st = o.streams as Record<string, number>; for (const s of STREAMS) this.streams[s].rng = st[s]!;
     this.ring = Int32Array.from(o.ring as number[]); this.pass = Float64Array.from(o.pass as number[]); this.lastRed = o.lastRed as string | null; this.airRef = o.airRef as number; (o.cars as Record<string, unknown>[]).forEach((d, i) => this.cars[i]!.load(d));
-    const rho = o.rho as number[]; this.cars.forEach((c, i) => { this.tables(c, 25); c.p.rho = rho[i]!; c.tab = buildSpeedTable(this.track, c.p, this.track.kr, c.tab); });
+    const rho = o.rho as number[]; const cs = o.cars as { eA?: number; eB?: number }[]; this.cars.forEach((c, i) => { this.tables(c, 25); const q = cs[i]!; if (q.eA !== undefined && q.eB !== undefined) { c.eA = q.eA; c.eB = q.eB; } c.p.rho = rho[i]!; c.tab = buildSpeedTable(this.track, c.p, this.track.kr, c.tab); });
     const m = o.mods as Record<string, unknown>; this.weather.load(m.weather); this.control.load(m.control); this.setup.load(m.setup); this.brain.load(m.brain); this.planner.load(m.planner);
   }
 }

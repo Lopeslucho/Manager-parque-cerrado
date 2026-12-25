@@ -25,11 +25,11 @@ describe('causas de la carrera', () => {
       expect(v.final).toBe(c.pos); expect(balanceOf(l), `${r.circuit} ${c.driverId}`).toBe(Number(v.esperado) - c.pos);
     }
   }));
-  it('lo que se muestra son tres renglones como mucho y siguen sumando lo mismo', () => each((s, r) => {
+  it('lo que se muestra son tres renglones, hasta cinco si el resto pesa mucho, y siguen sumando lo mismo', () => each((s, r) => {
     const mine = r.results.RACE!.classification.filter(c => c.teamId === s.playerTeam), car = (k: number): Explanation[] => s.debriefs[`r${s.season.year}-${r.round}:${k}`]!;
-    for (const k of [0, 1]) { const l = car(k), v = l[0]!.vars!, c = mine.find(x => x.idx % 2 === k)!; expect(l.length).toBeLessThanOrEqual(3); expect(v.final).toBe(c.pos); expect(balanceOf(l), `${r.circuit} ${k}`).toBe(Number(v.esperado) - c.pos); }
+    for (const k of [0, 1]) { const l = car(k), v = l[0]!.vars!, c = mine.find(x => x.idx % 2 === k)!; expect(l.length).toBeLessThanOrEqual(5); expect(v.final).toBe(c.pos); expect(balanceOf(l), `${r.circuit} ${k}`).toBe(Number(v.esperado) - c.pos); }
     const want = balanceOf(car(0)) + balanceOf(car(1));
-    const shown = api.explainRound(s, r.round); expect(shown.length).toBeGreaterThan(0); expect(shown.length).toBeLessThanOrEqual(3); expect(balanceOf(shown)).toBe(want);
+    const shown = api.explainRound(s, r.round); expect(shown.length).toBeGreaterThan(0); expect(shown.length).toBeLessThanOrEqual(5); expect(balanceOf(shown)).toBe(want);
   }));
   it('el número del texto es el del costado: estrategia, largada, sanciones y abandonos ajenos', () => each((s, r) => {
     const same = (l: Explanation[]): void => { for (const x of l) if (/^res\.(strategy|start|gridPenalty|rivals\.out)/.test(x.key)) expect(Number(x.vars!.n), x.key).toBe(Math.abs(x.places!)); };

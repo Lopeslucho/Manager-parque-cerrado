@@ -126,9 +126,10 @@ export function EntityLink({ kind, id, children, className, plain }: { kind: Ent
   );
 }
 /** Casco o marca + nombre, listo para celdas de tabla. */
-export function DriverCell({ id, sub, size = 26 }: { id: string; sub?: ReactNode; size?: number }) {
-  const s = useApp((x) => x.game), d = s?.drivers[id];
-  return <EntityLink kind="driver" id={id} plain className="celda">{d && <HelmetAvatar colors={d.helmet} seed={d.id} size={size} />}<span><span>{d ? driverName(d) : id}</span>{sub && <small>{sub}</small>}</span></EntityLink>;
+/** `sinLink`: en tablas donde tocar la fila elige, el nombre no se lleva el clic */
+export function DriverCell({ id, sub, size = 26, sinLink }: { id: string; sub?: ReactNode; size?: number; sinLink?: boolean }) {
+  const s = useApp((x) => x.game), d = s?.drivers[id], body = <>{d && <HelmetAvatar colors={d.helmet} seed={d.id} size={size} />}<span><span>{d ? driverName(d) : id}</span>{sub && <small>{sub}</small>}</span></>;
+  return sinLink ? <span className="celda">{body}</span> : <EntityLink kind="driver" id={id} plain className="celda">{body}</EntityLink>;
 }
 export function TeamCell({ id, sub, size = 24 }: { id: string; sub?: ReactNode; size?: number }) {
   const t = useApp((x) => x.game)?.teams[id];

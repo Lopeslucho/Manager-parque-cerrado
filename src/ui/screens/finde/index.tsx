@@ -51,7 +51,7 @@ export default function Finde({ param }: { param?: string }) {
 /** La línea del fin de semana: jueves de trabajo, cinco sesiones y el domingo más grande */
 function Recorrido({ s, r, hor, ver, setVer }: { s: GameState; r: RoundState; hor: ReturnType<typeof schedule>; ver: SessionKey | null; setVer: (k: SessionKey | null) => void }) {
   const w = s.weekend!, fin = w.stage === 'debrief' || w.stage === 'done'; let dia = '';
-  const res = (k: SessionKey): string => ([0, 1] as const).map((i) => { const x = r.results[k]?.classification.find((c) => c.teamId === s.playerTeam && c.idx % 2 === i); return x ? `${s.drivers[x.driverId]?.last ?? pilotoDe(s, i)} ${x.status === 'dnf' ? (/^(FP|S?Q)/.test(k) ? 'quedó parado' : 'abandonó') : `${x.pos}.º`}` : ''; }).filter(Boolean).join(', ');
+  const res = (k: SessionKey): string => ([0, 1] as const).map((i) => { const x = r.results[k]?.classification.find((c) => c.teamId === s.playerTeam && c.idx % 2 === i); return x ? `${s.drivers[x.driverId]?.last ?? pilotoDe(s, i)} ${x.status === 'dnf' ? (/^(FP|S?Q)/.test(k) ? (x.dnfCause === 'crash' ? 'chocó' : 'quedó parado') : 'abandonó') : `${x.pos}.º`}` : ''; }).filter(Boolean).join(', ');
   return (
     <ol className="fin-reco" style={{ '--n': w.sessions.length } as React.CSSProperties}>{w.sessions.map((k) => {
       const h = hor.find((x) => x.key === k), d = h ? DIA[weekday(h.day)]! : '', nuevo = d !== dia; dia = d; const hecha = w.done.includes(k), va = !fin && w.nextSession === k;

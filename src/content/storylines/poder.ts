@@ -344,7 +344,7 @@ const teQuieren: StorylineDef = {
 
 const camaras: StorylineDef = historia({
   id: 'camaras', title: 'La cámara del rincón', cooldownDays: 700, first: 'productora',
-  weight: s => si(temporada(s) && hechas(s) >= 1 && faltan(s) >= 7, 0.9), actors: titular(),
+  weight: s => si(temporada(s) && hechas(s) >= 1 && faltan(s) >= 7 && !s.flags['world:ev.camara-fabrica'], 0.9), actors: titular(), // la otra productora ya vino: no se repite
   stages: {
     productora: {
       delayDays: [1, 5], kind: 'decision', ...voz('pressChief'), subject: ['Quieren filmarnos la temporada entera', 'Una serie sobre {equipo}'],

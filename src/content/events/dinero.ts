@@ -86,7 +86,7 @@ export const DINERO: EventDef[] = [
     'Titular de hoy: «{rival} pelea con {equipo} usando piezas de {equipo}». Está bien escrito, me dio bronca no haberlo pensado yo.\n\nQuieren saber si te arrepentís. Hay una segunda cuota por cobrar. También hay una cláusula que permite no renovarles, y {rival} todavía no empezó a dibujar una propia.',
     { actors: aquel('cajavendida', 'team'), choices: [op('orgullo', 'Decir que somos proveedores de los mejores', 'Suena seguro. En la fábrica van a leerlo dos veces.', [cash(6, 'engineSales'), rep(1), fab(-2), cierra('cajavendida', '$team')]), op('cortar', 'Avisar que no se renueva', 'Se quedan sin caja en el peor mes. No lo van a olvidar.', [relT(-12), fab(3), board(-2), cierra('cajavendida', '$team')])] }),
 
-  ev('camara-fabrica', s => si(faltan(s) > 4, 0.8), COMER, 'decision', 'Una productora quiere filmar un año entero',
+  ev('camara-fabrica', s => si(faltan(s) > 4 && !s.flags['world:st.camaras'], 0.8), COMER, 'decision', 'Una productora quiere filmar un año entero',
     'Ofrecen 3 millones y prometen «acceso total». Total quiere decir micrófonos en la reunión de los lunes. Tienen experiencia: en {rival} filmaron hasta una pelea por una silla, y la silla ahora tiene cuenta propia.\n\nLa jefa de prensa ya compró otra caja de chicles.',
     { actors: rival(), cd: 1500, choices: [op('total', 'Acceso total', 'Se va a ver todo, también lo que preferirías no haber dicho.', [cash(3, 'marketing'), fans(3), leak(8), uni(-3)]), op('medio', 'Acceso con derecho a cortar', 'Menos plata y una serie más parecida a un folleto.', [cash(1.4, 'marketing'), fans(1), leak(3)]), op('no', 'Que filmen la carrera, como todos', 'En la fábrica se trabaja sin maquillaje.', [fab(2), spon(-3)])] }),
 

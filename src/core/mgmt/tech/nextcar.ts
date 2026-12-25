@@ -86,8 +86,8 @@ export function nextCarWeek(s: GameState): void {
     t.atr.runsLeft -= runs; t.atr.cfdLeft -= cfd;
     const prod = productivity(s, t), full = (0.55 * (t.engineers * f) / 72 + 0.45 * runs / 12) * prod;
     // sin margen en el tope se sigue con lo que hay en casa: sin modelos nuevos ni contratados
-    const effort = biz.spare(s, t.id, 0.21 * full) ? full : full * 0.45;
-    addLedger(s, t.id, 'development', -0.21 * effort, { inCap: true, noteKey: 'led.nextCar' });
+    const paid = biz.spare(s, t.id, 0.21 * full), effort = paid ? full : full * 0.45;
+    addLedger(s, t.id, 'development', -(paid ? 0.21 : 0.07) * effort, { inCap: true, noteKey: 'led.nextCar' });
     for (const a of PACE_AREAS) {
       const k = t.nextCar.knowledge[a] ?? 0, q = a === 'mech' || a === 'reliability' || a === 'brakes' ? quality(s, t, 'suspension') : quality(s, t, 'floor');
       t.nextCar.knowledge[a] = clamp(k + 1.55 * effort * q * (1 - k / 112), 0, 100);

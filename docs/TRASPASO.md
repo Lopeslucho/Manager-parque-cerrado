@@ -6,7 +6,7 @@ Leé primero `AGENTS.md` (reglas) y después esto.
 ## 1. Qué es y en qué punto está
 «Parque Cerrado» es un simulador de jefe de equipo de F1 para navegador: gestión completa (fábrica, plata, gente, política, prensa, academia) y carreras en 3D con mapa táctico, a distancia completa y acelerables. Arranca en 2026 con datos reales.
 
-**Ya se juega un fin de semana entero en PC con el motor real:** nueva partida → firmar → escritorio y correo → decidir → avanzar días → práctica, clasificación y carrera en vivo con mapa 2D (o que la corra tu gente) → informe con causas → siguiente fecha. Se guarda y se sigue, también a mitad de carrera. **Faltan** varias pantallas de gestión, todo el sonido, la pista en 3D, los textos de prensa y terminar de equilibrar.
+**Ya se juega un fin de semana entero en PC con el motor real:** nueva partida → firmar → escritorio y correo → decidir → avanzar días → práctica, clasificación y carrera en vivo con mapa 2D (o que la corra tu gente) → informe con causas → siguiente fecha. Se guarda y se sigue, también a mitad de carrera. **Faltan** todo el sonido, la pista en 3D, la radio y el relato, la ayuda, dos pantallas y terminar de equilibrar y pulir.
 
 ## 2. Estado por parte
 La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el encargo completo está en `docs/encargos/`.
@@ -22,9 +22,9 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
 | Motor de carrera completo (física, clima, estrategia, dirección, prácticas, clasificación) | `src/core/engine` | Calibrado contra 2026 y con 32 pruebas (nota única: `docs/progreso/motor.md`). Falta: victorias desde la pole, frecuencia de rojas, pases por pista |
 | Textos: historias y personajes | `src/content` | 32 historias, 54 de 130 sucesos, ocho voces. Faltan sucesos, correos, cuaderno, compromisos, documental |
-| Textos: prensa y radio | `src/content/press`, `news`, `race` | **Sin empezar:** hoy el juego no tiene conferencias |
+| Textos: prensa, noticias y radio | `src/content/{press,news,race,help}` | 190 preguntas, 187 claves de noticias (969 variantes), 273 comentarios, `explain.ts` y `labels.ts`. **Vacíos:** radio y relato (`race/`), ayuda y glosario (`help/`) |
 | Interfaz base (kit, armazón, guardado) | `src/ui/kit`, `src/ui/shell`, `src/app` | **Lista**; guía en `docs/UI-GUIA.md` |
-| Pantallas | `src/ui/screens` | Jugables: `titulo`, `nueva`, `escritorio`, `correo`, `cargar`, `opciones`, `calendario`, `desafios`, `creditos`, `finde`, `carrera`; primera versión: `auto`, `desarrollo`, `mercado`. El resto es un cartel |
+| Pantallas | `src/ui/screens` | Jugables todas menos `logros` y `documental` (cartel). Falta la segunda pasada de seis pantallas del equipo y de las diez de negocio y temporada, y mirarlas a 390 y 1920 px (`pantallas-equipo.md`, `pantallas-mundo.md`) |
 | Trazados | `public/tracks` | Los 24 circuitos de 2026 más Imola, con trazado, altura, sectores y boxes. Faltan escenas 3D (terreno, edificios, árboles) y los circuitos extra. En 7 la calle de boxes se encima con la pista (ver su nota) |
 | Auto 3D | `tools/blender`, `public/models/car.glb` | Modelo provisorio usable; falta la pasada de calidad, renders y safety car |
 | Render de autos | `src/render/cars` | Carga, decoración por equipo e instancias funcionan; faltan animación fina, cámaras y efectos |
@@ -41,8 +41,8 @@ La fuente de comparación es `src/core/data/json/calib2026.json`.
 ## 4. Orden recomendado para seguir
 1. **Pulir la carrera en vivo:** el pronóstico del motor erra más que suponer que nadie se mueve (acierta 24-50 %), duros en pista mojada después de una roja, y probar sprint, lluvia completa y celular (`docs/progreso/pantallas-carrera.md` y `PENDIENTES.md`).
 2. **Calibrar el motor** con §3 y resolver `docs/progreso/PENDIENTES.md`, que junta lo que cada parte le pide a las otras.
-3. **Completar las pantallas** que son un cartel: fábrica, motor, pilotos, personal, academia, boxes, negocio y temporada: `docs/encargos/pantallas-{auto,gente,negocio,temporada}.md` y `pantallas-comun.md`.
-4. **Textos:** sucesos, correos, prensa y radio (`docs/encargos/guion-*.md`).
+3. **Pantallas:** `logros`, `documental` y la segunda pasada de calidad (`docs/progreso/pantallas-equipo.md` y `pantallas-mundo.md`).
+4. **Textos:** radio y relato de carrera, ayuda, glosario y guía de inicio, y los 76 o más sucesos que faltan (`docs/progreso/guion-prensa.md`).
 5. **3D:** `corridor` y `cameraSpots`, circuito, cámaras, clima; escenas de cada pista.
 6. **Audio:** motores, ambiente, música y voces (`docs/encargos/audio.md`).
 7. **Arte:** retratos ficticios de staff, fondos, renders por equipo.

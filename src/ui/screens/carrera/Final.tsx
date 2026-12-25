@@ -33,7 +33,7 @@ export function Final() {
             <td><PosBadge pos={c.pos} mine={v.esMio.has(c.idx)} dnf={c.status !== 'finished'} /></td><td>{v.entries[c.idx]!.name}{c.status !== 'finished' && c.status !== 'dns' && <small> {`fuera por ${causa(c.dnfCause)}`}</small>}{esperado && v.esMio.has(c.idx) && esperado(c) > 0 && <small className="si-movil">esperábamos {esperado(c)}.º</small>}</td>
             {v.esCarrera ? <><td className="u-dato">{c.gridPos > 0 ? `${c.gridPos}.º` : 'boxes'}</td>{esperado && <td className="u-dato no-movil">{v.esMio.has(c.idx) && esperado(c) ? `${esperado(c)}.º` : ''}</td>}<td className="u-dato">{c.stops}</td><td className="u-dato">{cron(c.bestLap)}</td></> : <><td className="u-dato">{cron(c.bestLap)}</td><td className="u-dato">{c.idx === gana.idx || !(c.bestLap > 0) ? '–' : `+${n1(c.bestLap - gana.bestLap, 3)}`}</td><td className="u-dato">{vueltas(c.laps)}</td></>}
           </tr>)}</tbody></table>
-        <footer>{sim ? <Button kind="primary" size="l" onClick={() => navigate(g.weekend ? 'finde' : 'escritorio')}>Volver</Button> : <Button kind="primary" size="l" onClick={() => navigate('finde', v.clave === 'RACE' ? 'informe' : undefined)}>{v.clave === 'RACE' ? 'Ver el informe' : 'Seguir con el fin de semana'}</Button>}</footer>
+        <footer>{sim ? <Button kind="primary" size="l" iconEnd="adelante" onClick={() => navigate(g.weekend ? 'finde' : 'escritorio')}>{g.weekend ? 'Volver al fin de semana' : 'Ir a la fábrica'}</Button> : <Button kind="primary" size="l" onClick={() => navigate('finde', v.clave === 'RACE' ? 'informe' : undefined)}>{v.clave === 'RACE' ? 'Ver el informe' : 'Seguir con el fin de semana'}</Button>}</footer>
       </div>
     </div>
   );

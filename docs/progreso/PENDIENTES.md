@@ -10,7 +10,6 @@
 - **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).
 
 ## De pantallas-carrera (24/12/2026)
-- **motor (undercut):** sigue prometiendo de más. Medido el 25/12 en 44 carreras: cuando anuncia 60 a 80 % de chance, sale 49 % (n 41). Las pantallas no deben mostrar el porcentaje.
 
 
 ## De interfaz (24/12/2026)

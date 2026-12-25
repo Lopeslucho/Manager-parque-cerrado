@@ -11,6 +11,7 @@ export function frase(v: Vivo, p: Pelea): { t: string; tono: 'bien' | 'ojo' | 'm
   const n = p.faltan ?? 0, debe = n - p.quedan + 1, tuyo = p.mio === null ? '' : 'bien';
   if (p.faltan === 0) return { t: p.quedan <= 1 ? 'Última vuelta y está a tiro' : `${A} ${cerca ? 'busca pasar' : 'está a tiro'}`, tono: mal ? 'mal' : tuyo };
   if (p.llega) return { t: p.quedan - n <= 2 ? `Llega justo: a tiro en ${vueltas(n)}` : `${A}, a tiro en ${vueltas(n)}`, tono: mal ? 'ojo' : tuyo };
+  if (p.quedan <= 1) return { t: p.gap < 3 ? `${A} necesita un error` : 'Ya está definido', tono: '' };
   if (p.faltan !== null) return { t: `Así no llega: le ${debe === 1 ? 'falta una vuelta' : `faltan ${debe} vueltas`}`, tono: '' };
   return { t: p.ritmo !== null && p.ritmo > 0.04 ? `${D} se escapa` : p.ritmo === null ? `${A} persigue` : 'Distancia estable', tono: '' };
 }

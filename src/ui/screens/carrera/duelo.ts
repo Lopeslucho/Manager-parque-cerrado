@@ -17,7 +17,7 @@ export const quedan = (f: SessionFrame): number => Math.max(0, f.totalLaps - f.l
 export const pasarAca = (ov: number): string => (ov < 25 ? 'casi no se puede pasar' : ov < 45 ? 'cuesta pasar' : ov < 65 ? 'se puede pasar' : 'es fácil pasar');
 
 export function pelea(v: Vivo, f: SessionFrame, delante: number, atras: number): Pelea | null {
-  const a = f.cars[delante], b = f.cars[atras]; if (!a || !b || FUERA.has(a.status) || FUERA.has(b.status) || a.lapsDown !== b.lapsDown) return null;
+  const a = f.cars[delante], b = f.cars[atras]; if (!a || !b || FUERA.has(a.status) || FUERA.has(b.status)) return null;
   const gap = b.gapAhead; if (!(gap >= 0) || gap > 9) return null;
   const t = v.reg.tendencia(delante, atras), ritmo = t === null || Math.abs(t) > 4 ? null : t, q = quedan(f);
   const faltan = gap <= 1 ? 0 : ritmo !== null && ritmo < -0.04 ? Math.ceil((gap - 1) / -ritmo) : null, llega = faltan !== null && faltan < q;

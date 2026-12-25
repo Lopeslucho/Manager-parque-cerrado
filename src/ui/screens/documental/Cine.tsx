@@ -23,20 +23,20 @@ export const camino = (f: Peli): string => {
   return lo - hi <= 2 ? `Siempre entre el ${hi}.º y el ${lo}.º` : `Llegaron a estar ${hi}.º y cayeron hasta el ${lo}.º`;
 };
 function Curva({ f, big }: { f: Peli; big?: boolean }) {
-  const W = 1000, H = 300, x = (d: string): number => frac(f, d), y = (p: number): number => ((p - 1) / Math.max(1, f.teams - 1)) * H, d = linea(f.curva, f.teams, x, W, H);
+  const W = 1000, H = 300, span = big ? { from: f.curva[0]!.date, to: f.trailer ? f.to : f.curva.at(-1)!.date } : f, x = (d: string): number => frac(span, d), y = (p: number): number => ((p - 1) / Math.max(1, f.teams - 1)) * H, d = linea(f.curva, f.teams, x, W, H);
   if (!big) return <svg className="doc-linea" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden><path d={d} /></svg>;
-  const hi = f.curva.reduce((a, b) => (b.pos < a.pos ? b : a)), lo = f.curva.reduce((a, b) => (b.pos > a.pos ? b : a)), last = f.curva.at(-1)!;
+  const hi = f.curva.reduce((a, b) => (b.pos < a.pos ? b : a)), lo = f.curva.reduce((a, b) => (b.pos > a.pos ? b : a)), last = f.curva.at(-1)!, far = (a: { date: string; pos: number }): boolean => a === last || Math.abs(x(a.date) - x(last.date)) > 0.14 || a.pos !== last.pos;
   return (
     <div className="doc-curva">
       {[1, Math.ceil(f.teams / 2), f.teams].map((p) => <span key={p} className="doc-guia" style={{ top: `${(y(p) / H) * 100}%` }}>{p}.º</span>)}
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Puesto en el campeonato: ${camino(f)}`}><path d={d} pathLength={1} /></svg>
-      {[...new Set([hi, lo, last])].map((p) => <span key={p.date} className={cx('doc-hito', x(p.date) > 0.86 && 'es-fin', x(p.date) < 0.08 && 'es-ini')} style={{ left: `${x(p.date) * 100}%`, top: `${(y(p.pos) / H) * 100}%` }}><b>{p.pos}.º</b>{p === last && p !== hi && p !== lo ? '' : p.gp}</span>)}
+      {[...new Set([hi, lo, last])].filter(far).map((p) => <span key={p.date} className={cx('doc-hito', x(p.date) > 0.86 && 'es-fin', x(p.date) < 0.08 && 'es-ini')} style={{ left: `${x(p.date) * 100}%`, top: `${(y(p.pos) / H) * 100}%` }}><b>{p.pos}.º</b>{p === last && f.curva.length > 4 ? (f.trailer ? 'hoy' : 'al final') : p.gp}</span>)}
     </div>
   );
 }
 function Escena({ s, f, t }: { s: GameState; f: Peli; t: Toma }) {
-  const tm = s.teams[f.team]!;
-  if (t.k === 'apertura') return <div className="doc-toma doc-apertura"><p>{f.trailer ? 'Avance' : f.reason === 'fired' ? 'Los últimos meses' : 'El año en que fuiste jefe'}</p><h2><span>{tm.name}</span><b>{f.year}</b></h2></div>;
+  const tm = s.teams[f.team]!, n0 = s.manager.career.filter((c) => c.year < f.year).length + 1;
+  if (t.k === 'apertura') return <div className="doc-toma doc-apertura"><p>{f.trailer ? 'Avance' : f.reason === 'fired' ? 'Los últimos meses' : n0 > 1 ? `La temporada ${n0} de ${s.manager.name}` : `La primera temporada de ${s.manager.name}`}</p><h2><span>{tm.name}</span><b>{f.year}</b></h2></div>;
   if (t.k === 'curva') return <div className="doc-toma doc-t-curva"><h2>{camino(f)}</h2><Curva f={f} big /></div>;
   if (t.k === 'costo') return <div className="doc-toma doc-costo"><h2>Lo que costó</h2><ul>{f.costs.map((c, i) => { const [n, ...r] = c.split(' en '); return <li key={c} style={{ animationDelay: `${0.5 + i * 0.7}s` }}><b>{n}</b><span>en {r.join(' en ')}</span></li>; })}</ul>{f.gone.length > 0 && <p style={{ animationDelay: `${0.8 + f.costs.length * 0.7}s` }}>Ya no están: {f.gone.slice(0, 8).join(', ')}.</p>}</div>;
   if (t.k === 'cierre') return <div className="doc-toma doc-cierre">{f.closing.split('\n').map((l, i) => <p key={l} style={{ animationDelay: `${0.4 + i * 1.8}s` }}>{l}</p>)}</div>;

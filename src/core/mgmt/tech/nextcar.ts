@@ -26,7 +26,7 @@ interface ConceptSpec {
   /** puntos por área que define la filosofía */ bias: PartStats; noteKeys: string[];
 }
 export const CONCEPTS: Record<ConceptId, ConceptSpec> = {
-  bold: { ceiling: 5.5, sd: 1.8, mean: 0.7, flop: 0.27, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
+  bold: { ceiling: 4.5, sd: 1.8, mean: 0.7, flop: 0.32, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
   balanced: { ceiling: 1, sd: 1.1, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
   safe: { ceiling: -2.5, sd: 0.55, mean: 0.5, flop: 0.02, costM: 0.6, weeks: 3, bias: { reliability: 2.5, tyreDeg: 0.8, cooling: 1, aeroHigh: -0.8 }, noteKeys: ['concept.safe.ceiling', 'concept.safe.reliable', 'concept.safe.cheap'] },
 };
@@ -35,6 +35,8 @@ const FLOP_POINTS = 4.5;
 const CARRY_TOP = 80;
 /** Parte de la distancia al mejor que se recorta copiando en un invierno. */
 const COPY = 0.4;
+/** Con reglamento nuevo nadie sabe nada: las sorpresas son más grandes. 1 = reglamento estable. */
+const wildness = (keep: number | undefined): number => 1 + 1.4 * Math.max(0, 1 - (keep ?? 1));
 /** Riesgo de callejón sin salida según quién lo diseña y con qué herramientas. */
 export function flopRisk(s: GameState, t: Team, id: ConceptId): number {
   const a = staffOf(s, t.id, 'headAero')?.attrs.aero ?? 55, inn = staffOf(s, t.id, 'technicalDirector')?.attrs.innovation ?? 55;
@@ -114,8 +116,8 @@ export function conceptMonth(s: GameState): void {
 }
 /** Lo que rinde en promedio una filosofía (puntos por área, contando el margen de crecimiento) y cuánto puede desviarse. */
 export function conceptOdds(s: GameState, t: Team, id: ConceptId): { mean: number; sd: number } {
-  const c = CONCEPTS[id], p = flopRisk(s, t, id), hit = FLOP_POINTS * (id === 'bold' ? 1 : 0.6);
-  return { mean: c.mean - p * hit + 0.3 * c.ceiling * (1 - 0.45 * p), sd: Math.sqrt(c.sd ** 2 + p * (1 - p) * hit ** 2) };
+  const c = CONCEPTS[id], p = flopRisk(s, t, id), w = wildness(s.nextRegs.reset.aeroMid), hit = FLOP_POINTS * (id === 'bold' ? 1 : 0.6) * w;
+  return { mean: c.mean - p * hit + 0.3 * c.ceiling * (1 - 0.45 * p), sd: Math.sqrt((c.sd * w) ** 2 + p * (1 - p) * hit ** 2) };
 }
 /** Sin un peso se hereda el concepto viejo. */
 const inheritConcept = (s: GameState, t: Team): void => { t.nextCar.concept = { id: 'safe', chosenOn: s.date, switched: 0 }; };
@@ -176,8 +178,7 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
   for (const p of activeProjects(t)) addKnowledge(t, p, 0.6 * (p.workDone / p.workTotal));
   const saved = s.flags[`tech:prev.${t.id}`], prev = typeof saved === 'string' ? (JSON.parse(saved) as PartStats) : specLevel(s, t.id, 'real'); delete s.flags[`tech:prev.${t.id}`];
   const id: ConceptId = t.nextCar.concept?.id ?? 'balanced', c = CONCEPTS[id], reset = s.regs.reset, k = t.nextCar.knowledge, tech = t.tech!;
-  // con reglamento nuevo nadie sabe nada: las sorpresas son más grandes
-  const wild = 1 + 1.4 * Math.max(0, 1 - (reset.aeroMid ?? 1)), flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id));
+  const wild = wildness(reset.aeroMid), flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id));
   const common = c.mean + normal(s, 0, c.sd * wild) - (bad ? FLOP_POINTS * (id === 'bold' ? 1 : 0.6) * wild : 0);
   const promised: PartStats = {}, real: PartStats = {}, surprise: PartStats = {}, ceiling: PartStats = {}, qa = quality(s, t, 'floor'), qm = quality(s, t, 'suspension');
   for (const a of AREAS) {

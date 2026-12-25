@@ -31,3 +31,7 @@
 ## De main (25/12/2026)
 - **motor (falla `tests/engine/session.test.ts`, «lluvia de punta a punta», 34 de 35):** desde que cambiaron los niveles de `teams.json`, la semilla 1 da 20 vueltas con goma de agua (se piden más de 30) y todas a paso de Safety Car (la mejor, 2,01 de la pole). Medido en Spa, 14 vueltas, `rainProb` 1 y `startWetness` 0,35, semillas 1 a 6: 20, 56, 38, 47, 36 y 17 vueltas de agua; de unas 250 vueltas, entre 60 y 200 son con blandos. Antes de tocar la prueba, mirar por qué con lluvia segura casi toda la carrera se corre en seco. Los tiempos con intermedias (1,14 a 1,16) están bien.
 - **gestion:** en el informe a 10 años, semilla 3, Haas en manos de la IA queda muerto: 0 puntos en 2033-35, a 4 s de la pole y con la caja en −2 M. Un equipo así en la realidad se vende o recibe plata: darle una salida (venta, inversor o ayuda técnica). Los saltos de 5 o más puestos son 5,1 % (real 1,7 %).
+
+## De visual (25/12/2026)
+- **pantallas-carrera, `carrera/carrera.css` línea 80:** en el celular el cartel del duelo queda de 50 px de ancho y el texto se sale del fondo: `.car-pista .car-due { max-inline-size: calc(100% - 340px) }` le gana a la regla de `.es-movil`. Cambiar esa línea a `.car:not(.es-movil) .car-pista .car-due { … }`.
+- **mundo (`SaveMeta`) y pantallas `titulo` y `cargar`:** el auto de un equipo propio sale siempre con el diseño «flecha», porque la ficha de la partida no guarda la decoración elegida. Guardar `livery` en `SaveMeta` y usarlo en `titulo/index.tsx` y `cargar/index.tsx`.

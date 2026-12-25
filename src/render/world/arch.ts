@@ -6,7 +6,7 @@ import { GROUND_PARS, patchMaterial, type Shared } from './materials';
 import { canvasTexture, rng } from './textures';
 
 /** tipo de superficie: aM = [rugosidad, metal, emisión, tipo] */
-export const K = { plain: 0, concrete: 1, glass: 2, ribbed: 3, ad: 4, facade: 5, tyres: 6, tecpro: 7, seats: 8, rail: 9, scaffold: 10, lit: 11 } as const;
+export const K = { plain: 0, concrete: 1, glass: 2, ribbed: 3, ad: 4, facade: 5, tyres: 6, tecpro: 7, seats: 8, rail: 9, scaffold: 10, lit: 11, roof: 12 } as const;
 export const archBuf = (): MeshBuf => new MeshBuf({ aC: 3, aM: 4 });
 export type Mat = number[][];
 const lin = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -17,8 +17,10 @@ export function archMaterial(S: Shared, ads: Texture, emissive: { value: number 
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: DoubleSide });
   return patchMaterial(m, {
     key: 'obra', uniforms: { ...S, tAds: { value: ads }, uEmis: emissive }, vPars: 'varying vec3 vWp; attribute vec3 aC; attribute vec4 aM; varying vec3 vC; varying vec4 vM; varying vec2 vU; varying float vUp;', vMain: 'vWp = (modelMatrix * vec4(transformed, 1.)).xyz; vC = aC; vM = aM; vU = uv; vUp = (modelMatrix * vec4(objectNormal, 0.)).y;',
-    fPars: `${GROUND_PARS} varying vec3 vC; varying vec4 vM; varying vec2 vU; varying float vUp; uniform sampler2D tAds; uniform float uEmis; float gR, gMe; vec3 gE; vec3 gN; float BX(float a, float b, float v, float f){ return smoothstep(a - f, a + f, v) * smoothstep(b + f, b - f, v); }`,
+    fPars: `${GROUND_PARS} varying vec3 vC; varying vec4 vM; varying vec2 vU; varying float vUp; uniform sampler2D tAds; uniform float uEmis, uCiudad; float gR, gMe; vec3 gE; vec3 gN; float BX(float a, float b, float v, float f){ return smoothstep(a - f, a + f, v) * smoothstep(b + f, b - f, v); }`,
     color: /* glsl */ `{ int k = int(vM.w + .5); vec3 c = vC; float ro = vM.x, me = vM.y; vec3 em = k == 0 || k == 9 ? vC * vM.z : vec3(0.); gN = vec3(0.); vec2 u = vU; vec2 fw = fwidth(u); float dirt = nz(vec2(u.x * .05 + vWp.x * .01, u.y * .21)).r;
+      if (k == 12) { vec2 q = vWp.xz, j = abs(fract(q / vec2(2.4, 9.)) - .5), f = max(fwidth(q) / vec2(2.4, 9.), vec2(.001)); vec3 n1 = nz(q / 31.), n2 = nz(q / 5.3); float lod = 1. - smoothstep(.12, .5, max(f.x, f.y)); // techo plano: paños de membrana, manchas de agua y remiendos
+        c *= .66 + .34 * n1.r + .2 * (n2.g - .5); c *= 1. - .2 * lod * max(smoothstep(.488 - f.x, .488 + f.x, j.x), smoothstep(.494 - f.y, .494 + f.y, j.y)); c = mix(c, c * vec3(.62, .60, .57), smoothstep(.52, .74, nz(q / 13.).b)); c *= .94 + .12 * hs2(floor(q / vec2(2.4, 9.))); me = 0.; }
       if (k == 0 || k == 11) { c *= .9 + .14 * dirt; }
       else if (k == 1) { vec3 t = vec3(0.), n = vec3(0.); vec2 q = u / 2.4; layerS(3., q, .3, dFdx(q), dFdy(q), t, n, 1.); float st = nz(vec2(u.x * .31, u.y * .03)).g; c *= mix(vec3(1.), t, .6) * (.74 + .3 * dirt) * (1. - .22 * smoothstep(.55, .9, st)); float j = lineAA(mod(u.x, 4.) - 2., .012, fw.x); c *= 1. - .5 * j; }
       else if (k == 2 && vM.x >= 1.) { // torre: aM.x = 1 + semilla, aM.y = alto. Cinco familias de fachada, pisos técnicos, planta baja y remate
@@ -57,7 +59,7 @@ export function archMaterial(S: Shared, ads: Texture, emissive: { value: number 
       else if (k == 7) { float b = fract(u.x / 1.5), id = floor(u.x / 1.5); c = mix(vC, vec3(.62, .64, .66), step(.5, fract(id * .25))); float e = min(b, 1. - b) * 1.5; c *= .55 + .45 * smoothstep(.0, .07, e); float h = abs(fract(u.y / .6) - .5); c *= .8 + .2 * smoothstep(.46, .4, h); ro = .7; }
       else if (k == 8) { float z = fract(u.x / .5); float s1 = smoothstep(.5, .36, abs(z - .5)); float sec = hs(floor(u.x / 24.) + vM.z * 31.); c = vC * (.45 + .6 * s1) * (.85 + .3 * sec); ro = .6; }
       else if (k == 9) { c *= .82 + .22 * dirt; ro = .42 + .25 * dirt; }
-      float w = uWet * smoothstep(-.2, .6, vUp); c *= mix(1., .62, w * step(k == 2 ? 1. : 0., .5)); ro = mix(ro, .22, w * .8); if (k == 0 && vM.z > 0.) c *= .25; diffuseColor.rgb = c; gR = ro; gMe = me; gE = em * (k == 0 || k == 9 ? .45 / uExpo : 1.); if (k == 11) gE = vC * vM.z * mix(.34, .8, uNight) / uExpo; }`,
+      float w = uWet * smoothstep(-.2, .6, vUp); c *= mix(1., .62, w * step(k == 2 ? 1. : 0., .5)); ro = mix(ro, .22, w * .8); if (k == 0 && vM.z > 0.) c *= .25; diffuseColor.rgb = c; gR = ro; gMe = me; gE = em * (k == 0 || k == 9 ? .45 / uExpo : 1.); if (k == 11) gE = vC * vM.z * mix(.34, .8, uNight) / uExpo; else gE += c * vec3(1., .74, .50) * uNight * uCiudad * (.009 + .005 * max(0., vUp)); }`,
     rough: 'roughnessFactor = gR;', emissive: 'totalEmissiveRadiance += gE;', normal: '', lights: '',
   });
 }

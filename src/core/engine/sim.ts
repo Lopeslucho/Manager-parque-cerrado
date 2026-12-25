@@ -231,6 +231,7 @@ export class Sim implements EngineCtx {
     c.estPace = c.ghost * (1 - this.cal.sens * Math.log(c.gSlow / (this.cal.grip * RACE_G * (1 + c.lapForm)))) + (c.fuelKg - 50) * this.cal.perKg;
     // energía
     c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.charge = reserve(this.cal, Math.min(T.n - 1, (c.s / T.ds) | 0), c.soc, cap); c.net = race ? netTarget(c.ersMode, c.charge, reserveMJ(this.cal, cap)) : c.lapType === 'push' ? QUALI_NET * cap : -2.8; c.theta = this.ownTheta(c, c.net); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
+    if (!race) this.manners(c, q);
     // temperaturas y potencia
     const tEng = 101 + (now.air - 25) * 0.45 - (e.car.cooling - 65) * 0.12 * c.setupFx.coolingMult + c.aeroLoss * 70 + (e.pu.mode - 1) * 1.2 + (c.v < 20 ? 6 : 0); c.engineTemp += (tEng - c.engineTemp) * 0.02;
     c.pwrMul = c.failing === 2 ? 0.55 : c.failing === 1 ? 0 : (1 - 0.1 * D.engine) * (c.engineTemp > 112 ? 1 - (c.engineTemp - 112) * 0.004 : 1);
@@ -241,6 +242,16 @@ export class Sim implements EngineCtx {
     }
     c.inTraffic += ((c.lapTraffic * this.cal.refLap) / Math.max(20, this.t - c.lapStart) - c.inTraffic) * 0.03; this.gaps(c, near);
     c.fuelDelta = c.fuelKg / (this.cal.fuelLap * 1.015) - (race ? this.totalLaps - c.dist / T.L : 0);
+  }
+  /** clasificación y ensayos: el que va lento se corre de la línea y, antes de lanzarse, deja unos segundos con el de adelante */
+  private manners(c: Car, q: number): void {
+    const T = this.track; const L = T.L; const nr = this.nRing; c.space = 1; const slow = c.lapType !== 'push' && c.errKind === 0 && c.failing !== 1; let give = false; let meet = 0;
+    if (slow) for (let e = 1; e < nr && e < 5; e++) { const o = this.cars[this.ring[(q - e + nr) % nr]!]!; let g = c.s - o.s; if (g < 0) g += L; if (g > 40 + o.v * 3) break; if (o.lapType === 'push') { give = true; meet = g > 60 || !c.giveWay ? c.s + c.v * Math.min(6, g / Math.max(9, o.v - c.v)) : -1; break; } }
+    if (give) { // elige el lado mirando por dónde va a pasar la línea cuando lo alcancen, y ahí se queda
+      if (meet >= 0) c.giveSide = this.rlAt(this.wrap(meet)) > 0 ? -1 : 1; const i = Math.min(T.n - 1, (c.s / T.ds) | 0); c.offT = (c.giveSide > 0 ? T.wl[i]! - 1.2 : 1.2 - T.wr[i]!) - T.rl[i]!; c.giveWay = true; c.space = 0.8; } else if (c.giveWay) { c.giveWay = false; if (c.atk < 0) c.offT = 0; }
+    if (!slow || c.lapType === 'in' || c.wantIn || c.s < 0.5 * L || nr < 2) return;
+    const eta = (T.lapRef - T.tRef(c.s)) / 0.8; if (this.timeLeft > 0 && eta > this.timeLeft - 9) return; // si afloja no llega antes de la bandera
+    const o = this.cars[this.ring[(q + 1) % nr]!]!; if (o.lapType === 'in' || o.zone !== Z.track) return; let g = T.tRef(o.s) - T.tRef(c.s); if (g < 0) g += T.lapRef; const want = 5.5; if (g < want * 1.5) c.space = Math.min(c.space, g < want * 0.6 ? 0.6 : g < want ? 0.75 : 0.9);
   }
   private slowPit(c: Car): void {
     const ty = c.tyre; const a = this.weather.now.air; for (let w = 0; w < 4; w++) { ty.surf[w] = ty.surf[w]! + (a + 40 - ty.surf[w]!) * 0.004; ty.core[w] = ty.core[w]! + (ty.surf[w]! - ty.core[w]!) * 0.006; } this.gaps(c, 1e9);
@@ -272,14 +283,14 @@ export class Sim implements EngineCtx {
     let vmax = lo + ((hi - lo) * c.fuelKg) / M_HI; const ao = c.off < 0 ? -c.off : c.off;
     if (ao > 0.7) { const w = ao > 3.4 ? 1 : (ao - 0.7) / 2.7; vmax *= 1 - (1 - (c.off > 0 ? T.sideL[j]! : T.sideR[j]!)) * w * (c.atk >= 0 && c.atkWin === 1 ? 0.2 : 0.8) - 0.006 * w; }
     let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s); else if (c.blue) cap = 0.985;
-    if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; /* con neutralización o amarilla rige un tiempo por sector: también se va más lento en las rectas */ if (race && this.busy && cap < 0.95) { const vn = cap * T.vRef(c.s); if (vn < vmax) vmax = vn; } if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
+    if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, (c.lapType === 'out' ? 0.84 : 0.72) * c.space); c.cap = cap; vmax *= cap; /* con neutralización o amarilla rige un tiempo por sector: también se va más lento en las rectas */ if (race && this.busy && cap < 0.95) { const vn = cap * T.vRef(c.s); if (vn < vmax) vmax = vn; } if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
     // ── autos adelante ──
     let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const toSlot = formation && c.gridDist - c.dist < 160; const calm = !toSlot && (noOv || formation || c.finished); let first = -1; let gap1 = 1e9; const nr = this.nRing; const opening = race && this.t - this.phaseT < 18;
     for (let e = 1; e < nr; e++) {
       const o = cars[this.ring[(q + e) % nr]!]!; let gp = o.s - c.s; if (gp < 0) gp += L; if (gp > 45 + v * 1.3 || gp > L * 0.6) break; if (first < 0) { first = o.idx; gap1 = gp; }
       // lado a lado cuenta la posición real; más atrás, el carril respecto de la línea (la línea cambia de lado con la distancia)
       const dd = o.d > c.d ? o.d - c.d : c.d - o.d; const oErr = o.errKind >= ERR.wide && o.errT > 0; const clear = gp < 9 ? dd >= (c.atk === o.idx ? 1.94 : 2.02) : (o.off > c.off ? o.off - c.off : c.off - o.off) >= 1.6;
-      if (clear && calm && gp <= CAR_LEN) continue; if (clear && !calm && (c.atk === o.idx || opening || oErr || o.slow > 0 || o.failing > 0)) continue; if (oErr && dd > 1.6) continue;
+      if (clear && calm && gp <= CAR_LEN) continue; if (o.giveWay && (clear || gp > 14)) continue; if (clear && !calm && (c.atk === o.idx || opening || oErr || o.slow > 0 || o.failing > 0)) continue; if (oErr && dd > 1.6) continue;
       const g0 = calm ? 6 + v * 0.1 : 0.9 + v * (c.atk === o.idx ? 0.008 : 0.028);
       // al lado pero sin maniobra ganada: levanta un poco y vuelve a la fila
       let vv = clear && gp < CAR_LEN + 1 ? o.v * 0.985 : o.v + (gp - CAR_LEN - g0) / (calm || clear ? 0.8 : 0.55);

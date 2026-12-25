@@ -55,6 +55,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   c.battleWith = gap < c.v * 1.05 && S.isRace && a.dist > c.dist && a.dist - c.dist < L * 0.5 ? a.idx : -1;
   // auto muy lento adelante (avería, trompo, vuelta de calentamiento, orden de equipo): esquivar donde haya lugar
   const slowA = a.slow > 0 || (a.errKind >= ERR.wide && a.errT > 0) || a.failing > 0 || (S.t - S.phaseT < 18 ? a.v < c.v - 8 && a.v < c.v * 0.72 && S.t - S.phaseT < 7 /* se quedó en la largada; en la primera frenada que el de adelante venga más lento es lo normal */ : a.v < 0.6 * a.cap * T.vRef(a.s)) || a.swapTo === c.idx || (!S.isRace && a.lapType !== 'push' && c.lapType === 'push') || (S.busy && S.control.sc.active && S.control.sc.mayUnlap.has(c.idx));
+  if (!S.isRace && a.giveWay && (gap > 14 || Math.abs(a.d - c.d) > 1.95)) return; // ya le está dejando la línea
   if (slowA) { if (gap < 16 + (c.v - a.v) * 2.2 + c.v * 0.25) startAttack(S, c, a, 1, a.d > 0 ? -1 : 1, 420, true); return; }
   const lapped = S.isRace && a.dist < c.dist - L * 0.4;
   // al que pierden una vuelta le muestran azul: deja pasar en la primera recta o frenada razonable
@@ -81,7 +82,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
 export function markLogic(S: Sim, c: Car): void {
   const L = S.track.L;
   if (c.defSide && (S.t > c.clearT || c.defBy >= 0)) { c.defSide = 0; c.offT = 0; }
-  if (c.atk < 0 && !c.defSide && c.errKind === 0 && c.failing !== 1 && c.rejoin < S.t) c.offT = 0;
+  if (c.atk < 0 && !c.defSide && !c.giveWay && c.errKind === 0 && c.failing !== 1 && c.rejoin < S.t) c.offT = 0;
   if (!S.isRace) return;
   let g = c.s - S.track.geom.overtakeDetect; if (g < 0) g += L; const key = c.lap * 2 + 1;
   if (g < S.markLen * 5.5 && c.decided !== key) {

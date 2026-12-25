@@ -29,7 +29,7 @@ El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. 
 
 ## Noche, lluvia, niebla
 - `world/night.ts`: máscara de luz de las torres (la luz direccional sólo llega cerca de la pista), halos y luces de ciudad. Ventanas, neón y resplandor de calle salen de `uNight` en `arch.ts` y `materials.ts`.
-- `world/mirror.ts`: reflejo real del piso mojado con cámara espejada en el plano local (niveles alta y ultra; `spec.mirror`). En baja y media refleja sólo el cielo.
+- `world/mirror.ts`: reflejo real del piso mojado con cámara espejada en el plano local (niveles alta y ultra; `spec.mirror`). En baja y media se aproxima: a ras del piso el reflejo se oscurece como si hubiera árboles y tribunas.
 - La niebla sube con la lluvia y la bruma del estilo del circuito.
 
 ## Hitos por circuito (`world/landmarks.ts`)
@@ -41,6 +41,19 @@ Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands 
 - `world/safetycar.ts`: cupé propio sin marca con barra de luces; sigue a `frame.sc`.
 - En los autódromos permanentes, los edificios a menos de 95 m de la pista o dentro del circuito salen como pabellones claros (`venue` en `buildCity`), no como casas de barrio.
 - El suelo «construido» genérico de WorldCover sólo se pinta de pavimento donde la foto satelital es gris; el resto queda como pasto o tierra.
+
+## Niveles de calidad (`core/quality.ts`)
+Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluvia. Llamadas de dibujo / millones de triángulos por cuadro, sombras incluidas:
+
+| nivel | llamadas | triángulos | qué suma |
+|---|---|---|---|
+| baja | 184-219 | 1,8 | sin AO ni bloom, 35 % de público y árboles |
+| media | 211-247 | 2,8-3,0 | bloom, SMAA, sombras de 1536 |
+| alta | 321-324 | 3,0 + pasto (hasta ~0,5) | MSAA 4×, AO, espejo del piso mojado, pasto con hojas |
+| ultra | 336-345 | 3,5 + pasto (hasta ~0,9) | AO alta, sombras de 4096, desenfoque de foco, espejo a 75 % |
+
+`detectQuality` elige por placa y el motor corrige con los tiempos medidos (primero resolución, después nivel). No se midieron fps: acá WebGL corre por software.
+- `world/grass.ts`: pasto con hojas cerca de la cámara (alta y ultra); el alcance crece con el zoom, así también aparece en las tomas de teleobjetivo.
 
 **Trampas**
 - `d` positivo = izquierda de la marcha. `s=0` es la línea de cronometraje. `runoff` se mide desde el borde de pista.

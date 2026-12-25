@@ -18,6 +18,11 @@ import { recomputeStandings } from './standings';
 import { subsystems } from './subsystems';
 
 export const START_DATE = '2026-01-05';
+/** Grandes premios de 2025 (sin sprints): 24 triunfos, 24 poles y 72 podios. Fuentes: tabla de resultados de la temporada (Wikipedia) y resúmenes de Mercedes y F1Technical. */
+const TALLY_2025: Record<string, { wins: number; podiums: number; poles: number }> = {
+  mclaren: { wins: 14, podiums: 34, poles: 13 }, redbull: { wins: 8, podiums: 15, poles: 8 }, mercedes: { wins: 2, podiums: 12, poles: 2 }, ferrari: { wins: 0, podiums: 7, poles: 1 },
+  williams: { wins: 0, podiums: 2, poles: 0 }, racingbulls: { wins: 0, podiums: 1, poles: 0 }, audi: { wins: 0, podiums: 1, poles: 0 },
+};
 const FACILITIES: FacilityKey[] = ['windTunnel', 'cfd', 'simulator', 'factory', 'designOffice', 'pitTraining', 'academy', 'hq'];
 
 const SKILLS: Record<Manager['background'], Manager['skills']> = {
@@ -46,7 +51,7 @@ export function makeTeam(raw: RawTeam, isPlayer: boolean, capM: number, custom =
     cars: [emptySlot(null, 0), emptySlot(null, 0)], designs: [], units: [], projects: [], nextCar: { focusPct: 15, knowledge: {} }, atr: { pct: 100, runsLeft: 0, cfdLeft: 0, periodEnds: '2026-03-01' },
     finance: emptyFinance(raw.cashM, capM), pit: { skill: clamp((3.5 - raw.pitStopAvg) * 90 + 30, 25, 95), consistency: 60, fatigue: 0, training: 'consistency', best: round(raw.pitStopAvg - 0.6, 2), history: [] },
     relFIA: 0, relTeams: {}, politicalCapital: round(raw.reputation / 4), board: { confidence: 60, targetPos: raw.boardExpectation, targetKey: 'constructorsPos', longTerm: [], history: [] },
-    history: [{ year: 2025, pos: raw.results2025.position, points: raw.results2025.points, wins: 0, podiums: 0, poles: 0, drivers: [] }], titles: { ...raw.titles },
+    history: [{ year: 2025, pos: raw.results2025.position, points: raw.results2025.points, ...TALLY_2025[raw.id] ?? { wins: 0, podiums: 0, poles: 0 }, drivers: [] }], titles: { ...raw.titles },
     aiProfile: { risk: 0.5, spend: 0.5, patience: 0.5, devFocusNext: 0.3, youth: 0.5 }, teamOrders: 'situational', bankruptRisk: 0, wall: { authority: 60, overrides: [] }, curfew: { used: 0, allowed: 4 },
   };
 }

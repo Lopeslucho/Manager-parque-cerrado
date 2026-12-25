@@ -1,0 +1,107 @@
+/** Reglas de dinero, correo y dificultad que ya se rompieron alguna vez, más las previsiones que muestran las pantallas. */
+import '../../src/core/mgmt/subsystems';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { DecisionRecord, Explanation, GameState } from '../../src/core/types';
+import { api } from '../../src/core/mgmt/api';
+import { addLedger, aiQuality, boardMercy, player, reportFog } from '../../src/core/mgmt/common';
+import { judge, lowerIsBetter } from '../../src/core/mgmt/decisions';
+import { balanceOf, topCauses } from '../../src/core/mgmt/debrief';
+import { applyPlan, planOptions } from '../../src/core/mgmt/business/crisis';
+import { depreciationM, techSpentM } from '../../src/core/mgmt/business/flows';
+import { bills } from '../../src/core/mgmt/business/money';
+import { answerSpare, dividends, profitTax, spareMail, spareTechM, yearResultM } from '../../src/core/mgmt/business/plan';
+import { crewFor, pitForecast, pitWeek } from '../../src/core/mgmt/people/pit';
+import { marketSalary } from '../../src/core/mgmt/people/model';
+import { usedRuns } from '../../src/core/mgmt/tech/develop';
+import { estimatedRatings, publicError } from '../../src/core/mgmt/tech/level';
+import { dailyPress } from '../../src/core/mgmt/world/press';
+import { simulateWeekend } from '../../src/core/mgmt/weekend';
+import { addDays } from '../../src/core/util/dates';
+import { game, play, testContent } from './world-fixture';
+
+let base: GameState; const fresh = (): GameState => structuredClone(base);
+beforeAll(() => { testContent(); base = game(11, 'haas'); });
+const cash = (s: GameState): number => player(s).finance.cashM;
+
+describe('decisiones', () => {
+  const dec = (metric: string, value: number): DecisionRecord => ({ id: 'x', date: '2026-01-05', kind: 'other', summaryKey: 'k', vars: {}, expected: { metric, value }, reviewOn: '2026-07-01' } as unknown as DecisionRecord);
+  it('en las métricas de puesto, un número más alto es peor aunque traigan el equipo detrás', () => {
+    for (const m of ['biz:pos:haas', 'standing.team', 'teamPos', 'driverPos:x', 'biz:constructorsPos', 'world.constructorsPos']) { expect(lowerIsBetter(m), m).toBe(true); expect(judge(dec(m, 2), 4), m).toBe('worse'); expect(judge(dec(m, 4), 2), m).toBe('better'); }
+    for (const m of ['driverPoints:x', 'board', 'biz:finishRate', 'biz:cash', 'pitSkill']) { expect(lowerIsBetter(m), m).toBe(false); expect(judge(dec(m, 40), 80), m).toBe('better'); }
+  });
+});
+
+describe('informe de carrera', () => {
+  it('el renglón que junta causas menores nunca pesa más que la causa principal', () => {
+    const l = [2, -2, -2, -2, -1, -1].map((places, i): Explanation => ({ key: `res.k${i}`, weight: places, places, vars: { piloto: 'Uno' } })), t = topCauses(l), big = Math.max(...l.map(x => Math.abs(x.places!)));
+    expect(balanceOf(t)).toBe(balanceOf(l)); expect(t.length).toBeLessThanOrEqual(5); expect(Math.abs(t.at(-1)!.places!)).toBeLessThanOrEqual(big);
+  });
+});
+
+describe('dinero de fin de año', () => {
+  it('el impuesto sale sólo de la ganancia, sin contar el aporte del dueño ni las obras', () => {
+    const s = fresh(), id = s.playerTeam, y0 = yearResultM(s, id); addLedger(s, id, 'sponsor', 40, { inCap: false }); addLedger(s, id, 'owner', 30, { inCap: false }); addLedger(s, id, 'facilityBuild', -20, { inCap: false });
+    const y = yearResultM(s, id); expect(y - y0).toBeCloseTo(40, 3); const c = cash(s); profitTax(s); const tax = c - cash(s); expect(tax).toBeGreaterThan(0); expect(tax).toBeLessThan(40 * 0.35);
+  });
+  it('un equipo que pierde plata no paga impuesto', () => { const s = fresh(); addLedger(s, s.playerTeam, 'logistics', -60, { inCap: true }); const c = cash(s); profitTax(s); expect(cash(s)).toBe(c); });
+  it('los dueños retiran sólo lo que pasa la reserva y te avisan', () => {
+    const s = fresh(), t = player(s); t.finance.cashM = 5; dividends(s); expect(cash(s)).toBe(5); t.finance.cashM = 400; const n = s.inbox.length; dividends(s); expect(cash(s)).toBeLessThan(400); expect(cash(s)).toBeGreaterThan(50); expect(s.inbox.length).toBe(n + 1);
+  });
+  it('el equipamiento comprado cuenta para el tope todos los años y no mueve caja', () => {
+    const s = fresh(), t = player(s); const d0 = depreciationM(s, t.id); t.tech!.capex.push({ year: s.year - 1, key: 'windTunnel', propertyM: 10, equipmentM: 24 }); const d = depreciationM(s, t.id); expect(d).toBeGreaterThan(d0); expect(d - d0).toBeLessThan(24);
+    const run = (x: GameState): [number, number] => { const f = player(x).finance, a = f.capSpentM, c = f.cashM; bills(x); return [f.capSpentM - a, c - f.cashM]; }, a = run(fresh()), b = run(s); expect(b[0] - a[0]).toBeCloseTo((d - d0) / 12, 3); expect(b[1]).toBeCloseTo(a[1], 3);
+  });
+});
+
+describe('plata de sobra', () => {
+  it('Finanzas avisa cuando el presupuesto técnico quedó corto, y sumarlo lo sube', () => {
+    const s = fresh(), t = player(s); s.date = '2026-06-01'; t.finance.cashM = 180; t.finance.budgetPlan.development = 5 + techSpentM(s, t.id); t.finance.budgetPlan.manufacture = 5; const x = spareTechM(s, t.id); expect(x).toBeGreaterThan(8);
+    spareMail(s); expect(s.inbox.some(m => m.choices?.some(c => c.action === 'biz:budget:all'))).toBe(true); const p = t.finance.budgetPlan.development + t.finance.budgetPlan.manufacture; answerSpare(s, 'some'); expect(t.finance.budgetPlan.development + t.finance.budgetPlan.manufacture - p).toBeCloseTo(x * 0.6, 1);
+  });
+  it('fuera de abril, junio y agosto no molesta', () => { const s = fresh(); s.date = '2026-05-01'; player(s).finance.cashM = 200; const n = s.inbox.length; spareMail(s); expect(s.inbox.length).toBe(n); });
+});
+
+describe('primeras prácticas vendidas', () => {
+  it('se cobran una vez y se entregan: corre el que pagó y baja la deuda', () => {
+    const s = fresh(), t = player(s); t.finance.cashM = -20; expect(planOptions(s, t.id).some(o => o.key === 'fp1')).toBe(true); const c = cash(s); applyPlan(s, t.id, 'fp1'); expect(cash(s)).toBeGreaterThan(c); const k = `biz.fp1Sold.${t.id}`, owed = Number(s.flags[k]); expect(owed).toBeGreaterThan(0);
+    t.finance.cashM = 60; let n = 0; while (n < 6 && Number(s.flags[k] ?? 0) >= owed) { const st = api.advance(s, 40); if (st.reason === 'weekend') { simulateWeekend(s); n++; } }
+    expect(Number(s.flags[k] ?? 0)).toBeLessThan(owed); const r = s.season.rounds.filter(x => x.status === 'done').at(-1)!, fp = r.results.FP1; if (fp) expect(fp.classification.filter(x => x.teamId === t.id).some(x => !t.drivers.includes(x.driverId))).toBe(true);
+  });
+});
+
+describe('mercado y dificultad', () => {
+  it('sin contrato para el año que viene, desde octubre se pide menos', () => {
+    const s = fresh(), d = Object.values(s.drivers).find(x => x.contract && x.career.starts > 60 && !x.nextContract && x.series === 'F1')!; d.contract!.until = s.year; const at = (m: string): number => { s.date = `2026-${m}-05`; return marketSalary(s, d); };
+    const jul = at('07'), dec = at('12'); expect(dec).toBeLessThan(jul * 0.8); d.contract!.until = s.year + 1; expect(at('12')).toBeCloseTo(jul, 0);
+  });
+  it('más dificultad: rivales más afilados, informes con más error y directorio menos paciente', () => {
+    const v = (['accesible', 'realista', 'exigente', 'leyenda'] as const).map(d => { const s = fresh(); s.settings.difficulty = d; return [aiQuality(s), reportFog(s), -boardMercy(s), publicError(s)]; });
+    for (let i = 1; i < 4; i++) for (const k of [0, 1, 2, 3]) expect(v[i]![k]!).toBeGreaterThan(v[i - 1]![k]!);
+  });
+});
+
+describe('previsiones y estimaciones', () => {
+  it('pitForecast da lo mismo que entrenar de verdad cuando no hay carreras ni bajas en el medio', () => {
+    for (const plan of ['speed', 'consistency', 'rest'] as const) {
+      const s = fresh(), t = player(s); t.pit.training = plan; t.pit.fatigue = 30; const f = pitForecast(s, plan, 3); expect(f.carreras).toBe(0); let hurt = false; for (let i = 0; i < 3; i++) { const n = s.inbox.length; pitWeek(s); hurt ||= s.inbox.length > n; }
+      if (!hurt) { expect(f.tipica).toBeCloseTo(crewFor(s, t.id).stopMean, 6); expect(f.cansancio).toBeCloseTo(t.pit.fatigue, 6); }
+    }
+  });
+  it('pitForecast cuenta las carreras del plazo, cansa más con ellas y no toca la partida', () => {
+    const s = fresh(); s.date = addDays(s.season.rounds[0]!.dates[1], -3); const before = JSON.stringify(s), f = pitForecast(s, 'speed', 4), r = pitForecast(s, 'rest', 4); expect(f.carreras).toBeGreaterThan(1); expect(r.cansancio).toBeLessThan(f.cansancio); expect(JSON.stringify(s)).toBe(before);
+  });
+  it('averiguar cosas de un rival achica el error de la estimación, sólo para ese rival', () => {
+    const s = fresh(), rival = 'ferrari', other = 'mclaren', e = publicError(s, rival), o = JSON.stringify(estimatedRatings(s, other)); s.flags[`world:intel.${rival}`] = 70; expect(publicError(s, rival)).toBeLessThan(e * 0.65); expect(publicError(s, other)).toBe(e); expect(publicError(s)).toBe(e); expect(JSON.stringify(estimatedRatings(s, other))).toBe(o);
+    const err = (z: ReturnType<typeof api.paceBreakdown>): number => z.reduce((a, x) => a + x.teams.find(q => q.team === rival)!.err, 0), after = err(api.paceBreakdown(s)); delete s.flags[`world:intel.${rival}`]; expect(after).toBeLessThan(err(api.paceBreakdown(s)));
+  });
+  it('un proyecto que salió del túnel no ocupa corridas', () => {
+    const s = fresh(), t = player(s); t.projects = [{ id: 'a', type: 'floor', stage: 'tunnel', atrPerWeek: 9 }, { id: 'b', type: 'sidepods', stage: 'design', atrPerWeek: 7 }, { id: 'c', type: 'nose', stage: 'manufacture', atrPerWeek: 5 }] as unknown as typeof t.projects; expect(usedRuns(t)).toBe(9);
+  });
+});
+
+describe('presentación del auto', () => {
+  it('trae una rueda corta ese día, una sola vez, y no reemplaza la de la primera fecha', () => {
+    const s = fresh(); let launch = 0, season = 0, last = ''; play(s, 75, x => { if (x.press && x.press.id !== last) { last = x.press.id; if (x.press.context === 'launch') { launch++; expect(x.press.questions.length).toBeLessThanOrEqual(2); } if (x.press.context === 'season') season++; } }); expect(launch).toBe(1); expect(season).toBe(1);
+    dailyPress(s); expect(s.press?.context).not.toBe('launch');
+  });
+});

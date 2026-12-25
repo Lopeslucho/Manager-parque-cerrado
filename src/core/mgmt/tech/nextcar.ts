@@ -186,8 +186,8 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
     const p = prev[a] ?? 55;
     if (a === 'weightOver') { const w = p * (1 - 0.62 * (k.weightOver ?? 0) / 100) + (Object.keys(reset).length >= 6 ? 6 : 0.8); promised[a] = Math.max(-2, w - 0.5); real[a] = Math.max(-2, w + normal(s, id === 'bold' ? 1.2 : 0, 1.3)); surprise[a] = real[a]! - promised[a]!; continue; }
     const r = clamp(reset[a] ?? 1, 0.3, 1.1), drift = Math.max(0, grid.top[a]! * r - CARRY_TOP), kept = p * r - drift, best = grid.top[a]! * r - drift, kn = (k[a] ?? 0) / 100, q = a === 'mech' || a === 'brakes' || a === 'reliability' ? qm : qa;
-    // lo aprendido cierra una parte de la distancia al ideal; con reglamento nuevo pesa mucho más, y ahí manda quién lo diseña y con qué herramientas
-    const gap = Math.max(0, 99 - kept), phi = kn * (0.20 + 1.15 * (1 - r)) * clamp(1.1 * q - 0.15, 0.7, 1.25);
+    // lo aprendido cierra una parte de la distancia al ideal; con reglamento nuevo pesa mucho más
+    const gap = Math.max(0, 99 - kept), phi = kn * (0.20 + 1.15 * (1 - r)) * (0.6 + 0.4 * q);
     // copiar lo que ya se vio funcionar cuesta menos que inventarlo: así se aprieta la parrilla con reglas estables
     const copy = Math.max(0, best - kept) * COPY * (0.35 + 0.65 * kn) * r;
     const base = kept + gap * phi + copy + (c.bias[a] ?? 0);

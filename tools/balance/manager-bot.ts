@@ -73,6 +73,8 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   for (const n of s.market.negotiations) if (n.kind === 'staff' && n.team === s.playerTeam && !n.replyOn && (n.status === 'open' || n.status === 'agreed')) { if (n.status === 'agreed') api.closeNegotiation(s, n.id, true); else if (n.round > 3) api.closeNegotiation(s, n.id, true); else api.offer(s, n.id, { ...n.ask }); }
   const act = ROTA[turn % ROTA.length]!; onAgenda(s, { id: 'bot', activity: act, week: s.date, done: false }); s.flags[`world:ag.${act}`] = s.date;
   if (kind === 'manirroto') { if (t.nextCar.focusPct) api.setNextCarFocus(s, 0); seats(s, 2.2); engine(s); if (!(turn % 4)) for (const k of WORKS) if (api.upgradeFacility(s, k).ok) break; if (!(turn % 4)) api.hireEngineers(s, 8); return; }
+  // boxes: velocidad y prolijidad parejas, y descanso cuando están cansados (sin esto quedaban últimos los seis años)
+  api.setPitTraining(s, t.pit.fatigue > 55 ? 'rest' : t.pit.consistency < t.pit.skill - 3 ? 'consistency' : 'speed');
   // si lo que queda bajo el tope no alcanza para el auto siguiente, se le baja el ritmo
   const mLeft = 12.5 - month(s), need = NEXT_M * mLeft * t.engineers / 300, has = Math.max(0, techBudget(s, t.id).capRoomM - 1.25 * crashLeftM(s, t.id) - 1);
   const f = Math.round(Math.min(focusPct(s), Math.max(8, 100 * has / need))); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
@@ -99,14 +101,14 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   else if (t.engineers > 140 && (capTech < TUNE.capTech * k * 0.8 || (busyMonths && idle > TUNE.idleCut && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
   // obras: hasta `works` a la vez, de la que más atrasada está a la que menos, mientras quede la reserva; mejorar oficina, túnel y cálculo es lo que más rinde a la larga
   let left = after, dip = low, room = capTech; const going = WORKS.filter(x => t.facilities[x].upgrading).length;
-  const list = [...WORKS].filter(x => !t.facilities[x].upgrading && (x !== 'hq' || full)).sort((x, y) => (full && x === 'hq' ? -1 : full && y === 'hq' ? 1 : t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])).slice(0, Math.max(0, TUNE.works - going));
+  const list = [...WORKS, 'pitTraining' as const].filter(x => !t.facilities[x].upgrading && (x !== 'hq' || full)).sort((x, y) => (full && x === 'hq' ? -1 : full && y === 'hq' ? 1 : t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])).slice(0, Math.max(0, TUNE.works - going));
   for (const w of list) {
     const next = api.facilityInfo(s, w).next; if (!next || left < next.costM + safe * TUNE.worksCash || dip < next.costM * 0.38 * TUNE.worksCash || room - (next.capYearM ?? 0) < TUNE.capTech * k) continue;
     if (api.upgradeFacility(s, w).ok) { left -= next.costM; dip -= next.costM; room -= next.capYearM ?? 0; }
   }
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */
-const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1 } as const;
+const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1, pitTraining: 0.8 } as const;
 const KEY_ROLES = ['headAero', 'technicalDirector', 'chiefDesigner', 'headPerformance'] as const;
 /** Un técnico mejor cuesta uno o dos millones por año y rinde como una obra: se sale a buscar de a uno. */
 function hireTalent(s: GameState): void {

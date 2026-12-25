@@ -77,13 +77,13 @@ def simulador(v=''):
     for k in range(6):
         a = math.pi / 3 * (k // 2 * 2) + (.22 if k % 2 else -.22) + .5; b = math.pi / 3 * ((k + 1) // 2 * 2 - 1) + (.22 if k % 2 == 0 else -.22) + .5; p = Vector((1.08 * math.cos(a), .1 + 1.08 * math.sin(a), .22)); q = Vector((.62 * math.cos(b), .1 + .85 * math.sin(b), .86)); tubo(p, p.lerp(q, .58), .062, n); tubo(p.lerp(q, .5), q, .034, ac); esf(p, .07, ac); esf(q, .06, ac)
     caja((0, .1, .90), (1.25, 2.1, .07), ac, bisel=.02); caja((0, .1, .95), (.95, 1.9, .05), n, bisel=.01)
-    f = lambda p: (np.zeros(len(p['F']), bool) if p['node'].startswith(('front_wing', 'fw_', 'rear_wing', 'rw_', 'wheel', 'hub', 'upright', 'arms', 'rain')) or p['chart'].startswith(('piso', 'tabla', 'bib', 'patin', 'ponton', 'difusor')) else (p['V'][p['F']][..., 0].min(1) > -.62) & (p['V'][p['F']][..., 0].max(1) < 2.30))
-    auto_en((0, .62, .80), rad(180), 'muletto', f, True); caja((0, .1, 1.05), (.42, 1.5, .18), n, bisel=.03)
+    f = lambda p: (np.zeros(len(p['F']), bool) if p['node'].startswith(('front_wing', 'fw_', 'rear_wing', 'rw_', 'wheel', 'hub', 'upright', 'arms', 'rain')) or p['chart'].startswith(('piso', 'tabla', 'bib', 'patin', 'ponton', 'difusor')) else (p['V'][p['F']][..., 0].min(1) > -.36))
+    auto_en((0, .62, .80), rad(180), 'muletto', f, True); caja((0, .1, 1.05), (.42, 1.5, .18), n, bisel=.03); caja((0, -.0, 1.14), (.52, .74, .46), n, bisel=.05); caja((0, -.37, 1.30), (.30, .03, .30), ac, bisel=.01)
     [curva([(s * .4, -.9, .95), (s * .7, -1.5, .4), (s * .9, -2.3, .03), (s * 1.6, -3.4, .03)], .022, n) for s in (-1, 1)]
     # escalerilla y puesto del ingeniero al costado izquierdo
     def pst(): mesa(2.6, .8, .74, liso('tapa_s', (.03, .031, .033), .4), n); [monitor((-.85 + i * .72, .12, 1.08), .66, ('telemetria', 'barras', 'pista')[i], 30 + i, 0, 0, 1.2) for i in range(3)]; [monitor((-.85 + i * .72, .16, 1.50), .66, ('via', 'telemetria', 'tiempos')[i], 40 + i, 0, rad(-6), 1.0, False) for i in range(3)]; teclado((-.3, -.18, .74)); auricular((.62, -.15, .74), .5)
-    grupo(nuevos(pst), (-3.0, -3.0, 0), rad(24)); grupo(nuevos(silla), (-2.62, -3.95, 0), rad(196)); [caja((1.55, -1.1 - .28 * k, .62 - .2 * k), (.7, .26, .03), ac) for k in range(3)]
-    placa('pantalla_l', (0, 3.2, 1.7), (0, 0, 1.0), 5, 2, .9, (.72, .84, 1)); placa('cenital', (0, -.4, 4.2), (0, .1, .9), .5, 2.4, 5, (.85, .92, 1)); placa('contra_s', (4.2, -3.4, 2.6), (0, .3, 1.0), .7, 1.8, 9, (1, .72, .46)); placa('relleno_s', (-4.4, -4.8, 3.2), (0, 0, .8), 1.5, 1.5, .6, (.65, .78, 1)); camara((-2.35, -5.6, 1.86), (.55, .7, 1.16), 27, 5.9, 3.2)
+    grupo(nuevos(pst), (-3.95, -1.35, 0), rad(52)); grupo(nuevos(silla), (-3.15, -2.15, 0), rad(228))
+    placa('pantalla_l', (0, 3.2, 1.7), (0, 0, 1.0), 5, 2, .9, (.72, .84, 1)); placa('cenital', (0, -.4, 4.2), (0, .1, .9), .5, 2.4, 5, (.85, .92, 1)); placa('contra_s', (4.2, -3.4, 2.6), (0, .3, 1.0), .7, 1.8, 9, (1, .72, .46)); placa('relleno_s', (-4.4, -4.8, 3.2), (0, 0, .8), 1.5, 1.5, .6, (.65, .78, 1)); camara((-4.35, -4.55, 1.80), (.25, .75, 1.20), 27, 6.3, 3.2)
 
 def motor_v6(m1, m2, m3):
     """unidad de potencia y caja resumidas: bloque en V, plenum, escapes y turbo. En el marco del auto (trompa -Y)"""

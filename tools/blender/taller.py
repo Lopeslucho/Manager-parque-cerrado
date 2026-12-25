@@ -109,6 +109,9 @@ def pantalla_img(tipo, sem=0, w=960, h=540):
     from PIL import Image, ImageDraw
     f = os.path.join(TMP, 'cache', 'pan_%s_%d_%d.png' % (tipo, sem, w)); R = random.Random(sem * 97 + len(tipo))
     if os.path.exists(f): return f
+    if tipo == 'via':
+        import subprocess, sys
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pistaviva.py'), f, str(sem), str(w), str(h), '64'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return f
     im = Image.new('RGB', (w, h), (8, 10, 12)); d = ImageDraw.Draw(im); F = lambda p, g=600, a=100: librea.fuente(p, g, a); G = (52, 58, 62); T = (220, 224, 222); T2 = (120, 128, 132); C = [(230, 232, 228), (74, 168, 255), (255, 209, 46), (56, 210, 122), (255, 90, 60)]
     def traza(x0, y0, x1, y1, col, n=260, tipo_='vel', g=2):
         p = R.uniform(0, 9); v = .7; q = []
@@ -144,14 +147,6 @@ def pantalla_img(tipo, sem=0, w=960, h=540):
         d.rectangle((0, 0, w, 26), fill=(30, 34, 37)); d.rectangle((0, 26, 150, h), fill=(20, 23, 25))
         for i in range(16): d.rectangle((14 + (i % 3) * 8, 42 + i * 26, 60 + R.randint(20, 70), 48 + i * 26), fill=(70, 77, 81))
         for i in range(26): y = 90 + i * 14; d.line([(170 + t * 26, y + 60 * math.sin(t * .22 + i * .05) * (1 - i / 30)) for t in range(30)], fill=(90, 130, 160) if i % 5 else (190, 200, 205), width=1)
-    elif tipo == 'via':   # vista del simulador / transmision
-        a = np.zeros((h, w, 3), np.uint8); hz = int(h * .46)
-        for y in range(h): a[y] = (150 - y // 5, 178 - y // 6, 205 - y // 9) if y < hz else (70, 74, 76)
-        im = Image.fromarray(a); d = ImageDraw.Draw(im); q = lambda o, t: (w * .5 + (o + (1 - t) ** 2 * 1.3) * w * (.02 + .75 * t ** 1.6), hz + (h - hz) * t ** 1.6); T_ = np.linspace(0, 1, 60)
-        d.rectangle((0, hz, w, h), fill=(66, 92, 48)); d.polygon([q(-1.0, t) for t in T_] + [q(1.0, t) for t in T_[::-1]], fill=(66, 67, 70))
-        for i in range(0, 58): d.polygon([q(-1.0, T_[i]), q(-1.0, T_[i + 1]), q(-1.10, T_[i + 1]), q(-1.10, T_[i])], fill=(200, 40, 32) if i % 2 else (232, 232, 230)); d.polygon([q(1.0, T_[i]), q(1.0, T_[i + 1]), q(1.03, T_[i + 1]), q(1.03, T_[i])], fill=(235, 235, 232))
-        for i in range(24): x = R.uniform(0, w); d.ellipse((x, hz - R.uniform(8, 34), x + R.uniform(30, 90), hz + 10), fill=(40, 62, 38))
-        im = im.resize((w, h))
     im.save(f); return f
 def mat_pantalla(tipo, sem=0, f=1.6, w=960, h=540):
     nm = 'pan_%s_%d_%d' % (tipo, sem, w); m = bpy.data.materials.get(nm)

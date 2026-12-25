@@ -16,10 +16,18 @@ const GOMA: Record<string, string> = { blandos: 'S', medios: 'M', duros: 'H', in
 const goma = (t: string): string[] => { for (const k in GOMA) if (new RegExp(`Ponemos ${k}`).test(t)) return [`pone.${GOMA[k]!}`]; return []; };
 const MOTIVO: [RegExp, string][] = [[/Safety Car/, 'porSC'], [/por la lluvia/, 'porLluvia'], [/se seca/, 'porSeca'], [/no da más/, 'porGoma'], [/cubrir/, 'porCubrir'], [/ganarle/, 'porGanar'], [/pinchado/, 'porPinchado'], [/daños/, 'porDanos']];
 
+/** variante grabada que dice lo mismo que la pantalla («defende#2»); si ninguna coincide, cualquiera */
+const VAR: Record<string, RegExp[]> = {
+  ahora: [/Es ahora/, /tirate/, /Vamos por/], ataca: [/Elegí/, /Presionalo/], ritmo: [/así|Buen ritmo/, /por vuelta|aflojes/], defende: [/interior/, /Aguantalo/, /lentas/, /última curva/], vieneRapido: [/más rápido|alcanza/, /dos décimas/], noLlega: [/no llega/, /regales/], solo: [/casa/, /Sin riesgos/, /pianos/], presente: [/equivoca/, /Dame todo/],
+  boxAd: [/Pista libre/, /Empujá/, /Necesito/], boxGana: [/le ganás/, /nuestro/], boxAt: [/goma nueva/, /pasarnos/], gomaFin: [/límite/, /No me queda/, /terminaron/], gomaCae: [/las de atrás/, /agarre/, /delantera/], sucio: [/calientan/, /por dónde/, /aire/], dejoPasar: [/Entendido/, /Bueno/], noDejo: [/en la pista/, /No lo voy/],
+};
+const afina = (t: string, c: string[]): string[] => c.map((k) => { const i = VAR[k]?.findIndex((r) => r.test(t)) ?? -1; return i < 0 ? k : `${k}#${i + 1}`; });
+
 /** ataque o defensa según las palabras; en los mensajes del relato el dato siempre es del auto de al lado */
 const pelea = (t: string): string[] => {
-  const g = /(\d+,\d)\b/.exec(t)?.[1], detras = /atrás|Defend|Tapá|Aguant|nuca|encima|Tiene el modo|viene más|te alcanza|te respira|Ojo atrás|Necesitamos/.test(t), c: string[] = detras ? at(g) : ad(g);
+  const g = /(\d+,\d)\b/.exec(t)?.[1], detras = /atrás|Defend|Tapá|Aguant|nuca|encima|Tiene el modo|viene más|te alcanza|te respira|Ojo atrás|Necesitamos|perfectas|no llega|regales/.test(t), c: string[] = detras ? at(g) : ad(g);
   const q = /^(Última vuelta|Quedan (dos|tres|cuatro|cinco))/.exec(t); if (q) c.unshift(q[2] ? { dos: 'q2', tres: 'q3', cuatro: 'q4', cinco: 'q5' }[q[2]]! : 'q1');
+  if (/^(Última vuelta|Quedan \w+)\.$/.test(t)) return c;
   if (/compañero/.test(t)) return [...c.slice(0, q ? 1 : 0), 'companero'];
   const v = /en (\d+) vueltas?/.exec(t)?.[1];
   if (detras) { if (v) c.push(...hasta('viene', v)); c.push(/modo adelantamiento/.test(t) ? 'modoAt' : /no llega|No le regales/.test(t) ? 'noLlega' : /perfectas/.test(t) ? 'perfectas' : /viene más|dos décimas|alcanza/.test(t) ? 'vieneRapido' : 'defende'); }
@@ -53,8 +61,8 @@ export function dicho(voz: 'direccion' | 'ingeniero' | 'piloto' | 'muro' | 'pist
   if (voz === 'pista') { const x = PISTA.find(([r]) => r.test(texto)); return x ? { papel: 'rel', claves: [x[1]] } : null; }
   const e = exactas?.get(texto); if (e && voz === 'piloto') return { papel: 'pil', claves: [e] };
   const papel = ({ direccion: 'dir', ingeniero: 'ing', piloto: 'pil', muro: 'muro' } as const)[voz];
-  for (const [r, p, f] of FIJAS) { if (p !== papel) continue; const m = r.exec(texto); if (m) { const c = f(texto, m); return c.length ? { papel, claves: c } : null; } }
+  for (const [r, p, f] of FIJAS) { if (p !== papel) continue; const m = r.exec(texto); if (m) { const c = f(texto, m); return c.length ? { papel, claves: afina(texto, c) } : null; } }
   if (papel === 'muro') return { papel, claves: ['decidido'] };
-  if (papel === 'ing' && (/\d+,\d|^Última|^Quedan|vueltas?\b/.test(texto))) { const c = pelea(texto); return c.length ? { papel, claves: c } : null; }
+  if (papel === 'ing' && (/\d+,\d|^Última|^Quedan|vueltas?\b|segundo/.test(texto))) { const c = pelea(texto); return c.length ? { papel, claves: afina(texto, c) } : null; }
   return null;
 }

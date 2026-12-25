@@ -42,11 +42,11 @@ export class Radio {
   /** persona pedida, y si no grabó esa frase, otra del mismo papel */
   private elige(papel: Papel, clave: string, p?: Persona): { p: Persona; claves: string[] } | null {
     const v = this.m.indice?.voz; if (!v) return null; const pre = papel === 'muro' ? 'muro.' : '';
-    for (const q of [...(p ? [p] : []), ...RESPALDO[papel]]) { const o = v[q]; if (!o) continue; const c: string[] = []; for (let i = 1; o[`${pre}${clave}#${i}`]; i++) c.push(`${pre}${clave}#${i}`); if (c.length) return { p: q, claves: c }; }
+    for (const q of [...(p ? [p] : []), ...RESPALDO[papel]]) { const o = v[q]; if (!o) continue; if (clave.includes('#') && o[`${pre}${clave}`]) return { p: q, claves: [`${pre}${clave}`] }; const c: string[] = [], base = clave.split('#')[0]!; for (let i = 1; o[`${pre}${base}#${i}`]; i++) c.push(`${pre}${base}#${i}`); if (c.length) return { p: q, claves: c }; }
     return null;
   }
   /** variante distinta de la última vez */
-  private variante(c: string[]): string { const k = c[0]!, u = this.ultima.get(k) ?? -1; let i = Math.floor(Math.random() * c.length); if (i === u) i = (i + 1) % c.length; this.ultima.set(k, i); return c[i]!; }
+  private variante(c: string[]): string { if (c.length === 1) return c[0]!; const k = c[0]!, u = this.ultima.get(k) ?? -1; let i = Math.floor(Math.random() * c.length); if (i === u) i = (i + 1) % c.length; this.ultima.set(k, i); return c[i]!; }
 
   /** pone algo en la cola; la promesa dice si llegó a oírse */
   decir(p: Pedido): Promise<boolean> {

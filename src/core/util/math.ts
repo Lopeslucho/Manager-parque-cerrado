@@ -5,6 +5,7 @@ export const invLerp = (a: number, b: number, v: number): number => (a === b ? 0
 export const smooth = (t: number): number => { const x = clamp01(t); return x * x * (3 - 2 * x); };
 export const sum = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0);
 export const avg = (a: readonly number[]): number => (a.length ? sum(a) / a.length : 0);
-export const round = (v: number, d = 0): number => { const f = 10 ** d; return Math.round(v * f) / f; };
+/** sin menos cero: −0 no sobrevive al guardado */
+export const round = (v: number, d = 0): number => { const f = 10 ** d; return Math.round(v * f) / f + 0; };
 /** módulo siempre positivo */
 export const mod = (v: number, m: number): number => ((v % m) + m) % m;

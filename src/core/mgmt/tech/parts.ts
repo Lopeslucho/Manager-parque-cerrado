@@ -80,4 +80,4 @@ export const STAGE_FRAC: Record<(typeof STAGES)[number], number> = { concept: 0.
 // ───────────── Álgebra de PartStats ─────────────
 export const addStats = (a: PartStats, b: PartStats, k = 1): PartStats => { const o: PartStats = { ...a }; for (const x in b) o[x as Area] = (o[x as Area] ?? 0) + b[x as Area]! * k; return o; };
 export const scaleStats = (a: PartStats, k: number): PartStats => { const o: PartStats = {}; for (const x in a) o[x as Area] = a[x as Area]! * k; return o; };
-export const roundStats = (a: PartStats, d = 3): PartStats => { const o: PartStats = {}, m = 10 ** d; for (const x in a) o[x as Area] = Math.round(a[x as Area]! * m) / m; return o; };
+export const roundStats = (a: PartStats, d = 3): PartStats => { const o: PartStats = {}, m = 10 ** d; for (const x in a) o[x as Area] = Math.round(a[x as Area]! * m) / m + 0; return o; };

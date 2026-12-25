@@ -219,7 +219,7 @@ export class Control implements RaceControl {
     if (sc.phase === 'in') { sc.on = false; this.sc.active = false; this.endSc(sc); return; }
     if (sc.phase !== 'lead') return;
     sc.laps++;
-    const wet = lineWater(this.ctx.weather), left = this.lapsLeft(), clear = this.t >= sc.clearAt - this.lapS() * 0.5 && (sc.reason !== 'weather' || wet < 0.66) && !this.st.hazards.some((h) => h.level === 2 && h.clearAt > this.t + this.lapS());
+    const wet = lineWater(this.ctx.weather), left = this.lapsLeft(), clear = this.t >= sc.clearAt - this.lapS() * 0.5 && (sc.reason !== 'weather' || wet < 0.5) && !this.st.hazards.some((h) => h.level === 2 && h.clearAt > this.t + this.lapS());
     if (!clear) { if (sc.laps > 12 && sc.reason === 'weather') this.startRed('weather', this.t, 20 * 60); return; }
     if (!(this.queued() || sc.laps >= 4)) return;
     const lead = this.ctx.cars[this.leader()]!, lapped = this.ctx.cars.filter((c) => !c.retired && c.pitS < 0 && lead.dist - c.dist > this.L);
@@ -276,11 +276,11 @@ export class Control implements RaceControl {
     if (slick && st.straight) { st.straight = false; st.straightOkAt = 0; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.lowGrip' } }); }
     else if (!slick && !st.straight) { st.straightOkAt = st.straightOkAt || t + 100; if (t >= st.straightOkAt) { st.straight = true; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.normalGrip' } }); } } else if (slick) st.straightOkAt = 0;
     if (!this.ctx.isRace || st.red) return;
-    st.badT = water > 0.77 ? st.badT + dt : 0; st.worstT = water > 0.86 || rain > 32 ? st.worstT + dt : 0;
+    st.badT = water > 0.6 ? st.badT + dt : 0; st.worstT = water > 0.7 || rain > 30 ? st.worstT + dt : 0;
     if (st.worstT > 80) { st.worstT = 0; this.startRed('weather', t, 25 * 60); } else if (st.badT > 35 && !st.sc) this.deploySc('weather', t + 240);
   }
   /** condiciones imposibles para largar detenido: conviene demorar o salir detrás del SC */
-  get unsafeStart(): boolean { return lineWater(this.ctx.weather) > 0.7; }
+  get unsafeStart(): boolean { return lineWater(this.ctx.weather) > 0.54; }
 
   private stepOvertake(): void {
     // B7.2.2: se habilita cuando el líder pisa la línea de detección por primera vez tras largar o relanzar

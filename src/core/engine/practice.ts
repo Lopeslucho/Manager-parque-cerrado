@@ -39,7 +39,7 @@ export class Practice implements RunPlanner {
   }
   step(): void {
     const ctx = this.ctx, st = this.st, left = (ctx.timeLeft = Math.max(0, st.endAt - ctx.t)); if (left <= 0) { if (!st.called) { st.called = true; ctx.act.chequered(); ctx.emit('segmentEnd', { weight: 2, data: { seg: ctx.cfg.kind, last: true } }); } if (ctx.cars.every((c) => c.status === 'garage' || c.retired) || ctx.t > st.endAt + 330) ctx.act.finish(); return; }
-    if (ctx.control.redFlag) return; const storm = lineWater(ctx.weather) > 0.75;
+    if (ctx.control.redFlag) return; const storm = lineWater(ctx.weather) > 0.6;
     for (const c of ctx.cars) {
       if (c.status !== 'garage' || c.retired || !c.auto || storm) continue; const s = st.cars[c.idx]!, el = this.dur - left; if (ctx.t < s.next) continue; const j = s.jobs[0]; if (!j || el < j.at) continue; const lap = ctx.track.lapRef; if (left < lap * 2.5) { s.jobs = []; continue; }
       s.jobs.shift(); const set = this.pickSet(c, j.kind); if (!set) continue; const laps = Math.min(j.laps, Math.max(1, Math.floor(left / lap) - 1)); this.ctx.act.sendOut(c.idx, this.order_(c, j.program, set, laps));

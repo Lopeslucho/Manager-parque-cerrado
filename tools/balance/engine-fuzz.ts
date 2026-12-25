@@ -1,7 +1,7 @@
 /**
  * Fines de semana enteros con el motor de verdad y un jugador que toca cualquier cosa: órdenes, planes, paradas y respuestas al azar, con guardado y vuelta a abrir en el medio.
  * Busca excepciones, NaN, rechazos sin motivo, sesiones que no terminan y resultados que la gestión no acepta.
- * Uso: npx tsx tools/balance/engine-fuzz.ts [--team haas] [--seed 1] [--rounds 4] [--skip 0]
+ * Uso: npx tsx tools/balance/engine-fuzz.ts [--team haas|nuevo] [--seed 1] [--rounds 4] [--skip 0]
  */
 import '../../src/core/mgmt/subsystems';
 import type { GameState, SessionCommand, SimEvent } from '../../src/core/types';
@@ -37,9 +37,10 @@ function runSession(s: GameState, kind: never, g: Rng): void {
     if (!saved && x.time > 1200) { saved = true; const st = JSON.parse(JSON.stringify(x.save())); const y = restoreSession(x.config, st) as Session, p = (q: Session): string => q.frame().cars.map(c => `${c.idx}:${Math.round(c.s)}`).join(); if (p(y) !== p(x)) bug('al abrir la sesión guardada los autos cambian de lugar', String(kind)); x = y; }
   }
   const res = x.result(); findNaN(res, 'resultado').forEach(p => bug(`NaN en ${p.replace(/\d+/g, '#')}`, String(kind))); api.applySession(s, res);
+  if (String(kind).startsWith('FP') || String(kind).endsWith('Q')) { const l = res.classification, best = l[0]?.bestLap ?? 0; console.log(`   ${String(kind)}: ${l.length} autos, vueltas ${Math.min(...l.map(c => c.laps))}-${(l.reduce((a, c) => a + c.laps, 0) / l.length).toFixed(0)}-${Math.max(...l.map(c => c.laps))}, mejor ${best.toFixed(2)} (pole de referencia ${x.config.circuit.refPole}), P10 +${((l[9]?.bestLap ?? 0) - best).toFixed(2)}, último +${((l.filter(c => c.bestLap > 0).pop()?.bestLap ?? 0) - best).toFixed(2)}`); }
   if (kind === 'RACE') console.log(`${where} ${r.circuit}: ${res.classification.filter(c => mine.includes(c.idx)).map(c => `${c.driverId} ${c.pos}.º ${c.status} ${c.stops} paradas`).join(' · ')} · preguntas ${asked.length} · SC ${res.sc} VSC ${res.vsc} roja ${res.red}`);
 }
-const s = api.newGame(careerOptions(seed, team)), g = new Rng(seed * 31 + 5); let n = 0, k = 0;
+const s = api.newGame(careerOptions(seed, team === 'nuevo' ? 'haas' : team, team === 'nuevo' ? 'solid' : '')), g = new Rng(seed * 31 + 5); let n = 0, k = 0;
 try {
   while (n < rounds && s.year === 2026) {
     const st = api.advanceDay(s); if (st?.reason !== 'weekend') continue; if (k++ < skip) { simulateWeekend(s); continue; } n++; where = `[${team} s${seed} fecha ${api.nextRound(s)?.round}]`;

@@ -14,7 +14,6 @@
 - **main:** las muestras de `node_modules/.cache/parque` son viejas y dicen «Marta Lindqvist» (la jefa de gabinete es Signe Halvorsen): rehacerlas con `npx tsx src/app/muestra.mts`.
 
 ## De motor-2 (25/12/2026)
-- **datos (`tools/season/teams_pu.py`), antes de volver a correrlo:** los `car` de `teams.json` se recalcularon con `WP=dict(icePower=.015,ersDeploy=.009,ersHarvest=.007,driveability=.004,weight=.0015)` y `AUTO=dict(mclaren=0.43,mercedes=0.0,redbull=0.70,ferrari=0.41,williams=2.0,racingbulls=1.42,astonmartin=3.12,haas=1.65,audi=1.2,alpine=1.05,cadillac=3.1)`. El generador todavía tiene los valores viejos: si se corre así, los equipos quedan mal repartidos.
 - **pantallas (`clasificacion/comun.ts`, `documental/planos.ts`):** cada fila de la tabla trae ahora `posRound` (puesto después de cada fecha, con el desempate oficial) y `archive[].rounds[].date` el día de la carrera. Usarlos y dejar el recálculo con `perRound` sólo para los años archivados antes, que no los tienen.
 - **pantallas (`opciones/delegar.ts`) y contenido (`labels.ts`, `delegateMode`):** sacar «consultame»: ya no existe en ninguna partida. Después se borra del tipo `DelegateRule`.
 - **pantallas (`directorio`):** `biz.owners[equipo].partner` (nombre, % y año) existe cuando entró un socio minoritario; convendría mostrarlo al lado del dueño.

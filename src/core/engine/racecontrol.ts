@@ -6,6 +6,7 @@
 import type { Flag } from '../types/session';
 import { clamp, clamp01, mod } from '../util/math';
 import type { EngineCtx, Incident, PitServe, RaceControl, RedState } from './internal';
+import { TUNE } from './tune';
 import { CROSS, lineWater } from './weather';
 
 export type Offence =
@@ -144,7 +145,7 @@ export class Control implements RaceControl {
       } else if (r.chance(neutralProb(cir.scProb, w, EXPECTED_WEIGHT.sc))) {
         const redP = clamp((cir.redFlagProb / Math.max(0.08, cir.scProb)) * (i.kind === 'crash' ? 0.7 + 2.6 * i.severity : 0.25) * (first ? 1.5 : 1), 0, 0.85);
         h.need = r.chance(redP) ? 'red' : 'sc'; h.needAt = t + (h.need === 'red' ? r.range(14, 45) : r.range(7, 24)); h.clearAt = t + clamp(210 * Math.exp(r.normal(0, 0.4)) * (0.8 + 0.7 * i.severity), 110, 660);
-      } else if (r.chance(neutralProb(cir.vscProb, w, EXPECTED_WEIGHT.vsc))) {
+      } else if (r.chance(neutralProb(cir.vscProb * (this.ctx.weather.wetness > 0.08 ? TUNE.wetVsc : 1), w, EXPECTED_WEIGHT.vsc))) {
         h.need = 'vsc'; h.needAt = t + r.range(10, 34); h.clearAt = h.needAt + clamp(115 * Math.exp(r.normal(0, 0.38)), 50, 270);
       }
     }

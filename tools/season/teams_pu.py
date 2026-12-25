@@ -25,7 +25,7 @@ PUR={p['id']:p['ratings'] for p in PU}
 # ---------- autos: perfil relativo; el nivel sale de la calibración ----------
 # sensibilidad de src/core/mgmt/tech/lapgain.ts (s/vuelta por punto, medida en sesión con tools/balance/sens-report.ts)
 WC=dict(aeroLow=.021,aeroMid=.027,aeroHigh=.019,dragEff=.017,mech=.021,brakes=.005,tyreWarm=.003,cooling=.001)
-WP=dict(icePower=.014,ersDeploy=.007,ersHarvest=.003,driveability=.004,weight=.0015)
+WP=dict(icePower=.015,ersDeploy=.009,ersHarvest=.007,driveability=.004,weight=.0015)
 KG=.024; LAP=85
 SHIFT=['aeroLow','aeroMid','aeroHigh','dragEff','mech','brakes']
 def score(c,p): return sum(WC[k]*c[k] for k in WC)+sum(WP[k]*p[k] for k in WP)-KG*c['weightOver']
@@ -48,7 +48,7 @@ P={
 GAP={'mercedes':(0.0,0.03),'mclaren':(0.50,0.40),'ferrari':(0.50,0.60),'redbull':(0.76,0.27),'alpine':(1.32,1.30),'audi':(1.42,1.15),
  'racingbulls':(1.55,1.02),'haas':(1.65,1.70),'williams':(1.75,1.85),'astonmartin':(2.75,2.45),'cadillac':(2.85,2.80)}
 # AUTO: déficit del auto solo, sin el piloto. Se ajusta hasta que la clasificación del motor da GAP (tools/balance/level-report.ts, 22 pistas x 6).
-AUTO=dict(mclaren=0.39,mercedes=0.0,redbull=0.49,ferrari=0.4,williams=1.34,racingbulls=0.88,astonmartin=2.44,haas=1.15,audi=1.0,alpine=0.71,cadillac=2.41)
+AUTO=dict(mclaren=0.43,mercedes=0.0,redbull=0.70,ferrari=0.41,williams=2.0,racingbulls=1.42,astonmartin=3.12,haas=1.65,audi=1.2,alpine=1.05,cadillac=3.1)
 PUOF={'mercedes':'mercedes','mclaren':'mercedes','williams':'mercedes','alpine':'mercedes','ferrari':'ferrari','haas':'ferrari','cadillac':'ferrari','redbull':'rbpt-ford','racingbulls':'rbpt-ford','astonmartin':'honda','audi':'audi'}
 BEST=73
 KEYS=['aeroLow','aeroMid','aeroHigh','dragEff','mech','brakes','tyreDeg','tyreWarm','cooling','following','reliability','weightOver']

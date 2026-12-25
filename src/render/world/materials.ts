@@ -101,8 +101,11 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
       #endif
       float openG = 0.;
       #ifdef CLASES
-        vec4 K = texture2D(uLand, vec2(wp.x, wp.y) / (2. * uBox) + .5 + (vec2(N2.r, N2.g) - .5) * .0016); // r bosque, g ciudad, b seco/arena, a agua
+        vec4 K = texture2D(uLand, vec2(wp.x, wp.y) / (2. * uBox) + .5 + (vec2(N2.r, N2.g) - .5) * .0016); // r bosque, g ciudad, b seco/arena, a = 1 − agua
         float op = 1.;
+        #ifdef TERRENO
+          if (texture2D(uLand, wp / (2. * uBox) + .5).a < .5) discard;
+        #endif
         #ifndef TERRENO
           op = smoothstep(-.5, -4., bd);
         #endif
@@ -137,6 +140,11 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
       gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .5 * (1. - smoothstep(12., 45., dist)); gRough = ro; diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
     rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR,
   });
+}
+
+/** Paisaje lejano: foto real de satélite, con el agua recortada */
+export function farMaterial(S: Shared, photo: Texture, half: number): MeshStandardMaterial {
+  return patchMaterial(new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }), { key: 'lejos', uniforms: { ...S, uPhoto: { value: photo }, uBox: { value: half } }, vPars: VP, vMain: VM, fPars: `${GROUND_PARS} uniform sampler2D uPhoto; uniform float uBox;`, color: `{ vec4 p = texture2D(uPhoto, vWp.xz / (2. * uBox) + .5); if (p.a < .5) discard; diffuseColor.rgb = p.rgb * (.82 + .36 * nz(vWp.xz / 310.).r) * (1. - .3 * uWet); }` });
 }
 
 export function kerbMaterial(S: Shared, st: TrackStyle): MeshStandardMaterial {

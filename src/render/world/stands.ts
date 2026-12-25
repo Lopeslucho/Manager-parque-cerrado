@@ -6,6 +6,7 @@ import { patchMaterial } from './materials';
 import { MeshBuf } from './meshbuf';
 import { makePathPoint } from './path';
 import { canvasTexture, rng } from './textures';
+import type { SceneData } from '../geo/sceneFormat';
 
 export interface StandSpec { /** extremos del frente (a nivel del suelo) */ a: [number, number]; b: [number, number]; /** altura del suelo */ y: number; /** fondo en m */ depth: number; rows: number; /** altura del primer escalón */ base: number; roof: boolean; seat: string; seed: number }
 const PEOPLE = 64;
@@ -44,6 +45,13 @@ export function buildStands(list: StandSpec[], arch: Material, crowd: Material, 
     b.box(P(o, t, n, len / 2, 0.12, s.base + 0.95), t, n, len, 0.05, 0.05, ST, 'tslfb'); void DK; if (++k > 5 || cr.count > 40000) flush();
   } flush(); return G;
 }
+
+/** Tribunas reales del circuito (OpenStreetMap / Overture) */
+export function realStands(sc: SceneData, height: (x: number, z: number) => number, seed: number, seats: string[]): StandSpec[] {
+  const R = rng(seed); let last = '', seat = seats[0]!; return sc.stands.map(([ax, az, bx, bz, dep, H, name], i) => { if (name !== last || !name) { seat = seats[Math.floor(R() * seats.length)]!; last = name; } let y = 1e9; for (const f of [0, 0.5, 1]) y = Math.min(y, height(ax + (bx - ax) * f, az + (bz - az) * f)); const L = Math.hypot(bx - ax, bz - az); const base = dep > 14 ? 2 : 1.2; let rows = Math.max(3, Math.min(44, Math.floor((dep - 0.6) / 0.86))); if (H > 4) rows = Math.max(3, Math.min(rows, Math.round((H - base) / 0.5))); const depth = Math.max(dep - 0.6, rows * 0.72); const roof = /central|principal|main|vip|paddock/i.test(name) || (dep > 17 && L > 45 && R() < 0.45); return { a: [ax, az], b: [bx, bz], y, depth: Math.min(depth, rows * 0.95), rows, base, roof, seat, seed: seed + i * 7 }; });
+}
+/** ¿El punto cae dentro de alguna tribuna? */
+export function standTest(list: StandSpec[], m = 2): (x: number, z: number) => boolean { const Q = list.map((s) => { const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L = Math.hypot(dx, dz) || 1; return { x: s.a[0], z: s.a[1], tx: dx / L, tz: dz / L, L, D: s.depth }; }); return (x, z) => { for (const q of Q) { const dx = x - q.x, dz = z - q.z, u = dx * q.tx + dz * q.tz, v = dx * q.tz - dz * q.tx; if (u > -m && u < q.L + m && v > -m && v < q.D + m) return true; } return false; }; }
 
 /** Tribunas de reemplazo, cuando el circuito todavía no trae las suyas: recta principal y afuera de las curvas lentas. */
 export function fallbackStands(api: TrackApi, seed: number, seats: string[]): StandSpec[] {

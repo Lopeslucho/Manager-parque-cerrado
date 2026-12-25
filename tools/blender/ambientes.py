@@ -171,7 +171,7 @@ def ala_molde(loc):
 try: from ambientes2 import *
 except ImportError: pass
 ESC = {k: v for k, v in globals().items() if k in ('oficina', 'muro', 'tunel', 'nave', 'directorio', 'prensa', 'simulador', 'montaje', 'garaje', 'cfd')}
-EXPO = {}
+EXPO = {'prensa': -1.1, 'directorio': -.4, 'tunel': -.25, 'simulador': -.5, 'cfd': -.4, 'oficina:noche': -.6, 'oficina:tarde': -.2}
 def trabajos():
     O = ['oficina:dia', 'muro', 'tunel', 'nave', 'directorio', 'prensa', 'simulador', 'montaje', 'garaje', 'cfd', 'oficina:tarde', 'oficina:noche']
     return [('ambientes/%s.webp' % o.replace(':', '-'), 'ambientes.py', [o, '2000', '110'], 80) for o in O if o.split(':')[0] in ESC and o not in PENDIENTE]

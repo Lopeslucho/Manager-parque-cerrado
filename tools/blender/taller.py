@@ -34,7 +34,7 @@ def vidrio(nm='vidrio', tinte=(.93, .97, .96)):
     """vidrio fino que deja pasar la luz sin ruido"""
     m = bpy.data.materials.get(nm)
     if m: return m
-    m = bpy.data.materials.new(nm); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nodo(nt, 'ShaderNodeOutputMaterial'); t = nodo(nt, 'ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (*tinte, 1); g = nodo(nt, 'ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .01; f = nodo(nt, 'ShaderNodeFresnel'); f.inputs[0].default_value = 1.5; x = nodo(nt, 'ShaderNodeMixShader')
+    m = bpy.data.materials.new(nm); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nodo(nt, 'ShaderNodeOutputMaterial'); t = nodo(nt, 'ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (*tinte, 1); g = nodo(nt, 'ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .01; lw = nodo(nt, 'ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; pw = nodo(nt, 'ShaderNodeMath', operation='POWER'); pw.inputs[1].default_value = 5; nt.links.new(lw.outputs['Facing'], pw.inputs[0]); f = nodo(nt, 'ShaderNodeMath', operation='MULTIPLY_ADD'); f.inputs[1].default_value = .85; f.inputs[2].default_value = .035; nt.links.new(pw.outputs[0], f.inputs[0]); x = nodo(nt, 'ShaderNodeMixShader')
     nt.links.new(f.outputs[0], x.inputs[0]); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(g.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs[0]); return m
 # ---------------- formas
 def _fin(o, nm, m, bisel=0, liso_=False):

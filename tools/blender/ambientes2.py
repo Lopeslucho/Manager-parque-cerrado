@@ -8,7 +8,7 @@ def silla_dir(m=None):
 
 def directorio(v=''):
     """sala de directorio al atardecer"""
-    cielo('qwantani_dusk_2_puresky', .55, rad(150)); piso = tex('dirty_carpet', 2.2, (.30, .31, .33), (.8, .95)) if False else tex('denim_fabric', 1.6, (.20, .205, .215), (.85, 1.), 1.4); osc = tex('dark_wood', 2.4, (.62, .50, .42), (.25, .5), .5); n = liso('perfil', (.015, .016, .017), .35, .6); gris = tex('grey_plaster_02', 3, (.30, .305, .31))
+    cielo('qwantani_dusk_2_puresky', .075, rad(150)); piso = tex('dirty_carpet', 2.2, (.30, .31, .33), (.8, .95)) if False else tex('denim_fabric', 1.6, (.20, .205, .215), (.85, 1.), 1.4); osc = tex('dark_wood', 2.4, (.62, .50, .42), (.25, .5), .5); n = liso('perfil', (.015, .016, .017), .35, .6); gris = tex('grey_plaster_02', 3, (.30, .305, .31))
     caja((0, 3.6, -.05), (8.4, 13, .1), piso); caja((-4.2, 3.6, 1.6), (.1, 13, 3.2), osc); caja((0, 10.1, 1.6), (8.4, .1, 3.2), gris); caja((0, 3.6, 3.2), (8.4, 13, .06), liso('cielo_d', (.09, .092, .095), .9)); caja((0, -2.9, 1.6), (8.4, .1, 3.2), gris)
     for i in range(18): caja((-4.13, -2.6 + i * .74, 1.6), (.045, .05, 3.2), osc, bisel=.006)
     # ventanal corrido a la derecha, con cortina de lamas y paisaje bajo
@@ -28,19 +28,19 @@ def directorio(v=''):
     from ambientes import copa; copa((-2.9, 9.78, .90), .42, 0); copa((-2.4, 9.78, .90), .34, 1); copa((-1.95, 9.78, .90), .38, 2)
     # lampara lineal y banio de pared
     caja((.55, 3.9, 2.32), (.07, 5.6, .06), n); caja((.55, 3.9, 2.286), (.05, 5.5, .008), luz('lin_d', (1, .85, .66), 16)); [tubo((.55, y, 2.35), (.55, y, 3.2), .003, n, 6) for y in (1.5, 6.3)]; placa('mesa', (.55, 3.9, 2.27), (.55, 3.9, 0), .14, 5.4, 6, (1, .85, .68)); placa('pared', (-3.75, 3.6, 3.12), (-4.15, 3.6, 0), .12, 11, 2.6, (1, .78, .54)); placa('fondo', (0, 9.6, 3.1), (0, 10.1, 1.0), 6, .12, 4.5, (1, .82, .62))
-    placa('sol', (5.6, 4.5, 1.8), (0, 4, .8), 9, 1.6, 1.5, (1, .60, .36)); objeto('potted_plant_01', (3.5, 8.9, 0), .6, 1.0); camara((-1.95, -2.2, 1.50), (.95, 4.2, .98), 26, 5.2, 4)
+    placa('sol', (5.6, 4.5, 1.8), (0, 4, .8), 9, 1.6, .8, (1, .60, .36)); objeto('potted_plant_01', (3.5, 8.9, 0), .6, 1.0); camara((-1.95, -2.2, 1.50), (.95, 4.2, .98), 26, 5.2, 4)
 
 def prensa(v=''):
     """sala de conferencias vista desde las filas del fondo"""
     world((.4, .5, .7), .02); osc = liso('pared_p', (.022, .023, .026), .75); caja((0, 3, -.05), (16, 18, .1), tex('denim_fabric', 1.6, (.13, .135, .15), (.85, 1.), 1.4)); caja((0, 9.6, 2.4), (16, .1, 4.8), osc); caja((-7, 3, 2.4), (.1, 18, 4.8), osc); caja((7, 3, 2.4), (.1, 18, 4.8), osc); caja((0, 3, 4.6), (16, 18, .1), liso('techo_p', (.012, .012, .013), .9))
     # tarima, fondo con la trama propia del juego (cheurones del precinto) y mesa
-    caja((1.6, 7.9, .18), (8.4, 3.2, .36), tex('laminate_floor_02', 2.4, (.20, .19, .185), (.2, .5), .5), bisel=.01); caja((1.6, 6.28, .30), (8.4, .02, .03), luz('canto_p', (1, .92, .82), 5)); pn = liso('panel_p', (.055, .058, .064), .55); ln = liso('linea_p', (.42, .43, .43), .5); caja((1.6, 9.35, 2.35), (7.6, .10, 3.9), pn, bisel=.01)
+    caja((1.6, 7.9, .18), (8.4, 3.2, .36), tex('laminate_floor_02', 2.4, (.20, .19, .185), (.2, .5), .5), bisel=.01); caja((1.6, 6.28, .30), (8.4, .02, .03), luz('canto_p', (1, .92, .82), 1.4)); pn = liso('panel_p', (.030, .032, .037), .55); ln = liso('linea_p', (.16, .165, .17), .5); caja((1.6, 9.35, 2.35), (7.6, .10, 3.9), pn, bisel=.01)
     for i in range(9):
         for j in range(4):
             x = -1.75 + i * .84; z = .95 + j * .92
             for s in (-1, 1): caja((x + s * .09, 9.29, z), (.25, .015, .035), ln, (0, s * rad(38), 0))
-    [caja((1.6 + s * 3.92, 9.30, 2.35), (.05, .12, 3.9), luz('lat_p', (1, .94, .86), 4)) for s in (-1, 1)]
-    ma = liso('mesa_p', (.030, .031, .034), .35, 0, .4); caja((1.6, 7.55, .77), (3.9, .72, .05), ma, bisel=.008); caja((1.6, 7.24, .57), (3.9, .04, .42), ma, bisel=.006); caja((1.6, 7.215, .50), (3.6, .006, .02), luz('filo_p', (1, .92, .82), 4))
+    [caja((1.6 + s * 3.92, 9.30, 2.35), (.05, .12, 3.9), luz('lat_p', (1, .94, .86), 1.6)) for s in (-1, 1)]
+    ma = liso('mesa_p', (.030, .031, .034), .35, 0, .4); caja((1.6, 7.55, .77), (3.9, .72, .05), ma, bisel=.008); caja((1.6, 7.24, .57), (3.9, .04, .42), ma, bisel=.006); caja((1.6, 7.215, .50), (3.6, .006, .02), luz('filo_p', (1, .92, .82), 1.2))
     S = nuevos(lambda: silla(liso('tapiz', (.05, .052, .057), .8))); [copiar(S, (1.6 + q * 1.2, 8.35, .36), rad(q * 6)) for q in (-1, 1)]; grupo(S, (1.6, 8.35, .36), 0)
     n = liso('plastico_neg', (.012, .012, .013), .42); g = liso('espuma', (.02, .02, .021), .95); bot = vidrio('botella', (.80, .90, .95))
     for q in (-1, 0, 1):
@@ -60,7 +60,7 @@ def prensa(v=''):
     # luz de escena
     tr = liso('truss', (.10, .105, .11), .4, .8); [tubo((-5, 5.1, z), (6.8, 5.1, z), .022, tr, 8) for z in (4.05, 4.32)]
     for i, x in enumerate((-1.2, .5, 2.7, 4.4)): cil((x, 5.0, 3.82), .10, .28, n, (rad(48), 0, 0)); placa('esp%d' % i, (x, 5.0, 3.72), (1.6 + (x - 1.6) * .5, 7.9, 1.0), .22, .22, 210, (1, .93, .84))
-    placa('fondo_p', (1.6, 8.9, 4.4), (1.6, 9.35, 1.6), 7, .15, 7, (.74, .84, 1)); placa('sala', (0, 1, 4.5), (0, 1, 0), 9, 1.2, .55, (.70, .80, 1)); placa('filo_s', (-6.6, 5.5, 3.2), (0, 2, .6), 1, 3, 2.2, (.62, .76, 1)); camara((-3.1, -3.7, 1.72), (.95, 7.4, 1.16), 31, 10.6, 2.8)
+    placa('fondo_p', (1.6, 8.9, 4.4), (1.6, 9.35, 1.6), 7, .15, 2.6, (.74, .84, 1)); placa('sala', (0, 1, 4.5), (0, 1, 0), 9, 1.2, .55, (.70, .80, 1)); placa('filo_s', (-6.6, 5.5, 3.2), (0, 2, .6), 1, 3, 2.2, (.62, .76, 1)); camara((-3.1, -3.7, 1.72), (.95, 7.4, 1.16), 31, 10.6, 2.8)
 
 def simulador(v=''):
     """simulador con pantalla envolvente y monocasco sobre plataforma movil"""

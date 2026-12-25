@@ -4,7 +4,7 @@ import type { GameState } from '@core/types';
 import { usePrefs } from '@app/prefs';
 import { navigate, useRouter } from '@app/router';
 import { useSel } from '@app/store';
-import { Button, cx, Icono, IconButton, PersonAvatar, sfx, toast } from '@ui/kit';
+import { Button, cx, Icono, IconButton, PersonAvatar, sfx, toast, useMobile } from '@ui/kit';
 import { VOICE_NAMES } from '../../content/cast';
 import { ONBOARDING } from '../../content/help';
 
@@ -19,14 +19,15 @@ const ESPERA: Record<string, (s: GameState) => string | null> = {
   practica: (s) => (s.weekend ? null : 'Sigue en la primera práctica. Mientras tanto, armá la pretemporada a tu manera.'), plan: (s) => (s.weekend ? null : 'Sigue antes de la clasificación, cuando se arma el plan.'), carrera: (s) => (s.weekend ? null : 'Sigue el domingo de la carrera.'), informe: (s) => (raced(s) ? null : 'Falta el último paso: el informe, después de la bandera.'),
 };
 export function Primeros() {
-  const { guia, set } = usePrefs(), on = useSel((s) => s.settings.rookieHelp && s.mode !== 'scenario' && !s.manager.unemployed), screen = useRouter((r) => r.screen), [corta, setCorta] = useState(false);
+  const { guia, set } = usePrefs(), on = useSel((s) => s.settings.rookieHelp && s.mode !== 'scenario' && !s.manager.unemployed), screen = useRouter((r) => r.screen), [elegida, setCorta] = useState<boolean | null>(null), mobile = useMobile();
   const auto = useSel((s) => ONBOARDING.filter((p) => HECHO[p.id]?.(s)).map((p) => p.id).join()), late = useSel(raced), who = useSel((s) => s.voices?.find((v) => v.role === 'cabinet')?.name ?? VOICE_NAMES.cabinet[0]!);
   const live = on && !guia.off && (guia.done.length > 0 || !late), mark = (id: string): void => { const g = usePrefs.getState().guia; if (!g.done.includes(id)) set({ guia: { ...g, done: [...g.done, id] } }); };
   useEffect(() => { if (live) for (const id of auto.split(',')) if (id) mark(id); }, [auto, live]);
   const p = ONBOARDING.find((x) => !guia.done.includes(x.id)), wait = useSel((s) => (p ? (ESPERA[p.id]?.(s) ?? null) : null)), here = !!p && p.screen === screen && p.id !== 'avanzar', n = guia.done.length;
   if (!live || !p || screen === 'opciones') return null;
   const off = (): void => { set({ guia: { ...guia, off: true } }); toast('Guía salteada. La retomás cuando quieras desde Ayuda.'); }, next = (): void => { sfx('tab'); mark(p.id); if (n + 1 >= N) toast('Listo, ya viste todo. Lo demás se aprende perdiendo.', { tone: 'ok' }); };
-  const thin = corta || !!wait;
+  // en el celular ocupa un tercio de la pantalla: fuera del escritorio y de la pantalla del paso queda en una línea
+  const corta = elegida ?? (mobile && !here && screen !== 'escritorio'), thin = corta || !!wait;
   return (
     <aside className={cx('primeros', thin && 'es-corta')} aria-label="Primeros pasos">
       {!thin && <PersonAvatar name={who} size={44} headset={false} />}

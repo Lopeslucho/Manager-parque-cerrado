@@ -4,11 +4,12 @@ import type { GameSettings } from '@core/types';
 import { dinero } from '@core/util/format';
 import { getAudio } from '@app/audio';
 import { cloudAvailable, saveFile } from '@app/cloud';
-import { usePrefs } from '@app/prefs';
+import { prefersLessMotion, usePrefs } from '@app/prefs';
 import { navigate } from '@app/router';
 import { exportSave } from '@app/saves';
 import { errorText, run, useApp, useGame } from '@app/store';
 import { ask, Button, cx, DeltaValue, Icono, LinkRow, Notice, Screen, Segmented, Select, sfx, Slider, Stepper, Switch, Tabs, toast, type Opt } from '@ui/kit';
+import { ONBOARDING } from '../../../content/help';
 import { leaveGame } from '../../shell/Shell';
 import { ORIGIN } from '../correo/bandeja';
 import { LEVELS } from '../nueva/data';
@@ -37,6 +38,7 @@ function Partida() {
       <section><h2>Ritmo</h2>
         <Line title="Paso de los días" text="Cuánto tarda cada día cuando avanzás el calendario."><Segmented label="Paso de los días" value={p.advanceSpeed} onChange={(v) => p.set({ advanceSpeed: v })} options={[{ value: 1, label: 'Tranquilo' }, { value: 2, label: 'Rápido' }, { value: 3, label: 'Al toque' }]} /></Line>
         <Switch label="Ayuda de tu jefa de gabinete" hint="Una frase cuando te quedás sin saber qué hacer o cuando algo no sale. No decide nada por vos." checked={s.settings.rookieHelp} onChange={(v) => { save({ rookieHelp: v }); if (v) usePrefs.getState().set({ seenTips: [] }); }} />
+        <Switch label="Guía de los primeros pasos" hint="Doce pasos para conocer el equipo, arriba de cada pantalla. Al prenderla empieza de nuevo." checked={s.settings.rookieHelp && !p.guia.off && p.guia.done.length < ONBOARDING.length} onChange={(v) => { if (v && !s.settings.rookieHelp) save({ rookieHelp: true }); p.set({ guia: { done: v ? [] : p.guia.done, off: !v } }); }} />
         <Switch label="Guardar solo" hint={s.settings.autosave ? 'Se guarda después de cada cosa que hacés.' : 'Acordate de guardar con Ctrl+S antes de cerrar.'} checked={s.settings.autosave} onChange={(v) => save({ autosave: v })} />
       </section>
     </>
@@ -76,16 +78,25 @@ function Avisos() {
     </section>
   );
 }
+const temblor = (v: number): string => (v <= 0 ? 'quieta' : v < 0.4 ? 'poco' : v < 0.75 ? 'como en la televisión' : 'como adentro del auto');
 const pct = (v: number): string => (v <= 0 ? 'nada' : `${Math.round(v * 100)} %`);
 function Imagen() {
-  const p = usePrefs(), full = !!getAudio(), vol = (k: 'master' | 'sfx' | 'music' | 'engines' | 'radio' | 'voice' | 'ambience', label: string) => <Slider key={k} label={label} value={p[k]} min={0} max={1} step={0.05} format={pct} disabled={p.mute} onChange={(v) => p.set({ [k]: v })} onCommit={() => sfx('confirm')} />;
+  const p = usePrefs(), quieta = prefersLessMotion(p), full = !!getAudio(), vol = (k: 'master' | 'sfx' | 'music' | 'engines' | 'radio' | 'voice' | 'ambience', label: string) => <Slider key={k} label={label} value={p[k]} min={0} max={1} step={0.05} format={pct} disabled={p.mute} onChange={(v) => p.set({ [k]: v })} onCommit={() => sfx('confirm')} />;
   return (
     <>
       <section><h2>Imagen</h2>
         <Line title="Calidad del 3D" text="En automático se ajusta a tu placa. Si el auto se mueve a los saltos, bajala."><Select label="Calidad del 3D" value={p.quality} onChange={(v) => p.set({ quality: v })} options={[{ value: 'auto', label: 'Automática' }, { value: 'low', label: 'Baja' }, { value: 'medium', label: 'Media' }, { value: 'high', label: 'Alta' }, { value: 'ultra', label: 'Ultra', sub: 'Para placas dedicadas' }]} /></Line>
+        <Line title="Tope de cuadros" text="Con tope, la compu trabaja y se calienta menos. A 30 la batería rinde bastante más."><Segmented label="Tope de cuadros por segundo" value={p.fpsCap} onChange={(v) => p.set({ fpsCap: v })} options={[{ value: 0, label: 'Sin tope' }, { value: 60, label: '60' }, { value: 30, label: '30' }]} /></Line>
+        <Switch label="Mostrar cuadros por segundo" hint="Un número chico en una esquina de la carrera, para elegir la calidad con datos." checked={p.showFps} onChange={(v) => p.set({ showFps: v })} />
+      </section>
+      <section><h2>Cámara</h2>
+        {quieta && <Notice>Tenés pedido «menos movimiento», así que la cámara no tiembla ni desenfoca. Se cambia en <button type="button" className="enlace" onClick={() => navigate('opciones', 'acceso', { replace: true })}>Accesibilidad</button>.</Notice>}
+        <div className="opn-volumenes"><Slider label="Temblor de cámara" value={p.cameraShake} min={0} max={1} step={0.1} format={temblor} disabled={quieta} onChange={(v) => p.set({ cameraShake: v })} /></div>
+        <Switch label="Desenfoque de movimiento" hint="Lo que pasa rápido sale movido, como en la televisión. Le cuesta a la placa de video." checked={p.motionBlur && !quieta} disabled={quieta} onChange={(v) => p.set({ motionBlur: v })} />
       </section>
       <section><h2>Sonido</h2><Switch label="Silenciar todo" checked={p.mute} onChange={(v) => p.set({ mute: v })} />
         <div className="opn-volumenes">{vol('master', 'General')}{vol('sfx', 'Interfaz')}{full && <>{vol('music', 'Música')}{vol('engines', 'Motores')}{vol('radio', 'Radio')}{vol('voice', 'Voces')}{vol('ambience', 'Ambiente')}</>}</div>
+        <Switch label="Subtítulos de la radio" hint="Lo que dicen los pilotos y el muro, escrito sobre la imagen. Las voces están en castellano." checked={p.subtitles} onChange={(v) => p.set({ subtitles: v })} />
       </section>
     </>
   );

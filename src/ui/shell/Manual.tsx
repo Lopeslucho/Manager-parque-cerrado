@@ -3,7 +3,6 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { usePrefs } from '@app/prefs';
 import { useRouter } from '@app/router';
-import { screenDef } from '@ui/screens/registry';
 import { Button, cx, Icono, Modal, sfx } from '@ui/kit';
 import { GLOSSARY, GRUPOS, ONBOARDING, SCREEN_TIPS, type GrupoTermino, type Termino } from '../../content/help';
 
@@ -18,9 +17,9 @@ export function Manual() {
   const row = (t: Termino) => <div key={t.id}><dt>{t.title}</dt><dd>{t.long || t.short}{dq && <small>{GRUPOS[t.grupo]}</small>}</dd></div>, left = ONBOARDING.length - guia.done.length;
   return (
     <Modal open={open} onClose={() => useManual.setState({ open: false })} title="Ayuda" size="l" className="manual">
-      <label className="manual-busca"><Icono n="buscar" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un término: undercut, tope, clipping…" aria-label="Buscar en el glosario" autoComplete="off" spellCheck={false} /></label>
+      <label className="manual-busca"><Icono n="buscar" /><input type="search" autoFocus={matchMedia('(hover: hover)').matches} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un término: undercut, tope, clipping…" aria-label="Buscar en el glosario" autoComplete="off" spellCheck={false} /></label>
       <div className="manual-dos">
-        <nav aria-label="Temas"><button type="button" aria-current={!dq && g === 'aca'} onClick={() => { setQ(''); setG('aca'); }}>{screenDef(screen)?.title ?? 'Esta pantalla'}</button>{(Object.keys(GRUPOS) as GrupoTermino[]).map((k) => <button key={k} type="button" aria-current={!dq && g === k} onClick={() => { setQ(''); setG(k); }}>{GRUPOS[k]}</button>)}</nav>
+        <nav aria-label="Temas"><button type="button" aria-current={!dq && g === 'aca'} onClick={() => { setQ(''); setG('aca'); }}>En esta pantalla</button>{(Object.keys(GRUPOS) as GrupoTermino[]).map((k) => <button key={k} type="button" aria-current={!dq && g === k} onClick={() => { setQ(''); setG(k); }}>{GRUPOS[k]}</button>)}</nav>
         <div className="manual-hoja" key={dq ? 'q' : g}>
           {!dq && g === 'aca' ? <>
             <ul className="manual-tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul>

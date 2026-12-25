@@ -17,11 +17,24 @@ export const SOURCES: { title: string; note?: string; rows: Source[] }[] = [
     { name: 'Wikidata', url: 'https://www.wikidata.org', license: 'CC0', use: 'Fechas de nacimiento' },
   ] },
   { title: 'Circuitos y lugares', note: 'Los trazados son derivados de estas fuentes y no son planos oficiales.', rows: [
-    { name: '© colaboradores de OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', license: 'ODbL 1.0', use: 'Eje de pista, boxes y entorno' },
+    { name: '© colaboradores de OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', license: 'ODbL 1.0', use: 'Eje de pista, boxes, edificios, agua, caminos, tribunas y árboles' },
+    { name: 'Overture Maps Foundation', url: 'https://overturemaps.org', license: 'ODbL 1.0', use: 'Edificios, agua y uso del suelo' },
+    { name: 'Copernicus Sentinel-2', url: 'https://dataspace.copernicus.eu', license: 'Contains modified Copernicus Sentinel data', use: 'Color del suelo y vistas de satélite' },
+    { name: 'Copernicus DEM GLO-30', url: 'https://dataspace.copernicus.eu', license: '© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA', use: 'Relieve' },
+    { name: 'ESA WorldCover 2021', url: 'https://esa-worldcover.org', license: 'CC BY 4.0. © ESA WorldCover project 2021. Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium', use: 'Bosque, pasto y suelo desnudo' },
+    { name: 'Terrain Tiles', url: 'https://registry.opendata.aws/terrain-tiles', license: 'datos abiertos, varias fuentes', use: 'Relieve de los circuitos sin bosque' },
     { name: 'bacinger/f1-circuits', url: 'https://github.com/bacinger/f1-circuits', license: 'MIT', use: 'Eje de pista' },
     { name: 'TUMFTM/racetrack-database', url: 'https://github.com/TUMFTM/racetrack-database', license: 'LGPL-3.0', use: 'Eje y ancho de algunos circuitos' },
     { name: 'MultiViewer', url: 'https://multiviewer.app', license: 'sin licencia declarada', use: 'Número y lugar de las curvas' },
     { name: 'NASA POWER', url: 'https://power.larc.nasa.gov', license: 'datos abiertos', use: 'Viento, humedad y lluvia' },
+  ] },
+  { title: 'Voces, música y sonido', note: 'Voces generadas por computadora con VoxCPM2 y ZONOS3-Mini. No imitan a personas reales. Música y efectos originales.', rows: [
+    { name: 'VoxCPM2', url: 'https://huggingface.co/openbmb/VoxCPM2', license: 'Apache-2.0', use: 'Los timbres, inventados a partir de una descripción' },
+    { name: 'ZONOS3-Mini', url: 'https://huggingface.co/Zyphra/ZONOS3-Mini', license: 'Apache-2.0', use: 'Las frases de radio y el relato' },
+  ] },
+  { title: 'Texturas y árboles', rows: [
+    { name: 'Poly Haven', url: 'https://polyhaven.com', license: 'CC0', use: 'Asfalto, grava, cemento, tierra y dos especies de árbol' },
+    { name: 'ambientCG', url: 'https://ambientcg.com', license: 'CC0', use: 'Pasto' },
   ] },
   { title: 'Con qué está hecho', rows: [
     { name: 'Archivo', url: 'https://github.com/Omnibus-Type/Archivo', license: 'SIL OFL 1.1', use: 'La tipografía, de Omnibus-Type, Buenos Aires' },

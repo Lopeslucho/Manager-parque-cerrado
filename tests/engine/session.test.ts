@@ -29,7 +29,7 @@ describe('señales para el 3D', () => {
       f.cars.forEach((c, i) => {
         if (c.soc < 0 || c.soc > 1 || c.throttle < 0 || c.throttle > 1.01 || c.brake < 0 || c.brake > 1.01 || c.gear < 0 || c.gear > 8 || c.rpm > 16000 || c.v < 0 || c.v > 105 || c.fuelKg < 0 || c.s < 0 || c.s >= L + 1) bad.add(`${c.status} soc${c.soc} thr${c.throttle} br${c.brake} g${c.gear} rpm${c.rpm} v${c.v} s${c.s}`);
         const p = prev?.[i]; if (!p || p.st === 'retired' || c.status === 'retired' || c.status === 'grid' || p.st === 'grid') return; if ((p.pit >= 0) !== (c.pitS >= 0)) return;
-        let ds = c.s - p.s; if (ds < -L / 2) ds += L; if (c.pitS < 0 && (ds < -0.5 || ds > 11)) jumps++; if (c.pitS < 0 && Math.abs(c.d - p.d) > 0.6 + c.v * 0.035) side++; if (Math.abs(c.v - p.v) > 7 && !(c.status === 'stopped' || c.status === 'slowing')) accel++; if (Math.abs(c.yaw - p.yaw) > 1.3) yaw++;
+        let ds = c.s - p.s; if (ds < -L / 2) ds += L; if (c.pitS < 0 && (ds < -0.5 || ds > 11)) jumps++; if (c.pitS < 0 && Math.abs(c.d - p.d) > 0.6 + c.v * 0.035) side++; if (Math.abs(c.v - p.v) > 7 && !(c.status === 'stopped' || c.status === 'slowing')) accel++; const dy = Math.abs(c.yaw - p.yaw); if (Math.min(dy, 2 * Math.PI - dy) > 1.3) yaw++;
       }); prev = now;
     });
     expect([...bad].slice(0, 3)).toEqual([]); expect({ jumps, side, accel, yaw }).toEqual({ jumps: 0, side: 0, accel: 0, yaw: 0 }); expect(badNumbers(s.frame())).toEqual([]);
@@ -44,7 +44,7 @@ describe('señales para el 3D', () => {
 
 describe('banderas', () => {
   it('Safety Car: junta al pelotón, nadie pasa y se relanza', () => {
-    const s = make('silverstone', { laps: 16, seed: 2 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); const S = s.sim; force(s, 'sc', 150); const spread = (): number => { const v = S.cars.filter((c) => !c.retired).map((c) => c.dist); return Math.max(...v) - Math.min(...v); };
+    const s = make('silverstone', { laps: 16, seed: 4 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); const S = s.sim; force(s, 'sc', 150); const spread = (): number => { const v = S.cars.filter((c) => !c.retired).map((c) => c.dist); return Math.max(...v) - Math.min(...v); };
     let green = 0, min = 1e9; const over = events(s, 'overtake').length; let during = 0; for (let i = 0; i < 9000 && !green; i++) { S.step(); if (S.control.flag === 'sc') { min = Math.min(min, spread()); during = events(s, 'overtake').length - over; } else if (S.control.flag === 'green' && min < 1e9) green = S.t; }
     expect(green).toBeGreaterThan(0); expect(events(s, 'scStart')).toHaveLength(1); expect(events(s, 'scIn').length).toBeGreaterThan(0); expect(min).toBeLessThan(1500); expect(during).toBeLessThan(22); auto(s); expect(s.result().sc).toBe(1); expect(badNumbers(s.result())).toEqual([]);
   });

@@ -72,7 +72,7 @@ export function stepError(S: Sim, c: Car): void {
   }
   if (c.v >= 0.6) return; c.v = 0;
   if (c.stuck === 0) { c.stuck = x.range(3, 8); if (surfaceAt(S, c) === 'gravel' && x.chance(0.4)) { stopCar(S, c, 'crash', 'spunOff', 0.3); return; } }
-  c.stuck -= DT; if (c.stuck <= 0) { c.yaw *= 0.5; clearError(c); c.v = 1; c.tyre.flat = Math.min(1, c.tyre.flat + 0.3); }
+  c.stuck -= DT; if (c.stuck < 2.5 && c.stuck > 0) c.yaw -= c.yaw * Math.min(1, DT / c.stuck); /* acomoda el auto antes de salir */ if (c.stuck <= 0) { c.yaw = 0; clearError(c); c.v = 1; c.tyre.flat = Math.min(1, c.tyre.flat + 0.3); }
 }
 
 export function hit(S: Sim, c: Car, sev: number): void {

@@ -2,7 +2,7 @@
  * Motor de dibujo: renderer, tamaño, niveles, resolución dinámica, posproceso y pérdida de contexto.
  * No sabe nada de autos ni de circuitos: dibuja `scene` con `camera`.
  */
-import { HalfFloatType, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three';
+import { type Color, HalfFloatType, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three';
 import { BloomEffect, DepthOfFieldEffect, EffectComposer, EffectPass, KernelSize, RenderPass, SMAAEffect, SMAAPreset } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { GradeEffect } from './grade';

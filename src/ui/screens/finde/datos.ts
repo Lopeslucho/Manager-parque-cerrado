@@ -58,7 +58,7 @@ export function papel(key: string, v: Record<string, string | number>): { titulo
     case 'scrutineering': return { titulo: 'Verificación técnica posterior a la carrera', de: TEC, cuerpo: `Se revisaron ${v.n} autos: ${v.autos}. Se midieron el peso, la plancha y la muestra de combustible.` };
     case 'summonsPlank': return { titulo: `Citación: ${v.equipo}`, de: COM, cuerpo: `Se cita a un representante de ${v.equipo}. La plancha de ${a} midió menos que el mínimo.`, grave: true };
     case 'summonsFuel': return { titulo: `Citación: ${v.equipo}`, de: COM, cuerpo: `Se cita a un representante de ${v.equipo}. No se pudo sacar un litro de combustible de ${a}.`, grave: true };
-    case 'dsqPlank': return { titulo: `${v.piloto}, excluido`, de: COM, cuerpo: `La plancha de ${a} midió ${v.mm} mm en un punto. El mínimo es 9 mm. Queda fuera de la clasificación.`, grave: true };
+    case 'dsqPlank': return { titulo: `${v.piloto}, excluido`, de: COM, cuerpo: `La plancha de ${a} midió ${v.mm} mm en un punto. El mínimo es ${Number(v.mm?.toString().replace(',', '.')) >= 8 ? 9 : 8} mm. Queda fuera de la clasificación.`, grave: true };
     case 'dsqFuel': return { titulo: `${v.piloto}, excluido`, de: COM, cuerpo: `${String(a).charAt(0).toUpperCase()}${a.slice(1)} no entregó la muestra de un litro que pide el reglamento. Queda fuera de la clasificación.`, grave: true };
     case 'final': return { titulo: 'Clasificación definitiva', de: COM, cuerpo: `Queda firme el resultado del ${v.gp}.` };
     default: return { titulo: 'Comunicado', de: COM, cuerpo: '' };

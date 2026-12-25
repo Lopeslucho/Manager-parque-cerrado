@@ -50,7 +50,7 @@ const COST = { level: 4, ride: 3.1, susp: 2, roll: 1.4, diff: 1.6, bias: 1.5, ba
 
 export interface SetupDetail extends SetupEffect {
   dev: CarSetup;
-  /** desgaste esperado de la plancha en una carrera completa: 1 = límite legal (9 mm); por encima, exclusión en la revisión técnica */
+  /** desgaste esperado de la plancha en una carrera completa: 1 = límite legal (nueva mide 10 mm y en 2026 se aceptan 8; reglamento técnico, art. C3.6.1.d); por encima, exclusión en la revisión técnica */
   plank: number;
 }
 /** Efecto de un reglaje conocido el óptimo. `el` traduce segundos a multiplicadores para que la física pierda justo eso. */

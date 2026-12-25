@@ -51,7 +51,7 @@ export interface Outlook { /** chance de terminar en cada puesto, por id */ p: R
 export const DRIFT = 0.65, LIFT = 0.4;
 /**
  * Cómo termina el campeonato: se sortean fechas enteras de las últimas ocho, con más peso a las recientes, y en cada vuelta de la cuenta
- * todos mejoran o empeoran un poco, más cuanto más falta. `drift` y `lift` salen de repetir temporadas ya simuladas (docs/progreso/pantallas-mundo.md).
+ * todos mejoran o empeoran un poco, más cuanto más falta. `drift` y `lift` salen de repetir temporadas ya simuladas (docs/progreso/pantallas.md).
  */
 export function outlook(s: GameState, kind: 'teams' | 'drivers', runs = 1500, drift = DRIFT, lift = LIFT): Outlook | null {
   const R = raced(s).slice(-8), left = togo(s).length, rows = s.season[kind]; if (R.length < 3 || !left) return null;

@@ -5,7 +5,7 @@ import { addDays, diffDays, fechaCorta } from '@core/util/dates';
 import { dinero, num } from '@core/util/format';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
-import { Button, cx, FieldStrip, Notice, Panel, say, Seal, sfx, Slider, Tag } from '@ui/kit';
+import { Button, cx, FieldStrip, Notice, Panel, say, Seal, sfx, Slider, Tag, ayudaDe } from '@ui/kit';
 import { mine } from '../auto/comun';
 import { conObra, info, OBRA, OBRAS, puesto } from './taller';
 
@@ -24,7 +24,7 @@ export function Obras({ s, sel, onPick }: { s: GameState; sel: FacilityKey; onPi
         <div className="fab-mant"><Slider label="Mantenimiento por año" value={plan} min={0} max={Math.ceil(need * 1.25)} step={0.1} ghost={[need * 0.95, need * 1.05]} format={(v) => dinero(v, 1)} onChange={setPlan} onCommit={(v) => run((a, g) => a.setBudget(g, { facilities: Math.round(v * 10) / 10 }), { ok: 'Mantenimiento ajustado' })} />
           <p>{cover >= 1 ? 'Alcanza para recuperar lo que se gasta.' : cover >= 0.75 ? `Hacen falta ${dinero(need)}. Con esto se sostiene, sin margen.` : `Hacen falta ${dinero(need)}. Así se van deteriorando: primero rinden menos y después bajan de nivel.`}</p></div>
       </Panel>
-      <Panel title={O.n} actions={<Button size="s" kind="ghost" onClick={() => navigate(O.to)}>{O.ver}</Button>} className="fab-obra">
+      <Panel title={O.n} note={ayudaDe('facility', sel)} actions={<Button size="s" kind="ghost" onClick={() => navigate(O.to)}>{O.ver}</Button>} className="fab-obra">
         <FieldStrip label="En la parrilla" right={`${f.level} de 10`} points={s.teamOrder.map((x) => ({ id: x, v: s.teams[x]!.facilities[sel].level, color: s.teams[x]!.colors.primary, name: s.teams[x]!.name, mine: x === t.id }))} />
         {up ? <div className="fab-encurso"><h3>Obra en marcha: pasa a nivel {up.to}</h3><p>Termina el {fechaCorta(up.doneOn)}{up.doneOn.slice(0, 4) !== String(s.year) ? ` de ${up.doneOn.slice(0, 4)}` : ''}: faltan {num(dur)} días. Costó {dinero(up.costM)} y ya está paga. Mientras dura, rinde un poco menos.</p></div> : null}
         <div className="fab-antes"><div><h3>Hoy</h3><p>{hoy?.effect ?? 'Sin datos.'}</p></div>{des && <div className="es-des"><h3>Con nivel {f.level + 1}</h3><p>{des.effect}</p></div>}</div>

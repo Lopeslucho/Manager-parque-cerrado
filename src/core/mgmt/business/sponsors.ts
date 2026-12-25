@@ -35,7 +35,7 @@ export function heat(s: GameState, team: TeamId): number {
  */
 export function marketPotentialM(s: GameState, team: TeamId, year = s.year): number {
   const com = 0.93 + 0.14 * staffEffect(s, team, 'commercialDirector') / 100, mk = 0.78 + 0.22 * clamp(funding(s, team, 'marketing'), 0, 1.5);
-  return (85 + 500 * (heat(s, team) / 100) ** 3.6) * com * mk * (biz(s).market || 1) * grown(year, SPONSOR_GROWTH, SPONSOR_GROWTH_LATE);
+  return (102 + 483 * (heat(s, team) / 100) ** 3.6) * com * mk * (biz(s).market || 1) * grown(year, SPONSOR_GROWTH, SPONSOR_GROWTH_LATE);
 }
 export const slotValueM = (s: GameState, team: TeamId, slot: number, year = s.year): number => marketPotentialM(s, team, year) * SLOTS[slot]!.share;
 

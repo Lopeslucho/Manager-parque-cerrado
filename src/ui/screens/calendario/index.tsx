@@ -9,7 +9,7 @@ import { useHotkeys } from '@app/hotkeys';
 import { milestones } from '@app/milestones';
 import { goBack, navigate } from '@app/router';
 import { useGame } from '@app/store';
-import { Causes, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, Meter, PosBadge, Screen, Tag, TrackOutline, TyreBadge, useMobile } from '@ui/kit';
+import { Causes, cx, EntityLink, FieldStrip, Flag, Icono, LinkRow, Meter, PosBadge, Screen, Tag, TrackOutline, TyreBadge, useMobile, Que } from '@ui/kit';
 import { fits, fitWord, gapWeeks, mean, pide, sameClock, schedule, weigh, type Fit, type Round } from './pista';
 import './calendario.css';
 
@@ -37,7 +37,7 @@ function Mine({ s, c, fit }: { s: GameState; c: RawCircuit; fit: Fit }) {
   const top = weigh(s, c).filter((x) => x.more > 1.04).slice(0, 3), w = fitWord(fit.vs), names = s.teams;
   return (
     <section className="cal-tuyo"><h2>{w.tone === 'up' ? 'Una pista para tu auto' : w.tone === 'down' ? 'Una pista que te cuesta' : 'Una pista pareja para vos'}</h2>
-      <p>Por auto, hoy andarías {fit.lo === fit.hi ? <b>{ord(fit.pos)}</b> : <>entre el <b>{ord(fit.lo)}</b> y el <b>{ord(fit.hi)}</b></>} de {s.teamOrder.length}.{top.length > 0 && <> Acá pesan más que en otras {top.map((x, i) => <span key={x.key}>{i ? (i === top.length - 1 ? ' y ' : ', ') : ''}{x.name} (estás {ord(x.pos)})</span>)}.</>}</p>
+      <p>Por auto, hoy andarías {fit.lo === fit.hi ? <b>{ord(fit.pos)}</b> : <>entre el <b>{ord(fit.lo)}</b> y el <b>{ord(fit.hi)}</b></>} de {s.teamOrder.length}.{top.length > 0 && <> Acá pesan más que en otras {top.map((x, i) => <span key={x.key}>{i ? (i === top.length - 1 ? ' y ' : ', ') : ''}<Que de="area" k={x.key}>{x.name}</Que> (estás {ord(x.pos)})</span>)}.</>}</p>
       <FieldStrip lowIsGood label="Distancia al mejor" points={fit.gaps.map((g) => ({ id: g.team, v: g.s, color: names[g.team]!.colors.primary, name: names[g.team]!.name, mine: g.team === s.playerTeam }))} format={(v) => (v < 0.005 ? 'el más rápido' : `a ${num(v, 2)} s por vuelta`)} right={`a ${num(fit.gaps.find((g) => g.team === s.playerTeam)!.s, 1)} s`} />
     </section>
   );
@@ -89,7 +89,7 @@ function Detail({ s, r, fit }: { s: GameState; r: Round; fit: Fit | null }) {
       {r.status === 'done' ? <Result s={s} r={r} /> : fit && r.status !== 'cancelled' && <Mine s={s} c={c} fit={fit} />}
       <div className="cal-dos">
         <section><h2>La carrera</h2>
-          <div className="cal-gomas"><TyreBadge kind="H" compound={hard} size={34} label /><TyreBadge kind="M" compound={med} size={34} label /><TyreBadge kind="S" compound={soft} size={34} label /></div>
+          <div className="cal-gomas"><Que de="compound" k={hard} title={hard}><TyreBadge kind="H" compound={hard} size={34} label /></Que><Que de="compound" k={med} title={med}><TyreBadge kind="M" compound={med} size={34} label /></Que><Que de="compound" k={soft} title={soft}><TyreBadge kind="S" compound={soft} size={34} label /></Que></div>
           <dl className="datos"><div><dt>Lo normal</dt><dd>{c.typicalStops <= 1 ? 'una parada' : c.typicalStops < 2 ? 'una o dos paradas' : c.typicalStops === 2 ? 'dos paradas' : 'dos o tres paradas'}</dd></div><div><dt>Parar cuesta</dt><dd>{num(c.pitLossGreen, 1)} s</dd></div><div><dt>Safety Car</dt><dd>{Math.round(c.scProb * 10)} de cada 10 carreras</dd></div>{spots.length > 0 && <div><dt>Se pasa en</dt><dd>{spots.map((x) => x.replace(/^Curva/, 'curva')).join(', ')}</dd></div>}{k && <><div><dt>Lluvia</dt><dd>{k.rainProb < 0.05 ? 'casi nunca' : `${Math.max(1, Math.round(k.rainProb * 10))} de cada 10 días`}</dd></div><div><dt>Temperatura</dt><dd>{k.airMin} a {k.airMax} °C<small>el asfalto llega a {k.trackMax} °C</small></dd></div></>}</dl>
         </section>
         {r.status !== 'cancelled' && <Times r={r} c={c} />}

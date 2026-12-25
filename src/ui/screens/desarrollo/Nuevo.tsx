@@ -6,7 +6,7 @@ import { dinero, num } from '@core/util/format';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
-import { Button, cx, Facts, Flag, Icono, Notice, Panel, Segmented, Select, sfx, Slider, Switch, useMobile } from '@ui/kit';
+import { Button, cx, Facts, Flag, Icono, Notice, Panel, Segmented, Select, sfx, Slider, Switch, useMobile, ayudaDe } from '@ui/kit';
 import { CIRCUIT_BY_ID } from '@core/data';
 import { activeProjects, AMBITION, band, byZone, enDe, FOCUS, gpShort, lista, mine, PACE, PART, PARTS, preview, roundFor, seg, segS, upcoming, WARN, type PaceKey, type Recipe } from '../auto/comun';
 import { budget } from './Cupo';
@@ -77,7 +77,7 @@ export function Designer({ s, start }: { s: GameState; start?: PartType }) {
       </Panel>
 
       {!type || !v || !W ? <Panel title="Elegí una pieza" className="des-receta"><p className="u-2">{free < 4 ? `Hacen falta al menos 4 ingenieros y tenés ${num(free)} libres. Sacale gente a otro proyecto o al auto ${s.year + 1}.` : 'La barra muestra cuánto puede dar por vuelta, de lo peor a lo mejor razonable.'}</p>{free < 4 && <div><Button onClick={() => navigate('desarrollo')}>Ver los proyectos</Button></div>}</Panel> : (
-        <Panel title={`${W.name}: para cuándo`} className="des-receta">
+        <Panel title={`${W.name}: para cuándo`} note={ayudaDe('part', type)} className="des-receta">
           {KIT.includes(type) && <Segmented block size="s" label="Versión" value={kit} onChange={setKit} options={[{ value: 'all', label: 'Todo el año' }, { value: 'low', label: 'Baja carga' }, { value: 'high', label: 'Alta carga' }]} />}
           {kit !== 'all' && <p className="u-2 u-chico">{kit === 'low' ? 'Para pistas de recta larga, como Monza. En el resto pierde.' : 'Para pistas lentas, como Mónaco. En el resto pierde.'} La cuenta de abajo es para ese circuito.</p>}
           <div className="des-carreras" role="group" aria-label="Carrera de estreno">{races.slice(0, 16).map((r) => { const ok = !!first && r.round >= first.round; return (

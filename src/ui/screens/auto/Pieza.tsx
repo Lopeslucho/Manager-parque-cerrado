@@ -5,7 +5,7 @@ import { dinero, num } from '@core/util/format';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
-import { Button, cx, Meter, Notice, Panel, Tag, Tip } from '@ui/kit';
+import { Button, cx, Meter, Notice, Panel, Tag, Tip, ayudaDe } from '@ui/kit';
 import { cap1, condTone, designOf, g, gainS, lastName, making, mine, minus, mounted, AREA, PART, segS, specName, usable, believed, type Area } from './comun';
 
 const VERDICT = { ok: { t: 'ok' as const, x: 'cumple' }, partial: { t: 'warn' as const, x: 'a medias' }, fail: { t: 'bad' as const, x: 'no funciona' } };
@@ -30,7 +30,7 @@ export function PartPanel({ s, type, focusUnit }: { s: GameState; type: PartType
   const diff = m[0]!.d && m[1]!.d && m[0]!.d.id !== m[1]!.d.id ? minus(believed(m[0]!.d), believed(m[1]!.d)) : null;
   const top = diff ? (Object.entries(diff) as [Area, number][]).filter(([a, v]) => a !== 'weightOver' && a !== 'reliability' && Math.abs(v) > 0.15).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map(([a]) => AREA[a]) : [];
   return (
-    <Panel title={W.name} className="aut-pieza" actions={<><Button size="s" kind="ghost" onClick={() => navigate('fabrica', type)}>Fabricar</Button><Button size="s" onClick={() => navigate('desarrollo', `nuevo-${type}`)}>Desarrollar</Button></>}>
+    <Panel title={W.name} note={ayudaDe('part', type)} className="aut-pieza" actions={<><Button size="s" kind="ghost" onClick={() => navigate('fabrica', type)}>Fabricar</Button><Button size="s" onClick={() => navigate('desarrollo', `nuevo-${type}`)}>Desarrollar</Button></>}>
       <ul className="aut-puestos">{m.map((x, c) => {
         const other = m[c ? 0 : 1]!, dv = gainS(s, x.d, other.d, next) ?? 0;
         return (

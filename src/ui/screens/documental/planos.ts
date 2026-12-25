@@ -48,8 +48,10 @@ function words(m: Moment, title: string, text: string): [string, string] {
   if (m.key === 'mom.choice') return [String(v.asunto ?? title).replace(/[«»]/g, ''), `Decidiste vos: ${lower(dot(String(v.opcion ?? '')))}`];
   if (m.key === 'mom.fired' && v.motivo) return [title, `${v.equipo} te comunica que no sigue con vos. El motivo que dan: ${lower(dot(String(v.motivo)))}`];
   if (m.key === 'mom.win') return [Number(v.grilla) === 1 ? 'Pole y victoria' : title, `${v.piloto} gana el ${v.gp}, ${Number(v.grilla) === 1 ? 'largando desde la pole' : `largando ${v.grilla}.º`}.`];
-  return [title, dot(text)];
+  if (m.key === 'mom.podiumGuest') return ['Alguien del equipo', `Al podio de ${v.gp} sube ${v.staff}. No sabía dónde poner las manos hasta que le dieron el trofeo.`];
+  return [title === 'Una escena' ? (TITULO[m.key] ?? 'Ese día') : title, dot(text)];
 }
+const TITULO: Record<string, string> = { 'mom.admin': 'Los administradores', 'mom.capBreach': 'Pasados del tope', 'mom.newOwner': 'Cambio de dueño', 'mom.ruleBroken': 'La regla rota' };
 /** Puesto en el campeonato después de cada fecha. De los años archivados quedan los puntos por carrera: la fecha se estima. */
 function curve(s: GameState, year: number): Punto[] {
   if (year === s.season.year && raced(s).length) { const h = history(s, 'teams'); return h.rounds.map((r, i) => ({ date: r.dates[1], pos: h.pos[s.playerTeam]?.[i] ?? 0, gp: gpShort(r) })).filter((x) => x.pos); }
@@ -57,16 +59,25 @@ function curve(s: GameState, year: number): Punto[] {
   const tm = teamOf(s, year), n = a.rounds.length, sum = new Map<string, number>(a.teams.map((t) => [t.id, 0])), at = (i: number): string => { const m = s.moments.find((x) => x.round === i + 1 && x.date.startsWith(String(year))); return m?.date ?? addDays(`${year}-03-08`, Math.round((i / Math.max(1, n - 1)) * 273)); };
   return a.rounds.map((r, i) => { for (const t of a.teams) sum.set(t.id, sum.get(t.id)! + (t.perRound[i] ?? 0)); const me = sum.get(tm) ?? 0; return { date: at(i), pos: 1 + [...sum.values()].filter((x) => x > me).length, gp: gpShort(r) }; });
 }
+/** Un año no se cuenta con agujeros: donde pasan más de dos meses y medio sin escena entra lo más fuerte de ese tramo, o el día en que más se movió la tabla. */
+function fill(P: Plano[], pool: Moment[], C: Punto[], shot: (m: Moment) => Plano | null, s: GameState, year: number): void {
+  const end = C.at(-1)?.date; if (!P.length || !end) return;
+  for (let n = 0; n < 4 && P.length < 10; n++) {
+    P.sort((a, b) => (a.date < b.date ? -1 : 1)); const cut = [C[0]!.date < P[0]!.date ? C[0]!.date : P[0]!.date, ...P.map((p) => p.date), end], gap = cut.slice(1).map((d, i) => ({ a: cut[i]!, b: d, n: diffDays(cut[i]!, d) })).sort((a, b) => b.n - a.n).find((g) => g.n > 75); if (!gap) return;
+    const inside = (d: string): boolean => diffDays(gap.a, d) > 14 && diffDays(d, gap.b) > (gap.b === end ? -1 : 14), turn = C.map((c, i) => ({ c, was: C[i - 1]?.pos ?? c.pos })).filter((x) => inside(x.c.date) && Math.abs(x.c.pos - x.was) >= 1).sort((a, b) => Math.abs(b.c.pos - b.was) - Math.abs(a.c.pos - a.was))[0], m = pool.filter((x) => inside(x.date)).sort((a, b) => b.weight - a.weight)[0];
+    if (turn && (Math.abs(turn.c.pos - turn.was) >= 2 || !m || m.weight < 5) && !P.some((p) => p.id.startsWith('giro'))) { const up = turn.c.pos < turn.was, text = `Después de ${turn.c.gp}, el equipo ${up ? 'sube' : 'cae'} del ${turn.was}.º al ${turn.c.pos}.º puesto del campeonato.${up ? '' : ' Nadie lo dijo en voz alta.'}`, circuit = place(s, { date: turn.c.date, key: '', weight: 5, vars: { gp: turn.c.gp } }, year) ?? s.archive.find((a) => a.year === year)?.rounds.find((r) => gpShort(r) === turn.c.gp)?.circuit; P.push({ id: 'giro', date: turn.c.date, title: up ? 'El salto' : 'La caída', text, weight: 5, bad: !up, v: circuit ? visual(s, { date: turn.c.date, key: 'mom.zero', weight: 5, vars: { gp: turn.c.gp } }, year) : { k: 'placa' }, s: time(text) }); if (circuit) P.at(-1)!.v = { k: 'pista', circuit, ...(P.at(-1)!.v.k === 'pista' ? P.at(-1)!.v : {}) } as Visual; continue; }
+    const p = m ? shot(m) : null; if (!m || !p) return; pool.splice(pool.indexOf(m), 1); P.push(p);
+  }
+}
 export const teamOf = (s: GameState, year: number): string => s.manager.career.find((c) => c.year === year)?.team ?? s.playerTeam;
 
 export function film(s: GameState, year: number, reason: 'season' | 'fired'): Peli {
   const d = documentary(s, year, reason), tm = teamOf(s, year), live = year === s.season.year && togo(s).length > 0 && !s.manager.unemployed && reason === 'season', row: StandingRow | undefined = (year === s.season.year && !s.archive.some((a) => a.year === year) ? s.season.teams : (s.archive.find((a) => a.year === year)?.teams ?? [])).find((r) => r.id === tm);
   const L = s.moments.filter((m) => m.date.startsWith(String(year))), used = new Set<Moment>();
-  const planos = d.scenes.map((sc, i): Plano | null => {
-    const m = L.find((x) => x.date === sc.date && x.weight === sc.weight && !used.has(x) && sceneOf(x)?.text === sc.text); if (!m) return null; used.add(m);
-    const [title, text] = words(m, sc.title, sc.text); return { id: `${i}`, date: sc.date, title, text, weight: sc.weight, bad: BAD.test(m.key), v: visual(s, m, year), s: time(`${title} ${text}`) };
-  }).filter((x): x is Plano => !!x);
-  const curva = curve(s, year), t = s.teams[tm]!, left = togo(s).length, kept = s.commitments.filter((c) => c.madeOn.startsWith(String(year)) && c.status === 'kept').length, broken = s.commitments.filter((c) => c.madeOn.startsWith(String(year)) && c.status === 'broken').length;
+  const shot = (m: Moment): Plano | null => { const sc = sceneOf(m); if (!sc) return null; used.add(m); const [title, text] = words(m, sc.title, sc.text); return { id: `${m.date}${m.key}`, date: m.date, title, text, weight: m.weight, bad: BAD.test(m.key), v: visual(s, m, year), s: time(`${title} ${text}`) }; };
+  const curva = curve(s, year), planos = d.scenes.map((sc) => { const m = L.find((x) => x.date === sc.date && x.weight === sc.weight && !used.has(x) && sceneOf(x)?.text === sc.text); return m && !(m.key === 'mom.podiumGuest' && d.scenes.some((o) => o !== sc && o.date === sc.date)) ? shot(m) : null; }).filter((x): x is Plano => !!x);
+  fill(planos, L.filter((m) => !used.has(m) && m.weight >= 3 && m.key !== 'mom.podiumGuest'), curva, shot, s, year);
+  const t = s.teams[tm]!, left = togo(s).length, kept = s.commitments.filter((c) => c.madeOn.startsWith(String(year)) && c.status === 'kept').length, broken = s.commitments.filter((c) => c.madeOn.startsWith(String(year)) && c.status === 'broken').length;
   const closing = [row && (row.points || curva.length) ? (live ? `${t.name} va ${row.pos}.º con ${plural(row.points, 'punto', 'puntos')}. ${left === 1 ? 'Falta una fecha' : `Faltan ${left} fechas`}.` : `${t.name} terminó ${row.pos}.º con ${plural(row.points, 'punto', 'puntos')}.`) : '', kept + broken ? `De ${plural(kept + broken, 'promesa', 'promesas')}, ${kept === 0 ? 'no cumpliste ninguna' : kept === kept + broken ? 'cumpliste todas' : `cumpliste ${kept}`}.` : '', live ? 'El final todavía no está filmado.' : reason === 'fired' ? 'El equipo va a seguir sin vos. La pregunta es qué te llevás.' : 'El primero de enero, el marcador vuelve a cero.'].filter(Boolean).join('\n');
   const from = [planos[0]?.date, curva[0]?.date, `${year}-02-01`].filter((x): x is string => !!x).sort()[0]!, to = [planos.at(-1)?.date, live ? `${year}-12-06` : curva.at(-1)?.date, live ? undefined : `${year}-12-10`].filter((x): x is string => !!x).sort().at(-1)!;
   return { year, team: tm, reason, trailer: live, planos, curva, ...(year === s.year && t.board ? { meta: t.board.targetPos } : {}), costs: d.costs, gone: d.gone, closing, ...(row ? { pos: row.pos, points: row.points } : {}), teams: s.teamOrder.length, from, to, home: (raced(s).at(-1)?.r.circuit && year === s.season.year ? [...raced(s)].reverse().map((x) => x.r.circuit) : [...(s.archive.find((a) => a.year === year)?.rounds ?? [])].reverse().map((x) => x.circuit)).find((c) => !SIN_FOTO.has(c)) ?? 'interlagos' };

@@ -65,8 +65,8 @@ export function Cine({ s, f, from = 0, onClose, next }: { s: GameState; f: Peli;
   const key = (e: React.KeyboardEvent): void => { const k = e.key; if (k === ' ' && !(e.target as Element).closest('button')) toggle(); else if (k === 'ArrowRight') go(i + 1); else if (k === 'ArrowLeft') go(clock.current > 2.5 || i === 0 ? i : i - 1); else return; e.preventDefault(); };
   const tm = s.teams[f.team]!, months = Array.from({ length: 12 }, (_, m) => `${f.year}-${String(m + 1).padStart(2, '0')}-01`).filter((d) => d >= f.from && d <= f.to);
   return (
-    <dialog ref={box} className={cx('doc-cine', !on && 'es-pausa', idle && on && 'es-solo', end && 'es-fin')} style={{ '--tc': teamColor(tm, '#0a0b0b', 3) } as CSSProperties} aria-label={`Documental de ${tm.name} ${f.year}`} onCancel={(e) => { e.preventDefault(); onClose(); }} onKeyDown={key}>
-      <div className="doc-cuadro" onClick={toggle} aria-live="polite"><Escena key={`${t.id}${end}`} s={s} f={f} t={t} /></div>
+    <dialog ref={box} className={cx('doc-cine', !on && !end && 'es-pausa', idle && on && 'es-solo', end && 'es-fin')} style={{ '--tc': teamColor(tm, '#0a0b0b', 3) } as CSSProperties} aria-label={`Documental de ${tm.name} ${f.year}`} onCancel={(e) => { e.preventDefault(); onClose(); }} onKeyDown={key}>
+      <div className="doc-cuadro" onClick={toggle} aria-live="polite"><Escena key={t.id} s={s} f={f} t={t} /></div>
       <header><span><b>{tm.name} {f.year}</b>{f.trailer && ' · avance'}</span><IconButton icon="cerrar" label="Salir del documental" onClick={onClose} sound="back" /></header>
       {end && <div className="doc-fin"><Button kind="primary" icon="repetir" onClick={() => go(0)}>Verlo de nuevo</Button>{next && <Button onClick={next.run}>{next.label}</Button>}<Button onClick={onClose}>Salir</Button></div>}
       <footer>

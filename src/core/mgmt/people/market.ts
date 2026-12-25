@@ -100,7 +100,7 @@ function offerTo(s: GameState, t: Team, d: Driver, year: number, cash: number, b
   const ask = marketSalary(s, d), age = ageAt(d.birth, `${year}-07-01`), out = teamOutlook(s, t.id), mine = d.contract?.team === t.id;
   const role = d.wants.roleFirst && overall(d) > 88 && t.drivers.every(x => !x || x === d.id || overall(s.drivers[x]!) < overall(d) - 3) ? 'first' as const : 'equal' as const;
   let salaryM = ask * rndRange(s, 0.88, 1.1); for (let i = 0; i < 4 && interestIn(s, d, t, { salaryM, role }).value < 52; i++) salaryM *= 1.13;
-  salaryM = roundSalary(Math.min(salaryM, Math.max(cash - buyoutM * 0.5, 0.5)));
+  salaryM = roundSalary(Math.min(salaryM, Math.max(ask, 86 * priceIndex(s.year)), Math.max(cash - buyoutM * 0.5, 0.5))); // ni la mejor oferta pasa mucho del sueldo más alto que se conoce
   const v = interestIn(s, d, t, { salaryM, role }).value, alt = alternative(s, d, t.id, year); if (v < 46 || v < alt * 0.93) return false;
   // reserva o juvenil atado a otro equipo: el dueño pide compensación o se lo guarda
   const tied = tiedTo(s, d, t.id, year); if (tied && !buyoutM) { if (s.teams[tied]!.isPlayer) { lendRequest(s, t, d, year); return false; } if (overall(d) > 82 || chance(s, 0.6)) return false; }

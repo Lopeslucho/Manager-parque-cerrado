@@ -14,12 +14,13 @@ import { buildSession, applySession, finishWeekend, simulateWeekend, startWeeken
 import { quickSession } from '../../src/core/mgmt/quickResult';
 import { raceLaps } from '../../src/core/mgmt/regs';
 import { CIRCUIT_BY_ID } from '../../src/core/data';
-import type { FacilityKey, ProjectInput } from '../../src/core/types';
+import type { FacilityKey, GameApi } from '../../src/core/types';
 import { techBudget } from '../../src/core/mgmt/business';
 import { careerOptions } from './manager-options';
 import { boss, TUNE, type BossKind } from './manager-bot';
 
 const arg = (k: string, d: string): string => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] ?? d : d; };
+type ProjectInput = Parameters<GameApi['startProject']>[1];
 interface Bot { /** jefe de base (prolijo si no dice nada) */ base?: BossKind; setup?(s: GameState): void; /** todos los lunes, después del jefe */ week?(s: GameState): void; beforeRace?(s: GameState): void }
 const focus = (s: GameState, pct: number): void => { if (Math.abs(player(s).nextCar.focusPct - pct) >= 3) api.setNextCarFocus(s, pct); };
 const parts = (s: GameState): void => { s.settings.delegate.parts = { mode: 'yo' }; };

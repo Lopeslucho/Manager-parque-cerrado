@@ -68,7 +68,7 @@ export const PORQUE: Record<WhyKey, (q: string) => string> = {
 export interface Acto { nombre: string; pregunta: string }
 export function acto(v: Vivo, f: SessionFrame): Acto {
   if (v.esPractica) return { nombre: SESION[v.clave], pregunta: '¿Qué necesitás aprender antes del domingo?' };
-  if (v.esClasi) return { nombre: segmento(v, f), pregunta: f.phase === 'segmentBreak' ? '¿Con qué juegos vas al segmento que viene?' : f.timeLeft > 420 ? '¿Salís ahora o esperás que mejore la pista?' : '¿Alcanza con lo que tenés?' };
+  if (v.esClasi) return { nombre: segmento(v, f), pregunta: f.phase === 'segmentBreak' ? '¿Con qué juegos vas al segmento que viene?' : f.timeLeft > 420 || v.sim.time < 1 ? '¿Salís ahora o esperás que mejore la pista?' : '¿Alcanza con lo que tenés?' };
   if (f.phase === 'finished') return { nombre: 'Terminó', pregunta: '¿Qué la definió?' };
   if (f.phase !== 'running' && f.phase !== 'suspended') return v.clave === 'simulacro' ? { nombre: 'Relargada', pregunta: '¿Tenés claro qué hacés si sale el Safety Car?' } : { nombre: 'Largada', pregunta: '¿Con qué goma largás?' };
   if (f.flag === 'red') return { nombre: 'Bandera roja', pregunta: '¿Con qué goma relargás?' }; if (f.flag === 'sc' || f.flag === 'vsc') return { nombre: BANDERA[f.flag], pregunta: '¿Parás ahora, que cuesta menos?' };

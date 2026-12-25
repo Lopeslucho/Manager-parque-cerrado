@@ -12,7 +12,7 @@ import { leerFoto, Registro, type GuardadoRegistro, type Momento } from './regis
 
 export type Pintor = (prev: SessionFrame, next: SessionFrame, alpha: number, dt: number, speed: number) => void;
 export interface EstadoRep { m: Momento | null; t: number; vel: number; corre: boolean }
-export interface Guardado { v: 1; kind: SessionKey | 'simulacro'; sim: unknown; reg: GuardadoRegistro; radio?: Linea[]; lap: number; t: number; garaje?: { cola: Record<number, Tanda[]>; hechas: Record<number, Tanda[]>; puesta: Record<number, CarSetup>; tocada: Record<number, boolean>; dijo: Record<number, string[]> } }
+export interface Guardado { v: 1; kind: SessionKey | 'simulacro'; sim: unknown; /** autos que maneja el ingeniero */ auto?: number[]; reg: GuardadoRegistro; radio?: Linea[]; lap: number; t: number; garaje?: { cola: Record<number, Tanda[]>; hechas: Record<number, Tanda[]>; puesta: Record<number, CarSetup>; tocada: Record<number, boolean>; dijo: Record<number, string[]> } }
 
 let motor: Promise<{ createSession: CreateSession; restoreSession: RestoreSession }> | null = null;
 export const cargarMotor = (): NonNullable<typeof motor> => (motor ??= import('@core/engine').catch((e) => { motor = null; throw e; }));
@@ -71,6 +71,8 @@ export class Vivo {
     this.foco.setState({ car: this.mios[0] ?? 0 });
     this.loop = new RaceLoop(this.sim, { mine: this.mios, base: this.esCarrera ? 8 : 4, auto: true, pauseOnDecision: o.pausaDecisiones, onEvents: this.alSuceder, onFinish: () => { this.llegadas(); o.alTerminar?.(); }, onDraw: this.dibujar });
     if (this.restaurada && o.saved?.radio) this.lineas.push(...o.saved.radio);
+    // en clasificación los ingenieros mandan los autos a pista salvo que el jugador elija hacerlo: nadie se queda sin tiempo por no saber
+    for (const i of this.restaurada ? o.saved?.auto ?? [] : this.esClasi && ingenieroEnClasi() ? this.mios : []) this.loop.command({ type: 'autoStrategy', car: i, on: true });
     if (!this.esCarrera) {
       this.garaje.setState((g) => { for (const i of this.mios) { const e = cfg.entries[i]!; g.cola[i] = this.esPractica ? [...(o.programa?.[(i % 2) as 0 | 1] ?? [])] : []; g.hechas[i] = []; g.puesta[i] = { ...e.setup }; g.saber[i] = { setup: e.setupKnowledge, nivel: 0, gomas: 0, aero: 0 }; g.dijo[i] = []; g.listo[i] = this.sim.time + 20 + 70 * (i % 2); if (!this.restaurada) continue; this.aprender(i, g.saber); const s = o.saved?.garaje; if (s) { g.cola[i] = s.cola[i] ?? []; g.hechas[i] = s.hechas[i] ?? []; g.puesta[i] = s.puesta[i] ?? g.puesta[i]!; g.tocada[i] = s.tocada[i] ?? false; g.dijo[i] = s.dijo[i] ?? []; } } return { ...g }; });
       return;
@@ -175,7 +177,7 @@ export class Vivo {
   apellido(i: number): string { const n = this.entries[i]?.name ?? '', k = n.indexOf(' '), uno = n.slice(0, k); /* Zhou Guanyu: el apellido va primero, y la sigla lo delata */ return k > 0 && uno.toUpperCase().startsWith(this.codigo(i)) ? uno : n.slice(k + 1); }
   get cuadro(): SessionFrame { return this.loop.ui.getState().frame; }
   auto(i: number): CarFrame { return this.cuadro.cars[i]!; }
-  guardado(): Guardado { return { v: 1, kind: this.clave, sim: this.sim.save(), reg: this.reg.guardar(), radio: this.lineas.slice(-120), ...(this.esPractica ? { garaje: (({ cola, hechas, puesta, tocada, dijo }) => ({ cola, hechas, puesta, tocada, dijo }))(this.garaje.getState()) } : {}), lap: this.cuadro.lap, t: this.sim.time }; }
+  guardado(): Guardado { return { v: 1, kind: this.clave, auto: [...this.loop.delegated], sim: this.sim.save(), reg: this.reg.guardar(), radio: this.lineas.slice(-120), ...(this.esPractica ? { garaje: (({ cola, hechas, puesta, tocada, dijo }) => ({ cola, hechas, puesta, tocada, dijo }))(this.garaje.getState()) } : {}), lap: this.cuadro.lap, t: this.sim.time }; }
   private ord: { rev: number; o: number[] } = { rev: -1, o: [] };
   /** Orden de la pista. Desde que gana el primero, el del cuadro mezcla rezagados: acá mandan las vueltas completas, y al terminar, el resultado. */
   get orden(): number[] {
@@ -200,6 +202,11 @@ export class Vivo {
   delante(i: number): number | null { const o = this.orden, k = o.indexOf(i); return k > 0 ? o[k - 1]! : null; }
   dispose(): void { clearInterval(this.reloj); this.loop.dispose(); this.pintores.clear(); this.oyentes.clear(); }
 }
+
+/** ¿Quién manda los autos en clasificación? Queda como lo dejaste la última vez. */
+const LLAVE_CLASI = 'pc-clasi-ingeniero';
+export const ingenieroEnClasi = (): boolean => { try { return localStorage.getItem(LLAVE_CLASI) !== 'no'; } catch { return true; } };
+export const recordarClasi = (si: boolean): void => { try { localStorage.setItem(LLAVE_CLASI, si ? 'si' : 'no'); } catch { /* sin espacio: vale por esta sesión */ } };
 
 /** Guarda la sesión a mitad de camino dentro de la partida. */
 export const guardarVivo = (v: Vivo | null): void => {

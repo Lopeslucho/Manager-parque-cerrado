@@ -460,6 +460,17 @@
 ],
 "largada": [
 "Concentrado. Primera curva limpia y seguimos.|tranquilo y claro"
+],
+"puestoGanado": [
+"¡Bien! Puesto ganado. Seguí así.",
+"¡Eso es! Ahora, a buscar al próximo.",
+"Buena maniobra. Ya es tuyo.|contento",
+"¡Muy bien! Ese puesto es nuestro.|contento"
+],
+"puestoPerdido": [
+"Perdimos un puesto. No lo dejes ir.",
+"Te pasó. Quedate cerca y esperá el momento.",
+"Nos pasaron. Tranquilo, hay carrera."
 ]
 },
 "pil": {

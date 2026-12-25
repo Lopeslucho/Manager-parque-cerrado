@@ -159,7 +159,7 @@ export class RaceLoop {
     if (u.decision) { if (this.sim.time > u.decision.expiresAt + 1) this.closeDecision(); else return at(1, 'decision', 'map', u.decision.event.car); }
     if (this.held) return at(1, 'order', u.view, u.focus);
     if (f.kind === 'Q' || f.kind === 'SQ') {
-      if (f.phase === 'segmentBreak') return { v: Math.max(base, 16), why: 'break', view: 'map' };
+      if (f.phase === 'segmentBreak') return { v: 32, why: 'break', view: 'map' };
       const fl = cars.find((c) => c.status === 'track' && c.curLapTime > 3 && c.v > 20); if (fl) return at(fl.sectors[0] > 0 && fl.sectors[1] > 0 ? 2 : 4, 'flying', 'tv', fl.idx);
     }
     if (race && f.phase !== 'running' && f.phase !== 'finished' && f.phase !== 'suspended') return at(f.phase === 'formation' ? 4 : 1, 'start', 'tv', lead?.idx);

@@ -43,6 +43,7 @@ function Saltos({ cerrar }: { cerrar: () => void }) {
     <div className="car-menu" role="menu">
       <button type="button" role="menuitem" onClick={ir(() => L.jumpToEvent())}><b>Al próximo suceso</b><span>Frena en una decisión o en algo importante</span></button>
       {v.esCarrera && <><button type="button" role="menuitem" onClick={ir(() => L.jumpLaps(1))}><b>Una vuelta</b></button><button type="button" role="menuitem" onClick={ir(() => L.jumpLaps(5))}><b>Cinco vueltas</b><span>Se corta si hay que decidir</span></button></>}
+      {v.esClasi && <button type="button" role="menuitem" onClick={ir(() => L.jump((ev, f) => f.phase === 'running' && ev.some((e) => e.data?.textKey === 'quali.start'), 'Hasta el próximo segmento'))}><b>Al próximo segmento</b><span>Se corta si un auto tuyo tiene que salir</span></button>}
       <button type="button" role="menuitem" onClick={ir(() => L.jumpToEnd())}><b>Hasta la bandera</b><span>Decide tu gente en el muro</span></button>
     </div>
   );

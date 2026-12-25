@@ -5,6 +5,7 @@ import { CIRCUIT_BY_ID } from '@core/data';
 import { weekday } from '@core/util/dates';
 
 import { roundNow, enterWeekend } from '@app/advance';
+import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run, useGame } from '@app/store';
 import { ask, Button, cx, EmptyState, Flag, Panel, Screen, Select, Tabs } from '@ui/kit';
@@ -60,8 +61,8 @@ function Recorrido({ s, r, hor, ver, setVer }: { s: GameState; r: RoundState; ho
   );
 }
 function Novato({ s }: { s: GameState }) {
-  const w = s.weekend!, t = s.teams[s.playerTeam]!, cand = [t.reserve, ...t.academy].filter((x): x is string => !!x).map((x) => s.drivers[x]).filter((d) => d && !t.cars.some((c) => c.driverId === d.id)), auto = ([0, 1] as const).find((i) => s.flags[`core:fp1:${t.id}:${i}`] === w.rookieFP1), [quien, setQuien] = useState<string | null>(w.rookieFP1 ?? null), pend = ([0, 1] as const).map((i) => Math.max(0, 2 - Number(s.flags[`core:rk:${t.id}:${i}`] ?? 0)));
-  if (!cand.length) return null;
+  const w = s.weekend!, t = s.teams[s.playerTeam]!, cand = [...new Set([t.reserve, ...t.academy])].filter((x): x is string => !!x && query('rookieEligible', (a) => a.rookieEligible(s, x), { ok: false }).ok).map((x) => s.drivers[x]).filter((d) => d && !t.cars.some((c) => c.driverId === d.id)), auto = ([0, 1] as const).find((i) => s.flags[`core:fp1:${t.id}:${i}`] === w.rookieFP1), [quien, setQuien] = useState<string | null>(w.rookieFP1 ?? null), pend = ([0, 1] as const).map((i) => Math.max(0, 2 - Number(s.flags[`core:rk:${t.id}:${i}`] ?? 0)));
+  if (!cand.length && !w.rookieFP1) return null;
   return (
     <section className="fin-novato"><div><h2>Novato en la práctica 1</h2><p>El reglamento pide dos por auto en el año. {pend[0]! + pend[1]! ? `Faltan ${pend.map((n, i) => (n ? `${n} en el de ${pilotoDe(s, i as 0 | 1)}` : '')).filter(Boolean).join(' y ')}.` : 'Ya cumpliste.'} El titular pierde esa hora de aprendizaje.</p></div>
       {w.rookieFP1 && auto !== undefined ? <div className="fin-novato-b"><b>{s.drivers[w.rookieFP1]?.last} maneja el auto de {pilotoDe(s, auto)}</b><Button size="s" onClick={() => run((a, g) => a.setRookieFP1(g, null, 0))}>Cancelar</Button></div>

@@ -352,8 +352,8 @@ export const DEVOLUCION: BancoCarrera = {
     Está perfecto. No toques nada.
     Así. Dejalo así.
     Hace lo que le pido. Para mí está.
-    Hace mucho que no lo sentía tan bien. No lo toquen.
-    Si mañana está así, vamos a andar bien.
+    Así da gusto. No lo toquen.
+    Si en la clasificación está así, vamos a andar bien.
   `),
   'fb.good': D('fb.good', `
     Está bien, cerca de lo que quiero.

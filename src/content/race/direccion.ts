@@ -5,12 +5,12 @@ export const DIRECCION: BancoCarrera = {
   yellow: C('amarilla doble', `
     !doble ~ Bandera amarilla en el sector {sector}.
     doble ~ Doble amarilla en el sector {sector}.
-    !doble&trompo ~ Bandera amarilla en el sector {sector}: trompo de {q}.
-    !doble&toque ~ Bandera amarilla en el sector {sector}: incidente con {q}.
-    !doble&lento ~ Bandera amarilla en el sector {sector}: {q}, lento.
-    doble&quieto ~ Doble amarilla en el sector {sector}: {q}, detenido.
-    doble&choque ~ Doble amarilla en el sector {sector}: choque de {q}.
-    doble&trompo ~ Doble amarilla en el sector {sector}: trompo de {q}.
+    !doble trompo ~ Bandera amarilla en el sector {sector}: trompo de {q}.
+    !doble toque ~ Bandera amarilla en el sector {sector}: incidente con {q}.
+    !doble lento ~ Bandera amarilla en el sector {sector}: {q}, lento.
+    doble quieto ~ Doble amarilla en el sector {sector}: {q}, detenido.
+    doble choque ~ Doble amarilla en el sector {sector}: choque de {q}.
+    doble trompo ~ Doble amarilla en el sector {sector}: trompo de {q}.
   `),
   vscStart: C('vsc', `
     Safety Car virtual.
@@ -57,14 +57,14 @@ export const MURO: BancoCarrera = {
   `),
   'crossover.W': W('lluvia', `
     Ya conviene goma de lluvia.
-    La intermedia no saca más agua: ya conviene goma de lluvia.
+    venia_I ~ La intermedia no saca más agua: ya conviene goma de lluvia.
     Hay charcos en la línea: ya conviene goma de lluvia.
     Se puso feo: ya conviene goma de lluvia.
   `),
   'crossover.S': W('lisa', `
     Ya conviene goma lisa.
     Hay una línea seca: ya conviene goma lisa.
-    La intermedia se está comiendo: ya conviene goma lisa.
+    venia_I ~ La intermedia se está comiendo: ya conviene goma lisa.
     Los tiempos se cruzaron: ya conviene goma lisa.
   `),
   planChange: W('planNuevo', `

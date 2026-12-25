@@ -1,7 +1,7 @@
 # Pendientes cruzados (de los informes de cierre)
 - **UI:** de lo que `world/index.ts` exporta fuera de `WorldApi`, falta mostrar voces (`VOICE_TITLE`, `memoryText`), clima (`climateMods`, `climateOf`), `raceBoosts` y `documentary` (pantalla documental sin empezar; logros tampoco).
 - **guion-historias:** faltan 76+ sucesos; `maqueta-dedo` y `estacionamiento` no citan un hecho; falla de tipografía en `correlacion/finSuerte`; sacar `juvenil-tentado` de `PENDIENTES` (mundo ya agregó `promise:<tipo>`).
-- **sonido y voces de la vista 3D:** sin investigar (`RaceView.audioCars()` y `cameraState()` ya dan lo necesario).
+- **carrera (de `audio`):** al montar `RaceView`, llamar `raceView(view)` de `@app/audio` al crearla y `raceView(null)` al desmontarla: el sonido pasa a la cámara 3D y a la de a bordo. Con el mapa 2D ya suena sin eso.
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
 - **tecnica:** la filosofía audaz del auto nuevo parece algo favorecida; medir con 25 partidas antes de tocarla.
 

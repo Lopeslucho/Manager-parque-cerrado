@@ -35,7 +35,7 @@ vec2 waterAt(vec2 wp, float line, float bias){ float w = uWet * (1. - uDry * lin
 `;
 export const MIRROR = /* glsl */ `
 #if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )
-if (uMirrorOn > 0. && gWater > .02) { vec4 mp = uMirrorM * vec4(vWp, 1.); vec2 mu = mp.xy / mp.w; vec2 nd = (vec4(normal - normalize(vNormal), 0.) * viewMatrix).xz; mu += nd * .06; vec2 mb = min(mu, 1. - mu); float mk = smoothstep(0., .04, min(mb.x, mb.y)) * uMirrorOn * step(0., mp.w) * smoothstep(1.5, .25, abs(dot(uMirrorP.xyz, vWp) + uMirrorP.w)); if (mk > 0.) { float bl = (1. - gPud) * .012 + .0006; vec4 mc = vec4(0.); for (int i = -3; i <= 3; i++) mc += texture2D(uMirror, mu + vec2(0., float(i)) * bl) * (1. - abs(float(i)) * .2); mc /= 4.6; radiance = mix(radiance, mc.rgb, mk * mc.a * smoothstep(.0, .5, gWater)); } }
+if (uMirrorOn > 0. && gWater > .02) { vec4 mp = uMirrorM * vec4(vWp, 1.); vec2 mu = mp.xy / mp.w; vec2 nd = (vec4(normal - normalize(vNormal), 0.) * viewMatrix).xz; mu += nd * .06; vec2 mb = min(mu, 1. - mu); float mk = smoothstep(0., .04, min(mb.x, mb.y)) * uMirrorOn * step(0., mp.w) * smoothstep(1.5, .25, abs(dot(uMirrorP.xyz, vWp) + uMirrorP.w)); if (mk > 0.) { float bl = (1. - gPud) * .03 + .0008, ju = hs2(gl_FragCoord.xy) - .5; vec4 mc = vec4(0.); for (int i = -3; i <= 3; i++) mc += texture2D(uMirror, mu + vec2(0., float(i) + ju) * bl) * (1. - abs(float(i)) * .2); mc /= 4.6; radiance = mix(radiance, mc.rgb, mk * mc.a * smoothstep(.0, .5, gWater) * mix(.78, 1., gPud)); } }
 else if (gWater > .02) { vec3 rw = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition), normal), viewMatrix); radiance *= mix(1., .4 + .6 * smoothstep(.06, .42, rw.y), min(1., gWater * 1.3)); } // sin espejo: a ras del piso se reflejan árboles y tribunas, no el cielo
 #endif`;
 const VP = 'varying vec3 vWp;'; const VM = 'vWp = (modelMatrix * vec4(transformed, 1.)).xyz;';
@@ -76,7 +76,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
 
 const hex = (c: string): Color => new Color(c);
 /** el pasto visto por TV es más oliva y oscuro que el color puro */
-const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiply(new Color(0.4, 0.5, 0.56)); };
+export const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiply(new Color(0.4, 0.5, 0.56)); };
 /** Suelo fuera de la pista. Con corredor (aG/aMix) o terreno abierto (mapa de clases por mundo). */
 export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean; land?: Texture | null; landBox?: number; photo?: Texture | null }): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }); const paint = [0, 1, 2].map((i) => hex(st.paint[i % Math.max(1, st.paint.length)] ?? '#888888')); const T = o.terrain;

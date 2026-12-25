@@ -7,7 +7,7 @@ const BUSES: Bus[] = ['music', 'sfx', 'engines', 'radio', 'voice', 'ambience'];
 const curva = (v: number): number => (v <= 0 ? 0 : v ** 1.7);
 
 export class Mezcla {
-  readonly ctx: AudioContext; readonly bus = {} as Record<Bus, GainNode>; readonly reverb: GainNode;
+  readonly ctx: AudioContext; readonly bus = {} as Record<Bus, GainNode>; readonly reverb: GainNode; /** último nodo, para medir */ readonly salida: GainNode;
   private vol = {} as Record<Bus, GainNode>; private baja = {} as Record<Bus, GainNode>; private maestro: GainNode; private callado = false; private general = 0.8;
   private paquetes = new Map<string, Promise<ArrayBuffer | null>>(); private clips = new Map<string, Promise<AudioBuffer | null>>(); indice: Indice | null = null;
 
@@ -18,7 +18,7 @@ export class Mezcla {
     const pega = c.createDynamicsCompressor(); pega.threshold.value = -16; pega.ratio.value = 2.2; pega.knee.value = 14; pega.attack.value = 0.018; pega.release.value = 0.22;
     const tope = c.createDynamicsCompressor(); tope.threshold.value = -3.5; tope.ratio.value = 20; tope.knee.value = 1; tope.attack.value = 0.001; tope.release.value = 0.08;
     const sal = c.createGain(); sal.gain.value = 0.82;
-    this.maestro.connect(pega).connect(tope).connect(sal).connect(c.destination);
+    this.maestro.connect(pega).connect(tope).connect(sal).connect(c.destination); this.salida = sal;
     for (const b of BUSES) { const e = c.createGain(), v = c.createGain(), d = c.createGain(); e.connect(v).connect(d).connect(this.maestro); this.bus[b] = e; this.vol[b] = v; this.baja[b] = d; }
     const conv = c.createConvolver(); conv.normalize = false; conv.buffer = this.impulso(1.7, 0.42);
     const pre = c.createGain(); pre.gain.value = 0.55; this.reverb = c.createGain(); this.reverb.connect(conv).connect(pre).connect(this.vol.engines);

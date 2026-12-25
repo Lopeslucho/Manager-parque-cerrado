@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GameState, SessionKey } from '@core/types';
 import { api } from '@app/api';
 import { loadTrack } from '@app/assets';
+import { raceAudio } from '@app/audio';
 import { blockLeaving, navigate } from '@app/router';
 import { game, run, saveNow, useGame } from '@app/store';
 import { ask, Button, EmptyState, Screen, TrackOutline } from '@ui/kit';
@@ -48,6 +49,7 @@ export default function Carrera({ param }: { param?: string }) {
     return () => { vive = false; abierta.current = ''; v?.dispose(); };
   }, [clave, vez]);
 
+  useEffect(() => { raceAudio(vivo); return () => raceAudio(null); }, [vivo]);
   // salir a mitad de camino: guarda y pregunta una sola vez
   useEffect(() => {
     if (!vivo) return; let preguntando = false;

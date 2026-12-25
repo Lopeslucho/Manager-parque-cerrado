@@ -1,6 +1,6 @@
 /**
  * Formato corto para escribir preguntas. Una pregunta se hace sólo si están todas las variables que usa (ver facts.ts) y se cumple `si`.
- * `si`: condiciones separadas por espacio: `racha`, `!enCasa`, `racha>=3`, `dijoV_title>0`.
+ * `si`: condiciones separadas por espacio: `racha`, `!enCasa`, `racha>=3`, `dijoV_title>0`, `pos<meta`.
  * Los titulares usan sólo variables de actorVars (piloto, equipo, rival…): los hechos ya no están cuando se publican.
  */
 import type { EffectSpec } from '../../core/types/game';
@@ -26,8 +26,8 @@ export const p = (id: string, ctx: string, quien: Pregunta['quien'], medio: stri
 /** ¿Se cumple la condición con estos hechos? */
 export function cumple(si: string, v: Vars): boolean {
   return si.split(' ').filter(Boolean).every(c => {
-    const no = c.startsWith('!'), m = /^!?(\w+)(?:(>=|<=|=|>|<)(-?[\d.]+))?$/.exec(c); if (!m) return false; const x = v[m[1]!], has = x !== undefined && x !== '' && x !== 0;
-    if (!m[2]) return no ? !has : has; if (x === undefined) return false; const a = Number(x), b = Number(m[3]); return m[2] === '>=' ? a >= b : m[2] === '<=' ? a <= b : m[2] === '>' ? a > b : m[2] === '<' ? a < b : a === b;
+    const no = c.startsWith('!'), m = /^!?(\w+)(?:(>=|<=|=|>|<)(-?[\d.]+|\w+))?$/.exec(c); if (!m) return false; const x = v[m[1]!], has = x !== undefined && x !== '' && x !== 0;
+    if (!m[2]) return no ? !has : has; if (x === undefined) return false; const a = Number(x), b = Number(/^-?[\d.]+$/.test(m[3]!) ? m[3] : v[m[3]!]); return m[2] === '>=' ? a >= b : m[2] === '<=' ? a <= b : m[2] === '>' ? a > b : m[2] === '<' ? a < b : a === b;
   });
 }
 const optional = (t: string): Set<string> => new Set([...t.matchAll(/\{\?(\w+)\|/g)].map(m => m[1]!));

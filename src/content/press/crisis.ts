@@ -58,5 +58,5 @@ export const CRISIS: Pregunta[] = [
     C('Terminar con los dos autos y entender por qué terminamos donde terminamos.', '{equipo} pide poco: «Terminar y entender»', pres(-3), mor(1)),
     B('Sumar con los dos.', '{jefe} se puso una vara: «Sumar con los dos»', pres(4), mor(1), flag('said.win', 0.5)),
     H('Que en una curva, una sola, seamos los mejores. Hoy no tenemos ninguna.', '{jefe}: «Hoy no tenemos ninguna curva»', rep(1), fab(-2)),
-  ], 'faltan'),
+  ], 'faltan>=2'),
 ];

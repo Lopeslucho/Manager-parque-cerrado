@@ -27,6 +27,8 @@ const equipoDe = (s: GameState, id: DriverId | undefined): Team | undefined => (
 /** carreras corridas desde la última victoria del equipo en el año (o todas las del año) */
 export const sequia = (s: GameState, id: TeamId): number => { let n = 0; for (const r of [...s.season.rounds].reverse()) { const c = race(r)?.classification.find(x => x.pos === 1); if (!c) continue; if (c.teamId === id) break; n++; } return n; };
 
+/** Lo que declaraste sobre un tema hace entre 20 y 200 días: la primera frase, para poder citarla. */
+function dicho(s: GameState, k: string, tema = k): Vars { const x = s.flags[`saidq.${k}`], d = s.flags[`saidd.${k}`], val = s.flags[`said.${k}`]; if (typeof x !== 'string' || typeof d !== 'string' || typeof val !== 'number') return {}; const n = diffDays(d, s.date); return n >= 20 && n <= 200 ? { [`dijo_${tema}`]: x.split(/(?<=[.!?])\s/)[0]!.replace(/[.]$/, ''), [`dijoV_${tema}`]: val } : {}; }
 /** Lo que vale para todo el equipo. */
 function delEquipo(s: GameState): Vars {
   const t = player(s), v: Vars = {}, last = ultima(s), R = race(last), n = corridas(s), left = porCorrer(s), row = s.season.teams.find(r => r.id === t.id), up = upcomingRound(s);
@@ -68,15 +70,15 @@ function delEquipo(s: GameState): Vars {
   if (up) { const c = CIRCUIT_BY_ID[up.circuit]; v.fecha = up.round; if (up.sprint) v.sprint = 1; if (c) { v.sobrepaso = Math.round(c.overtaking); put('dificilPasar', c.overtaking < 32 && 1); put('callejero', c.street && 1); put('muchaCarga', c.downforce > 72 && 1); put('muchoMotor', c.powerSens > 72 && 1); put('muchoDesgaste', c.tyreWear > 68 && 1); put('scSeguro', c.scProb >= 0.6 && Math.round(c.scProb * 10)); put('altura', c.altitude > 1500 && c.altitude); put('primeraVez', c.firstGp >= s.year && 1); } const old = s.archive.at(-1)?.rounds.find(r => r.circuit === up.circuit); if (old) { put('ganadorAnterior', apellido(s, old.winner)); } }
   if (last) { const c = CIRCUIT_BY_ID[last.circuit]; if (c?.street) v.ultimoCallejero = 1; }
   const y = t.board.history.length; if (y) v._ = 0; delete v._;
-  const m = s.manager; if (m.contractUntil <= s.year) v.jefeVence = m.contractUntil; const q = (k: string): string | undefined => { const x = s.flags[`saidq.${k}`], d = s.flags[`saidd.${k}`]; return typeof x === 'string' && typeof d === 'string' && diffDays(d, s.date) >= 20 && diffDays(d, s.date) <= 200 ? x.split(/(?<=[.!?])\s/)[0]!.replace(/[.]$/, '') : undefined; };
-  for (const k of ['title', 'driverSafe', 'equalStatus', 'legal', 'nextYear', 'staff', 'pu', 'promiseResult', 'sprints', 'costCap']) { put(`dijo_${k}`, q(k)); const val = s.flags[`said.${k}`]; if (typeof val === 'number' && q(k)) v[`dijoV_${k}`] = val; }
+  const m = s.manager; if (m.contractUntil <= s.year) v.jefeVence = m.contractUntil; 
+  for (const k of ['title', 'equalStatus', 'legal', 'nextYear', 'staff', 'pu', 'promiseResult', 'sprints', 'costCap']) { Object.assign(v, dicho(s, k)); }
   return v;
 }
 /** Lo que depende del piloto del que se habla. */
 function delPiloto(s: GameState, id: DriverId): Vars {
   const d = s.drivers[id]!, v: Vars = {}, t = player(s), mate = teammate(s, id), row = s.season.drivers.find(r => r.id === id), last = ultima(s), R = race(last), c = R?.classification.find(x => x.driverId === id), Q = last?.results.Q?.classification, top = s.season.drivers[0], next = upcomingRound(s);
   const put = (k: string, x: string | number | undefined | null | false): void => { if (x !== undefined && x !== null && x !== false && x !== '') v[k] = x; };
-  v.edad = ageAt(d.birth, s.date); if (row && corridas(s)) { v.pPos = row.pos; v.pPuntos = row.points; if (top && top.id !== id) v.difLider = top.points - row.points; if (row.wins) v.pVictorias = row.wins; const best = row.positions.findIndex(x => x > 0); if (best >= 0) v.pMejor = best + 1; }
+  Object.assign(v, dicho(s, `driverSafe.${id}`, 'driverSafe')); v.edad = ageAt(d.birth, s.date); if (row && corridas(s)) { v.pPos = row.pos; v.pPuntos = row.points; if (top && top.id !== id) v.difLider = top.points - row.points; if (row.wins) v.pVictorias = row.wins; const best = row.positions.findIndex(x => x > 0); if (best >= 0) v.pMejor = best + 1; }
   if (c) {
     if (c.status === 'finished') { v.carrera = c.pos; if (c.pos === 1) { v.gano = 1; if (d.career.wins === 1) v.primerTriunfo = d.career.starts; } if (c.pos === 2 || c.pos === 3) { v.podio = c.pos; if (d.career.podiums === 1) v.primerPodio = 1; } if (c.points) v.pSumo = c.points; if (c.gridPos - c.pos >= 4) v.remonto = c.gridPos - c.pos; if (c.pos - c.gridPos >= 5) v.cayo = c.pos - c.gridPos; } v.largo = c.gridPos; if (c.status === 'dnf') { v.abandono = 1; v.vuelta = Math.max(1, c.laps); if (c.dnfKind === 'mechanical') put('rotura', ROTURA[c.dnfCause ?? ''] ?? 'una rotura'); if (c.dnfKind === 'crash') v.despiste = 1; if (c.dnfKind === 'collision') v.choque = 1; }
     if (c.penaltyS >= 5) v.sancion = c.penaltyS; if (c.overtakes >= 6) v.pasadas = c.overtakes; const slow = Math.max(0, ...c.pitTimes); if (slow > 4.5) v.parada = s1(slow); if (c.damageCost > 1) v.dano = dinero(c.damageCost); if (c.status === 'finished' && c.stops) v.paradas = c.stops; if (c.rating >= 8.5) v.brillante = 1;

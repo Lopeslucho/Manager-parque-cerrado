@@ -63,7 +63,7 @@ export const TEMPORADA: Pregunta[] = [
     C('La primera, porque es la que viene.', '{jefe} sólo mira la primera fecha', pres(-1)),
     H('Las tres seguidas de la segunda mitad. Ahí se rompe gente, no autos.', '{jefe} teme por su gente en la triple fecha', rep(1), fab(2)),
     B('Una europea. No digo cuál, pero llevamos algo especial.', '{equipo} prepara «algo especial» para una fecha europea', fans(1), pres(2)),
-  ]),
+  ], 'faltan>=10'),
   p('t-campeon', 'season launch', '', 'vespertino corde', 9, 'Defienden el título de constructores. ¿Qué miedo tiene un campeón?', [
     C('Creer que el auto de este año es el del año pasado. Lo tiramos entero.', '{equipo}, campeón, empezó de cero', fab(3), pres(-1)),
     B('Ninguno. El miedo lo tienen los que nos corren.', '{jefe}: «El miedo lo tienen los que nos corren»', fans(2), pres(4), flag('said.title', 1)),

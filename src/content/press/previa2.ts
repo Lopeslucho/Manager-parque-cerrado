@@ -129,10 +129,10 @@ export const PREVIA2: Pregunta[] = [
     B('Que llamen. Tiene contrato y tiene un auto mejor que el de ellos.', '{jefe} respondió al interés por {pilotoApellido}: «Que llamen»', fans(1), mor(3, D), flag('said.driverSafe', 1), pres(2)),
     A('{pretendiente} debería ocuparse de los pilotos que ya tiene.', '{jefe} mandó a los pretendientes de {pilotoApellido} a «ocuparse de los suyos»', fans(1.5), mor(2, D), pres(1)),
   ], 'pretendiente'),
-  p('dijo-seguro', 'pre silly crisis', '', 'chicana row', 8, 'Hace unas semanas dijiste de uno de tus pilotos: «{dijo_driverSafe}». ¿Lo sostenés hoy?', [
-    C('Lo sostengo. No suelo decir esas cosas para llenar un silencio.', '{jefe} ratificó a su piloto', flag('said.driverSafe', 0.5), mor(2), pres(-1)),
-    E('Las cosas se hablan puertas adentro.', '{jefe} ya no repite lo que dijo de su piloto', mor(-4), pres(2)),
-    H('Lo dije porque lo creía. Hoy no puedo prometer nada de eso, de nadie.', '{jefe} dejó de garantizar butacas', flag('said.driverSafe', -0.5), mor(-5), rep(0.5)),
+  p('dijo-seguro', 'pre silly crisis', 'd', 'chicana row', 9, 'Hace unas semanas dijiste de {pilotoApellido}: «{dijo_driverSafe}». ¿Lo sostenés hoy?', [
+    C('Lo sostengo. No suelo decir esas cosas para llenar un silencio.', '{jefe} ratificó a {pilotoApellido}', flag('said.driverSafe', 0.5), mor(4, D), pres(-1)),
+    E('Las cosas se hablan puertas adentro.', '{jefe} ya no repite lo que dijo de {pilotoApellido}', mor(-6, D), pres(2)),
+    H('Lo dije porque lo creía. Hoy no puedo prometer nada de eso, de nadie.', '{jefe} dejó de garantizar la butaca de {pilotoApellido}', flag('said.driverSafe', -0.5), mor(-7, D), rep(0.5)),
   ], 'dijoV_driverSafe>0'),
   p('fichado', 'pre season silly', '', 'vespertino chicana', 6, 'Anunciaron a {fichado}. ¿Qué vieron que no hayan visto los demás?', [
     C('Cómo pregunta. Vinimos a la primera reunión a tomar examen y terminamos rindiéndolo.', 'El nuevo piloto de {equipo} pregunta más de lo que contesta', pres(-1), fab(1)),

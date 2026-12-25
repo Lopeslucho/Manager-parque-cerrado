@@ -36,6 +36,7 @@ vec2 waterAt(vec2 wp, float line, float bias){ float w = uWet * (1. - uDry * lin
 export const MIRROR = /* glsl */ `
 #if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )
 if (uMirrorOn > 0. && gWater > .02) { vec4 mp = uMirrorM * vec4(vWp, 1.); vec2 mu = mp.xy / mp.w; vec2 nd = (vec4(normal - normalize(vNormal), 0.) * viewMatrix).xz; mu += nd * .06; vec2 mb = min(mu, 1. - mu); float mk = smoothstep(0., .04, min(mb.x, mb.y)) * uMirrorOn * step(0., mp.w) * smoothstep(1.5, .25, abs(dot(uMirrorP.xyz, vWp) + uMirrorP.w)); if (mk > 0.) { float bl = (1. - gPud) * .012 + .0006; vec4 mc = vec4(0.); for (int i = -3; i <= 3; i++) mc += texture2D(uMirror, mu + vec2(0., float(i)) * bl) * (1. - abs(float(i)) * .2); mc /= 4.6; radiance = mix(radiance, mc.rgb, mk * mc.a * smoothstep(.0, .5, gWater)); } }
+else if (gWater > .02) { vec3 rw = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition), normal), viewMatrix); radiance *= mix(1., .4 + .6 * smoothstep(.06, .42, rw.y), min(1., gWater * 1.3)); } // sin espejo: a ras del piso se reflejan árboles y tribunas, no el cielo
 #endif`;
 const VP = 'varying vec3 vWp;'; const VM = 'vWp = (modelMatrix * vec4(transformed, 1.)).xyz;';
 const NORMAL = 'normal = normalize(normal + (viewMatrix * vec4(gN.x, 0., gN.z, 0.)).xyz);';
@@ -113,7 +114,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
           #ifdef FOTO
           if (uBare < 1.5) { gen = 1. - smoothstep(.8, .93, K.g); vec3 pq = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; float lu = dot(pq, vec3(.3, .6, .1)) + 1e-3, gris = smoothstep(.34, .16, (max(pq.r, max(pq.g, pq.b)) - min(pq.r, min(pq.g, pq.b))) / lu) * smoothstep(.04, .11, lu); gen *= 1. - smoothstep(.35, .65, gris + jag * .35 + (N1.r - .5) * .5); } // «construido» genérico: sólo es pavimento donde la foto es gris
           #endif
-          wc += g0 * pv * (1. - gen); ws += g0 * pv * gen * smoothstep(.55, .7, N1.b * .55 + N2.g * .5) * .6; } ws += g0 * smoothstep(.35, .65, K.b + jag * .2); wg = max(0., wg - g0 * clamp(wf + wc + ws, 0., 1.)); openG = op;
+          wc += g0 * pv * (1. - gen); ws += g0 * pv * gen * smoothstep(.35, .95, N1.b * .5 + N2.g * .35 + N3.r * .25) * .5; } ws += g0 * smoothstep(.35, .65, K.b + jag * .2); wg = max(0., wg - g0 * clamp(wf + wc + ws, 0., 1.)); openG = op;
       #endif
       if (uBare > .5) { float q = wg; if (uBare > 1.5) { wc += q; } else { ws += q * .92; } wg = uBare > 1.5 ? 0. : q * .08; }
       float sum = wa + wg + wv + wc + wf + ws + 1e-4; wa /= sum; wg /= sum; wv /= sum; wc /= sum; wf /= sum; ws /= sum;
@@ -124,7 +125,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         { float sk = nz(vec2(s * .013, e * .31)).r; b *= 1. - .35 * smoothstep(.6, .85, sk) * smoothstep(14., 2., e); }
         #endif
         col += wa * b * mix(vec3(1.), c, .8); n += wa * k * .55; ro += wa * .9; }
-      if (wg > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(1., wp / 1.55, far, dx / 1.55, dy / 1.55, c, k, 1.); vec3 b = mix(uGrass, vec3(.33, .27, .11), clamp(uDryG * (.35 + 1.1 * N1.g) + smoothstep(.55, .95, N2.r * .6 + N3.g * .4) * .16, 0., 1.)); b *= .72 + .34 * N1.r + .22 * N2.g; b *= 1. + mow * .055; 
+      if (wg > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(1., wp / 1.55, far, dx / 1.55, dy / 1.55, c, k, 1.); vec3 b = mix(uGrass, vec3(.33, .27, .11), clamp(uDryG * (.35 + 1.1 * N1.g) + smoothstep(.45, 1., N2.r * .5 + N3.g * .5) * .14, 0., 1.)); b *= .72 + .34 * N1.r + .22 * N2.g; b *= 1. + mow * .055; 
         #ifndef TERRENO
         b = mix(b, vec3(.17, .125, .075), smoothstep(1.5, .3, e + jag * 1.3) * .55); // borde pisado
         #endif

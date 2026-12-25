@@ -24,10 +24,10 @@ export function findCameraSpots(api: TrackApi, blocked?: Blocked): CameraSpot[] 
   const C = g.corners;
   C.forEach((c, i) => {
     const outer = c.dir === 'L' ? 'R' : 'L', inner = c.dir, nx = C[(i + 1) % C.length]!, pv = C[(i + C.length - 1) % C.length]!; const gapIn = wrap(c.s0 - pv.s1), gapOut = wrap(nx.s0 - c.s1), slow = c.radius < 95;
-    if (gapIn > 90 || slow) add(`frenada-${c.n}`, 'torre', c.s + Math.min(26, c.radius * 0.35), outer, 3.5, 5.6, c.s0 - Math.min(340, gapIn + 50), c.s + 14, c.s0 - 30, 34, 5.5, slow ? 1 : 0.82, c.n);
+    if (gapIn > 90 || slow) add(`frenada-${c.n}`, 'torre', c.s + Math.min(26, c.radius * 0.35), outer, 3.5, 6.3, c.s0 - Math.min(340, gapIn + 50), c.s + 14, c.s0 - 30, 34, 5.5, slow ? 1 : 0.82, c.n);
     if (slow) add(`piano-${c.n}`, 'baja', c.s1 + 16, outer, -Math.min(2.6, 0.4 * Math.max(0, api.barrier(c.s1 + 16, outer) - api.halfWidth(c.s1 + 16, outer))), 0.75, c.s0 - 15, c.s1 + 46, c.s, 48, 15, 0.74, c.n);
-    add(`interior-${c.n}`, 'torre', c.s, inner, 2.4, 3.8, c.s0 - 95, c.s1 + 75, c.s, 44, 10, 0.68, c.n);
-    if (gapOut > 130) add(`salida-${c.n}`, 'torre', c.s1 + 78, outer, 3, 5, c.s - 15, c.s1 + 210, c.s1 + 40, 36, 8.5, 0.8, c.n);
+    add(`interior-${c.n}`, 'torre', c.s, inner, 2.6, 6.1, c.s0 - 95, c.s1 + 75, c.s, 44, 10, 0.68, c.n);
+    if (gapOut > 130) add(`salida-${c.n}`, 'torre', c.s1 + 78, outer, 3, 6, c.s - 15, c.s1 + 210, c.s1 + 40, 36, 8.5, 0.8, c.n);
     if (gapOut > 480) for (let k = 0; k < Math.floor(gapOut / 400); k++) { const s = c.s1 + 250 + k * 400, sd = k % 2 ? 'L' : 'R'; add(`recta-${c.n}-${k}`, 'grua', s, sd, 7, 10.5, s - 290, s + 130, s - 60, 32, 6, 0.6); }
   });
   { const s = g.grid.slot0 + 95, sd = api.pitLane.side > 0 ? 'R' : 'L'; add('largada', 'largada', s, sd, 2.5, 8.5, g.grid.slot0 - 200, s + 40, g.grid.slot0 - 40, 34, 8, 0.7); }

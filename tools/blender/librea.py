@@ -70,37 +70,37 @@ def equipo(t, P, N, no):
         # plata que se rompe en barras diagonales hacia el negro de atras
         u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .725); b = np.maximum(b, aa(-1.32 - u)); b = np.maximum(b, aa(-1.13 - z + .9 * (y - .5)) * aa(.725 - y))
         l = band(y - (.395 + .02 * z), .0075) * aa(side - .25, .08) * aa(z + 1.9) * aa(2.3 - z); c = l
-        k = aa(.30 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .66, .010), c); k = s(wr, 0, k)
+        k = aa(.30 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .735, .010), c); k = s(wr, 0, k)
     elif t == 'redbull':
-        d = y - (.44 + .17 * sst(1.6, -1.4, z)); e = (.62 + .13 * sst(1.6, -1.4, z)) - y; g = np.minimum(d, e) - .012; g = np.minimum(g, z + 1.55 - .6 * (y - .6)); g = np.minimum(g, 1.75 - z)
+        d = y - (.447 + .17 * sst(1.2, -.6, z)); e = (.62 + .13 * sst(1.6, -1.4, z)) - y; g = np.minimum(d, e) - .012; g = np.minimum(g, z + 1.55 - .6 * (y - .6)); g = np.minimum(g, 1.75 - z)
         b = aa(g) * aa(side - .30, .10); c = band(d - .012 + .022, .009) * aa(z + 1.55) * aa(1.9 - z) * aa(side - .30, .10)
         n = aa(z - 2.35 - .2 * x); c = np.maximum(c, n); b = b * (1 - n)
         k = aa(.24 - y); b = s(wf, aa(x - .60), b); c = s(wf, band(x - .585, .012), c); k = s(w, 0, k); b = s(wr, ep, b); c = s(wr, 0, c)
     elif t == 'ferrari':
         # lomo blanco desde la toma de aire, filo negro
-        d = y - .715 - .10 * sst(-.9, -1.9, z); g = np.minimum(d, -.18 - z); b = aa(g); c = band(g + .010, .0065)
+        d = y - .738 - .08 * sst(-.95, -1.9, z); g = np.minimum(d, -.18 - z); b = aa(g); c = band(g + .010, .0065)
         r = np.minimum(.055 - x, up - .3); r2 = aa(r) * aa(z - .9); b = np.maximum(b, 0 * r2); k = aa(.235 - y)
-        c = np.maximum(c, band(y - (.375 + .03 * z), .004) * aa(side - .3, .08) * aa(.7 - z)); b = s(wf, aa(x - .72), b); c = s(wf, band(x - .705, .010), c); k = s(w, 0, k); b = s(wr, 0, b); c = s(wr, ep * aa(.62 - y), c)
+        c = np.maximum(c, band(y - (.394 + .02 * z), .004) * aa(side - .3, .08) * aa(.7 - z)); b = s(wf, aa(x - .72), b); c = s(wf, band(x - .705, .010), c); k = s(w, 0, k); b = s(wr, 0, b); c = s(wr, ep * aa(.62 - y), c)
     elif t == 'williams':
-        d = .37 + .13 * sst(1.2, -1.8, z) + .25 * sst(1.4, 2.7, z) - y; b = aa(d); c = band(d + .024, .005) + band(d + .042, .0025)
+        d = .335 + .025 * sst(1.2, -.6, z) + .15 * sst(-.9, -1.8, z) + .27 * sst(1.4, 2.7, z) - y; b = aa(d); c = band(d + .024, .005) + band(d + .042, .0025)
         e = -1.20 - z - .9 * (y - .55); b = np.maximum(b, aa(e)); c = np.clip(c, 0, 1) * aa(-e); b = s(wf, aa(.42 - x), b); c = s(wf, band(x - .432, .008), c); b = s(wr, ep * aa(.74 - y), b); c = s(wr, 0, c)
     elif t == 'racingbulls':
-        d = .41 + .06 * np.sin(z * 1.5 + .4) - .02 * z - y; b = aa(d); c = band(d + .022, .007)
+        d = .345 + .04 * np.sin(z * 1.5 + .4) - .02 * z + .10 * sst(-.95, -1.8, z) - y; b = aa(d); c = band(d + .022, .007)
         # trazos cortos que se pierden hacia atras
         for j, (y0, l) in enumerate(((.60, .9), (.645, 1.25), (.69, .7))): b = np.maximum(b, band(y - y0 - .05 * (z + .6), .0085) * aa(-1.04 - z) * aa(z + 1.04 + l * .6) * aa(side - .3, .08))
         n = aa(z - 2.45); b = np.maximum(b, n); c = c * (1 - n); b = s(wf, aa(x - .5), b); c = s(wf, band(x - .485, .010), c); b = s(wr, ep, b); c = s(wr, 0, c)
     elif t == 'astonmartin':
-        k = aa(.31 + .05 * sst(.6, -1.5, z) - y); d = .31 + .05 * sst(.6, -1.5, z) - y; c = band(d + .008, .0045)
-        e = np.minimum(-.55 - z - .8 * np.abs(y - .62), .9); b = aa(e) * (1 - k); c = np.maximum(c, band(e + .012, .005) * (1 - k)); c = np.maximum(c, band(x - .165 + .03 * (z - 1), .004) * aa(up - .35, .05) * aa(z - .95) * aa(2.75 - z))
-        b = s(wf, 0, b); c = s(wf, aa(x - .80) * (no == 2) + band(x - .56, .006), c); k = s(w, 0, k); b = s(wr, 0, b); c = s(wr, ep * band(y - .66, .006), c)
+        d = .355 + .035 * sst(.6, -1.5, z) - y; k = aa(d); c = band(d + .008, .0045)
+        e = np.minimum(-1.0 - z - .8 * np.abs(y - .62), .9); b = aa(e) * (1 - k); c = np.maximum(c, band(e + .012, .005) * (1 - k)); c = np.maximum(c, band(x - .165 + .03 * (z - 1), .004) * aa(up - .35, .05) * aa(z - .95) * aa(2.75 - z))
+        b = s(wf, 0, b); c = s(wf, aa(x - .80) * (no == 2) + band(x - .56, .006), c); k = s(w, 0, k); b = s(wr, 0, b); c = s(wr, ep * band(y - .735, .006), c)
     elif t == 'haas':
-        e = -.93 - z + 1.1 * (y - .5); b = aa(e); c = band(e + .045, .028) + band(e + .105, .010); d = .27 - y; b = np.maximum(b, aa(d)); c = np.clip(c, 0, 1) * (1 - aa(d))
+        e = -1.20 - z + 1.1 * (y - .5); b = aa(e); c = band(e + .045, .028) + band(e + .105, .010); d = .27 - y; b = np.maximum(b, aa(d)); c = np.clip(c, 0, 1) * (1 - aa(d))
         n = aa(z - 2.30 + .4 * x); b = np.maximum(b, n); c = np.maximum(c * (1 - n), band(z - 2.30 + .4 * x + .02, .012)); b = s(wf, aa(.36 - x), b); c = s(wf, aa(x - .82), c); b = s(wr, 1., b); c = s(wr, ep * aa(y - .80), c)
     elif t == 'audi':
         # tres bloques netos: titanio, rojo, fibra
         u = z + .18 * (y - .5); c = aa(.24 - u) * aa(u + .90); k = aa(-.90 - u); b = o; k = np.maximum(k, aa(.255 - y)); c = c * aa(y - .255); b = s(wf, aa(x - .62), b); c = s(wf, 0, c); k = s(wf, 0, k); c = s(wr, ep, c); k = s(wr, 0, k); b = s(wr, 1 - ep, b)
     elif t == 'alpine':
-        e = -.92 - z + .95 * (y - .5); b = aa(e); u = np.clip((e + .34) / .34, 0, 1); q = ((z * .8 + y * 1.1) * 14) % 1; b = np.maximum(b, aa(u * .85 - q, .05) * aa(u - .02)); d = .26 - y; c = aa(d); b = b * (1 - c)
+        e = -1.16 - z + .95 * (y - .5); b = aa(e); u = np.clip((e + .13) / .13, 0, 1); q = ((z * .8 + y * 1.1) * 14) % 1; b = np.maximum(b, aa(u * .85 - q, .05) * aa(u - .02)); d = .26 - y; c = aa(d); b = b * (1 - c)
         n = aa(z - 2.42); c = np.maximum(c, band(z - 2.42, .010)); b = np.maximum(b, n); b = s(wf, aa(x - .66), b); c = s(wf, aa(.28 - x), c); b = s(wr, 1., b); c = s(wr, 0, c)
     elif t == 'cadillac':
         # asimetrico: izquierda negra, derecha blanca, con la costura en cheurones
@@ -127,7 +127,7 @@ def leyendas(nombre, codigo, sp, num=None):
     for sx in (1, -1):
         n = (sx, 0, 0); u = (0, 1, 0)
         L += [(S(0), (sx * .55, .47, -.32), n, u, .98, .125, .5, 'word', (0,)), (nombre.upper(), (sx * .2, .665, -.66), n, u, .60, .085, .45, 'word', (0,)), (S(1), (sx * .3, .50, .98), n, u, .40, .055, .3, 'word', (0,)),
-              (S(2), (sx * .3, .335, -.62), n, u, .46, .046, .5, 'fina', (0,)), (S(3), (sx * .95, .19, 2.33), n, u, .27, .05, .22, 'cond', (1, 2)), (S(0), (sx * .6, .66, -2.265), n, u, .26, .055, .2, 'cond', (3, 4))]
+              (S(2), (sx * .3, .305, -.62), n, u, .44, .042, .5, 'fina', (0,)), (S(3), (sx * .95, .19, 2.33), n, u, .27, .05, .22, 'cond', (1, 2)), (S(0), (sx * .6, .66, -2.265), n, u, .26, .055, .2, 'cond', (3, 4))]
         if num: L += [(str(num), (sx * .05, .82, -1.02), n, u, .26, .15, .4, 'num', (0,))]
     if num: L += [(str(num), (0, .4, 2.42), (0, 1, 0), (0, 0, -1), .2, .18, .45, 'num', (0,))]
     L += [(S(0), (0, .87, -2.35), (0, .35, -1), (0, 1, 0), .84, .11, .35, 'word', (3, 4)), (S(0), (0, .87, -2.2), (0, .45, 1), (0, 1, 0), .84, .11, .35, 'word', (3, 4)), (codigo, (0, .16, 2.55), (0, 1, .1), (0, 0, -1), .01, .01, .1, 'cond', (9,))]

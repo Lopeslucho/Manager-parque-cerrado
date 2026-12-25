@@ -4,7 +4,7 @@ import sys, os, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath
 import bpy
 from taller import *
 
-def nave_abajo(z=-4.2, luzf=1., auto=True):
+def nave_abajo(z=-1.7, luzf=1., auto=True):
     """la nave que se ve desde la oficina: piso z, detras del vidrio (y > 0)"""
     caja((0, 14, z - .05), (44, 27, .1), tex('concrete_floor_painted', 5, (.72, .74, .76), (.10, .42))); w = liso('pared_n', (.46, .47, .47), .7); caja((0, 27, z + 4.5), (44, .2, 9), w); caja((-19, 14, z + 4.5), (.2, 27, 9), w); caja((19, 14, z + 4.5), (.2, 27, 9), w); caja((0, 14, z + 9), (44, 27, .1), liso('techo_n', (.10, .105, .11), .8))
     v = liso('viga', (.16, .17, .18), .5, .4)
@@ -31,7 +31,7 @@ def oficina(v='dia'):
     # frente vidriado hacia la nave
     n = liso('perfil', (.015, .016, .017), .35, .6); caja((0, 0, 1.5), (9.1, .012, 3), vidrio())
     for x in (-4.5, -2.7, -.9, .9, 2.7, 4.5): caja((x, 0, 1.5), (.06, .10, 3), n, bisel=.004)
-    caja((0, 0, .06), (9.1, .12, .12), n); caja((0, 0, 2.96), (9.1, .12, .1), n); caja((0, -.02, 1.02), (9.1, .05, .05), n)
+    caja((0, 0, .06), (9.1, .12, .12), n); caja((0, 0, 2.96), (9.1, .12, .1), n); None
     # escritorio y puesto de trabajo a la derecha
     def esc():
         caja((0, 0, .735), (2.3, .95, .05), tex('dark_wood', 1.6, (.75, .62, .52), (.18, .4), .4, nm='nogal', coat=.3), bisel=.006); caja((-.98, 0, .355), (.05, .86, .71), n, bisel=.004); caja((.82, .0, .355), (.46, .80, .70), n, bisel=.006)
@@ -58,7 +58,7 @@ def muro(v=''):
     caja((0, 2.55, .52), (70, .35, 1.04), gr); caja((0, 2.55, 1.07), (70, .42, .06), al)
     # estructura: base, mesada, pantallas, techo
     caja((.9, .55, .14), (7.0, 3.1, .28), neg, bisel=.015); caja((.9, -1.02, .10), (7.0, .02, .05), luz('zocalo', (1, .93, .84), 5)); caja((.9, 1.42, 1.18), (6.9, .62, .05), neg, bisel=.01); caja((.9, 1.70, .72), (6.9, .05, .9), neg)
-    for x in (-2.55, 4.35): caja((x, .95, 1.75), (.09, 1.9, 2.95), neg, bisel=.02); caja((x, -.02, 1.75), (.092, .012, 2.9), luz('canto', (1, .95, .88), 2.6))
+    for x in (-2.55, 4.35): caja((x, .95, 1.75), (.09, 1.9, 2.95), neg, bisel=.02); caja((x, -.02, 1.75), (.03, .012, 2.9), luz('canto', (1, .95, .88), 3.0))
     caja((.9, .65, 3.22), (7.5, 2.9, .13), neg, bisel=.03); caja((.9, -.79, 3.20), (7.4, .02, .022), luz('visera', (1, .96, .9), 9)); caja((.9, .35, 3.145), (6.4, .10, .02), luz('luzpuesto', (1, .93, .82), 5))
     tp = ['telemetria', 'tiempos', 'pista', 'telemetria', 'barras', 'tiempos', 'via', 'telemetria', 'tiempos', 'pista']
     for i in range(10): monitor((-2.13 + i * .674, 1.55, 2.34), .645, tp[i], i, 0, rad(-8), 1.5, False)
@@ -74,18 +74,18 @@ def muro(v=''):
     for i in range(-14, 15): tubo((i * 4, 22.3, 1), (i * 4, 21.7, 4.4), .05, al, 8)
     R = random.Random(3); tr = liso('grada', (.05, .052, .056), .8)
     for k in range(9): caja((4, 26 + k * 1.3, 2.4 + k * .75), (74, 1.3, .75), tr)
-    P = [liso('pub%d' % i, c, .9) for i, c in enumerate(((.42, .05, .04), (.5, .5, .48), (.05, .09, .24), (.5, .22, .03), (.06, .06, .07), (.30, .26, .22)))]
+    P = [liso('pub%d' % i, c, .9) for i, c in enumerate(((.16, .04, .035), (.20, .20, .19), (.04, .06, .12), (.17, .10, .04), (.03, .03, .035), (.12, .11, .10)))]
     for k in range(9):
-        for i in range(120):
-            if R.random() < .72: x = -32 + i * .6 + R.uniform(-.1, .1); esf((x, 25.7 + k * 1.3, 3.2 + k * .75), .30, P[R.randrange(6)], (.8, .6, 1.4)) if False else gente((x, 25.7 + k * 1.3, 2.8 + k * .75), P[R.randrange(6)])
+        for i in range(150):
+            if R.random() < .80: x = -32 + i * .48 + R.uniform(-.1, .1); gente((x, 25.7 + k * 1.3, 2.8 + k * .75), P[R.randrange(6)])
     caja((4, 33, 13.2), (76, 15, .35), liso('techo_t', (.10, .105, .11), .6)); [caja((-30 + i * 6, 25.6, 12.9), (3.2, .25, .16), luz('refl', (1, .97, .92), 42)) for i in range(12)]
     for i, x in enumerate((-34, -12, 10, 32)): tubo((x, 24.4, 0), (x, 24.4, 17), .16, al, 10); [caja((x + (k - 2) * .8, 24.2, 17 + j * .8), (.6, .1, .55), luz('torre', (.90, .95, 1), 70)) for k in range(5) for j in range(2)]
     placa('pista_l', (4, 16, 15), (0, 6, 0), 40, 2.5, 3.2, (.93, .96, 1)); placa('boxes', (0, -6.5, 4.6), (1, 1, 1.2), 14, .8, 2.6, (1, .90, .78)); placa('bajo', (.9, .3, 3.1), (.9, .9, 0), 6, .25, 4.2, (1, .92, .80))
-    camara((-3.75, -4.15, 1.62), (1.05, 2.4, 1.72), 26, 5.4, 3.5)
+    camara((-4.55, -3.95, 1.62), (-.35, 2.4, 1.78), 27, 5.6, 2.2)
 _G = {}
 def gente(loc, m):
     """espectador lejano: solo un bulto de color (se ve desenfocado)"""
-    if m.name not in _G: o = esf(loc, .30, m, (.8, .6, 1.4)); _G[m.name] = o; return o
+    if m.name not in _G: o = esf(loc, .20, m, (1.0, .7, 1.75)); _G[m.name] = o; return o
     c = _G[m.name].copy(); c.location = loc; bpy.context.scene.collection.objects.link(c); return c
 def taburete():
     n = liso('plastico_neg', (.012, .012, .013), .42); a = liso('alu', (.32, .33, .34), .32, 1.); t = liso('cuero', (.022, .022, .024), .46); cil((0, 0, .015), .24, .03, a, bisel=.008); cil((0, 0, .35), .035, .66, a); curva([(.19 * math.cos(q), .19 * math.sin(q), .27) for q in [i * math.pi / 4 for i in range(8)]], .012, a, True); caja((0, 0, .72), (.45, .43, .09), t, bisel=.04); caja((0, .20, .98), (.44, .07, .40), t, (rad(-8), 0, 0), .035); caja((0, .245, 1.0), (.36, .012, .26), n, (rad(-8), 0, 0), .006)
@@ -170,9 +170,15 @@ ESC = {k: v for k, v in globals().items() if k in ('oficina', 'muro', 'tunel', '
 EXPO = {}
 def trabajos():
     O = ['oficina:dia', 'muro', 'tunel', 'nave', 'directorio', 'prensa', 'simulador', 'montaje', 'garaje', 'cfd', 'oficina:tarde', 'oficina:noche']
-    return [('ambientes/%s.webp' % o.replace(':', '-'), 'ambientes.py', [o, '2000', '200'], 82) for o in O if o.split(':')[0] in ESC and o not in PENDIENTE]
+    return [('ambientes/%s.webp' % o.replace(':', '-'), 'ambientes.py', [o, '2000', '110'], 80) for o in O if o.split(':')[0] in ESC and o not in PENDIENTE]
 PENDIENTE = set()
+def auto_expo(sc, clave=.115):
+    """pasada chica en coma flotante: devuelve la exposicion que deja la escena en la clave pedida"""
+    r = sc.render; w, h, n = r.resolution_x, r.resolution_y, sc.cycles.samples; f = os.path.join(TMP, 'out', 'expo_%d.exr' % os.getpid()); os.makedirs(os.path.dirname(f), exist_ok=True)
+    r.resolution_x, r.resolution_y, sc.cycles.samples = 200, 112, 24; r.image_settings.file_format = 'OPEN_EXR'; r.filepath = f; bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(f); a = np.array(im.pixels[:], np.float32).reshape(112, 200, -1)[..., :3]; bpy.data.images.remove(im); os.remove(f); l = np.maximum(a @ np.array([.2126, .7152, .0722], np.float32), 1e-5); m = np.exp(np.log(l).mean()); p = np.percentile(l, 90)
+    r.resolution_x, r.resolution_y, sc.cycles.samples = w, h, n; r.image_settings.file_format = 'PNG'; e = float(min(np.log2(clave / m), np.log2(.85 / p))); print('EXPO media %.4f p90 %.3f -> %.2f' % (m, p, e), flush=True); return e
 def render(out, esc, w=2000, spp=200):
-    n, _, v = esc.partition(':'); sc = reset(HILOS); (ESC[n](v) if v else ESC[n]()); ajustes(sc, w, w * 9 // 16, spp, False, 9); c = sc.cycles; c.adaptive_threshold = .02; c.use_fast_gi = False; c.sample_clamp_indirect = 4
-    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = EXPO.get(esc, EXPO.get(n, 0)); sc.render.filepath = out; bpy.ops.render.render(write_still=True)
+    n, _, v = esc.partition(':'); sc = reset(HILOS); (ESC[n](v) if v else ESC[n]()); ajustes(sc, w, w * 9 // 16, spp, False, 9); c = sc.cycles; c.adaptive_threshold = .03; c.use_fast_gi = False; c.sample_clamp_indirect = 4
+    e = auto_expo(sc); sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = e + EXPO.get(esc, EXPO.get(n, 0)); sc.render.filepath = out; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__': render(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2000, int(sys.argv[4]) if len(sys.argv) > 4 else 200)

@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { fechaLarga } from '@core/util/dates';
+import { Ambiente } from './ambiente';
 import { cx } from './cx';
 import { Icono, type IconName } from './icons';
 import { SealTag } from './seal';
@@ -8,6 +9,7 @@ import { SealTag } from './seal';
 export function Screen({ title, lead, actions, tabs, children, wide, flush, className }: { title?: ReactNode; lead?: ReactNode; actions?: ReactNode; tabs?: ReactNode; children: ReactNode; wide?: boolean; /** sin márgenes: listas a sangre */ flush?: boolean; className?: string }) {
   return (
     <div className={cx('pant', wide && 'pant-ancha', flush && 'pant-sangre', className)}>
+      {!flush && title && <Ambiente clase={className} />}
       {(title || actions) && <header className="pant-cab"><div className="pant-tit">{title && <h1>{title}</h1>}{lead && <p className="pant-bajada">{lead}</p>}</div>{actions && <div className="pant-acc">{actions}</div>}</header>}
       {tabs}
       {children}

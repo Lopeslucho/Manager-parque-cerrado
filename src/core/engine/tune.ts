@@ -9,6 +9,7 @@ export const TUNE = {
   // ruido de ritmo (en agarre): por vuelta y por curva
   lapNoise: 0.0042, cornerNoise: 0.006,
   /** forma del fin de semana en % de vuelta: equipo (con lo del circuito da el 0,30-0,40 real) y piloto */ dayTeam: 0.22, dayDriver: 0.1,
+  /** qué parte de lo que le sobra se guarda un piloto en Q1 y Q2 */ qHold: 0.35,
   // errores por curva y reparto
   errRate: 1, wideP: 0.30, spinP: 0.055, crashP: 0.025,
   // fallas y toques

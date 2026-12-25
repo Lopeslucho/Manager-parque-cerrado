@@ -11,6 +11,7 @@ import { baseRaceLap, fuelPerLap } from './pace';
 import type { Control } from './racecontrol';
 import { compoundOf, isSlick } from './stratmodel';
 import { warmupLoss } from './tyres';
+import { TUNE } from './tune';
 import { CROSS, evaporation, lineWater, projectLine } from './weather';
 
 interface Seg { name: string; durationS: number; advance: number; compound?: 'M' | 'S' }
@@ -97,7 +98,12 @@ export class Quali implements RunPlanner {
     if (n && s.runs > 0 && m > -8 && !this.drying()) { const gain = (0.16 + 0.55 * (1 - this.ctx.weather.rubber)) * (left / 700) * (this.ctx.cfg.circuit.refPole / 85), safe = (0.42 + gain * 1.5) * (1 - 0.3 * (1 - this.q[c.idx]!) * (this.st.cars[c.idx]!.setAt % 1)); /* el muro flojo se confía */ if (m > safe) { if (!s.skip) { s.skip = true; this.ctx.emit('message', { car: c.idx, weight: 1, data: { textKey: 'quali.stayIn', margin: Math.round(m * 1000) / 1000 } }); } s.next = t + 25; return; } }
     if (s.runs >= s.want && m > 0.05 && n) { s.next = t + 30; return; } if (s.runs >= s.want + 1 || (!n && s.runs >= s.want)) return;
     const set = this.pickSet(c, final); if (!set) { s.next = 1e9; return; } const lap = this.lapT, wet = !isSlick(set.kind) || this.drying(), room = Math.floor((left - this.outT) / lap) + 1, laps = wet ? clamp(room, 1, 5) : s.runs === 0 && set.kind !== 'S' && room >= 4 ? 2 : 1;
-    this.ctx.act.sendOut(c.idx, this.run(set.id, laps));
+    c.hold = this.holdBack(c); this.ctx.act.sendOut(c.idx, this.run(set.id, laps));
+  }
+  /** margen que deja el piloto (% de vuelta) cuando con menos alcanza: en Q1 y Q2 los de adelante no arriesgan. En 2026 los cinco primeros mejoran 1,2 % de Q1 a Q3 y los del 11.º al 16.º, 0,3 de Q1 a Q2 */
+  private holdBack(c: CarState): number {
+    const n = this.cut(); if (!n) return 0; const live = this.live().map((x) => this.base[x.idx]!).sort((a, b) => a - b), edge = live[Math.min(n, live.length - 1)]!, room = (edge / this.base[c.idx]! - 1) * 100, tried = this.st.cars[c.idx]!.runs > 0 && this.margin(c) < 0.25;
+    return tried ? 0 : clamp((room - 0.25) * TUNE.qHold, 0, 0.75);
   }
   private run(set: string, laps: number): RunOrder { return { program: 'qualiSim', set, laps, fuelKg: this.fuelLap * (1.75 + laps * 1.05), push: true }; }
   /** al jugador: el ingeniero avisa la última hora razonable de salida */
@@ -154,7 +160,7 @@ export class Quali implements RunPlanner {
     if (cmd.type !== 'run') return null; const c = this.ctx.cars[cmd.car], no = (reason: string): CommandResult => ({ ok: false, reason }); if (!c?.entry.isPlayer) return no('notYours'); if (c.eliminated) return no('eliminated'); if (this.st.brk > 0) return no('segmentBreak'); if (this.st.called || this.ctx.timeLeft < 8) return no('noTime');
     if (cmd.setup && Object.keys(cmd.setup).length) return no('parcFerme'); const s = c.tyreSets.find((x) => x.id === cmd.set); if (!s || s.returned) return no('noSet');
     if (this.sprint && isSlick(s.kind)) { const must = this.seg().compound ?? 'S'; if (s.kind !== must) return no('wrongCompound'); if (!s.used && this.st.cars[c.idx]!.newUsed >= 1 && this.ctx.segment < 2) return no('oneNewSet'); }
-    return this.ctx.act.sendOut(c.idx, { program: 'qualiSim', set: cmd.set, laps: clamp(cmd.laps || 1, 1, 6), fuelKg: cmd.fuelKg ?? this.fuelLap * (1.75 + 1.05 * (cmd.laps || 1)), push: cmd.push ?? true });
+    c.hold = this.holdBack(c); return this.ctx.act.sendOut(c.idx, { program: 'qualiSim', set: cmd.set, laps: clamp(cmd.laps || 1, 1, 6), fuelKg: cmd.fuelKg ?? this.fuelLap * (1.75 + 1.05 * (cmd.laps || 1)), push: cmd.push ?? true });
   }
   save(): unknown { return { st: structuredClone(this.st), base: [...this.base] }; }
   load(d: unknown): void { const x = structuredClone(d) as { st: QSave; base: number[] }; this.st = x.st; this.base = x.base; }

@@ -72,9 +72,11 @@ export function filmStep(w: number, l: number, rain: number, evap: number, passe
 }
 
 // ───────────── Generación ─────────────
+/** cuánto más goma deja una vuelta de clasificación: ajustado a la mejora de cada piloto de Q1 a Q2 y a Q3 en 2026 (0,60 y 0,36 %, Jolpica) */
+export const QUALI_RUBBER = 3.5;
 export interface WeatherOpts {
   circuit: RawCircuit; geom?: TrackGeom; year: number; month: number; startLocalMin: number; seed: number;
-  rubber: number; startWetness?: number;
+  rubber: number; startWetness?: number; /** clasificación: todos con blandos y a fondo, la pista mejora mucho más rápido */ quali?: boolean;
 }
 type Climate = RawCircuit['climate'][number];
 export function climateOf(c: RawCircuit, month: number): Climate {
@@ -264,7 +266,7 @@ export class Weather implements WeatherModel {
     this.mm += (rs * dt) / 3600;
     // goma: la ponen los autos con pista seca y la lava la lluvia
     if (rs > 0.3) this.rubber *= Math.exp((-rs * dt) / 3600 / 9);
-    if (passes > 0 && l < 0.06) this.rubber = clamp01(this.rubber + (1 - this.rubber) * passes * (dt / 60) * (0.00022 + 0.0000034 * this.o.circuit.gripEvolution));
+    if (passes > 0 && l < 0.06) this.rubber = clamp01(this.rubber + (1 - this.rubber) * passes * (dt / 60) * (this.o.quali ? QUALI_RUBBER : 1) * (0.00022 + 0.0000034 * this.o.circuit.gripEvolution));
     this.daylight = daylightOf(sunSin(this.o.circuit.lat, this.o.month, this.hour(t), this.noon));
     this.sum[0] += dt; this.sum[1] += rs > 0.1 ? dt : 0; this.sum[2] += this.airS * dt; this.sum[3] += this.trackS * dt;
   }
@@ -338,7 +340,7 @@ export class Weather implements WeatherModel {
 }
 
 export const weatherOpts = (cfg: SessionConfig): WeatherOpts => ({
-  circuit: cfg.circuit, geom: cfg.geom, year: cfg.year, month: cfg.month, startLocalMin: cfg.startLocalMin, seed: cfg.weatherSeed, rubber: cfg.rubber,
+  circuit: cfg.circuit, geom: cfg.geom, year: cfg.year, month: cfg.month, startLocalMin: cfg.startLocalMin, seed: cfg.weatherSeed, rubber: cfg.rubber, ...(cfg.kind === 'Q' || cfg.kind === 'SQ' ? { quali: true } : {}),
   ...(cfg.startWetness !== undefined ? { startWetness: cfg.startWetness } : {}),
 });
 export const createWeather = (ctx: EngineCtx): WeatherModel => new Weather(weatherOpts(ctx.cfg));

@@ -31,7 +31,7 @@ export function newCorner(S: Sim, c: Car, k: number): void {
   const a = c.entry.attrs; const tr = c.entry.traits; const w = S.weather.wetness; const push = !S.isRace && c.lapType === 'push';
   let p = 0.00115 * TUNE.errRate * Math.exp((82 - a.consistency) * 0.035)
     * (c.gapBehind > 0 && c.gapBehind < 0.9 ? 1 + (85 - a.composure) * 0.012 : 1) * (co.vApex > 55 ? 0.7 : 1)
-    * (c.paceMode === 5 || push ? 1.9 : c.paceMode === 4 ? 1.3 : c.paceMode <= 2 ? 0.65 : 1) * (1 + 3.2 * c.tyre.cliff) * (c.tyre.core[0]! < 75 ? 1.8 : 1)
+    * (push ? 1.9 * (1 - Math.min(0.6, c.hold)) : c.paceMode === 5 ? 1.9 : c.paceMode === 4 ? 1.3 : c.paceMode <= 2 ? 0.65 : 1) * (1 + 3.2 * c.tyre.cliff) * (c.tyre.core[0]! < 75 ? 1.8 : 1)
     * (S.lap <= 1 && S.isRace ? 2 : 1) * (1 + Math.abs(c.setupFx.balance) * 0.8) * (c.atk >= 0 ? 1.8 : 1);
   p *= (1 + w * 3.6 * (1 - (a.wet - 70) * 0.012)) * (w > 0.12 && c.tyre.kind !== 'I' && c.tyre.kind !== 'W' ? 3.5 : 1); if (tr.includes('crasher')) p *= 1.35; if (tr.includes('iceCold')) p *= 0.85;
   const x = S.streams.incident; if (!x.chance(p)) return;

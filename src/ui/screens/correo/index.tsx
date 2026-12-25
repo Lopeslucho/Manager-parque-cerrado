@@ -7,7 +7,7 @@ import { cuando, hace } from '@app/milestones';
 import { goBack, navigate } from '@app/router';
 import { run, useGame } from '@app/store';
 import { Button, cx, EmptyState, Icono, Screen, Segmented, Select, useMobile } from '@ui/kit';
-import { groups, icon, left, minor, ORIGIN, waiting, type Box } from './bandeja';
+import { attentionCount, groups, icon, left, minor, ORIGIN, waiting, type Box } from './bandeja';
 import { Lectura } from './Lectura';
 import './correo.css';
 
@@ -36,7 +36,7 @@ export default function Correo({ param }: { param?: string }) {
   const s = useGame(), mobile = useMobile(), [box, setBox] = useState<Box>('todo'), [origin, setOrigin] = useState('*'), [q, setQ] = useState(''), scroll = useRef<HTMLDivElement>(null);
   const gs = groups(s, box, origin, q), flat = gs.flatMap((g) => g.items), pend = useMemo(() => s.inbox.filter(waiting).sort((a, b) => Number(b.urgent ?? 0) - Number(a.urgent ?? 0) || left(s, a) - left(s, b)), [s.inbox.length, s.date, s.inbox.filter(waiting).length]);
   const asked = param ? s.inbox.find((i) => i.id === param) : undefined, cur = asked ?? (mobile ? undefined : flat[0]), next = pend.find((i) => i.id !== cur?.id && waiting(i));
-  const un = s.inbox.filter((i) => !i.read && !waiting(i)).length;
+  const un = attentionCount(s);
   // Se da por leído cuando lo tenés a la vista, no por pasar por la lista
   useEffect(() => { if (!cur || cur.read) return; const id = setTimeout(() => run((a, g) => a.markRead(g, cur.id)), 500); return () => clearTimeout(id); }, [cur?.id, cur?.read]);
   useEffect(() => { scrollTo(0, 0); if (cur) document.getElementById(`cor-${cur.id}`)?.scrollIntoView({ block: 'nearest' }); }, [cur?.id]);

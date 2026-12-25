@@ -9,7 +9,7 @@ import { byZone, minus, type PaceKey } from '../auto/comun';
 
 export interface Fila { id: TeamId; gap: number; /** segundos respecto de tu auto: positivo, te sacan */ vs: number }
 export function parrilla(s: GameState): Fila[] { const r = ranking(s), me = r.find((x) => x.team === s.playerTeam)!.paceGapS; return r.map((x) => ({ id: x.team, gap: x.paceGapS, vs: Math.round((me - x.paceGapS) * 100) / 100 })); }
-export const margenS = (s: GameState): number => Math.max(0.03, publicError(s) * 0.028);
+export const margenS = (s: GameState, rival?: string): number => Math.max(0.03, publicError(s, rival) * 0.028);
 /** Novedades por fecha y equipo. */
 export function estrenos(s: GameState): Record<TeamId, Record<number, PartType[]>> {
   const o: Record<TeamId, Record<number, PartType[]>> = Object.fromEntries(s.teamOrder.map((t) => [t, {}]));

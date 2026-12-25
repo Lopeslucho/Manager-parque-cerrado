@@ -1,5 +1,6 @@
 /** Qué pide cada pista, cómo le cae a tu auto y a qué hora se corre. */
 import { CIRCUIT_BY_ID, CIRCUITS, SESSION_TIMES, type SessionSlot } from '@core/data';
+import { circuitWear } from '@core/engine/tyres';
 import { areaWeights, carScore, PCT_PER_POINT } from '@core/mgmt/quickResult';
 import type { CarRatings, GameState, PuRatings, RawCircuit, RoundState } from '@core/types';
 import { addDays, diffDays } from '@core/util/dates';
@@ -30,7 +31,11 @@ export function weigh(s: GameState, c: RawCircuit): { key: string; name: string;
   if (!me) return [];
   return (Object.keys(AREA) as (keyof CarRatings)[]).map((k) => ({ key: k, name: AREA[k]!, more: (w[k] ?? 0) / (b[k] ?? 1), pos: 1 + rivals.filter((r) => r && r[k] > me[k]).length })).sort((x, y) => y.more - x.more);
 }
-export const mean = (k: 'downforce' | 'powerSens' | 'brakeWear' | 'tyreWear' | 'overtaking'): number => CIRCUITS.reduce((a, c) => a + c[k], 0) / CIRCUITS.length;
+/** cuánto gasta gomas de verdad (0-100): lo mismo que usa la carrera */
+export const desgaste = (c: RawCircuit): number => ((circuitWear(c) - 0.304) / 1.392) * 100;
+export const pide = (c: RawCircuit, k: Pide): number => (k === 'tyreWear' ? desgaste(c) : c[k]);
+export type Pide = 'downforce' | 'powerSens' | 'brakeWear' | 'tyreWear' | 'overtaking';
+export const mean = (k: Pide): number => CIRCUITS.reduce((a, c) => a + pide(c, k), 0) / CIRCUITS.length;
 
 // ───────────── Horarios ─────────────
 const parts = (ms: number, tz: string | undefined): number => { const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(ms), g = (t: string): number => Number(f.find((x) => x.type === t)!.value); return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')); };

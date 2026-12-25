@@ -28,7 +28,7 @@ export function groups(s: GameState, box: Box, origin: string, q: string): Group
   if (box !== 'decidido' && pend.length) out.push({ key: 'pend', title: 'Esperan tu respuesta', items: pend });
   const mon = mondayOf(s.date), prev = addDays(mon, -7), by = new Map<string, InboxItem[]>();
   for (const i of list) {
-    if (waiting(i) || (box === 'nuevo' && i.read) || (box === 'decidido' && !i.chosen)) continue;
+    if (waiting(i) || (box === 'nuevo' && (i.read || minor(i))) || (box === 'decidido' && !i.chosen)) continue;
     const k = i.date >= mon ? 'Esta semana' : i.date >= prev ? 'La semana pasada' : cap(mesLargo(monthOf(i.date))) + (yearOf(i.date) === s.year ? '' : ` ${yearOf(i.date)}`), l = by.get(k);
     if (l) l.push(i); else by.set(k, [i]);
   }

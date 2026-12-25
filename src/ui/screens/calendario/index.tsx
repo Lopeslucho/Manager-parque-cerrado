@@ -30,7 +30,7 @@ function Row({ s, r, on, now, fit }: { s: GameState; r: Round; on: boolean; now:
 }
 function Demand({ c }: { c: RawCircuit }) {
   const rows: [string, 'downforce' | 'powerSens' | 'brakeWear' | 'tyreWear' | 'overtaking', [string, string, string]][] = [['Carga', 'downforce', ['poca ala', 'media', 'mucha ala']], ['Motor', 'powerSens', ['pesa poco', 'normal', 'manda']], ['Frenos', 'brakeWear', ['suave', 'normal', 'los castiga']], ['Gomas', 'tyreWear', ['las cuida', 'normal', 'las gasta']], ['Pasar', 'overtaking', ['casi imposible', 'se puede', 'fácil']]];
-  return <div className="cal-pide">{rows.map(([n, k, w]) => <Meter key={k} size="s" tone="neutral" label={n} value={c[k]} right={w[c[k] < mean(k) - 11 ? 0 : c[k] <= mean(k) + 11 ? 1 : 2]} mark={{ at: mean(k), label: 'Promedio del calendario' }} />)}</div>;
+  return <div className="cal-pide">{rows.map(([n, k, w]) => <Meter key={k} size="s" tone="neutral" label={n} value={pide(c, k)} right={w[pide(c, k) < mean(k) - 11 ? 0 : pide(c, k) <= mean(k) + 11 ? 1 : 2]} mark={{ at: mean(k), label: 'Promedio del calendario' }} />)}</div>;
 }
 /** Tu auto en esta pista: puesto con margen, y las dos cosas que más pesan acá. */
 function Mine({ s, c, fit }: { s: GameState; c: RawCircuit; fit: Fit }) {

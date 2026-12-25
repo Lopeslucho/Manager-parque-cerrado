@@ -22,7 +22,7 @@ const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i 
 const propio = (s: GameState, rival: TeamId): string => { const b = rgb(color(s, rival)), far = (h: string): number => Math.hypot(...rgb(h).map((x, i) => x - b[i]!)), me = color(s, s.playerTeam); return far(me) > 120 ? me : far('#f2f2ee') > 120 ? '#f2f2ee' : '#7d8488'; };
 /** Barras hacia arriba: vos más rápido. Hacia abajo: ellos. Lo que falta va hueco. */
 function Duelo({ s, rival, pts }: { s: GameState; rival: TeamId; pts: Punto[] }) {
-  const t = s.teams[rival]!, max = Math.max(0.4, ...pts.map((p) => Math.min(2.5, Math.abs(p.v)))), up = estrenos(s), e = margenS(s), fut = pts.filter((p) => p.futuro), top = [...fut].sort((a, b) => b.v - a.v)[0], next = fut[0], W = Math.max(...pts.map((p) => (up[rival]?.[p.r.round]?.length ?? 0)), 1);
+  const t = s.teams[rival]!, max = Math.max(0.4, ...pts.map((p) => Math.min(2.5, Math.abs(p.v)))), up = estrenos(s), e = margenS(s, rival), fut = pts.filter((p) => p.futuro), top = [...fut].sort((a, b) => b.v - a.v)[0], next = fut[0], W = Math.max(...pts.map((p) => (up[rival]?.[p.r.round]?.length ?? 0)), 1);
   return (
     <section className="riv-duelo" style={{ '--a': propio(s, rival), '--b': color(s, rival), '--n': pts.length } as CSSProperties}>
       <header><h2>Tu auto contra el de ellos</h2><p>Barras llenas: la clasificación de cada fecha. Huecas: lo que calcula tu gente para lo que falta, con un margen de {seg(e)}.</p></header>

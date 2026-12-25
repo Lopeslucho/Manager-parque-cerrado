@@ -38,7 +38,7 @@ function Hora({ s, r, k }: { s: GameState; r: RoundState; k: SessionKey }) {
 const queImporta = (s: GameState, r: RoundState): string[] => {
   const c = CIRCUIT_BY_ID[r.circuit]!, o: string[] = []; o.push(c.overtaking < 30 ? 'Acá casi no se pasa: el sábado vale más que el domingo.' : c.overtaking > 65 ? 'Se puede pasar: una mala clasificación tiene arreglo.' : 'Se pasa, pero cuesta: hace falta diferencia de goma.');
   o.push(c.scProb > 0.6 ? 'Lo normal es que salga el Safety Car al menos una vez.' : c.scProb < 0.35 ? 'Suele ser una carrera sin Safety Car.' : 'El Safety Car sale en una de cada dos carreras.');
-  o.push(c.tyreWear > 65 ? 'El asfalto se come las gomas: la tanda larga del viernes decide.' : c.tyreWear < 35 ? 'La goma casi no se gasta: se puede ir a una parada.' : `Parar cuesta ${Math.round(c.pitLossGreen)} segundos.`); void s; return o;
+  o.push(desgaste(c) > 65 ? 'El asfalto se come las gomas: la tanda larga del viernes decide.' : desgaste(c) < 35 ? 'La goma casi no se gasta: se puede ir a una parada.' : `Parar cuesta ${Math.round(c.pitLossGreen)} segundos.`); void s; return o;
 };
 /** Agua y temperatura durante la sesión, tal como las ve hoy el servicio meteorológico */
 export function Pronostico({ p, desde, dur, inicio }: { p: WeatherForecast; desde: number; dur: number; inicio: number }) {

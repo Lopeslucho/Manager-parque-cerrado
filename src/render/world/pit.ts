@@ -46,10 +46,10 @@ export function buildPit(api: TrackApi, st: TrackStyle, arch: Material, teams: P
     // frente: pilares, dintel con el color del equipo y cartel del equipo
     const dw = (W - pw * 3) / 2; for (const cs of [a + pw / 2, bs, z - pw / 2]) { const c0 = at(cs, o, 0); api.pitPoint(cs, 0, p); b.box(c0, p.tan, p.left, pw, H1, 0.6, WHITE, 'tslfb'); } void dw;
     wall(a, o - sd * 0.32, z, o - sd * 0.32, 3.55, H1, P); wall(a, o - sd * 0.34, z, o - sd * 0.34, 3.42, 3.55, AC); slab(a, z, o - sd * 0.32, o + sd * 0.3, 3.42, DARK, true);
-    if (own) wall(a, f, z, f, 0, H1, CONC, 1, true);
+    if (own) wall(a, f + sd * 0.35, z, f + sd * 0.35, 0, H1 + 0.02, CONC, 1, true);
   });
   // tramo sin equipos: dirección de carrera y revisión técnica
-  const last = sorted[n - 1]! + W / 2; if (s1 - last > 4) { wall(last, sd * gd, s1, sd * gd, 0, H1, WHITE); wall(last + 1, sd * (gd - 0.05), s1 - 1, sd * (gd - 0.05), 0.4, 3.4, GLASS); wall(last, sd * (gd + dep), s1, sd * (gd + dep), 0, H1, CONC, 1, true); }
+  const last = sorted[n - 1]! + W / 2; if (s1 - last > 4) { wall(last, sd * gd, s1, sd * gd, 0, H1, WHITE); wall(last + 1, sd * (gd - 0.05), s1 - 1, sd * (gd - 0.05), 0.4, 3.4, GLASS); wall(last, sd * (gd + dep + 0.35), s1, sd * (gd + dep + 0.35), 0, H1 + 0.02, CONC, 1, true); }
   const step = 12, nS = Math.max(1, Math.round((s1 - s0) / step)); const over = own ? 1.9 : 0.4;
   for (let i = 0; i < nS; i++) { const a = s0 + ((s1 - s0) * i) / nS, z = s0 + ((s1 - s0) * (i + 1)) / nS, o = sd * gd, f = sd * (gd + dep); // plantas altas: terraza y vidrio
     slab(a, z, o - sd * over, f, H1 + 0.02, CONC); slab(a, z, o - sd * over, o, H1 - 0.28, WHITE, true); wall(a, o - sd * over, z, o - sd * over, H1 - 0.28, H1 + 0.02, WHITE);

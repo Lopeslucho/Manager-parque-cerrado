@@ -89,10 +89,21 @@ export interface TrackApiExtras {
 
 export const GRID_SLOTS = 22;
 
-export function createTrackApi(geom: TrackGeom, extras: TrackApiExtras = {}): TrackApi {
-  const track = trackPath(geom);
-  const pit = pitPath(geom);
+/** m entre el borde de pista y el eje de la calle de boxes: entran el muro, los puestos de los equipos y el paso de los mecánicos */
+const PIT_GAP = 6.4;
+/** En varios circuitos el trazado publicado deja la calle de boxes pegada a la pista: se la corre hacia los garajes lo que falte, de a poco. Largo y cajones no cambian. */
+function separatePit(geom: TrackGeom, track: ReturnType<typeof trackPath>, index: PathIndex): TrackGeom {
+  const P = geom.pit, sg = P.side === 'L' ? 1 : -1, n = P.x.length, ds = P.lengthM / (n - 1), p = makePathPoint(); if (P.side !== P.garageSide) return geom; const need = new Float64Array(n), dx = new Float64Array(n), dz = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const l = index.locate(P.x[i]!, P.z[i]!, 90), s = i * ds, t = Math.min(1, Math.max(0, 1 - Math.max(P.limitS0 - s, s - P.limitS1) / 70)); if (!l || t <= 0) continue; track.sample(l.s, 0, p); const h = Math.hypot(p.left.x, p.left.z) || 1; dx[i] = (p.left.x * sg) / h; dz[i] = (p.left.z * sg) / h; const gap = l.d * sg > 0 ? Math.abs(l.d) - track.value(sg > 0 ? geom.wl : geom.wr, l.s) : -Math.abs(l.d); need[i] = Math.max(0, PIT_GAP - gap) * t * t * (3 - 2 * t); }
+  if (!need.some((v) => v > 0.2)) return geom; const r = Math.max(1, Math.round(16 / ds)), top = need.map((_, i) => { let m = 0; for (let j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) m = Math.max(m, need[j]!); return m; }), end = (i: number): number => Math.min(1, Math.min(i, n - 1 - i) / (r * 2)); const off = top.map((_, i) => { let a = 0, w = 0; for (let j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) { const k = r + 1 - Math.abs(j - i); a += top[j]! * k; w += k; } return (a / w) * end(i); });
+  return { ...geom, pit: { ...P, x: P.x.map((v, i) => v + dx[i]! * off[i]!), z: P.z.map((v, i) => v + dz[i]! * off[i]!) } };
+}
+
+export function createTrackApi(raw: TrackGeom, extras: TrackApiExtras = {}): TrackApi {
+  const track = trackPath(raw);
   const index = new PathIndex(track);
+  const geom = separatePit(raw, track, index);
+  const pit = pitPath(geom);
   const pitIndex = new PathIndex(pit);
   const corridor = buildCorridor(geom, track, index, pit, pitIndex);
   const pitLane = corridor.pitLane;

@@ -36,13 +36,15 @@ const HZ: Record<string, (v: V) => [kind: Milestone['kind'], title: string, unti
 };
 /** lo que sigue contando para quien se quedó sin equipo */
 const SUELTO = /^hz\.(race|sprint|testing|answer|calendar)$/;
+/** el primer día de test tiene nombre; los que siguen, también */
+const deTest = (s: GameState, date: string): readonly ['gp', string, string] | undefined => { const d = s.season.testing.days, i = d.findIndex((x) => x.date === date); return i <= 0 ? undefined : diffDays(d[i - 1]!.date, date) <= 1 ? ['gp', 'Siguen los tests', 'el próximo día de test'] : ['gp', 'Segundo test', 'el segundo test']; };
 const fromCore = (s: GameState): Milestone[] => {
   const by = new Map<string, Milestone & { n: number; v: V; hz: string }>();
   for (const h of query('horizon', (a) => a.horizon(s), [])) {
     if (s.manager.unemployed && !SUELTO.test(h.key)) continue;
     const date = h.date ?? (h.round !== undefined ? s.season.rounds.find((x) => x.round === h.round)?.dates[0] : undefined);
     if (!date || diffDays(s.date, date) <= 0) continue;
-    const k = h.key === 'hz.unit' ? `${h.key}${date}${h.vars.pieza}` : `${h.key}${date}${h.link?.id ?? ''}`, had = by.get(k), n = (had?.n ?? 0) + 1, v = h.key === 'hz.unit' ? { ...h.vars, n } : h.vars, f = HZ[h.key]?.(v) ?? (['other', say(h.key, v), low(say(h.key, v))] as const);
+    const k = h.key === 'hz.unit' ? `${h.key}${date}${h.vars.pieza}` : `${h.key}${date}${h.link?.id ?? ''}`, had = by.get(k), n = (had?.n ?? 0) + 1, v = h.key === 'hz.unit' ? { ...h.vars, n } : h.vars, f = (h.key === 'hz.testing' ? deTest(s, date) : undefined) ?? HZ[h.key]?.(v) ?? (['other', say(h.key, v), low(say(h.key, v))] as const);
     by.set(k, { key: k, date, kind: f[0], title: f[1], until: f[2], weight: h.key === 'hz.race' || h.key === 'hz.sprint' ? (h.weight >= 10 ? 10 : 6) : h.weight, when: h.when, link: h.link, n, v, hz: h.key });
   }
   return [...by.values()];

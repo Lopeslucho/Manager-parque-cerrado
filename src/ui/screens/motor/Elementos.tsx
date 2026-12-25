@@ -30,7 +30,7 @@ export function Plan({ s, rows }: { s: GameState; rows: Fila[] }) {
   );
 }
 export function Cambio({ s, car, r }: { s: GameState; car: 0 | 1; r: Fila }) {
-  const c = s.teams[s.playerTeam]!.cars[car], who = lastName(s, s.teams[s.playerTeam]!.drivers[car]), next = upcoming(s)[0], W = EL[r.type], pone = (i: number | 'new'): void => { run((a, g) => a.changePuElement(g, car, r.type, i), { ok: `Cambiado en el auto de ${who}`, sound: 'confirm' }); }, tot = c.gridPenalty + r.pen;
+  const c = s.teams[s.playerTeam]!.cars[car], who = s.teams[s.playerTeam]!.drivers[car] ? lastName(s, s.teams[s.playerTeam]!.drivers[car]) : 'la butaca vacía', next = upcoming(s)[0], W = EL[r.type], pone = (i: number | 'new'): void => { run((a, g) => a.changePuElement(g, car, r.type, i), { ok: `Cambiado en el auto de ${who}`, sound: 'confirm' }); }, tot = c.gridPenalty + r.pen;
   const todo = async (): Promise<void> => {
     const al = filas(s, car), suma = c.gridPenalty + al.reduce((n, x) => n + x.pen, 0);
     const k = await ask2({ title: `Seis elementos nuevos para ${who}`, body: `${suma > 15 ? 'Larga detrás de todos' : suma ? `Larga ${suma} puestos más atrás` : 'No suma sanción'}${next ? ` en ${gpShort(next)}. ${pasar(next)}` : ''}. A cambio, el motor queda entero para varias carreras.`, options: [{ id: 'si', label: 'Montar los seis', kind: 'danger' }, { id: 'no', label: 'Todavía no' }] });
@@ -47,7 +47,7 @@ export function Cambio({ s, car, r }: { s: GameState; car: 0 | 1; r: Fila }) {
   );
 }
 export function Modo({ s, car }: { s: GameState; car: 0 | 1 }) {
-  const m = ask<number>('puMode', 0.5, s, car), [v, setV] = useState(m * 100), r = abandono(s, car), who = lastName(s, s.teams[s.playerTeam]!.drivers[car]), rule = s.settings.delegate.pu, solo = rule.mode === 'resolve';
+  const m = ask<number>('puMode', 0.5, s, car), [v, setV] = useState(m * 100), r = abandono(s, car), who = s.teams[s.playerTeam]!.drivers[car] ? lastName(s, s.teams[s.playerTeam]!.drivers[car]) : 'la butaca vacía', rule = s.settings.delegate.pu, solo = rule.mode === 'resolve';
   return (
     <Panel title="Cuánto se lo exige" className="mot-modo">
       <Slider label={`Motor de ${who}`} value={v} min={0} max={100} step={10} format={(x) => (x <= 20 ? 'Cuidarlo' : x < 45 ? 'Con margen' : x <= 60 ? 'Normal' : x < 85 ? 'Exigido' : 'A fondo')} onChange={setV} onCommit={(x) => run((a, g) => a.setPuMode(g, car, x / 100), { ok: `Modo guardado para ${who}` })} />

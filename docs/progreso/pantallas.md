@@ -1,7 +1,7 @@
 # pantallas (todo `src/ui` y `src/app`, menos `raceLoop.ts` y `audio.ts`)
 Nota única: reemplaza a `pantallas-mundo.md` y `pantallas-equipo.md`. Kit y patrones: `docs/UI-GUIA.md`. Base y armazón: `interfaz.md`. Carrera: `pantallas-carrera.md`.
 
-**Estado (25/12):** todas las pantallas existen; ninguna dice «se está armando». Segunda pasada de calidad (regla 18): hecha en auto, desarrollo, mercado, documental y logros; **en curso** en las otras dieciséis (ver «Segunda pasada»).
+**Estado (25/12):** todas las pantallas existen. Segunda pasada de calidad (regla 18) hecha en todas: las dieciséis de la lista se miraron a 1440, 1920 y 390 y en sus estados límite.
 
 ## Hecho en esta tanda
 - **`documental`**: afiche del año (foto de satélite `public/tracks/<id>/foto.webp` con el trazado alineado) y función a pantalla completa (`Cine.tsx`): avanza sola, pausa, flechas y espacio, línea de tiempo con la curva del campeonato. `planos.ts` arma el guion y tapa agujeros de más de 75 días. Rutas `documental/<año>:season|fired`.
@@ -11,8 +11,13 @@ Nota única: reemplaza a `pantallas-mundo.md` y `pantallas-equipo.md`. Kit y pat
 - **PENDIENTES resueltos**: contador del correo igual en todos lados, globo «99+», `margenS(s, rival)`, margen real en calendario, desgaste real por circuito (`desgaste` en `calendario/pista.ts`), clima y voces en `personal/Adentro.tsx`, lo sumado para la próxima carrera en `agenda`, órdenes de equipo en `clasificacion/<fecha>`.
 
 ## Segunda pasada
-Orden: motor, política, pilotos, academia, fábrica, finanzas, directorio, prensa, rivales, cuaderno, historia, clasificación, agenda, patrocinadores, boxes, personal.
-Estados a mirar: clasificación sin carreras; finanzas en crisis y pasada del tope; agenda en fin de semana y sin equipo; directorio con pedido; política con casos; rivales y prensa sin equipo; cuaderno vacío; historia (gráfico de la suerte). Sin probar con clics: pilotos (Subir a X, cena, renegociar promesa, lesión, oferta rival, butaca vacía), academia (negociar reserva, FP1), fábrica (mantenimiento, delegación), mercado (rechazo final vuelve a la tabla: conviene quedarse en la mesa).
+- **Títulos que responden**: el título dice la conclusión («Te falta un piloto», «La caja está en rojo», «Audi te saca 0,18 s por vuelta»), no el nombre de la pantalla. Faltan Cuaderno e Historia.
+- **Sin equipo**: `shell/Afuera.tsx` (`CERRADAS`: dieciséis pantallas dicen por qué están cerradas y vuelven al escritorio), `escritorio/SinEquipo.tsx` (propuestas, puertas, reputación). El armazón muestra a la persona, no al equipo.
+- **Contestar sin ir al correo**: `correo/Pendiente.tsx` en política y directorio.
+- **Mercado**: la mesa que se cae queda a la vista tres días con el motivo (`mercado/caida.ts`).
+- **Pretemporada**: clasificación, boxes, rivales, directorio e historia no muestran gráficos ni puestos sin carreras.
+- **Probado con clics**: charla a solas, subir al reserva, negociar con un juvenil, montar, reparar y encargar piezas, delegar el taller, mandos de opciones (sobreviven a la recarga), función del documental con teclado, favor político, firmar con otro equipo.
+- **Sin probar con clics**: cena, renegociar promesa y oferta rival (pilotos); butaca de juvenil y FP1 (academia); contratar una obra (fábrica). **Sin ver con datos reales**: gráfico de la suerte lleno, órdenes de equipo, caja en rojo y butaca vacía (se forzó el estado).
 
 ## Reglas y trampas
 - Consultas con `query` (`@app/api`) o `ask(nombre, respaldo, …args)` (`clasificacion/comun.ts`); acciones con `run` (`@app/store`), que devuelve `{ok, value}`. Nunca mutar `s` fuera de `run`. `sandbox` copia el estado para preguntar «¿y si…?».

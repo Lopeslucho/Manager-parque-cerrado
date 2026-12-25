@@ -9,6 +9,7 @@ import type { CameraSpot } from '../world/api';
 import type { SimEventType } from '../../core/types/session';
 import { covers } from './spots';
 import { HeliShot, OnboardShot, PitShot, SpotShot, StartShot, type OnboardView } from './shots';
+import type { CarState } from '../cars/animator';
 import type { CamCtx, Shot } from './types';
 import { alive, wrapD } from './util';
 
@@ -47,13 +48,16 @@ export class TvDirector {
     if (this.shot?.kind === 'largada' && this.shot.left(c) > 0) return this.keep();
     const left = this.shot ? this.shot.left(c) : 0; this.lost = left <= 0 ? this.lost + c.dt : 0; const t = c.states[this.target]; const gone = !alive(t);
     const urgent = this.pend; if (urgent && (urgent.until < c.time || !alive(c.states[urgent.car]) || this.pinned !== null)) this.pend = null;
-    else if (urgent && this.age > 1.8) { this.pend = null; if (urgent.car !== this.target || !this.shot || left < 1 || (c.states[urgent.car]!.mode === 1 && this.shot.kind !== 'boxes')) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); } }
+    else if (urgent && this.age > 1.8) { this.pend = null; if (urgent.car !== this.target || !this.shot || left < 1 ) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); } }
     if (!this.shot || gone) return this.next(c, 'perdida');
+    if (t.mode === 1 && this.shot.kind !== 'boxes' && this.age > 1.8) { const falta = this.toBox(c, t); if (falta < 90 && falta > 0) return this.pick(c, this.cur ?? { car: this.target, other: -1, score: 1, until: 0, kind: 'boxes' }, 'boxes'); }
     if (left <= 0.02 && this.age > 1.8) return this.next(c, 'fin-cobertura'); // el auto salió del tramo
     if (left < 1.1 && this.age > 4 && t.v * c.rate > 12) return this.next(c, 'fin-cobertura');
     if (this.age > this.planned) return this.next(c, 'ritmo');
     return this.keep();
   }
+  /** metros que le faltan para su cajón; negativo si ya lo pasó */
+  private toBox(c: CamCtx, s: CarState): number { return c.api.pitBox(c.garage(s.idx)).pitS - s.ps; }
   private keep(): { shot: Shot; target: number; cut: boolean } { return { shot: this.shot!, target: this.target, cut: false }; }
   private next(c: CamCtx, why: string): { shot: Shot; target: number; cut: boolean } {
     const list = this.interest(c); let st = this.pinned !== null && alive(c.states[this.pinned]) ? { car: this.pinned, other: -1, score: 9, until: 0, kind: 'fijo' } : list[0] ?? null; if (!st) return this.shot ? this.keep() : this.cut(c, new HeliShot(), 0, why, 6);
@@ -64,7 +68,9 @@ export class TvDirector {
     // en una pelea se sigue al de atrás la mitad de las veces: es el que ataca
     let tg = st.car; if (st.other >= 0 && alive(c.states[st.other]) && this.nShots % 2 === 1) tg = st.other; const s = c.states[tg]!;
     const last = this.recent[this.recent.length - 1] ?? ''; const fast = c.rate > 6; const cand: { shot: () => Shot; score: number; dur: number; side?: 'L' | 'R'; label: string }[] = [];
-    if (s.mode === 1) { const v = (Math.random() * 3) | 0; cand.push({ shot: () => new PitShot(v as 0 | 1 | 2), score: 2, dur: 9, label: 'boxes' }); }
+    if (s.mode === 1) { // lejos del cajón se va con el auto; la cámara del cajón entra cuando está por llegar
+      const falta = this.toBox(c, s), v = (Math.random() * 3) | 0; if (falta < 110 && falta > -30) cand.push({ shot: () => new PitShot(v as 0 | 1 | 2), score: 2, dur: 14, label: 'boxes' });
+      else { const vw: OnboardView = falta > 0 ? 'tcam' : 'rear'; cand.push({ shot: () => new OnboardShot(vw), score: 1.2 + Math.random() * 0.4, dur: 9, label: `abordo-${vw}` }, { shot: () => new HeliShot(), score: 1.1 + Math.random() * 0.4, dur: 9, label: 'helicoptero' }); } }
     if (s.mode === 0) {
       for (const sp of this.spots) { if (!covers(sp, s.s)) continue; const L = c.api.length, rem = (((sp.s1 - s.s) % L) + L) % L, tm = s.v < 3 ? 9 : rem / (s.v * Math.max(1, c.rate)); if (tm < 2.4) continue; const dNow = s.pos.distanceTo(sp.pos); let sc = sp.score + Math.min(1, tm / 6) * 0.35; const id = sp.id; if (this.recent.includes(id)) sc -= 0.5; if (sp.side !== this.side && last !== 'helicoptero' && !last.startsWith('abordo')) sc -= 0.22; if (sp.kind === 'baja') sc += last === 'baja' ? -0.6 : 0.12 * (s.v > 30 ? 1 : 0); if (dNow > 420) sc -= 0.35; if (st.kind === 'pelea' && sp.kind === 'torre') sc += 0.12; sc += Math.random() * 0.22; cand.push({ shot: () => new SpotShot(sp, st.kind === 'pelea' ? 0.5 : 0.36 + Math.random() * 0.16), score: sc, dur: Math.min(tm - 0.4, 6 + Math.random() * 5), side: sp.side, label: id }); }
       const ob = this.recent.slice(-4).some((r) => r.startsWith('abordo')); const views: OnboardView[] = st.kind === 'pelea' && tg === st.car ? ['rear', 'tcam', 'nose'] : ['tcam', 'tcam', 'nose', 'face', 'wheel']; const vw = views[(Math.random() * views.length) | 0]!;

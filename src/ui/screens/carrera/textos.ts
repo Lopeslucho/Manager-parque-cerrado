@@ -70,7 +70,7 @@ export function acto(v: Vivo, f: SessionFrame): Acto {
   if (v.esPractica) return { nombre: SESION[v.clave], pregunta: '¿Qué necesitás aprender antes del domingo?' };
   if (v.esClasi) return { nombre: segmento(v, f), pregunta: f.phase === 'segmentBreak' ? '¿Con qué juegos vas al segmento que viene?' : f.timeLeft > 420 ? '¿Salís ahora o esperás que mejore la pista?' : '¿Alcanza con lo que tenés?' };
   if (f.phase === 'finished') return { nombre: 'Terminó', pregunta: '¿Qué la definió?' };
-  if (f.phase !== 'running' && f.phase !== 'suspended') return { nombre: 'Largada', pregunta: '¿Con qué goma largás?' };
+  if (f.phase !== 'running' && f.phase !== 'suspended') return v.clave === 'simulacro' ? { nombre: 'Relargada', pregunta: '¿Tenés claro qué hacés si sale el Safety Car?' } : { nombre: 'Largada', pregunta: '¿Con qué goma largás?' };
   if (f.flag === 'red') return { nombre: 'Bandera roja', pregunta: '¿Con qué goma relargás?' }; if (f.flag === 'sc' || f.flag === 'vsc') return { nombre: BANDERA[f.flag], pregunta: '¿Parás ahora, que cuesta menos?' };
   const p = f.lap / Math.max(1, f.totalLaps), c = v.mios.map((i) => f.cars[i]!).filter((x) => x.status !== 'retired'), paro = c.some((x) => x.stops > 0);
   if (f.lap <= 2) return { nombre: 'Largada', pregunta: '¿Quién ganó puestos?' }; if (p > 0.82) return { nombre: 'Final', pregunta: '¿Arriesgás el auto por un puesto más?' };

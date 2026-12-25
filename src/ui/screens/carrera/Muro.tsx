@@ -77,13 +77,13 @@ function Teclas({ cerrar }: { cerrar: () => void }) {
 /** Antes de la primera luz: con qué se larga y el botón que arranca */
 function Antes() {
   const v = useVivo(), f = usePulso(500), corre = useUi((u) => u.playing || !!u.jumping), t = v.sim.time; if (corre || t > 0.5 || f.phase === 'running' && t > 1) return null;
-  const n = v.mios.map((i) => ({ i, c: f.cars[i]! }));
+  const n = v.mios.map((i) => ({ i, c: f.cars[i]! })), sim = v.clave === 'simulacro', largan = `${n.map(({ i, c }) => `${v.apellido(i)} larga ${c.pos}.º`).join(' y ')}.`;
   return (
     <div className="car-antes">
-      <div><h2>{SESION[v.clave]} en {v.cfg.circuit.name}</h2>
-      <p>{v.esCarrera ? `${vueltas(f.totalLaps)}. ${n.map(({ i, c }) => `${v.apellido(i)} larga ${c.pos}.º`).join(' y ')}.` : v.esClasi ? 'Tenés a los dos autos en el garaje.' : 'Una hora para aprender del auto y de la goma.'}</p></div>
-      {v.esCarrera && <Button kind="ghost" onClick={() => v.loop.play()}>Ver la vuelta de formación</Button>}
-      <Button kind="primary" size="l" icon="semaforo" onClick={() => { if (v.esCarrera) void v.loop.jump((ev, x) => x.phase === 'lights' || x.phase === 'running' || ev.some((e) => !!e.decision), 'Vuelta de formación').then(() => v.loop.play()); else v.loop.play(); }}>{v.esCarrera ? 'Ir a la largada' : 'Abrir la calle de boxes'}</Button>
+      <div><h2>{sim ? 'Se relarga y quedan doce vueltas' : `${SESION[v.clave]} en ${v.cfg.circuit.name}`}</h2>
+      <p>{sim ? `${largan} Las gomas ya están usadas y va a salir un Safety Car: ahí decidís si parás.` : v.esCarrera ? `${vueltas(f.totalLaps)}. ${largan}` : v.esClasi ? 'Tenés a los dos autos en el garaje.' : 'Una hora para aprender del auto y de la goma.'}</p></div>
+      {v.esCarrera && !sim && <Button kind="ghost" onClick={() => v.loop.play()}>Ver la vuelta de formación</Button>}
+      <Button kind="primary" size="l" icon="semaforo" onClick={() => { if (v.esCarrera) void v.loop.jump((ev, x) => x.phase === 'lights' || x.phase === 'running' || ev.some((e) => !!e.decision), 'Vuelta de formación').then(() => v.loop.play()); else v.loop.play(); }}>{sim ? 'Largar' : v.esCarrera ? 'Ir a la largada' : 'Abrir la calle de boxes'}</Button>
     </div>
   );
 }

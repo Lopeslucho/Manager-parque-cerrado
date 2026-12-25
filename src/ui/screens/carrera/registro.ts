@@ -115,8 +115,9 @@ export class Registro {
     // una parada en el medio no es ritmo: se mide desde que los dos salieron de boxes
     const act = this.uD[atras]! / this.largo, par = Math.max(0, ...this.paradas.filter((p) => p.car === delante || p.car === atras).map((p) => p.lap)); if (par) n = Math.min(n, Math.floor(act - par - 0.3)); if (n < 1) return null;
     const now = this.brecha(delante, atras); if (now === null) return null;
-    for (let k = n; k >= 1; k--) { const b = this.brecha(delante, atras, k); if (b !== null) return (now - b) / k; }
-    return null;
+    // tampoco un cambio de puesto: si hace k vueltas iban al revés, se mide desde después
+    let r: number | null = null; for (let k = 1; k <= n; k++) { const b = this.brecha(delante, atras, k); if (b === null) continue; if (b < 0) break; r = (now - b) / k; }
+    return r;
   }
   /** hora de cruce de meta al terminar la vuelta `lap` (0 = largada) */
   meta(i: number, lap: number): number { return this.marcas[i]?.[lap * this.nm] ?? NaN; }

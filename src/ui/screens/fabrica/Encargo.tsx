@@ -35,10 +35,12 @@ const ORDEN = { montada: 0, lista: 1, camino: 2, rota: 3, gastada: 4, descarte: 
 export function Unidades({ s, r }: { s: GameState; r: Renglon }) {
   const t = mine(s), W = PART[r.type], l = t.units.filter((u) => designOf(t, u.designId)?.type === r.type).sort((a, b) => ORDEN[estadoDe(s, a)] - ORDEN[estadoDe(s, b)] || b.condition - a.condition);
   const donde = (u: PartUnit): string => { const e = estadoDe(s, u); return e === 'montada' ? `En el auto de ${lastName(s, t.drivers[u.fittedTo!])}` : e === 'camino' ? `${u.km > 0 ? 'En reparación' : 'En producción'}, sale el ${fechaCorta(sale(s, u.readyOn!))}` : e === 'rota' ? `${cap1(g(r.type, 'roto'))}, en el taller` : e === 'gastada' ? 'Gastada, en el depósito' : e === 'descarte' ? 'Sin arreglo' : 'Lista en el box'; };
+  // las iguales van juntas: mismo diseño, mismo lugar, sin uso
+  const grupos = l.reduce<PartUnit[][]>((a, u) => { const p = a[a.length - 1]?.[0]; if (p && u.condition >= 99 && p.condition >= 99 && p.designId === u.designId && donde(p) === donde(u) && u.fittedTo === undefined) a[a.length - 1]!.push(u); else a.push([u]); return a; }, []);
   return (
-    <Panel title={`Las que existen (${l.length})`} actions={<Button size="s" kind="ghost" onClick={() => navigate('auto', r.type)}>Montar</Button>}>
-      <ul className="fab-unidades">{l.map((u) => { const rep = query('repairPreview', (a) => a.repairPreview(s, u.id), null), e = estadoDe(s, u), util = rep && (u.broken || u.condition < 62); return (
-        <li key={u.id}><div><b>{cap1(specName(designOf(t, u.designId)))}</b><small>{donde(u)}{u.km > 0 ? `. ${num(u.km)} km` : ''}</small></div><Meter size="s" value={u.condition} tone={condTone(u.condition)} label="Estado" right={num(u.condition)} />
+    <Panel title={`Las que existen (${l.length})`} actions={<Button size="s" kind={r.sinMontar ? 'primary' : 'ghost'} onClick={() => navigate('auto', r.type)}>Montar</Button>}>
+      <ul className="fab-unidades">{grupos.map((x) => { const u = x[0]!; const rep = query('repairPreview', (a) => a.repairPreview(s, u.id), null), e = estadoDe(s, u), util = rep && (u.broken || u.condition < 62); return (
+        <li key={u.id}><div><b>{cap1(specName(designOf(t, u.designId)))}{x.length > 1 && ` × ${x.length}`}</b><small>{donde(u)}{u.km > 0 ? `. ${num(u.km)} km` : ''}</small></div><Meter size="s" value={u.condition} tone={condTone(u.condition)} label="Estado" right={num(u.condition)} />
           {util ? <Button size="s" icon="llave" onClick={() => run((a, x) => a.repairUnit(x, u.id), { ok: `${W.name}, al taller por ${rep.days} días` })}>Reparar por {dinero(rep.costM)}</Button> : <span />}{util && <small className="fab-queda">{e === 'montada' ? `Sale del auto y entra lo que haya en el box. ` : ''}Queda en {rep.condition}, en {rep.days} días.</small>}</li>); })}</ul>
       {!l.length && <p className="u-2">No existe ninguna. Hay que encargarla.</p>}
     </Panel>

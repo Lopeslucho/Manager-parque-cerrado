@@ -10,6 +10,6 @@ Una nota por área: qué está hecho, perillas, mediciones y qué falta en orden
 
 ## Forma de trabajo (pedido del usuario: eficiencia)
 - No se retoman agentes viejos: releen toda su historia y gastan mucho. Cada área la sigue un agente **nuevo** que lee sólo su nota, su encargo y `PENDIENTES.md`.
-- De 3 a 5 a la vez, en el orden de `docs/TRASPASO.md` §4, y sin pausarlos a mitad de camino.
+- **Como mucho 2 a la vez** (pedido del usuario, 24-12 a la noche), en el orden de `docs/TRASPASO.md` §4, y sin pausarlos a mitad de camino.
 - Un agente no le escribe a otro que ya cerró: lo anota en `PENDIENTES.md`.
 - Hay que frenar antes del tope del límite de uso, dejar las notas al día y avisar.

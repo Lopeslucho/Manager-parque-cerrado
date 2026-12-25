@@ -8,12 +8,14 @@ Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: doc
 - Puesto de llegada por auto (`insight().finishRange`, `.field`); «Esperábamos 12.º, terminó 14.º» en cartel e informe (también en celular); botón de arriba con la sesión que sigue; undercut en palabras («4 de cada 5») con la chance ya calibrada; el fantasma «Si para» sólo si hay parada prevista o SC.
 - `src/content/race` sigue vacío: la radio usa textos propios.
 
-## Vista 3D (`carrera-3d`, 25/12, en curso)
+## Vista 3D (`carrera-3d`, 25/12)
 - `camara.ts`: lo elegido (`useCamara`, guardado en `localStorage` `pc-vista-pista`) y el estado de la vista. `Vista3D.tsx`: crea `RaceView` con import diferido la primera vez que se pide y la deja armada mientras dure la sesión; nombres sobre los autos, rótulo, barra de cámaras, subtítulos de radio, contador de cuadros. En desarrollo queda `window.vista3d`.
 - Vistas: Mapa, Diferencias, 3D, 3D y mapa (M). Cámaras: U transmisión, O a bordo, J persecución, H helicóptero, Y boxes; K agranda la imagen. Tocar un auto lo sigue; en transmisión queda fijo hasta soltarlo.
 - Sucesos: `v.oyentes` (en `sesion.ts`). `director.propose(auto)` lleva la cámara al auto por el que la dirección bajó la velocidad.
 - Vuelve al mapa si no carga, si se pierde WebGL más de 4 s o si va a menos de 8 cuadros/s durante 12 s («Seguir en 3D» lo fuerza).
 - Mirado con el motor real en Baréin: grilla, largada, a bordo, Safety Car, choque de Colapinto, repetición, bandera roja y parada. Corregido: grilla vacía antes de arrancar (`history.ts`), la cámara repetía el mismo suceso 25 s, boxes y repetición con el auto corrido de carril, calle de boxes a oscuras de noche (`TrackWorld.torres`).
+- Mirado además: práctica 1 y clasificación (sin nadie en pista la transmisión muestra tu garaje), Monza con lluvia, imagen ancha, ojos del piloto, teclas, clic en la torre y vuelta sola al mapa por lentitud. Al salir quedan 0 geometrías, 0 texturas y el contexto de WebGL suelto.
+- Reloj de la parada en el rótulo (`v.cajon`). El apellido de Zhou Guanyu salía al revés: corregido en `v.apellido`.
 - Guiones: `cd /tmp/claude-0/s/446207330628/scratchpad/carrera-3d && node j3.mjs ./b1.mjs` (largada y a bordo), `b2` (Safety Car, choque, repetición, roja), `b3` (parada), `b4` (`SES=Q|FP1`, imagen ancha y fugas al salir). 1600×900, WebGL por software: 1 cuadro por segundo, así que saltan con `loop.jump` y tapan el 3D mientras tanto.
 
 ## Qué hay en `carrera/`
@@ -29,11 +31,11 @@ Baréin: fin de semana entero. Mercedes en Barcelona con roja forzada en la 22, 
 **Sin probar:** entrar al simulacro desde `nueva`; Cadillac y equipo propio; roja con decisión en celular.
 
 ## Regla 18: contra la transmisión 2026 y el muro real
-Primera pasada: batería del rival, cuándo se alcanzan, undercut permanente (hecho). Segunda pasada, 25/12, las tres más grandes: (1) faltaba el pronóstico de la pelea que la transmisión pone en pantalla: franja del duelo; (2) la radio no tenía urgencia: `relato.ts`; (3) el final pasaba a la misma velocidad que el resto: `raceLoop`. Sigue faltando la vista de TV (espera al 3D) y voz o sonido.
+Primera pasada: batería del rival, cuándo se alcanzan, undercut permanente (hecho). Segunda pasada, 25/12, las tres más grandes: (1) faltaba el pronóstico de la pelea que la transmisión pone en pantalla: franja del duelo; (2) la radio no tenía urgencia: `relato.ts`; (3) el final pasaba a la misma velocidad que el resto: `raceLoop`. La vista de TV y el sonido ya están (25/12).
 ## Fallas conocidas
 En la regla «Si para ahora» se pisan nombres muy juntos.
 ## Falta, en orden
-1. Vista 3D cuando exista `RaceView` (`SelectorVista` ya tiene `con3d`). 2. Más variantes de radio (hoy 2-3 por situación). 3. En el informe, «perdió lo demás de a poco» puede ser la causa más grande: PENDIENTES (`debrief.ts`).
+1. Vista 3D: medir fluidez en una PC con placa de verdad; celular sin mirar. 2. Más variantes de radio (hoy 2-3 por situación). 3. En el informe, «perdió lo demás de a poco» puede ser la causa más grande: PENDIENTES (`debrief.ts`).
 
 ## Guiones de prueba
 Están en `/tmp/claude-0/s/446207330628/scratchpad/pantallas-carrera/` (temporal: puede borrarse). Desde ahí: `SZ=pc|hd|m Q=muestra=alpine node j.mjs ./guion.mjs`; capturas en `cap/<nombre>-<SZ>.png`; imprime la consola si hay errores. Usan el Vite de :5317. `g3` carrera entera hasta la fábrica, `g6` práctica 1, `g8` clasificación, `q3` tiempos de Q3, `q5` última salida, `f1`/`f2` `finde`, `sp` sprint, `s1` simulacro, `mo` Mónaco (con `SZ=hd`), `ll` lluvia, `r1`/`r2` guardar y retomar, `m1` celular (con `SZ=m`), `en` batería y estrategia, `cl` final con Dirección (`PISTA`, `D` = vueltas que faltan), `eq` carrera entera con otro equipo (`ROJA=22`), `rl` lluvia entera, `s2` sprint, `nv` celular, `uk` undercut y saltos, `fp` fluidez. Mediciones del motor, desde la raíz del repo: `npx tsx --tsconfig ./tsconfig.json <ruta>/pred.ts bahrain 1,2,3` (pronóstico), `uc.ts` (undercut), `nafta.ts`, `soc.ts` (batería).

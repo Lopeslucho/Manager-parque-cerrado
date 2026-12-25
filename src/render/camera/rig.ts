@@ -45,13 +45,13 @@ export class CameraRig {
 /** Gestos: un dedo gira, dos acercan y desplazan, rueda acerca. Devuelve la función para soltar todo. */
 export function attachGestures(el: HTMLElement, rig: CameraRig, onTap: (x: number, y: number) => void): () => void {
   const pts = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, mx = 0, my = 0, t0 = 0; const orb = (): boolean => rig.mode === 'orbit' || rig.mode === 'free' || rig.mode === 'photo';
-  const down = (e: PointerEvent): void => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = pts.size === 1 ? 0 : 99; t0 = performance.now(); pinch = 0; if (orb()) el.setPointerCapture?.(e.pointerId); };
+  const down = (e: PointerEvent): void => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = pts.size === 1 ? 0 : 99; t0 = e.timeStamp; pinch = 0; if (orb()) el.setPointerCapture?.(e.pointerId); };
   const move = (e: PointerEvent): void => {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!orb()) return;
     if (pts.size === 1) { if (e.buttons === 2 || e.shiftKey) { if (rig.orbit.detached) rig.orbit.pan(dx, dy); } else rig.orbit.rotate(dx, dy); return; }
     const [a, b] = [...pts.values()]; if (!a || !b) return; const d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; if (pinch) { rig.orbit.zoom(pinch / Math.max(1, d)); if (rig.orbit.detached) rig.orbit.pan(cx - mx, cy - my); } pinch = d; mx = cx; my = cy;
   };
-  const up = (e: PointerEvent): void => { const had = pts.delete(e.pointerId); if (had && pts.size === 0 && moved < 9 && performance.now() - t0 < 450) onTap(e.clientX, e.clientY); pinch = 0; };
+  const up = (e: PointerEvent): void => { const had = pts.delete(e.pointerId); if (had && pts.size === 0 && moved < 9 && e.timeStamp - t0 < 450) onTap(e.clientX, e.clientY); pinch = 0; };
   const wheel = (e: WheelEvent): void => { if (!orb()) return; e.preventDefault(); rig.orbit.zoom(Math.exp(e.deltaY * 0.0011)); }; const ctx = (e: Event): void => { if (orb()) e.preventDefault(); };
   el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wheel, { passive: false }); el.addEventListener('contextmenu', ctx);
   return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); el.removeEventListener('contextmenu', ctx); };

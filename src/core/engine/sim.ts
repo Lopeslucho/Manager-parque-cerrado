@@ -302,7 +302,7 @@ export class Sim implements EngineCtx {
     const fz = m * (G + T.kv[i]! * v2) + 0.5 * p.rho * cla * v2 * (open ? 0.6 : 1); const mu = p.mu * (1 - BASE.muSens * (fz / W0 - 1)) * (v < 60 ? 1 + (p.muLow - 1) * (1 - v / 60) : 1);
     const capA = (mu * g * fz) / m; const kr = T.kr[i]!; const ay = v2 * kr; const rr = ay / capA; const r2 = 1 - rr * rr; const ell = r2 > 0.0144 ? Math.sqrt(r2) : 0.12;
     const drag = (0.5 * p.rho * (open ? p.cdaX : p.cdaZ) * (1 - c.slip) * v2) / m + 0.12 + G * T.slope[i]!; let tr = p.trac * capA * ell;
-    if (c.launchT >= 0) { if (v > 46) c.launchT = -1; else tr *= 1.55 * c.launch; } // la calibración de tracción es de salida de curva; en la largada va derecho
+    if (c.launchT >= 0) { if (v > 46) c.launchT = -1; else tr *= 1.55 * (1 - (1 - c.launch) * Math.min(1, Math.max(0, (34 - v) / 12))); } // la calibración de tracción es de salida de curva; en la largada va derecho. Lo que se patina se pierde en los primeros 100 km/h, después empujan todos igual
     const pr = T.prio[i]!; const over = c.overtakeMode && c.overLeft > 0; const th = over ? c.theta * 0.45 : c.theta; let kw = 0; let pI = p.pIce * c.pwrMul;
     if (c.failing !== 1 && cap >= 0.9) {
       if (pr >= th && v > 13.9 && c.soc > 0.004) {

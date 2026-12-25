@@ -66,11 +66,11 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   if (tb > 6.5) return; c.atkCorner = co.i;
   if (S.isRace && S.t - S.phaseT < 12) return;
   if (!S.isRace || (a.team === c.team && (c.noMate || (S.teamOrder === 'hold' && c.entry.isPlayer)))) return;
-  const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(4, a.estPace - c.estPace));
+  const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(S.advMax, a.estPace - c.estPace));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
   const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
-  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 2 ? 1.15 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? S.repass : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
+  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 1 ? 0.8 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? S.repass : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
   const x = r.float();
   if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false, c.dist + db);
   else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false, c.dist + db);

@@ -14,9 +14,9 @@ export const TUNE = {
   mechRate: 1.42, contact: 2.4,
 };
 /**
- * Corrección por pista para que los pases del motor den los de verdad (2026, llevado hacia el índice histórico `overtaking` porque es una sola carrera por pista).
- * Multiplica el índice sólo en la pelea; la estrategia usa el índice tal cual. Se rehace con engine-batch: factor nuevo = factor × objetivo / simulado.
+ * Corrección por pista para que los pases del motor den los de verdad (mitad 2026, mitad 2019-25 a escala 2026: una sola carrera por pista es muy ruidosa).
+ * Multiplica el índice sólo en la pelea; la estrategia usa el índice tal cual. Se rehace con engine-batch: los pases responden poco al factor (×20 da ×1,6), así que no hay que perseguir cada pista.
  */
 export const PASS_FIT: Record<string, number> = {
-  'albert-park': 0.93, shanghai: 1.99, suzuka: 0.73, miami: 1.5, montreal: 1.1, monaco: 0.47, barcelona: 0.53, 'red-bull-ring': 1.02, silverstone: 1.12, spa: 1.06, hungaroring: 1.49, zandvoort: 1.2, monza: 1.56, madring: 0.6, baku: 1.32, singapore: 0.67, cota: 1.38, mexico: 1.57, interlagos: 1.94, 'las-vegas': 3.08, lusail: 0.59, 'yas-marina': 1.17,
+  'albert-park': 0.47, shanghai: 2.89, suzuka: 0.96, miami: 1.56, montreal: 0.65, monaco: 0.32, barcelona: 0.64, 'red-bull-ring': 1.43, silverstone: 0.95, spa: 0.96, hungaroring: 2.02, zandvoort: 1.58, monza: 1.38, madring: 0.42, baku: 1.13, singapore: 0.81, cota: 1.67, mexico: 1.62, interlagos: 2.16, 'las-vegas': 3, lusail: 0.66, 'yas-marina': 1.32,
 };

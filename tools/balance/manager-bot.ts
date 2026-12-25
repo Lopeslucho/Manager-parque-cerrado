@@ -15,7 +15,7 @@ export type BossKind = 'prolijo' | 'dejado' | 'manirroto';
 const ROTA = ['sponsorHunt', 'sponsorEvent', 'boardMeeting', 'techMeeting', 'financeReview', 'sponsorHunt', 'sponsorEvent', 'ownerCall'] as const;
 const WORKS = ['designOffice', 'windTunnel', 'factory', 'cfd', 'simulator', 'hq'] as const;
 /** Perillas del jefe prolijo, para comparar decisiones con la misma semilla. */
-export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, talentEvery: 4 };
+export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0 };
 const month = (s: GameState): number => Number(s.date.slice(5, 7));
 const flag = (s: GameState, k: string): number => Number(s.flags[`bot:${k}`] ?? 0);
 
@@ -41,7 +41,7 @@ function seats(s: GameState, over: number): void {
     && !(typeof s.flags[`people:cool:${x.driver.id}`] === 'string' && String(s.flags[`people:cool:${x.driver.id}`]) > s.date) && (x.driver.series === 'F1' || api.superLicenceOk(x.driver, year).ok));
   const best = list.map(x => ({ x, own: x.driver.contract?.team === s.playerTeam, v: rating(s, x.driver) - 0.33 * x.askSalaryM / over + (x.driver.contract?.team === s.playerTeam ? 1 : 0) })).sort((a, b) => b.v - a.v);
   // hasta mayo sólo se asegura al propio que está entre los mejores del mercado
-  for (const { x, own } of best.slice(0, 5)) if ((own || m >= 5) && api.openNegotiation(s, 'driver', x.driver.id, year, 'equal').ok) break;
+  for (const { x, own } of best.slice(0, 5)) if ((own || m >= (TUNE.wait || 5)) && api.openNegotiation(s, 'driver', x.driver.id, year, 'equal').ok) break;
 }
 function roomM(s: GameState, over: number): number { const year = s.year + 1; return salaryBudget(s, s.playerTeam).driversM * over - Object.values(s.drivers).filter(d => mine(s, d, year)).reduce((a, d) => a + (d.nextContract && d.nextContract.from <= year ? d.nextContract : d.contract!).salaryM, 0); }
 function talk(s: GameState, n: Negotiation, over: number): void {
@@ -90,7 +90,7 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   // gente sin proyecto es plata quieta: se contrata cuando falta mano de obra y se achica cuando sobran ingenieros y falta plata para darles trabajo
   const idle = s.flags['bot:idle'] = 0.75 * flag(s, 'idle') + 0.25 * api.workforce(s).free / t.engineers, busyMonths = month(s) >= 3 && month(s) <= 10;
   if (idle < TUNE.idleMax && tech > 45 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
-  else if (t.engineers > 140 && ((busyMonths && idle > 0.38 && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
+  else if (t.engineers > 140 && ((busyMonths && idle > TUNE.idleCut && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
   if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * TUNE.worksCash && low > c * 0.38 * TUNE.worksCash) api.upgradeFacility(s, w);
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */

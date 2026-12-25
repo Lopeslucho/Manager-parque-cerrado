@@ -43,6 +43,6 @@
     .des-datos { flex-wrap: wrap; gap: 14px 24px; } .des-periodos li { font-size: var(--t-1); }
     .des-l-cab { grid-template-columns: 1fr; } .des-l-cab > :first-child { display: none; } .des-linea li > button { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; } .des-l-que { padding-left: 8px; } .des-linea li .des-l-via { grid-column: 1 / -1; grid-row: 2; height: 34px; } .des-linea li .es-hecho, .des-linea li .es-falta { top: 12px; } .des-linea li .des-l-via em { top: 10px; } .des-linea li .des-l-via s { top: 5px; bottom: 5px; }
     .des-ocho button { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 6px; } .des-o-via { grid-column: 1 / -1; grid-row: 2; } .des-o-det { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 10px; }
-    .des-piezas { grid-template-columns: minmax(0, 1fr); gap: 28px; } .des-piezas small { min-height: 0; } .des-zonas { grid-template-columns: 1fr; } .des-carreras { display: flex; overflow-x: auto; } .des-carreras button { flex: 0 0 104px; } .des-reparto { gap: 14px; }
+    .des-piezas { grid-template-columns: minmax(0, 1fr); gap: 28px; } .des-piezas small { min-height: 0; } .des-zonas { grid-template-columns: 1fr; } .des-carreras { display: flex; overflow-x: auto; } .des-carreras button { flex: 0 0 104px; } .des-carreras button:disabled { display: none; } .des-reparto { gap: 14px; }
   }
 }

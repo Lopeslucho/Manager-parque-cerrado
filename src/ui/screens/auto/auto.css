@@ -42,7 +42,7 @@
   .aut-nada { line-height: 1.5; padding: 4px 0; }
 
   /* ── mejoras ── */
-  .aut-mej { display: grid; gap: 28px 44px; align-items: start; } .aut-mej.con-graf { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); }
+  .aut-mej { display: grid; gap: 28px 44px; align-items: start; } .aut-mej > div { position: relative; overflow: hidden; min-width: 0; } .aut-mej.con-graf { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); }
   .aut-mejoras { max-height: 560px; overflow-y: auto; scrollbar-width: thin; }
   .aut-mejoras li { display: grid; grid-template-columns: 200px minmax(80px, 1fr) 132px 104px; gap: 16px; align-items: center; min-height: 50px; border-top: 1px solid var(--linea-2); } .aut-mejoras li:first-child { border-top: 0; } .aut-mejoras li > :last-child { justify-self: end; }
   .aut-mejoras .es-mas { display: block; padding: 12px 0; } .aut-m-que { line-height: 1.3; min-width: 0; } .aut-m-que b { font-weight: 620; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .aut-m-que b span { font-weight: 440; } .aut-m-que small { color: var(--txt-3); font-size: var(--t-2); }

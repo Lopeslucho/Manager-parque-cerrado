@@ -135,7 +135,7 @@ export const PREVIA2: Pregunta[] = [
     H('Lo dije porque lo creía. Hoy no puedo prometer nada de eso, de nadie.', '{jefe} dejó de garantizar butacas', flag('said.driverSafe', -0.5), mor(-5), rep(0.5)),
   ], 'dijoV_driverSafe>0'),
   p('fichado', 'pre season silly', '', 'vespertino chicana', 6, 'Anunciaron a {fichado}. ¿Qué vieron que no hayan visto los demás?', [
-    C('Cómo pregunta. En la primera reunión hizo más preguntas él que nosotros.', 'El nuevo piloto de {equipo} pregunta más de lo que contesta', pres(-1), fab(1)),
+    C('Cómo pregunta. Vinimos a la primera reunión a tomar examen y terminamos rindiéndolo.', 'El nuevo piloto de {equipo} pregunta más de lo que contesta', pres(-1), fab(1)),
     B('Lo vieron todos. Nosotros llegamos primero.', '{jefe}, sobre su fichaje: «Llegamos primero»', fans(2), board(1), pres(2)),
     H('No era la primera opción de la lista. A veces la segunda es la que mejor sale.', '{jefe} admite que su fichaje no era la primera opción', rep(-0.5), mor(-3), fans(0.5)),
   ]),
@@ -279,7 +279,7 @@ export const PREVIA2: Pregunta[] = [
     E('Que lo vamos a tener en cuenta.', '{jefe} no se enganchó con la chicana'),
   ], 'pos>=6 hechas>=2'),
   p('mujeres', 'pre season', '', 'escalon vespertino', 3, '¿Cuántas ingenieras tiene hoy en el equipo de pista? ¿Le alcanza?', [
-    H('Siete de sesenta. No, no alcanza, y no se arregla con una foto en marzo.', '{jefe}: «No se arregla con una foto en marzo»', rep(1.5), fab(2)),
+    H('Menos de las que debería. No alcanza, y no se arregla con una foto en marzo.', '{jefe}: «No se arregla con una foto en marzo»', rep(1.5), fab(2)),
     C('Más que hace tres años. Empezamos por las becas, que es donde se corta el camino.', '{equipo} apuesta a las becas', rep(1), fans(0.5)),
     E('No tengo el número acá.', '{jefe} no tenía el número', rep(-1), pres(1)),
   ]),

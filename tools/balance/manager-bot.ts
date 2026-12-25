@@ -25,17 +25,21 @@ const mine = (s: GameState, d: Driver, year: number): boolean => { const c = d.n
 /** Lo que el jugador ve de un piloto, con algo de peso para el margen de crecimiento de los jóvenes. */
 function rating(s: GameState, d: Driver): number { const v = api.visibleAttrs(s, d.id), mid = (x: [number, number]): number => (x[0] + x[1]) / 2, o = mid(v.overall), age = ageAt(d.birth, s.date); return o + (age < 25 ? Math.max(0, mid(v.potential) - o) * 0.3 : 0) - Math.max(0, age - 35) * 0.8; }
 
-/** De mayo a diciembre: completa las dos butacas del año siguiente dentro de lo que el equipo puede sostener. `over` multiplica el presupuesto. */
+/**
+ * De marzo a diciembre: completa las dos butacas del año siguiente dentro de lo que el equipo puede sostener. `over` multiplica el presupuesto.
+ * Primero lo propio que se quiere conservar; después el mejor par que entra, a razón de unos 3 M por punto: es lo que rinde esa plata en el auto.
+ */
 function seats(s: GameState, over: number): void {
-  const year = s.year + 1, live = s.market.negotiations.filter(n => n.kind === 'driver' && n.team === s.playerTeam && (n.status === 'open' || n.status === 'agreed'));
-  for (const n of live) talk(s, n, over); if (month(s) < 5) return;
+  const year = s.year + 1, live = s.market.negotiations.filter(n => n.kind === 'driver' && n.team === s.playerTeam && (n.status === 'open' || n.status === 'agreed')), m = month(s);
+  for (const n of live) talk(s, n, over); if (m < 3) return;
   const have = Object.values(s.drivers).filter(d => d.series !== 'RETIRED' && mine(s, d, year)), open = 2 - have.length; if (open <= 0) return;
   const pending = live.filter(n => n.status === 'open' || n.status === 'agreed').length; if (pending >= open) return;
-  const room = roomM(s, over), per = room / open * (open > 1 ? 1.25 : 1), busy = new Set(live.map(n => n.target)), late = month(s) >= 10;
-  const list = api.marketDrivers(s, { maxSalaryM: Math.max(per, 0.8) }).filter(x => !x.driver.nextContract && !busy.has(x.driver.id) && !have.includes(x.driver) && x.interest > (late ? 28 : 42) && !(x.driver.contract && x.driver.contract.team !== s.playerTeam && x.driver.contract.until >= year)
+  const room = roomM(s, over) - (open > 1 ? 1.2 : 0), busy = new Set(live.map(n => n.target)), late = m >= 10;
+  const list = api.marketDrivers(s, { maxSalaryM: Math.max(room, 0.8) }).filter(x => !x.driver.nextContract && !busy.has(x.driver.id) && !have.includes(x.driver) && x.interest > (late ? 28 : 40) && !(x.driver.contract && x.driver.contract.team !== s.playerTeam && x.driver.contract.until >= year)
     && !(typeof s.flags[`people:cool:${x.driver.id}`] === 'string' && String(s.flags[`people:cool:${x.driver.id}`]) > s.date) && (x.driver.series === 'F1' || api.superLicenceOk(x.driver, year).ok));
-  const best = list.map(x => ({ x, v: rating(s, x.driver) - 4 * x.askSalaryM / Math.max(6, per) + (x.driver.contract?.team === s.playerTeam ? 0.8 : 0) })).sort((a, b) => b.v - a.v);
-  for (const { x } of best.slice(0, 4)) if (api.openNegotiation(s, 'driver', x.driver.id, year, 'equal').ok) break;
+  const best = list.map(x => ({ x, own: x.driver.contract?.team === s.playerTeam, v: rating(s, x.driver) - 0.33 * x.askSalaryM / over + (x.driver.contract?.team === s.playerTeam ? 1 : 0) })).sort((a, b) => b.v - a.v);
+  // hasta mayo sólo se asegura al propio que está entre los mejores del mercado
+  for (const { x, own } of best.slice(0, 5)) if ((own || m >= 5) && api.openNegotiation(s, 'driver', x.driver.id, year, 'equal').ok) break;
 }
 function roomM(s: GameState, over: number): number { const year = s.year + 1; return salaryBudget(s, s.playerTeam).driversM * over - Object.values(s.drivers).filter(d => mine(s, d, year)).reduce((a, d) => a + (d.nextContract && d.nextContract.from <= year ? d.nextContract : d.contract!).salaryM, 0); }
 function talk(s: GameState, n: Negotiation, over: number): void {

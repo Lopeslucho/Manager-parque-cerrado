@@ -9,12 +9,14 @@ import { OUTLETS, type Outlet } from '../outlets';
 import { fill } from '../text';
 import type { Actors, PressQuestionDef, Vars } from '../types';
 import { actorVars } from '../vars';
+import { CARRERA } from './carrera';
+import { CLASIFICACION } from './clasificacion';
 import { hechos, pressActors } from './facts';
 import { PREVIA } from './previa';
 import { PREVIA2 } from './previa2';
 import { decibles, type Pregunta } from './_kit';
 
-export const PREGUNTAS: Pregunta[] = [...PREVIA, ...PREVIA2];
+export const PREGUNTAS: Pregunta[] = [...PREVIA, ...PREVIA2, ...CARRERA, ...CLASIFICACION];
 const POR_ID = new Map(PREGUNTAS.map(q => [q.id, q]));
 /** Todo lo que se puede citar con esos actores. */
 export const pressVars = (s: GameState, a: Actors): Vars => ({ ...coreVars(s, a), ...actorVars(s, a), ...hechos(s, a) });

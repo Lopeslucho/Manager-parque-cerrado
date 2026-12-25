@@ -368,7 +368,7 @@ const juvenilTentado: StorylineDef = historia({
     },
     debut: {
       delayDays: [20, 34], kind: 'driver', ...PIL, subject: ['La hoja'],
-      body: ['Me mandaron la planilla de lo que tengo que aprender para subirme al auto. Son once páginas y el volante tiene más botones que mi primer karting piezas.\n\n{rival} me volvió a escribir. Les dije que estoy ocupad{g:piloto|o|a}. En mi entorno me preguntaron tres veces si estaba segur{g:piloto|o|a}. Decime que hago bien.'],
+      body: ['Me mandaron la planilla de lo que tengo que aprender para subirme al auto. Son once páginas y el volante tiene más botones que piezas mi primer karting.\n\n{rival} me volvió a escribir. Les dije que estoy ocupad{g:piloto|o|a}. En mi entorno me preguntaron tres veces si estaba segur{g:piloto|o|a}. Decime que hago bien.'],
       choices: [
         op('bien', 'Decirle que hace bien', 'Lo va a repetir en cada entrevista. Queda a tu nombre.', [relD(6), mor(6, D)], 'finDebut'),
         op('suya', 'Decirle que esa decisión es suya y no tuya', 'Es la respuesta justa. A los veinte años suena a frialdad.', [relD(-1), conf(4, D)], 'finDebut'),

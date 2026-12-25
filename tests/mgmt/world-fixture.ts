@@ -40,9 +40,9 @@ export const SETTINGS: GameSettings = { difficulty: 'realista', autosave: false,
 export function game(seed = 7, team = 'alpine', o: Partial<NewGameOptions> = {}): GameState {
   return api.newGame({ mode: 'career', seed, saveName: 'prueba', createdOn: '2026-01-01', manager: { name: 'Alex Prueba', nat: 'AR', avatar: 'a1', background: 'engineer' }, team, settings: structuredClone(SETTINGS), ...o });
 }
-/** Resuelve todo lo pendiente con una regla determinista por correo. */
+/** Resuelve todo lo pendiente con una regla determinista por correo. Con trabajo, rechaza las ofertas de otros equipos: las pruebas siguen a un equipo. */
 export function answerAll(s: GameState, pick: (n: number, i: number) => number = (n, i) => i % n): void {
-  let i = 0; for (const m of [...s.inbox]) if (m.choices?.length && !m.chosen) { const r = chooseInbox(s, m.id, m.choices[pick(m.choices.length, i++)]!.id); if (!r.ok) for (const c of m.choices) if (chooseInbox(s, m.id, c.id).ok) break; }
+  let i = 0; for (const m of [...s.inbox]) if (m.choices?.length && !m.chosen) { const by = m.choices[pick(m.choices.length, i++)]!.id, job = !s.manager.unemployed && m.choices.some(c => c.action?.startsWith('biz:job:accept')), r = chooseInbox(s, m.id, job ? 'no' : by); if (!r.ok) for (const c of m.choices) if (chooseInbox(s, m.id, c.id).ok) break; }
   if (s.press && !s.press.done) for (const q of [...s.press.questions]) if (!q.answered) api.answerPress(s, q.id, q.options[i++ % q.options.length]!.id);
 }
 /** Juega días sin interfaz. `each` corre todos los días antes de avanzar. */

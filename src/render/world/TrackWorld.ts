@@ -27,7 +27,6 @@ import { buildWater } from './water';
 import { buildLandmarks } from './landmarks';
 import { WetMirror } from './mirror';
 import { cityLights, floodMask, lightPoints } from './night';
-import { makePathPoint } from './path';
 import { styleOf, type TrackStyle } from './style';
 import { Terrain } from './terrain';
 import { loadGround, type GroundTextures } from './textures';
@@ -39,7 +38,7 @@ const yieldUi = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 export class TrackWorld {
   readonly group = new Group(); readonly api: TrackApi; readonly style: TrackStyle; readonly sun: SunLight; readonly shadow: FocusShadow; readonly sky: SkySystem; readonly shared: Shared;
-  /** exposición recomendada y 0-1 de noche */ exposure = 1; night = 0; /** balance de blancos de la transmisión */ readonly tint = new Color(1, 1, 1); terrain: Terrain | null = null; trees = 0; private sunD = { value: new Vector3(0, 1, 0) }; private sunC = { value: new Color() }; private props!: Props; private people: People | null = null; private safety!: SafetyCar; private pp = makePathPoint(); private emis = { value: 0 }; private cheer = { value: 0 }; private mats: Material[] = []; private texs: Texture[] = []; private fog = new FogExp2(0xffffff, 0.00012); private dir = new Vector3(); private look = new Vector3(); private skyT = 0; private exp = -1; private flash = 0; private floodCol = new Color(); private lights: Object3D | null = null; private seen = false; private cover = 0; private hazeU = { value: 0 }; private flat: Object3D[] = []; private mirror: WetMirror | null = null; private pp = makePathPoint();
+  /** exposición recomendada y 0-1 de noche */ exposure = 1; night = 0; /** balance de blancos de la transmisión */ readonly tint = new Color(1, 1, 1); terrain: Terrain | null = null; trees = 0; private sunD = { value: new Vector3(0, 1, 0) }; private sunC = { value: new Color() }; private props!: Props; private people: People | null = null; private safety!: SafetyCar; private emis = { value: 0 }; private cheer = { value: 0 }; private mats: Material[] = []; private texs: Texture[] = []; private fog = new FogExp2(0xffffff, 0.00012); private dir = new Vector3(); private look = new Vector3(); private skyT = 0; private exp = -1; private flash = 0; private floodCol = new Color(); private lights: Object3D | null = null; private seen = false; private cover = 0; private hazeU = { value: 0 }; private flat: Object3D[] = []; private mirror: WetMirror | null = null; private pp = makePathPoint();
   private constructor(readonly geom: TrackGeom, private e: RenderEngine, private o: WorldOptions, private tx: GroundTextures, readonly scene: SceneData | null, private atlas: TreeAtlas | null) {
     this.style = styleOf(geom.id, geom.street); let tr: Terrain | null = null; this.api = createTrackApi(geom, { terrain: (x, z) => (tr ??= this.terrain)?.height(x, z) ?? 0 }); const q = e.spec, s = makeSun(q.shadow, q.shadowRadius); this.sun = s.light; this.shadow = s.shadow; this.sky = new SkySystem(e.renderer, q.sky, q.skyPasses, q.skySteps); this.shared = makeShared(tx); this.sky.onEnv = (t) => { e.scene.environment = t; };
     this.group.name = `mundo-${geom.id}`; this.group.add(this.sun, this.sky.dome); e.scene.fog = this.fog;

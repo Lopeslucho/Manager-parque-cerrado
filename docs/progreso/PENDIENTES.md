@@ -11,7 +11,7 @@
 
 ## De pantallas-carrera (24/12/2026)
 - **nucleo (`mgmt/debrief.ts`, `topCauses`), de `carrera-vivo` 25/12:** con 3 renglones, «perdió lo demás de a poco, por varias causas menores» puede ser el más grande (Russell en Barcelona: −6 de un total de −4). Si lo que se junta pesa más que la causa mayor, mostrar un renglón más, y sumar «perdió N puestos en la relargada» y «lo pasaron N en pista» (`overtaken`).
-- **datos (teams.json), de `carrera-vivo` 25/12:** en clasificación el motor da bien la forma de la grilla, pero el nivel de algunos equipos no es el de 2026 (diferencia media con la pole, motor contra real, 22 pistas): Racing Bulls 2,26 % contra 1,40; Red Bull 0,69 contra 0,47; Audi 1,42 contra 1,76; Haas 1,90 contra 2,26; Williams 2,09 contra 2,72; Aston Martin 2,62 contra 3,90; Cadillac 3,45 contra 3,96. Es lo que infla el 5.º puesto (0,80 % contra 0,54). Si los valores representan otro momento del año, borrar esta línea.
+- **datos (teams.json), de `carrera-vivo` 25/12:** en clasificación el motor da bien la forma de la grilla, pero el nivel de algunos equipos no es el de 2026 (diferencia media con la pole, motor contra real, 22 pistas): Racing Bulls 2,26 % contra 1,40; Red Bull 0,69 contra 0,47; Audi 1,42 contra 1,76; Haas 1,90 contra 2,26; Williams 2,09 contra 2,72; Aston Martin 2,62 contra 3,90; Cadillac 3,45 contra 3,96. Es lo que infla el 5.º puesto (0,80 % contra 0,54). En partida se nota más: jugando la clasificación de 14 fechas en seco de la muestra, el 5.º queda a 1,03 % de media (real 0,52), el 10.º a 1,9 (1,52) y el 20.º a 4,0 (3,93). Si los valores representan otro momento del año, borrar esta línea.
 
 
 ## De interfaz (24/12/2026)

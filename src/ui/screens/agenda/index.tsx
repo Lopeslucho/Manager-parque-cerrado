@@ -21,7 +21,7 @@ function Semana({ s }: { s: GameState }) {
   return (
     <section className="age-plan" data-papel aria-label="Tu semana">
       <header><h2>Semana del {dayOf(a.week)} de {mesLargo(monthOf(a.week))}</h2>
-        <p className="age-ran" aria-label={`${plural(free, 'ranura libre', 'ranuras libres')} de ${a.slots}`}>{[...Array(Math.max(a.slots, a.planned.length)).keys()].map((i) => <i key={i} className={cx(i >= free && 'es-usada')} />)}<span>{free ? `${plural(free, 'ranura libre', 'ranuras libres')}` : 'Semana completa'}</span></p></header>
+        <p className="age-ran" aria-label={`${plural(free, 'hueco libre', 'huecos libres')} de ${a.slots}`}>{[...Array(Math.max(a.slots, a.planned.length)).keys()].map((i) => <i key={i} className={cx(i >= free && 'es-usada')} />)}<span>{free ? `${plural(free, 'hueco libre', 'huecos libres')}` : 'Semana completa'}</span></p></header>
       <ol>{days.map((d) => {
         const past = d < s.date, hoy = d === s.date, gp = rondas.find((r) => d >= r.dates[0] && d <= r.dates[1]), it = [...log, ...a.planned].filter((p) => String(p.vars?.on ?? '') === d), ev = hz.filter((h) => h.date === d).slice(0, 2);
         return <li key={d} className={cx(past && 'es-pasado', hoy && 'es-hoy', gp && 'es-gp')}><div className="age-dia"><b>{dayOf(d)}</b><span>{DIA[weekday(d)]}</span></div>
@@ -29,7 +29,7 @@ function Semana({ s }: { s: GameState }) {
           {it.map((p) => <div key={p.id} className={cx('age-cita', p.done && (TIER[String(p.vars?.tier)]?.[1] ?? 'es-pasa'))}><b>{nombre(p.activity)}</b>{conQuien(s, p) && <span>{conQuien(s, p)}</span>}{p.done ? <small>{TIER[String(p.vars?.tier)]?.[0] ?? 'Hecho'}</small> : <IconButton icon="cerrar" label={`Sacar ${nombre(p.activity).toLowerCase()}`} size="s" onClick={() => run((k, g) => k.unplanAgenda(g, p.id), { ok: 'Sacado de la agenda' })} />}</div>)}
           {ev.map((h, i) => <button key={i} type="button" className="age-ev" onClick={() => h.link && navigate(h.link.screen, h.link.id)}>{say(h.key, h.vars)}</button>)}</li>;
       })}</ol>
-      <footer><div className="age-ene"><span>Energía</span><div><i className="es-hoy" style={{ width: `${a.energy}%` }} /><i className="es-lim" /><i className="es-lunes" style={{ left: `${L.energy}%` }} /></div><p><b>{num(a.energy)}</b> hoy, <b>{num(L.energy)}</b> el lunes{a.energy < 25 ? '. Con menos de 25 perdés una ranura y todo te sale peor' : L.energy < 25 ? '. El lunes vas a tener una ranura menos' : ''}.</p></div></footer>
+      <footer><div className="age-ene"><span>Energía</span><div><i className="es-hoy" style={{ width: `${a.energy}%` }} /><i className="es-lim" /><i className="es-lunes" style={{ left: `${L.energy}%` }} /></div><p><b>{num(a.energy)}</b> hoy, <b>{num(L.energy)}</b> el lunes{a.energy < 25 ? '. Con menos de 25 perdés un hueco y todo te sale peor' : L.energy < 25 ? '. El lunes vas a tener un hueco menos' : ''}.</p></div></footer>
     </section>
   );
 }
@@ -53,7 +53,7 @@ function Fila({ s, o, open, onOpen }: { s: GameState; o: Opcion; open: boolean; 
   );
 }
 function Afuera({ s, opts }: { s: GameState; opts: Opcion[] }) {
-  const taken = new Set([...s.agenda.planned, ...s.agenda.log.filter((x) => x.week === s.agenda.week)].map((p) => p.activity)), rest = opts.filter((o) => o.activity !== 'rest' && !taken.has(o.activity) && (o.available || /ranura/.test(o.reason ?? ''))).map((o) => ({ o, r: reparto(s, o.activity, mejorBlanco(s, o)) })).filter((x) => x.r.need * x.r.fresh > 0.22).sort((a, b) => b.r.need * b.r.fresh - a.r.need * a.r.fresh).slice(0, 5);
+  const taken = new Set([...s.agenda.planned, ...s.agenda.log.filter((x) => x.week === s.agenda.week)].map((p) => p.activity)), rest = opts.filter((o) => o.activity !== 'rest' && !taken.has(o.activity) && (o.available || /ranura|hueco/.test(o.reason ?? ''))).map((o) => ({ o, r: reparto(s, o.activity, mejorBlanco(s, o)) })).filter((x) => x.r.need * x.r.fresh > 0.22).sort((a, b) => b.r.need * b.r.fresh - a.r.need * a.r.fresh).slice(0, 5);
   return <Panel title="Lo que dejás para otra semana" note="Lo que más falta hace y no está anotado."><ul className="age-fuera">{rest.map(({ o, r }) => <li key={o.activity}><b>{nombre(o.activity)}</b><span>{MUEVE[o.activity][1]}.</span><em className={cx(r.need >= 0.7 && 'es-urge')}>{falta(r.need)}</em></li>)}{!rest.length && <li><span>Nada importante queda afuera.</span></li>}</ul></Panel>;
 }
 /** Lo que tus horas ya le sumaron a la próxima carrera: se gasta ahí. */
@@ -84,7 +84,7 @@ export default function Agenda({ param }: { param?: string }) {
         <aside>
           <Afuera s={s} opts={opts} />
           <Ventaja s={s} />
-          <Panel title="Las que vienen"><ol className="age-sem">{next.map((w) => <li key={w.monday}><time>{dayOf(w.monday)} {mesLargo(monthOf(w.monday)).slice(0, 3)}</time><span>{w.race ?? w.kind}</span><em>{plural(w.slots, 'ranura', 'ranuras')}</em></li>)}</ol></Panel>
+          <Panel title="Las que vienen"><ol className="age-sem">{next.map((w) => <li key={w.monday}><time>{dayOf(w.monday)} {mesLargo(monthOf(w.monday)).slice(0, 3)}</time><span>{w.race ?? w.kind}</span><em>{plural(w.slots, 'hueco', 'huecos')}</em></li>)}</ol></Panel>
           <Hechas s={s} />
         </aside>
       </div>

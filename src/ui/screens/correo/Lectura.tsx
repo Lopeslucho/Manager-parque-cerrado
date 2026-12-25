@@ -70,7 +70,7 @@ export function Lectura({ s, i, next }: { s: GameState; i: InboxItem; next?: Inb
           ? <DocPaper kind={i.kind === 'fia' ? 'fia' : 'carta'} from={i.from} to={<>Jefatura de {t.name}</>} date={i.date} title={i.subject}><Prose text={i.body} /></DocPaper>
           : <><header className="cor-cab">
               <span className="cor-foto">{signed(s, i) ? <PersonAvatar name={i.from} colors={t.colors} size={44} /> : i.from.startsWith('Tu ') ? <TeamMark team={t} size={44} /> : <Icono n={icon(i)} size={24} />}</span>
-              <p><b>{i.from}</b><span>{i.fromRole}</span></p><time dateTime={i.date}>{fechaLarga(i.date).replace(` de ${s.year}`, '')}</time>
+              <p><b>{i.from}</b>{!i.from.toLowerCase().includes(i.fromRole.toLowerCase()) && <span>{i.fromRole}</span>}</p><time dateTime={i.date}>{fechaLarga(i.date).replace(` de ${s.year}`, '')}</time>
             </header><h1>{i.subject}</h1><Prose text={i.body} /></>}
         {i.choices?.length ? <Decide key={i.id} s={s} i={i} next={next} /> : null}
         {go && <div className="cor-ir">{go}</div>}

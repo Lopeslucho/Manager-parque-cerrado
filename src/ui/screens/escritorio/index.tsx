@@ -30,7 +30,7 @@ function Lead({ a, s }: { a: Attn; s: GameState }) {
   return (
     <>
       <h1>{m.subject}</h1>
-      <p className="esc-quien">{m.from}, {lower(m.fromRole)}</p>
+      <p className="esc-quien">{m.from}{m.fromRole && !m.from.toLowerCase().includes(m.fromRole.toLowerCase()) && `, ${lower(m.fromRole)}`}</p>
       <Prose text={m.body} />
       <ChoiceList key={m.id} choices={mailChoices(s, m)} busy={busy} onChoose={(id) => { setBusy(true); run((x, g) => x.chooseInbox(g, m.id, id), { ok: `Decidido: ${lower(m.choices?.find((c) => c.id === id)?.label ?? '')}` }); setBusy(false); }}
         extra={<>{n !== null && (n <= 0 ? 'Es para hoy. ' : `Hay tiempo hasta ${cuando(s.date, m.expires!)}. `)}{def ? `Si no contestás, se hace esto: ${lower(def.label)}.` : ''}</>} />

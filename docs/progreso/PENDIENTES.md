@@ -27,3 +27,4 @@
 
 ## De prueba (25/12/2026)
 - **motor-2, `mgmt/whatif.ts` (`buildDrill`) o `engine/strategy.ts`:** en el simulacro los autos del jugador no traen `plan`, el motor arma uno de carrera entera (la primera parada «vence» antes de la vuelta 47) y los dos entran a boxes en la primera vuelta. Pasaba en 6 de 6 partidas. Lo tapé en `carrera/index.tsx` dándoles un plan sin paradas; lo correcto es que lo ponga `buildDrill`. También cae lluvia desde la largada en 2 de 6: para el primer simulacro convendría pista seca.
+- **motor-2, `world/agenda.ts`:** la interfaz ahora dice siempre «hueco» de agenda; en el núcleo quedan «ranuras» en el motivo «Necesita N ranuras…» y en la ayuda del descanso. Cambiarlas (la pantalla acepta las dos).

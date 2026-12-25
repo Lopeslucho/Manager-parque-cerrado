@@ -1,13 +1,13 @@
 # Pendientes cruzados (de los informes de cierre)
 - **UI:** de lo que `world/index.ts` exporta fuera de `WorldApi`, falta mostrar voces (`VOICE_TITLE`, `memoryText`), clima (`climateMods`, `climateOf`), `raceBoosts` y `documentary` (pantalla documental sin empezar; logros tampoco).
 - **guion-historias:** faltan 76+ sucesos; `maqueta-dedo` y `estacionamiento` no citan un hecho; falla de tipografía en `correlacion/finSuerte`; sacar `juvenil-tentado` de `PENDIENTES` (mundo ya agregó `promise:<tipo>`).
-- **render (circuito y autos):** seguir con `WebGLRenderer`; cielo y nubes con `@takram/three-atmosphere`, `three-clouds` y `three-geospatial` (MIT), resolver sol bajo y noche. Sonido y voces: sin investigar.
+- **sonido y voces de la vista 3D:** sin investigar (`RaceView.audioCars()` y `cameraState()` ya dan lo necesario).
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
 - **tecnica:** la filosofía audaz del auto nuevo parece algo favorecida; medir con 25 partidas antes de tocarla.
 
 ## De geodatos (24/12/2026)
 - **Usuario/main:** decidir si se acepta OpenF1 (CC BY-NC-SA, no comercial) y MultiViewer (sin licencia conocida) como base de `public/tracks/*/track.json` en un repo público.
-- **render-circuito:** todavía no hay escenas ni lector; el formato propuesto está en `docs/progreso/geodatos.md`. En 7 circuitos la calle de boxes se encima con la pista (lista en la misma nota).
+- **geodatos:** en 7 circuitos la calle de boxes se encima con la pista (lista en `docs/progreso/geodatos.md`).
 
 ## De pantallas-carrera (24/12/2026)
 - **nucleo (`mgmt/debrief.ts`, `topCauses`), de `carrera-vivo` 25/12:** con 3 renglones, «perdió lo demás de a poco, por varias causas menores» puede ser el más grande (Russell en Barcelona: −6 de un total de −4). Si lo que se junta pesa más que la causa mayor, mostrar un renglón más, y sumar «perdió N puestos en la relargada» y «lo pasaron N en pista» (`overtaken`).
@@ -15,7 +15,9 @@
 
 
 ## De interfaz (24/12/2026)
-- **render / pantallas-carrera:** nadie lee `prefs.fpsCap`, `showFps`, `cameraShake`, `motionBlur` ni `subtitles`: por eso no se muestran en Opciones. Avisar cuando se usen.
+- **pantallas-carrera / opciones:** la vista 3D ya acepta temblor, desenfoque y tope de cuadros: `view.setPrefs({ shake, blur, fpsCap })` con `prefs.cameraShake`, `motionBlur` y `fpsCap`. Siguen sin lector `showFps` y `subtitles`.
+- **carrera (de `pista3d`):** montar `RaceView` en el lugar previsto para el 3D. Está probado con el motor real; ejemplo completo en `docs/progreso/pista3d.md`, sección «Cómo lo monta `carrera`».
+- **opciones o créditos (de `pista3d`):** mostrar en el juego los créditos obligatorios: «© colaboradores de OpenStreetMap (ODbL)», Overture Maps, Copernicus DEM, ESA WorldCover (CC BY 4.0) y «Contains modified Copernicus Sentinel data». Textos en `docs/creditos/pista3d.md`.
 - **interfaz:** en `correo`, la solapa dice «Sin leer 29» y el contador del menú 22 (uno cuenta los partes semanales y el otro no): unificar.
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.
 - **voces y noticias (nucleo/mundo):** `SessionResult.orders` trae las órdenes de equipo de la carrera (`{lap, teamId, order, front, back, accepted, done, reason}`), propias y ajenas.

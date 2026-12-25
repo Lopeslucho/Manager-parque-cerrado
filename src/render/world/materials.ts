@@ -120,7 +120,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         { float sk = nz(vec2(s * .013, e * .31)).r; b *= 1. - .35 * smoothstep(.6, .85, sk) * smoothstep(14., 2., e); }
         #endif
         col += wa * b * mix(vec3(1.), c, .8); n += wa * k * .55; ro += wa * .9; }
-      if (wg > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(1., wp / 1.55, far, dx / 1.55, dy / 1.55, c, k, 1.); vec3 b = mix(uGrass, vec3(.33, .27, .11), clamp(uDryG * (.35 + 1.1 * N1.g) + smoothstep(.62, .9, N2.r) * .22, 0., 1.)); b *= .72 + .34 * N1.r + .22 * N2.g; b *= 1. + mow * .055; 
+      if (wg > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(1., wp / 1.55, far, dx / 1.55, dy / 1.55, c, k, 1.); vec3 b = mix(uGrass, vec3(.33, .27, .11), clamp(uDryG * (.35 + 1.1 * N1.g) + smoothstep(.55, .95, N2.r * .6 + N3.g * .4) * .16, 0., 1.)); b *= .72 + .34 * N1.r + .22 * N2.g; b *= 1. + mow * .055; 
         #ifndef TERRENO
         b = mix(b, vec3(.17, .125, .075), smoothstep(1.5, .3, e + jag * 1.3) * .55); // borde pisado
         #endif

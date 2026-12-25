@@ -3,7 +3,7 @@
  *   const w = await TrackWorld.create(geom, engine, { utc, lat, lon, seed });
  *   w.update({ frame, focus, vis, dt });   // una vez por cuadro, con la cámara ya en su lugar
  */
-import { Color, FogExp2, Group, Mesh, Vector3, type Material, type Texture } from 'three';
+import { Color, FogExp2, Group, Mesh, Vector3, type Material, type Object3D, type PerspectiveCamera, type Texture } from 'three';
 import type { SunLight } from 'three/addons/lights/SunLight.js';
 import type { SessionFrame, TrackGeom } from '@core/types/session';
 import type { RenderEngine } from '../core/engine';
@@ -27,9 +27,9 @@ const yieldUi = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 export class TrackWorld {
   readonly group = new Group(); readonly api: TrackApi; readonly style: TrackStyle; readonly sun: SunLight; readonly shadow: FocusShadow; readonly sky: SkySystem; readonly shared: Shared;
-  /** exposición recomendada y 0-1 de noche */ exposure = 1; night = 0; private props!: Props; private emis = { value: 0 }; private cheer = { value: 0 }; private mats: Material[] = []; private texs: Texture[] = []; private fog = new FogExp2(0xffffff, 0.00012); private dir = new Vector3(); private look = new Vector3(); private skyT = 0; private exp = -1; private flash = 0; private floodCol = new Color();
+  /** exposición recomendada y 0-1 de noche */ exposure = 1; night = 0; terrain: Terrain | null = null; private props!: Props; private emis = { value: 0 }; private cheer = { value: 0 }; private mats: Material[] = []; private texs: Texture[] = []; private fog = new FogExp2(0xffffff, 0.00012); private dir = new Vector3(); private look = new Vector3(); private skyT = 0; private exp = -1; private flash = 0; private floodCol = new Color();
   private constructor(readonly geom: TrackGeom, private e: RenderEngine, private o: WorldOptions, private tx: GroundTextures) {
-    this.style = styleOf(geom.id, geom.street); this.api = createTrackApi(geom); const q = e.spec, s = makeSun(q.shadow, q.shadowRadius); this.sun = s.light; this.shadow = s.shadow; this.sky = new SkySystem(e.renderer, q.sky, q.skyPasses, q.skySteps); this.shared = makeShared(tx); this.sky.onEnv = (t) => { e.scene.environment = t; };
+    this.style = styleOf(geom.id, geom.street); let tr: Terrain | null = null; this.api = createTrackApi(geom, { terrain: (x, z) => (tr ??= this.terrain)?.height(x, z) ?? 0 }); const q = e.spec, s = makeSun(q.shadow, q.shadowRadius); this.sun = s.light; this.shadow = s.shadow; this.sky = new SkySystem(e.renderer, q.sky, q.skyPasses, q.skySteps); this.shared = makeShared(tx); this.sky.onEnv = (t) => { e.scene.environment = t; };
     this.group.name = `mundo-${geom.id}`; this.group.add(this.sun, this.sky.dome); e.scene.fog = this.fog;
   }
   static async create(geom: TrackGeom, e: RenderEngine, o: WorldOptions, onStep?: (f: number) => void): Promise<TrackWorld> {
@@ -38,7 +38,7 @@ export class TrackWorld {
   }
   private async build(onStep?: (f: number) => void): Promise<void> {
     const { api, style: st, e, o } = this, q = e.spec, S = this.shared; const teams = o.teams?.length ? o.teams : [{ primary: '#b0202a', secondary: '#1c1f24', accent: '#e8e8e4' }, { primary: '#1c4fa3', secondary: '#0d1a33', accent: '#f0c020' }, { primary: '#0f7a5f', secondary: '#0c2b24', accent: '#d8e04a' }];
-    const terrain = new Terrain(api, null, null); const gY = (_s: number, d: number, x: number, z: number, y: number): number => { const a = Math.abs(d); let t = 1; if (_s >= 0) { const sd = d >= 0 ? 'L' : 'R', bar = api.corridor.barrier(_s, sd), lim = api.corridor.limit(_s, sd); t = smooth01((a - bar - 0.5) / Math.max(1, Math.min(11, lim - bar - 0.5))); if (lim - bar < 1.5) t = 0; } else t = smooth01(a / 12); return y + (terrain.height(x, z) - y) * t; };
+    const terrain = (this.terrain = new Terrain(api, null, null)); const gY = (_s: number, d: number, x: number, z: number, y: number): number => { const a = Math.abs(d); let t = 1; if (_s >= 0) { const sd = d >= 0 ? 'L' : 'R', bar = api.corridor.barrier(_s, sd), lim = api.corridor.limit(_s, sd); t = smooth01((a - bar - 0.5) / Math.max(1, Math.min(11, lim - bar - 0.5))); if (lim - bar < 1.5) t = 0; } else t = smooth01(a / 12); return y + (terrain.height(x, z) - y) * t; };
     const aniso = q.aniso; const mt = { track: trackMaterial(S, this.geom, st, aniso), ground: groundMaterial(S, st, { terrain: false }), kerb: kerbMaterial(S, st), pit: pitMaterial(S, api, teams) }; const land = groundMaterial(S, st, { terrain: true }); this.mats.push(...Object.values(mt), land);
     this.group.add(buildTrackMeshes(api, mt, q.step, gY)); onStep?.(0.35); await yieldUi(); this.group.add(terrain.build(land, e.quality === 'baja' ? 16 : 8, null, null)); onStep?.(0.5); await yieldUi();
     const ads = adsTexture(o.seed, o.event ?? 'Gran Premio'); this.texs.push(ads); const arch = archMaterial(S, ads, this.emis); this.mats.push(arch); const bar = buildBarriers(api, st, arch, q.step * 1.4, o.seed, aniso); this.group.add(bar.group); onStep?.(0.65); await yieldUi(); this.group.add(buildPit(api, st, arch, teams, [])); this.props = buildProps(api, st, arch); this.group.add(this.props.group); onStep?.(0.75); await yieldUi();
@@ -59,5 +59,9 @@ export class TrackWorld {
     if (f) { S.uWet!.value = f.wetness; S.uDry!.value = f.dryLine; S.uRain!.value = f.weather.rain; S.uRubber!.value = f.rubber; this.props.update({ flag: f.flag, sectorFlags: f.sectorFlags, lights: f.lights, running: f.phase === 'running', night: this.night, time: S.uTime!.value as number }); this.cheer.value += ((f.phase === 'finished' || (f.phase === 'running' && f.lap <= 1 && f.kind === 'RACE') ? 0.8 : 0.12) - this.cheer.value) * Math.min(1, k.dt);
       if (f.weather.rain > 6 && Math.random() < k.dt * 0.05) this.flash = 1; } this.flash = Math.max(0, this.flash - k.dt * 3.5); this.sky.flash = this.flash * (Math.random() < 0.6 ? 6 : 1);
   }
+  /** luz de ambiente aproximada, para partículas */
+  ambient(out: Color): Color { const d = 1 - this.night; return out.setRGB(0.62, 0.74, 0.92).multiplyScalar(0.36 * d * SUN_E * 0.1 + 0.02).lerp(this.floodCol.setRGB(0.93, 0.97, 1).multiplyScalar(0.12), this.style.flood ? this.night : 0); }
+  /** pasadas previas al cuadro (reflejo del piso mojado). `hide`: grupos que no entran */
+  beforeRender(cam: PerspectiveCamera, extra: Object3D[]): void { void cam; void extra; }
   dispose(): void { this.group.removeFromParent(); this.group.traverse((o) => { const m = o as Mesh; if (m.isMesh) { m.geometry.dispose(); const a = m.material as Material | Material[]; (Array.isArray(a) ? a : [a]).forEach((x) => { (x as { map?: Texture | null }).map?.dispose(); x.dispose(); }); } }); this.mats.forEach((m) => m.dispose()); this.texs.forEach((t) => t.dispose()); this.sky.dispose(); this.sun.dispose(); this.tx.noise.dispose(); this.e.scene.environment = null; this.e.scene.fog = null; }
 }

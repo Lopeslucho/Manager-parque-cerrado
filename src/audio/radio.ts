@@ -14,7 +14,7 @@ export class Radio {
   private cola: EnCola[] = []; private n = 0; private hablando: { p: EnCola; cortar: () => void } | null = null; private entrada: Record<'radio' | 'piloto' | 'limpio', GainNode>; private soplido: GainNode; private motorFondo: GainNode; private ultima = new Map<string, number>();
   /** para subtítulos o pruebas */ alHablar: ((p: { persona: Persona; claves: string[] } | null) => void) | null = null; hechas = 0;
   constructor(private m: Mezcla) {
-    this.entrada = { radio: this.cadena(330, 3400, 2.6, 0.95), piloto: this.cadena(420, 3000, 4.2, 0.9), limpio: m.ctx.createGain() };
+    this.entrada = { radio: this.cadena(330, 3400, 2.6, 0.56), piloto: this.cadena(420, 3000, 4.2, 0.53), limpio: m.ctx.createGain() };
     // el relator sale por la transmisión, no por la radio: sólo compresión
     const k = m.ctx.createDynamicsCompressor(); k.threshold.value = -20; k.ratio.value = 3; const hp = m.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110; this.entrada.limpio.connect(hp).connect(k).connect(m.bus.voice);
     this.soplido = this.lazo(this.ruidoBlanco(), 1500, 0.55, m.bus.radio); this.motorFondo = this.lazo(this.fondoCasco(), 900, 0.4, this.entrada.piloto);
@@ -71,7 +71,7 @@ export class Radio {
     let t = c.currentTime + 0.05; const t0 = t, src: AudioBufferSourceNode[] = [];
     if (!limpio) { this.pip(t, e.papel === 'dir' ? 'dir' : 'abre'); t += e.papel === 'dir' ? 0.42 : 0.15; }
     const s0 = t; bufs.forEach((b, i) => { const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(t); src.push(s); t += b.duration + (i < bufs.length - 1 ? 0.1 + Math.random() * 0.1 : 0); });
-    if (!limpio) { this.soplido.gain.setTargetAtTime(0.028, t0, 0.01); this.soplido.gain.setTargetAtTime(0, t + 0.06, 0.012); if (pil) { this.motorFondo.gain.setTargetAtTime(0.05, s0, 0.02); this.motorFondo.gain.setTargetAtTime(0, t + 0.04, 0.02); } this.pip(t + 0.07, 'cierra'); }
+    if (!limpio) { this.soplido.gain.setTargetAtTime(0.017, t0, 0.01); this.soplido.gain.setTargetAtTime(0, t + 0.06, 0.012); if (pil) { this.motorFondo.gain.setTargetAtTime(0.05, s0, 0.02); this.motorFondo.gain.setTargetAtTime(0, t + 0.04, 0.02); } this.pip(t + 0.07, 'cierra'); }
     this.agacha(true, limpio); this.alHablar?.({ persona: e.persona, claves: e.claves }); this.hechas++;
     await new Promise<void>((ok) => {
       const id = setTimeout(ok, (t - c.currentTime + 0.16) * 1000);

@@ -100,7 +100,7 @@ export function Rotulo() {
   const v = useVivo(), f = usePulso(250), t = useCamara((c) => c.target), toma = useCamara((c) => c.toma), modo = useCamara((c) => c.modo), rep = v.rep((r) => !!r.m), c = f.cars[t], e = v.entries[t], salta = useUi((u) => !!u.jumping);
   if (!c || !e || salta || toma === 'largada' || (f.phase !== 'running' && v.esCarrera && modo === 'tv')) return null;
   const o = v.orden, pos = v.puesto(t), va = (d: number): void => { const n = o[(o.indexOf(t) + d + o.length) % o.length]; if (n !== undefined) seguir(v, n); }, eq = v.equipo(t), corre = c.status === 'track' && v.esCarrera, ap = v.apellido(t), nom = e.name.slice(0, e.name.length - ap.length).trim();
-  const dato = c.status === 'retired' || c.status === 'stopped' ? 'Abandonó' : c.status === 'pitBox' ? 'En su cajón' : c.pitS >= 0 ? 'En la calle de boxes' : c.status === 'garage' ? 'En el garaje' : corre && pos > 1 && c.gapAhead > 0 ? `A ${n1(c.gapAhead, c.gapAhead < 10 ? 2 : 1)} s de ${v.codigo(o[pos - 2]!)}` : corre && pos === 1 ? 'Primero' : v.esCarrera ? '' : c.bestLap > 0 ? 'En vuelta' : 'Sin tiempo';
+  const dato = c.status === 'retired' || c.status === 'stopped' ? 'Abandonó' : c.status === 'pitBox' ? (f.phase === 'running' && v.cajon.has(t) ? `Parado: ${n1(Math.max(0, f.t - v.cajon.get(t)!))} s` : 'En su cajón') : c.pitS >= 0 ? 'En la calle de boxes' : c.status === 'garage' ? 'En el garaje' : corre && pos > 1 && c.gapAhead > 0 ? `A ${n1(c.gapAhead, c.gapAhead < 10 ? 2 : 1)} s de ${v.codigo(o[pos - 2]!)}` : corre && pos === 1 ? 'Primero' : v.esCarrera ? '' : c.bestLap > 0 ? 'En vuelta' : 'Sin tiempo';
   return (
     <div className="car3-rot" style={{ ['--c' as string]: colorDe(v, t) }}>
       <b className="car3-rot-pos u-dato">{pos}</b>

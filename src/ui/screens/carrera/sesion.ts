@@ -99,7 +99,9 @@ export class Vivo {
   private aprender(i: number, s: Record<number, Saber>): void { const c = this.sim.result().classification.find((x) => x.idx === i), p = c?.practice; if (c) s[i] = { setup: structuredClone(c.setupKnowledge), nivel: p?.setup ?? 0, gomas: p?.tyres ?? 0, aero: p?.aero ?? 0, ...(p?.racePaceEst ? { carrera: p.racePaceEst } : {}), ...(p?.qualiEst ? { clasi: p.qualiEst } : {}) }; }
   /** saca la próxima tanda del programa cuando el auto está listo en el garaje */
   private relato = new Relato(this, (l) => this.lineas.push(l));
+  /** hora a la que cada auto quedó quieto en su cajón, para el reloj de la parada */ readonly cajon = new Map<number, number>();
   private alPaso = (f: SessionFrame): void => {
+    for (const c of f.cars) if (c.status !== 'pitBox') this.cajon.delete(c.idx); else if (!this.cajon.has(c.idx)) this.cajon.set(c.idx, f.t);
     if (this.esCarrera) { this.relato.paso(f); return; }
     if (this.esClasi) { this.ultimaSalida(f); return; }
     if (!this.esPractica || f.phase !== 'running' || f.flag === 'red') return; const g = this.garaje.getState();

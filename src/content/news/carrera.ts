@@ -88,7 +88,7 @@ tercera ~ El podio de {equipo}, puesto por puesto ~ Dos los ganó en la largada,
 row ~ Hubo que buscar cómo se escribe {pilotoApellido} ~ La gente que graba los trofeos no lo esperaba. {equipo}, tampoco, aunque ahora digan lo contrario.
 cordolo ~ La fiesta de los que nunca van a fiestas ~ {equipo} subió al podio en {lugar} y el box se llenó de vecinos que venían a felicitar. Eso, en esta calle, no se ve seguido.`),
   'race.podium.first': N(0.7, 'podio', `
-escalon ~ Primer podio de {piloto} ~ {pos}.º en {lugar}. Lo buscamos en las fotos viejas de la F3 y tiene la misma sonrisa, con menos barba.
+escalon ~ Primer podio de {piloto} ~ {pos}.º en {lugar}. Lo buscamos en las fotos viejas de la F3 y tiene la misma sonrisa.
 vespertino ~ {pilotoApellido} se subió por primera vez ~ Terminó {pos}.º en el {gp} con {equipo}. Bajó del podio con el trofeo agarrado con las dos manos.
 previa ~ {piloto} logró su primer podio en la Fórmula 1 ~ {piloto} ({equipo}) terminó {pos}.º en {lugar}.
 horquilla ~ Aplaudan, que es la primera vez ~ {pilotoApellido}, {pos}.º en {lugar}. Mojó con champán hasta al que sostenía la bandera.

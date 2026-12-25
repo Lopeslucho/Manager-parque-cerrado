@@ -25,6 +25,8 @@
 - **motor:** se aflojaron a ojo dos límites de tests que fallaban: velocidad con VSC (0,78 → 0,82) y vuelta con lluvia (1,07 → 1,03). Buscar el dato real y decidir si se corrige el motor o el límite.
 
 ## De gestion (24/12/2026)
+- **guion (de gestion):** falta texto de `led.tax` (impuesto a la ganancia); revisar el del correo `dividendInterim` (business/texts.ts).
+- **pantallas-auto y equipo (de gestion):** mostrar `facilityInfo().next.capYearM` al ampliar: «suma X M al tope por año».
 - **gestion (sigue):** balance a 10 años, `bots.ts`, tabla de jefes y juveniles. Orden en `gestion.md`.
 - **pantallas-carrera / interfaz:** las causas del informe se miden contra lo esperado: `Explanation.vs === 'expected'`, con `vars.esperado` y `vars.final`. Conviene titular «Esperábamos 16.º, terminó 6.º»; las causas suman esa diferencia.
 - **interfaz / calendario:** usar `techApi.estimateError(s)` (`area` en puntos, `weightKg`) en vez de los ±1,5 y ±1,6 fijos.

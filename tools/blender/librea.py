@@ -63,12 +63,12 @@ def equipo(t, P, N, no):
     o = np.zeros(x.shape, np.float32); b = o.copy(); c = o.copy(); k = o.copy(); s = lambda m, v, q: np.where(m, v, q)
     ep = aa(x - .565) if False else aa(side - .75, .05)      # derivas: caras verticales
     if t == 'mclaren':
-        d = .30 + .30 * sst(.9, -2.0, z) - y; b = aa(d); c = band(d + .020, .006) * aa(.9 - z)
+        d = .30 + .075 * sst(.9, -.4, z) + .24 * sst(-.88, -1.75, z) - y; b = aa(d); c = band(d + .020, .006) * aa(.9 - z)
         e = -1.05 - z + 1.3 * (y - .62); b = np.maximum(b, aa(e)); c = np.maximum(c, band(e + .05, .012) * aa(-d - .02))
         b = s(wf, aa(.30 - x), b); c = s(wf, band(x - .315, .010), c); b = s(wr, ep * aa(.70 - y), b); c = s(wr, 0, c)
     elif t == 'mercedes':
         # plata que se rompe en barras diagonales hacia el negro de atras
-        u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .725); b = np.maximum(b, aa(-1.02 - u)); b = np.maximum(b, aa(-.93 - z + .9 * (y - .5)) * aa(.725 - y))
+        u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .725); b = np.maximum(b, aa(-1.32 - u)); b = np.maximum(b, aa(-1.13 - z + .9 * (y - .5)) * aa(.725 - y))
         l = band(y - (.395 + .02 * z), .0075) * aa(side - .25, .08) * aa(z + 1.9) * aa(2.3 - z); c = l
         k = aa(.30 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .66, .010), c); k = s(wr, 0, k)
     elif t == 'redbull':
@@ -127,7 +127,7 @@ def leyendas(nombre, codigo, sp, num=None):
     for sx in (1, -1):
         n = (sx, 0, 0); u = (0, 1, 0)
         L += [(S(0), (sx * .55, .47, -.32), n, u, .98, .125, .5, 'word', (0,)), (nombre.upper(), (sx * .2, .665, -.66), n, u, .60, .085, .45, 'word', (0,)), (S(1), (sx * .3, .50, .98), n, u, .40, .055, .3, 'word', (0,)),
-              (S(2), (sx * .3, .335, -.62), n, u, .46, .046, .5, 'fina', (0,)), (S(3), (sx * .95, .19, 2.33), n, u, .27, .05, .22, 'cond', (1, 2)), (S(0), (sx * .6, .64, -2.28), n, u, .34, .07, .2, 'cond', (3, 4))]
+              (S(2), (sx * .3, .335, -.62), n, u, .46, .046, .5, 'fina', (0,)), (S(3), (sx * .95, .19, 2.33), n, u, .27, .05, .22, 'cond', (1, 2)), (S(0), (sx * .6, .66, -2.265), n, u, .26, .055, .2, 'cond', (3, 4))]
         if num: L += [(str(num), (sx * .05, .82, -1.02), n, u, .26, .15, .4, 'num', (0,))]
     if num: L += [(str(num), (0, .4, 2.42), (0, 1, 0), (0, 0, -1), .2, .18, .45, 'num', (0,))]
     L += [(S(0), (0, .87, -2.35), (0, .35, -1), (0, 1, 0), .84, .11, .35, 'word', (3, 4)), (S(0), (0, .87, -2.2), (0, .45, 1), (0, 1, 0), .84, .11, .35, 'word', (3, 4)), (codigo, (0, .16, 2.55), (0, 1, .1), (0, 0, -1), .01, .01, .1, 'cond', (9,))]
@@ -186,5 +186,16 @@ def mapa_normal(size=4096):
     f = os.path.join(TMP, 'cache', 'nor_%d.png' % size)
     if not os.path.exists(f): P, N, no, ok, pxm = posmap(size); Image.fromarray(normal(relieve(P, N, no, pxm), pxm, ok)).save(f)
     return f
-if __name__ == '__main__':
+def control(size=2048):
+    """cada leyenda tiene que caer sobre un solo color: avisa las que cruzan dos"""
+    P, N, no, ok, pxm = posmap(4096); q = 4096 // size; P, N, no, ok = P[::q, ::q], N[::q, ::q], no[::q, ::q], ok[::q, ::q]; lum = np.array([.2126, .7152, .0722])
+    for i, e in enumerate(equipos()):
+        b, c, k = equipo(e['id'], P, N, no); A, B, C = (lin(e['colors'][v]) for v in ('primary', 'secondary', 'accent')); im = A * (1 - b[..., None]) + B * b[..., None]; im = im * (1 - c[..., None]) + C * c[..., None]; im = im * (1 - k[..., None]) + .019 * k[..., None]; l = im @ lum
+        for txt, ce, n, u, w, h, dep, est, nod in leyendas(e['name'], e['shortCode'], patro(i)):
+            n = np.array(n, float); n /= np.linalg.norm(n); u = np.array(u, float); u -= n * (u @ n); u /= np.linalg.norm(u); r = np.cross(u, n); D = P - np.array(ce); m = (np.abs(D @ r / w) < .49) & (np.abs(D @ u / h) < .45) & (np.abs(D @ n / dep) < 1) & (N @ n > .3) & np.isin(no, nod) & ok
+            if m.sum() < 20: continue
+            v = l[m]; med = np.median(v); mal = np.mean((np.maximum(v, med) + .05) / (np.minimum(v, med) + .05) > 1.5)
+            if mal > .03: print('%-12s %-14s y %.2f z %.2f  otro color en %2.0f %%' % (e['id'], txt, ce[1], ce[2], mal * 100))
+if __name__ == '__main__' and '--control' in sys.argv: control()
+elif __name__ == '__main__':
     for t in (sys.argv[1].split(',') if len(sys.argv) > 1 else [e['id'] for e in equipos()]): print(textura(t))

@@ -1,7 +1,7 @@
 """Ocho trofeos propios, en webp transparente. python trofeos.py <salida.png> <nombre> [alto] [muestras]"""
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
-from taller import *
+from taller import *; from f1scene import camera
 NOM = ['constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3', 'gp-1', 'gp-2', 'gp-3']
 def metal(nm, col, r, cep=False):
     m = liso('tr_' + nm, col, r, 1.); nt = m.node_tree; b = nt.nodes['Principled BSDF']

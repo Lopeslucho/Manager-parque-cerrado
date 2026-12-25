@@ -10,13 +10,12 @@ def trabajos():
     import ambientes; A = ambientes.trabajos(); P = ['flecha', 'franjas', 'corte', 'clasica', 'ola', 'bloques', 'lomo', 'filo']
     capa = lambda v, n, q: ('car/capa-%s-%s.webp' % (v, n), 'autos.py', [q, v, 'capa', '1680' if v == 'side' else '1760', '90'], 90); capas = lambda v: [capa(v, 'base', 'negro')] + [capa(v, p, 'patron:%d' % i) for i, p in enumerate(P)]
     J = [('car/%s-side.webp' % t, 'autos.py', [t, 'side', '1680', '90'], 86) for t in EQ]
-    J += [('car/title.webp', 'autos.py', ['muletto', 'title', '2400', '130'], 84)] + A[:4]
+    J += [('ambientes/titulo.webp', 'autos.py', ['muletto', 'titulo', '2400', '110'], 80), ('ambientes/portada.webp', 'autos.py', ['muletto', 'title', '2400', '130'], 82)] + A[:4]
     J += [('cascos/%s-%s.webp' % (n, v), 'cascos.py', [n, v, '560', '128'], 90) for v in ('34', 'frente') for n in ('base', 'bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola')]
     J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '120'], 86) for n in ('constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'gp-1', 'gp-2', 'gp-3', 'f2', 'f3')]
     J += A[4:8] + capas('side')
     J += [('../models/car_ao.webp', 'hornear.py', ['ao', '2048'], 85), ('../models/car_normal.webp', 'hornear.py', ['normal', '2048'], 90)] + [('../models/liveries/%s.webp' % t, 'hornear.py', ['mascara:' + t, '2048'], 88) for t in EQ]
     J += [('car/%s-34.webp' % t, 'autos.py', [t, '34', '1760', '90'], 86) for t in EQ] + A[8:] + [('car/%s-side-studio.webp' % t, 'autos.py', [t, 'side', 'studio', '1680', '90'], 84) for t in EQ] + capas('34')
-    J += [('car/title-m.webp', 'autos.py', ['muletto', 'title-m', '1080', '130'], 82)]
     return J
 def indice():
     [_indice(c) for c in ('car', 'ambientes', 'cascos', 'trofeos')]

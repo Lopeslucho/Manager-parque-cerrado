@@ -26,11 +26,11 @@ interface ConceptSpec {
   /** puntos por área que define la filosofía */ bias: PartStats; noteKeys: string[];
 }
 export const CONCEPTS: Record<ConceptId, ConceptSpec> = {
-  bold: { ceiling: 4.2, sd: 1.45, mean: 0.7, flop: 0.32, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
-  balanced: { ceiling: 1, sd: 0.85, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
+  bold: { ceiling: 4, sd: 1.4, mean: 0.7, flop: 0.32, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
+  balanced: { ceiling: 1, sd: 0.8, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
   safe: { ceiling: -2.5, sd: 0.55, mean: 0.5, flop: 0.02, costM: 0.6, weeks: 3, bias: { reliability: 2.5, tyreDeg: 0.8, cooling: 1, aeroHigh: -0.8 }, noteKeys: ['concept.safe.ceiling', 'concept.safe.reliable', 'concept.safe.cheap'] },
 };
-const FLOP_POINTS = 3.6;
+const FLOP_POINTS = 2.8;
 /** Nivel al que arranca, por área, el mejor auto del año anterior antes de sumar lo aprendido. */
 const CARRY_TOP = 80;
 /** Parte de la distancia al mejor que se recorta copiando en un invierno. */
@@ -193,7 +193,7 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
     const base = kept + gap * phi + copy + (c.bias[a] ?? 0);
     const s1 = (a === 'reliability' ? 0.5 : 1) * common + normal(s, 0, a === 'reliability' ? 2.5 : 1.1);
     promised[a] = clamp(base + c.mean, 5, 104); real[a] = clamp(base + s1, 5, 108); surprise[a] = real[a]! - promised[a]!;
-    ceiling[a] = Math.min(108, real[a]! + (headroom(real[a]!) + c.ceiling) * (bad ? 0.55 : 1) * clamp(normal(s, 1, 0.12), 0.7, 1.35));
+    ceiling[a] = Math.min(108, real[a]! + (headroom(real[a]!) + c.ceiling) * (bad ? 0.72 : 1) * clamp(normal(s, 1, 0.12), 0.7, 1.35));
   }
   tech.ceiling = roundStats(ceiling, 2); tech.concept = Math.round((bad ? 0.55 : 1 + 0.05 * common) * 100) / 100; tech.lessons = []; tech.plan = [];
   tech.launch = { year: s.year, surprise: roundStats(surprise, 2), lapS: Math.round(lapValue(surprise, { race: true }) * 1000) / 1000, revealed: false };

@@ -60,7 +60,7 @@ export function techBudget(s: GameState, team: TeamId): { capRoomM: number; cash
 export function canSpend(s: GameState, team: TeamId, amountM: number, inCap: boolean): boolean {
   const t = T(s, team), f = t.finance; if (s.flags[`biz.freeze.${team}`]) return false; if (biz(s).crisis[team]?.stage === 'arrears' && amountM > 0.5) return false;
   if (f.cashM - amountM < -annualCostsM(s, team) * 0.02) return false; if (t.isPlayer) return true;
-  const b = techBudget(s, team); if (inCap && b.capRoomM < amountM) return false; return b.cashRoomM > amountM * (0.6 + 0.4 * aiQuality(s)) - 2;
+  const b = techBudget(s, team); if (inCap && b.capRoomM - 1.5 - 1.25 * crashLeftM(s, team) < amountM) return false; return b.cashRoomM > amountM * (0.6 + 0.4 * aiQuality(s)) - 2;
 }
 /** Techo anual de sueldos que el equipo puede sostener, comprometidos incluidos. */
 export function salaryBudget(s: GameState, team: TeamId): { driversM: number; staffM: number } {

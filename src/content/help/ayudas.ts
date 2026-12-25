@@ -85,9 +85,9 @@ export const FACILITY_HELP: Record<string, string> = {
 export const MODE_HELP: Record<string, Record<string, string>> = {
   paceMode: {
     1: 'Más de un segundo por vuelta más lento y casi 30 % menos de desgaste. Para llegar como sea o para esperar la lluvia.',
-    2: 'Media vuelta de ritmo guardada: pierde medio segundo y cuida la goma un 15 %. Para estirar la tanda.',
+    2: 'Pierde medio segundo por vuelta y gasta 15 % menos de goma. Para estirar la tanda.',
     3: 'El ritmo con el que el muro hizo las cuentas.',
-    4: 'Casi medio segundo mejor por vuelta y 20 % más de desgaste. Para la vuelta previa a la parada o para abrir un hueco.',
+    4: 'Casi medio segundo mejor por vuelta y 20 % más de desgaste. Para la última vuelta antes de parar o para abrir un hueco.',
     5: 'Todo, por pocas vueltas: ocho décimas mejor, 45 % más de desgaste y casi el doble de errores.',
   },
   ersMode: {

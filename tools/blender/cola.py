@@ -38,7 +38,7 @@ def main():
     for sal, guion, arg, q in J:
         f = os.path.join(IMG, sal)
         if os.path.exists(f): continue
-        t0 = time.time(); png = os.path.join(TMP, 'out', sal.replace('/', '_').replace('.webp', '.png')); os.makedirs(os.path.dirname(png), exist_ok=True); os.makedirs(os.path.dirname(f), exist_ok=True)
+        t0 = time.time(); png = os.path.join(TMP, 'out', sal.replace('../', '').replace('/', '_').replace('.webp', '.png')); os.makedirs(os.path.dirname(png), exist_ok=True); os.makedirs(os.path.dirname(f), exist_ok=True)
         if os.path.exists(png): os.remove(png)
         r = subprocess.run([sys.executable, os.path.join(AQUI, guion), png, *arg], cwd=AQUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if r.returncode or not os.path.exists(png): print('FALLA', sal, r.stdout[-1500:], flush=True); continue

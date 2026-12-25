@@ -3,6 +3,7 @@ import type { Compound, TyreSet } from '@core/types';
 import { asset, loadCarIndex, loadTrack, loadTrackIndex, summaryOf, type TrackSummary } from '@app/assets';
 import { contrast, ensureContrast, mix, onColor, TYRE_COLOR, type TeamColors } from './color';
 import { cx, hash } from './cx';
+import { tenir } from './tenido';
 
 // ───────────── Neumático ─────────────
 const GOMA: Record<TyreSet, string> = { S: 'blando', M: 'medio', H: 'duro', I: 'intermedio', W: 'de lluvia' };
@@ -53,7 +54,16 @@ export function TeamMark({ team, size = 32, className }: { team: TeamLook; size?
 
 // ───────────── Casco ─────────────
 const SHELL = 'M7 27C5.5 14 15 5 27 5c11 0 18.5 7 19.5 16.5l1 8.5c.6 6-2.5 10.5-9 10.5H27l-4-6H12c-3 0-4.7-3-5-7.5Z'.replace(/\.5/g, '.5');
-export function HelmetAvatar({ colors, size = 40, seed = '', number, className }: { colors: [string, string, string]; size?: number; seed?: string; number?: number; className?: string }) {
+const PATRON = ['bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola'];
+let cascos: Promise<Set<string>> | null = null;
+const hayCascos = (): Promise<Set<string>> => (cascos ??= fetch(asset('img/cascos/index.json')).then((r) => (r.ok ? r.json() : { files: [] })).then((x: { files?: string[] }) => new Set(x.files ?? [])).catch(() => new Set<string>()));
+/** Casco del piloto: render teñido con sus colores desde 32 px; más chico (o sin el render) va el dibujo. */
+export function HelmetAvatar(p: { colors: [string, string, string]; size?: number; seed?: string; number?: number; className?: string }) {
+  const { colors, size = 40, seed = '', className } = p, [hay, set] = useState<Set<string> | null>(null), grande = size >= 32; useEffect(() => { if (!grande) return; let on = true; void hayCascos().then((x) => on && set(x)); return () => { on = false; }; }, [grande]);
+  const f = `${PATRON[hash(seed || colors.join('')) % PATRON.length]!}-34.webp`, va = grande && !!hay?.has(f) && hay.has('base-34.webp'), u = useTenido(va ? 'img/cascos/base-34.webp' : null, `img/cascos/${f}`, colors, size > 90 ? 560 : 200);
+  return u ? <img className={cx('casco', className)} src={u} width={size} height={size} alt="" aria-hidden /> : <HelmetDrawing {...p} />;
+}
+function HelmetDrawing({ colors, size = 40, seed = '', number, className }: { colors: [string, string, string]; size?: number; seed?: string; number?: number; className?: string }) {
   const [a, b, c] = colors, v = hash(seed || colors.join('')) % 6, k = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 52 46" className={cx('casco', className)} aria-hidden>
@@ -140,12 +150,19 @@ export function CarDrawing({ colors, livery = 'flecha', helmet = '#f1f2ef', clas
     </svg>
   );
 }
-/** Render del auto (public/img/car) con reemplazo dibujado. `view`: tres cuartos o perfil; `studio` trae fondo oscuro. */
-export function CarImage({ team, view = 'side', studio, livery, custom, className, alt }: { team: TeamLook; view?: 'side' | '34'; studio?: boolean; livery?: string; /** equipo propio: no hay render, va el dibujo */ custom?: boolean; className?: string; alt?: string }) {
+/** Render del auto (public/img/car) con reemplazo dibujado. `view`: tres cuartos o perfil; `studio` trae fondo oscuro. El equipo propio usa las capas y se tiñe acá. */
+export function CarImage({ team, view = 'side', studio, livery, custom, className, alt }: { team: TeamLook; view?: 'side' | '34'; studio?: boolean; livery?: string; /** equipo propio: render por capas con sus colores */ custom?: boolean; className?: string; alt?: string }) {
   const [files, set] = useState<Set<string> | null>(null), [bad, setBad] = useState(false);
   useEffect(() => { let on = true; void loadCarIndex().then((x) => on && set(x)); return () => { on = false; }; }, []);
-  const f = `${team.id}-${view}${studio ? '-studio' : ''}.webp`, ok = !custom && !bad && files?.has(f);
-  return <div className={cx('auto-img', `auto-img-${view}`, className)} role="img" aria-label={alt ?? `Auto de ${team.name ?? team.shortCode}`}>{ok ? <img src={asset(`img/car/${f}`)} alt="" decoding="async" onError={() => setBad(true)} /> : files && <CarDrawing colors={team.colors} livery={livery} />}</div>;
+  const f = `${team.id}-${view}${studio ? '-studio' : ''}.webp`, ok = !custom && !bad && files?.has(f), k = `capa-${view}-${livery && livery !== 'real' ? livery : 'flecha'}.webp`, b = `capa-${view}-base.webp`, capas = !ok && !!files?.has(k) && files.has(b);
+  const { primary, secondary, accent } = team.colors, propio = useTenido(capas ? `img/car/${b}` : null, `img/car/${k}`, [primary, secondary, accent], 1680);
+  return <div className={cx('auto-img', `auto-img-${view}`, className)} role="img" aria-label={alt ?? `Auto de ${team.name ?? team.shortCode}`}>{ok ? <img src={asset(`img/car/${f}`)} alt="" decoding="async" onError={() => setBad(true)} /> : propio ? <img src={propio} alt="" /> : files && !capas && <CarDrawing colors={team.colors} livery={livery} />}</div>;
+}
+/** render por capas teñido con tres colores; null mientras no está */
+function useTenido(base: string | null, capa: string, c: [string, string, string], ancho: number): string | null {
+  const [u, set] = useState<string | null>(null), k = `${base}|${capa}|${c.join()}`;
+  useEffect(() => { if (!base) { set(null); return; } let on = true; void tenir(base, capa, c, ancho).then((x) => on && set(x)).catch(() => undefined); return () => { on = false; }; }, [k, ancho]);
+  return u;
 }
 
 // ───────────── Posición ─────────────

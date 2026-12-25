@@ -78,9 +78,10 @@ export const L = {
   difficulty: { accesible: 'Accesible', realista: 'Realista', exigente: 'Exigente', leyenda: 'Leyenda' },
   mode: { career: 'Carrera', newTeam: 'Equipo propio', scenario: 'Desafío' },
   medal: { bronze: 'Bronce', silver: 'Plata', gold: 'Oro' },
+  /** motivos de sanción del motor (Offence en racecontrol.ts), para después de «por» */
   offence: {
-    jumpStart: 'adelantarse en la largada', collision: 'causar un choque', forcingOff: 'sacar de la pista a otro auto', trackLimits: 'exceder los límites de pista', pitSpeeding: 'exceso de velocidad en boxes', unsafeRelease: 'salida insegura del box', impeding: 'estorbar a otro auto', yellowFlag: 'no respetar la bandera amarilla', redFlag: 'no respetar la bandera roja',
-    vscDelta: 'no respetar el tiempo del auto de seguridad virtual', leavingAdvantage: 'sacar ventaja fuera de la pista', pitLaneLine: 'cruzar la línea de boxes', scInfringement: 'infracción con el auto de seguridad', moving: 'moverse en la frenada', reEntry: 'volver a la pista de forma insegura', gridPosition: 'mala ubicación en la grilla', parcFerme: 'romper el parque cerrado', technical: 'una irregularidad técnica',
+    collision: 'causar un choque', offTrackAdvantage: 'sacar ventaja fuera de la pista', trackLimits: 'exceder los límites de pista', pitSpeeding: 'exceso de velocidad en boxes', jumpStart: 'adelantarse en la largada', unsafeRelease: 'salida insegura del box',
+    scOvertake: 'pasar con el auto de seguridad en pista', vscOvertake: 'pasar con el auto de seguridad virtual', yellowOvertake: 'pasar con bandera amarilla', blueFlags: 'no respetar las banderas azules', impeding: 'estorbar a otro auto', tyreRule: 'no usar los dos compuestos obligatorios',
   },
 } as const satisfies Record<string, Record<string, string>>;
 export type LabelGroup = keyof typeof L;

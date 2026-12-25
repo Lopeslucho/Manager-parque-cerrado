@@ -53,8 +53,8 @@ export function sunSin(lat: number, month: number, hour: number, noon: number): 
 export const daylightOf = (sinEl: number): number => smooth((sinEl + 0.1045) / 0.23);
 
 // ───────────── Película de agua ─────────────
-/** equilibrio 0-1 de la película para una lluvia sostenida: con 3 mm/h se corre con intermedias, recién con ~9 hacen falta las de lluvia (sólo el 7 % de las vueltas de agua en 2019-26) */
-export const filmEq = (rain: number): number => (rain <= 0.02 ? 0 : 1 - Math.exp(-Math.pow(rain / 18, 0.55)));
+/** equilibrio 0-1 de la película para una lluvia sostenida: con 3 mm/h se corre con intermedias, recién con ~6 hacen falta las de lluvia (sólo el 7 % de las vueltas de agua en 2019-26) */
+export const filmEq = (rain: number): number => (rain <= 0.02 ? 0 : 1 - Math.exp(-Math.pow(rain / 13, 0.55)));
 /** multiplicador de evaporación: 1 = asfalto a 30°, viento 10 km/h, humedad 60 % */
 export const evaporation = (track: number, wind: number, humidity: number): number =>
   clamp(0.22 + 0.022 * track + 0.012 * wind - 0.006 * (humidity - 60), 0.35, 2.2);
@@ -66,7 +66,7 @@ export const evaporation = (track: number, wind: number, humidity: number): numb
 export function filmStep(w: number, l: number, rain: number, evap: number, passes: number, dt: number): [number, number] {
   const eq = filmEq(rain), up = 1 / (70 + 480 / (1 + rain)), p = Math.min(passes, 18);
   const dryW = 0.00006 * evap + 0.00022 * evap * w;
-  const dryL = dryW + p * (rain > 0.05 ? 0.6 : 1) * (0.0000053 + 0.0000109 * l) * (0.6 + 0.4 * evap);
+  const dryL = dryW + p * (rain > 0.05 ? 0.6 : 1) * (0.0000056 + 0.0000115 * l) * (0.6 + 0.4 * evap);
   const nw = clamp01(w + (eq > w ? (eq - w) * up : -dryW) * dt);
   return [nw, clamp(l + ((eq > l ? (eq - l) * up : 0) - dryL) * dt, 0, nw)];
 }

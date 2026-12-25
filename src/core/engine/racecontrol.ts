@@ -219,7 +219,7 @@ export class Control implements RaceControl {
     if (sc.phase === 'in') { sc.on = false; this.sc.active = false; this.endSc(sc); return; }
     if (sc.phase !== 'lead') return;
     sc.laps++;
-    const wet = lineWater(this.ctx.weather), left = this.lapsLeft(), clear = this.t >= sc.clearAt - this.lapS() * 0.5 && (sc.reason !== 'weather' || wet < 0.5) && !this.st.hazards.some((h) => h.level === 2 && h.clearAt > this.t + this.lapS());
+    const wet = lineWater(this.ctx.weather), left = this.lapsLeft(), clear = this.t >= sc.clearAt - this.lapS() * 0.5 && (sc.reason !== 'weather' || wet < 0.54) && !this.st.hazards.some((h) => h.level === 2 && h.clearAt > this.t + this.lapS());
     if (!clear) { if (sc.laps > 12 && sc.reason === 'weather') this.startRed('weather', this.t, 20 * 60); return; }
     if (!(this.queued() || sc.laps >= 4)) return;
     const lead = this.ctx.cars[this.leader()]!, lapped = this.ctx.cars.filter((c) => !c.retired && c.pitS < 0 && lead.dist - c.dist > this.L);
@@ -253,8 +253,8 @@ export class Control implements RaceControl {
     if (!race) { st.red = null; st.hazards = []; this.ctx.emit('restart', { weight: 3, data: { from: 'red' } }); this.setFlag('green'); return; }
     // ¿se puede correr? con la pista anegada se espera; pasada la ventana de 3 h o con una vuelta por delante, no se relanza
     const wet = lineWater(this.ctx.weather), now = this.t - st.startAt;
-    if (wet > 0.57 && now < 3 * 3600 - 600) { red.resumeAt = this.t + 300; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.resumeDelayed', minutes: 5 } }); return; }
-    if (now > 3 * 3600 - 300 || this.lapsLeft() <= 1 || wet > 0.57) { st.notResumed = true; st.red = null; this.ctx.emit('message', { weight: 5, data: { textKey: 'rc.notResumed' } }); this.setFlag('green'); st.over = true; this.ctx.act.finish(); return; }
+    if (wet > 0.62 && now < 3 * 3600 - 600) { red.resumeAt = this.t + 300; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.resumeDelayed', minutes: 5 } }); return; }
+    if (now > 3 * 3600 - 300 || this.lapsLeft() <= 1 || wet > 0.62) { st.notResumed = true; st.red = null; this.ctx.emit('message', { weight: 5, data: { textKey: 'rc.notResumed' } }); this.setFlag('green'); st.over = true; this.ctx.act.finish(); return; }
     red.state = 'resume'; red.standing = wet < 0.4; const order = red.order.filter((i) => !this.ctx.cars[i]!.retired), standing = red.standing;
     st.red = null; st.hazards = []; st.restartAt = this.t; this.ctx.emit('restart', { ...(order[0] !== undefined ? { car: order[0] } : {}), weight: 5, data: { from: 'red', standing } });
     this.setFlag('green'); this.ctx.act.restartFromGrid(order);
@@ -276,11 +276,11 @@ export class Control implements RaceControl {
     if (slick && st.straight) { st.straight = false; st.straightOkAt = 0; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.lowGrip' } }); }
     else if (!slick && !st.straight) { st.straightOkAt = st.straightOkAt || t + 100; if (t >= st.straightOkAt) { st.straight = true; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.normalGrip' } }); } } else if (slick) st.straightOkAt = 0;
     if (!this.ctx.isRace || st.red) return;
-    st.badT = water > 0.6 ? st.badT + dt : 0; st.worstT = water > 0.7 || rain > 30 ? st.worstT + dt : 0;
+    st.badT = water > 0.64 ? st.badT + dt : 0; st.worstT = water > 0.72 || rain > 25 ? st.worstT + dt : 0;
     if (st.worstT > 80) { st.worstT = 0; this.startRed('weather', t, 25 * 60); } else if (st.badT > 35 && !st.sc) this.deploySc('weather', t + 240);
   }
   /** condiciones imposibles para largar detenido: conviene demorar o salir detrás del SC */
-  get unsafeStart(): boolean { return lineWater(this.ctx.weather) > 0.54; }
+  get unsafeStart(): boolean { return lineWater(this.ctx.weather) > 0.58; }
 
   private stepOvertake(): void {
     // B7.2.2: se habilita cuando el líder pisa la línea de detección por primera vez tras largar o relanzar

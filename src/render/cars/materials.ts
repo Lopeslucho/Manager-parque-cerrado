@@ -224,7 +224,7 @@ export function makeCarMaterial(kind: CarMatKind, u: CarUniforms, q: Quality): M
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = kEmis;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat = kCC; material.clearcoatRoughness = clamp(kCCR + geometryRoughness, .0525, 1.);\n#endif')
       .replace('#include <aomap_fragment>', /* glsl */ `
-        float ao0 = uAOOn > .5 ? texture2D(uAO, vUvB).r : 1.; ao0 = mix(1., ao0, .96);
+        float ao0 = uAOOn > .5 ? pow(texture2D(uAO, vUvB).r, .62) : 1.; // el horneado es a cielo cerrado: sin aclararlo, la panza de los pontones queda negra
         reflectedLight.indirectDiffuse *= ao0; reflectedLight.directDiffuse *= mix(1., ao0, .35);
         #ifdef USE_CLEARCOAT
         clearcoatSpecularIndirect *= smoothstep(0., .75, ao0);

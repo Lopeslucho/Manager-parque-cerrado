@@ -8,7 +8,6 @@
 - **geodatos:** en 7 circuitos la calle de boxes se encima con la pista (lista en `docs/progreso/geodatos.md`).
 
 ## De pantallas-carrera (24/12/2026)
-- **nucleo (`mgmt/debrief.ts`, `topCauses`), de `carrera-vivo` 25/12:** con 3 renglones, «perdió lo demás de a poco, por varias causas menores» puede ser el más grande (Russell en Barcelona: −6 de un total de −4). Si lo que se junta pesa más que la causa mayor, mostrar un renglón más, y sumar «perdió N puestos en la relargada» y «lo pasaron N en pista» (`overtaken`).
 
 
 ## De interfaz (24/12/2026)
@@ -21,6 +20,8 @@
 ## De gestion-2 (25/12/2026)
 - **motor (energía):** lo eléctrico casi no vale en sesión: 10 puntos más de `ersHarvest` dan 0,00 s en clasificación y 0,01 en carrera; de `ersDeploy`, 0,07 y 0,04 (en la vuelta teórica, 0,09 y 0,13). El umbral de reparto (`thetaFor`, `cal.thetas`) sale del auto de referencia, así que un auto que recupera o gasta mejor termina con batería sin usar. Habría que corregir el umbral con el `hEff`/`kEff` de cada auto. Después, medir de nuevo con `npx tsx tools/balance/sens-report.ts Q 0|1` y pasar los valores a `mgmt/tech/lapgain.ts` y al generador `tools/season/teams_pu.py`.
 - **motor (clasificación):** los niveles de `teams.json` ya son los reales; lo que infla al 5.º (0,80 % contra 0,62 en las fechas 1-6) es ruido: el mejor auto de cada equipo varía 0,55 de una fecha a otra (real 0,36-0,41) y el segundo de los cuatro grandes queda a 0,43 de su compañero (real 0,20). Sólo en clasificación, con `lapNoise` y `cornerNoise` a la mitad el 5.º baja a 0,75, y con `errRate` 0,3 a 0,73. Además la pista mejora poco de Q1 a Q3 (0,45 %; real cerca de 0,9): por eso los últimos quedan a 3,3 % y no a 4,1. Medir con `tools/balance/level-report.ts` (acepta `TUNE='{...}'`).
+- **guion (de gestion-2), `content/press/temporada.ts`:** la rueda de la presentación del auto (`launch`) ya sale, y es antes de los ensayos: sacarle `launch` a `t-pretemporada` («En los ensayos nadie muestra todo») y sumar tres o cuatro preguntas propias de ese día.
+- **pantallas (rivales, de gestion-2):** `margenS` puede usar `publicError(s, rival)`: baja con lo que averiguaste de ese equipo. Boxes ya toma `pitForecast` sola.
 
 ## De gestion (24/12/2026)
 - **pantallas-auto y equipo (de gestion):** mostrar `facilityInfo().next.capYearM` al ampliar: «suma X M al tope por año».
@@ -28,10 +29,6 @@
 - **interfaz / calendario:** usar `techApi.estimateError(s)` (`area` en puntos, `weightKg`) en vez de los ±1,5 y ±1,6 fijos.
 - **interfaz (opciones):** `consultame` sigue sin efecto propio; el juego ya no lo pone por defecto salvo en `staff`.
 - **tipos (de motor, `session.ts`):** pasar ahí lo que queda en `mgmt/augment.ts` (`PuElementState.km/since`) y borrar ese archivo.
-- **gestion (`core/mgmt/decisions.ts`):** `base()` corta en el primer `:` y por eso `biz:pos:<equipo>` y `standing.team` no entran en `LOWER`: terminar 4.º cuando esperabas 2.º da «mejor». Cuaderno ya lo muestra bien; falta el correo de revisión y los contadores `core:goodCalls/badCalls`.
-- **gestion (técnica):** `estimatedRatings`/`publicError` no usan `intelOn(s, equipo)`; el informe de GPS promete «el análisis rival ahora es más preciso» y hoy no cambia nada.
-- **pantallas-equipo → gestion:** exponer `pitForecast(s, plan, semanas)` → {tipica, malas, cansancio, carreras}; hoy `boxes/datos.ts` repite la cuenta de `pitWeek` (lo usa solo si existe).
-- **pantallas-equipo → gestion:** `warn.atrOver` suma como ocupadas las corridas que reservan proyectos que ya salieron del túnel (`tech/develop.ts`, `usedRuns`).
 - **pantallas-equipo:** lo que falta de las nueve pantallas del equipo está en `pantallas-equipo.md`.
 
 ## De guion-prensa (25/12/2026)
@@ -42,7 +39,6 @@
 - **gestion (de `guion-2`), `mgmt/business/actions.ts`:** las reuniones de directorio, dueño, cuentas y búsqueda de patrocinador tienen una sola frase por resultado y se repiten mucho; `content/agenda.ts` ya trae nueve por actividad (se puede usar esa frase y sumarle el dato). «Insistieron con los resultados quedaron por debajo…» está mal armada (`REASON` devuelve una oración), y la revisión de cuentas muestra «2027-06» en vez del mes. El correo `dividendInterim` y `led.tax` están bien.
 - **mundo (de `guion-2`), `world/agenda.ts`:** cuando la recorrida por la fábrica sale mal, la voz igual dice algo elogioso (`meetVoice` con `visited`): conviene callarla si `tier` es `bad`.
 - **interfaz (de `guion-2`), logros:** `content/achievements.ts` tiene los textos de los logros (`achievementList` los usa); la pantalla `logros` dice «se está armando».
-- **mundo:** el contexto de prensa `launch` (presentación del auto) no tiene disparador, así que esas preguntas no salen.
 - **interfaz (`app/devState.ts`):** la partida armada a mano usa «Marta Iriarte, jefa de mecánicos», que no existe en `content/cast.ts` (ese puesto es de `VOICE_NAMES.chiefMechanic`). Las muestras guardadas en `node_modules/.cache/parque` son viejas y todavía dicen «Marta Lindqvist»: la jefa de gabinete ahora es Signe Halvorsen. Rehacerlas con `npx tsx src/app/muestra.mts`.
 
 ## De audio (25/12/2026)

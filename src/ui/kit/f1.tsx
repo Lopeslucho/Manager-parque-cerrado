@@ -3,6 +3,7 @@ import type { Compound, TyreSet } from '@core/types';
 import { asset, loadCarIndex, loadTrack, loadTrackIndex, summaryOf, type TrackSummary } from '@app/assets';
 import { contrast, ensureContrast, mix, onColor, TYRE_COLOR, type TeamColors } from './color';
 import { cx, hash } from './cx';
+import { useImagenes } from './indice';
 import { tenir } from './tenido';
 
 // ───────────── Neumático ─────────────
@@ -55,11 +56,9 @@ export function TeamMark({ team, size = 32, className }: { team: TeamLook; size?
 // ───────────── Casco ─────────────
 const SHELL = 'M7 27C5.5 14 15 5 27 5c11 0 18.5 7 19.5 16.5l1 8.5c.6 6-2.5 10.5-9 10.5H27l-4-6H12c-3 0-4.7-3-5-7.5Z'.replace(/\.5/g, '.5');
 const PATRON = ['bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola'];
-let cascos: Promise<Set<string>> | null = null;
-const hayCascos = (): Promise<Set<string>> => (cascos ??= fetch(asset('img/cascos/index.json')).then((r) => (r.ok ? r.json() : { files: [] })).then((x: { files?: string[] }) => new Set(x.files ?? [])).catch(() => new Set<string>()));
 /** Casco del piloto: render teñido con sus colores desde 32 px; más chico (o sin el render) va el dibujo. */
 export function HelmetAvatar(p: { colors: [string, string, string]; size?: number; seed?: string; number?: number; className?: string }) {
-  const { colors, size = 40, seed = '', className } = p, [hay, set] = useState<Set<string> | null>(null), grande = size >= 32; useEffect(() => { if (!grande) return; let on = true; void hayCascos().then((x) => on && set(x)); return () => { on = false; }; }, [grande]);
+  const { colors, size = 40, seed = '', className } = p, grande = size >= 32, hay = useImagenes('cascos', grande);
   const f = `${PATRON[hash(seed || colors.join('')) % PATRON.length]!}-34.webp`, va = grande && !!hay?.has(f) && hay.has('base-34.webp'), u = useTenido(va ? 'img/cascos/base-34.webp' : null, `img/cascos/${f}`, colors, size > 90 ? 560 : 200);
   return u ? <img className={cx('casco', className)} src={u} width={size} height={size} alt="" aria-hidden /> : <HelmetDrawing {...p} />;
 }

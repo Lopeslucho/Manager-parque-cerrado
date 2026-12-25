@@ -12,7 +12,7 @@ def trabajos():
     J = [('car/%s-side.webp' % t, 'autos.py', [t, 'side', '1680', '90'], 86) for t in EQ]
     J += [('car/title.webp', 'autos.py', ['muletto', 'title', '2400', '130'], 84)] + A[:4]
     J += [('cascos/%s-%s.webp' % (n, v), 'cascos.py', [n, v, '560', '128'], 90) for v in ('34', 'frente') for n in ('base', 'bandas', 'alas', 'mitad', 'sol', 'rayo', 'corona', 'cuartos', 'ola')]
-    J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '120'], 86) for n in ('constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3')]
+    J += [('trofeos/%s.webp' % n, 'trofeos.py', [n, '900', '120'], 86) for n in ('constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'gp-1', 'gp-2', 'gp-3', 'f2', 'f3')]
     J += A[4:8] + capas('side')
     J += [('../models/car_ao.webp', 'hornear.py', ['ao', '2048'], 85), ('../models/car_normal.webp', 'hornear.py', ['normal', '2048'], 90)] + [('../models/liveries/%s.webp' % t, 'hornear.py', ['mascara:' + t, '2048'], 88) for t in EQ]
     J += [('car/%s-34.webp' % t, 'autos.py', [t, '34', '1760', '90'], 86) for t in EQ] + A[8:] + [('car/%s-side-studio.webp' % t, 'autos.py', [t, 'side', 'studio', '1680', '90'], 84) for t in EQ] + capas('34')

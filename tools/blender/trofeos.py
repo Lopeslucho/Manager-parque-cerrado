@@ -2,7 +2,7 @@
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from taller import *
-NOM = ['constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3']
+NOM = ['constructores', 'pilotos', 'victoria', 'podio', 'pole', 'vuelta-rapida', 'f2', 'f3', 'gp-1', 'gp-2', 'gp-3']
 def metal(nm, col, r, cep=False):
     m = liso('tr_' + nm, col, r, 1.); nt = m.node_tree; b = nt.nodes['Principled BSDF']
     if cep: b.inputs['Anisotropic'].default_value = .7
@@ -48,6 +48,20 @@ def hacer(n):
         base(.045, .13, fi, pc, 'VUELTA RÁPIDA'); q = nuevos(lambda: (revol(suave([(0, -.012), (.088, -.012), (.096, -.006), (.096, .006), (.088, .012), (.084, .012), (.084, .012), (.082, .006), (.082, .006), (0, .006)]), pl), [caja((.071 * math.cos(a), .071 * math.sin(a), .0075), (.016 if k % 5 == 0 else .008, .003 if k % 5 == 0 else .0014, .003), oro if k % 5 == 0 else ne, (0, 0, a)) for k, a in enumerate([k * math.pi / 30 for k in range(60)])], caja((.022, .022, .010), (.075, .004, .003), liso('viol2', (.30, .07, .75), .3, .4), (0, 0, rad(45)), .001), cil((0, 0, .011), .008, .008, oro), cil((0, .112, 0), .011, .026, pl, (rad(90), 0, 0), bisel=.002), cil((.068, .092, 0), .007, .020, pc, (rad(90), 0, rad(-36)))))
         for o in q: o.matrix_world = Matrix.Translation((0, 0, .195)) @ Matrix.Rotation(rad(18), 4, 'Z') @ Matrix.Rotation(rad(90), 4, 'X') @ o.matrix_world
         revol(suave([(.040, .045), (.034, .055), (.012, .075), (.010, .100)]), pl); return .325
+    if n == 'gp-1':
+        # copa alta de boca ancha con nervios
+        base(.05, .14, pi, orc, 'GRAN PREMIO'); revol(suave([(0, .05), (.050, .05), (.050, .05), (.046, .064), (.018, .085), (.013, .15), (.020, .19), (.028, .20), (.028, .20), (.020, .21), (.040, .27), (.068, .36), (.080, .45), (.092, .52), (.092, .52), (.089, .52), (.089, .52), (.074, .44), (.05, .33), (0, .26)]), pl); [curva([(.0405 * math.cos(a), .0405 * math.sin(a), .268), (.0700 * math.cos(a), .0700 * math.sin(a), .362), (.0815 * math.cos(a), .0815 * math.sin(a), .452), (.0925 * math.cos(a), .0925 * math.sin(a), .518)], .0022, oro) for a in [k * math.pi / 7 for k in range(14)]]; return .53
+    if n == 'gp-2':
+        # disco sobre fuste facetado
+        base(.05, .15, fi, pc, 'GRAN PREMIO'); cil((0, 0, .17), .034, .24, ne, v=6, r2=.018); revol([(.030, .286), (.036, .292), (.030, .298)], oro)
+        q = nuevos(lambda: (revol(suave([(0, -.010), (.105, -.012), (.118, -.004), (.118, .004), (.105, .012), (0, .010)]), pl), revol(suave([(.082, .0105), (.086, .0145), (.094, .0145), (.098, .0112)]), oro), [caja((.045 * math.cos(a), .045 * math.sin(a), .012), (.062, .010, .006), pc, (0, 0, a + .5), .002) for a in [k * math.pi / 4 for k in range(8)]], cil((0, 0, .013), .014, .010, oro, bisel=.002)))
+        for o in q: o.matrix_world = Matrix.Translation((0, 0, .405)) @ Matrix.Rotation(rad(14), 4, 'Z') @ Matrix.Rotation(rad(82), 4, 'X') @ o.matrix_world
+        return .525
+    if n == 'gp-3':
+        # tres laminas que sostienen un cuenco
+        base(.05, .15, pi, pc, 'GRAN PREMIO')
+        for k in range(3): a = 2 * math.pi * k / 3 + .5; curva([(.055 * math.cos(a), .055 * math.sin(a), .05), (.018 * math.cos(a + .6), .018 * math.sin(a + .6), .17), (.034 * math.cos(a + 1.3), .034 * math.sin(a + 1.3), .27), (.082 * math.cos(a + 1.8), .082 * math.sin(a + 1.8), .385)], .0085, (pl, oro, pl)[k])
+        revol(suave([(0, .275), (.03, .28), (.066, .32), (.090, .385), (.097, .44), (.097, .44), (.094, .44), (.094, .44), (.085, .385), (.06, .33), (0, .292)]), orc); revol([(.0965, .433), (.101, .435), (.101, .446), (.0965, .448)], pl); return .455
     k = n == 'f2'; m = metal('azul', (.10, .22, .46), .18) if k else metal('grafito', (.20, .21, .23), .20); base(.045, .13, no if k else fi, pc, 'FÓRMULA 2' if k else 'FÓRMULA 3'); L = 3 if k else 4
     for j in range(L): a = 2 * math.pi * j / L; helice(.012, .072, .045, .33, .28, .075, .0045, pl if j % 2 == 0 else m, a)
     revol(suave([(0, .20), (.018, .205), (.046, .25), (.066, .31), (.072, .345), (.072, .345), (.069, .345), (.069, .345), (.060, .30), (.036, .245), (0, .22)]), m if k else pl); revol([(.0715, .338), (.0755, .340), (.0755, .349), (.0715, .351)], oro if k else pc); return .355

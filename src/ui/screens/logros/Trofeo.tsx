@@ -1,6 +1,7 @@
 /** Trofeos torneados y placas. Todo dibujado: ninguno copia un trofeo real. */
 import { useId } from 'react';
-import { cx, Icono } from '@ui/kit';
+import { asset } from '@app/assets';
+import { cx, Icono, useImagenes } from '@ui/kit';
 import type { Pieza } from './avance';
 
 /** Perfiles: [alto desde la base (0 a 100), medio ancho]. El último punto es el borde de arriba. */
@@ -21,10 +22,13 @@ function lathe(p: [number, number][]): string {
   const n = p.length - 1; return `M${R[0]!.join(' ')}${run(R, (i) => i <= 2)}L${L[0]!.join(' ')}${run(L, (i) => i > n - 2)}Z`;
 }
 const D = P.map(lathe);
+/** pieza renderizada para cada forma (public/img/trofeos); sin ella queda el dibujo */
+const FOTO = ['victoria', 'gp-1', 'vuelta-rapida', 'gp-2', 'podio', 'gp-3', 'gp-1', 'pole'], FOTO_ORO = ['pilotos', 'pilotos', 'pilotos', 'pilotos', 'constructores', 'constructores', 'constructores', 'constructores'];
 export function Trofeo({ p, done, size = 92 }: { p: Pieza; done: boolean; size?: number }) {
-  const id = useId();
+  const id = useId(), fotos = useImagenes('trofeos', 'copa' in p), foto = 'copa' in p ? `${(p.oro ? FOTO_ORO : FOTO)[p.copa]}.webp` : '';
   if ('placa' in p) return <span className={cx('log-placa', done && 'es-ganado')} style={{ fontSize: size }} aria-hidden><i><Icono n={p.placa} size={Math.round(size * 0.42)} /></i></span>;
   const c = p.copa, prof = P[c]!, top = prof.at(-1)!, H = size * p.alto * 1.18, plate = c === 4;
+  if (fotos?.has(foto)) return <img className={cx('log-foto', done && 'es-ganado')} src={asset(`img/trofeos/${foto}`)} style={{ height: H * 1.06 }} alt="" aria-hidden decoding="async" />;
   return (
     <svg className={cx('log-copa', done && 'es-ganado', p.oro && 'es-oro')} viewBox={plate ? '8 6 84 108' : '14 6 72 108'} height={H} aria-hidden>
       <defs><linearGradient id={`${id}m`} x1="0" x2="1"><stop offset="0" stopColor="var(--m1)" /><stop offset=".22" stopColor="var(--m3)" /><stop offset=".34" stopColor="var(--m4)" /><stop offset=".5" stopColor="var(--m2)" /><stop offset=".78" stopColor="var(--m1)" /><stop offset=".92" stopColor="var(--m3)" /><stop offset="1" stopColor="var(--m2)" /></linearGradient><clipPath id={`${id}c`}><path d={D[c]} /></clipPath></defs>

@@ -6,7 +6,7 @@
  */
 import { useRef, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
-import type { ActionResult, GameApi, GameState } from '@core/types';
+import type { ActionResult, GameApi, GameState, InboxItem } from '@core/types';
 import { applyTheme } from '@ui/kit/color';
 import { usePrefs } from './prefs';
 import { say } from '@ui/kit/text';
@@ -91,7 +91,12 @@ export function run<T = undefined>(fn: (a: GameApi, s: GameState) => ActionResul
 }
 
 // ───────────── Abrir y cerrar partida ─────────────
+/** la votación a la que responde una carta, si es una de esas */
+export const votoDe = (i: InboxItem): string | undefined => /^w:vote:([^:]+):/.exec(i.choices?.[0]?.action ?? '')?.[1];
+/** Una carta sobre una votación que ya se hizo no espera nada: si quedara abierta, frenaría el calendario para siempre. */
+export const cerrarVotadas = (g: GameState): void => { for (const i of g.inbox) { if (!i.choices?.length || i.chosen) continue; const v = votoDe(i); if (v && g.politics.proposals.find((x) => x.id === v)?.status !== 'open') { i.chosen = i.defaultChoice ?? 'abstain'; i.read = true; i.vars = { ...i.vars, _auto: 1 }; } } };
 export const openGame = (g: GameState, o: { dev?: boolean; go?: string; param?: string } = {}): void => {
+  cerrarVotadas(g);
   useApp.setState((s) => ({ game: g, rev: s.rev + 1, dev: !!o.dev, lastSaved: null, saveError: false }));
   applyTheme(g.teams[g.playerTeam]!.colors);
   if (!o.dev) { askPersistence(); saveSoon(400); }

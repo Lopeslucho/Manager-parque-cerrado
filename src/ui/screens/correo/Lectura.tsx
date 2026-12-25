@@ -5,6 +5,7 @@ import { fechaLarga } from '@core/util/dates';
 import { num } from '@core/util/format';
 import { cuando, hace } from '@app/milestones';
 import { navigate } from '@app/router';
+import { noSePudo } from '@app/advance';
 import { run } from '@app/store';
 import { Button, ChoiceList, cx, DocPaper, EntityLink, fallbackChoice, HelmetAvatar, Icono, mailChoices, PersonAvatar, Prose, TeamMark } from '@ui/kit';
 import { icon, left, people, signed, target, thread, waiting } from './bandeja';
@@ -39,6 +40,7 @@ function Decide({ s, i, next }: { s: GameState; i: InboxItem; next?: InboxItem }
   const choose = (id: string): void => {
     setBusy(true); navigate('correo', i.id, { replace: true }); // sin esto, al dejar de esperar respuesta la lista abriría otro
     const c = i.choices!.find((x) => x.id === id)!, r = run((a, g) => a.chooseInbox(g, i.id, id), { sound: 'confirm', ok: `Decidido: ${low(c.label)}` });
+    if (!r.ok) noSePudo(i.id);
     if (r.ok && r.messageKey) after.set(i.id, r.messageKey.split(' · ').filter(Boolean).map((t) => t.replace(/ -(?=\d)/g, ' −')));
     setBusy(false);
   };

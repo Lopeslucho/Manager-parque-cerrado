@@ -9,7 +9,7 @@ import { api, hasApi, query } from './api';
 import { sfx } from './audio';
 import { markBefore } from './cambios';
 import { prefersLessMotion, usePrefs } from './prefs';
-import { bump, game, run, saveSoon, useApp } from './store';
+import { bump, cerrarVotadas, game, run, saveSoon, useApp, votoDe } from './store';
 import { navigate, useRouter } from './router';
 
 export interface Happened { date: string; kind: 'mail' | 'news' | 'horizon'; id: string; title: string; from?: string; urgent?: boolean; link?: { screen: string; id?: string } }
@@ -21,7 +21,11 @@ export const useAdvance = create<AdvState>()(() => ({ running: false, from: '', 
 export interface Milestone { date: string; text: string; days: number; link?: { screen: string; id?: string } }
 const inbox = (): InboxItem[] => game().inbox;
 const waiting = (i: InboxItem): boolean => !!i.choices?.length && !i.chosen;
-export const mustDecide = (): InboxItem[] => inbox().filter((i) => waiting(i) && (i.urgent || (i.expires !== undefined && diffDays(game().date, i.expires) <= 0)));
+/** cartas que se intentaron contestar y el juego no lo aceptó: no pueden trabar el calendario; al vencer se hace lo que dicen */
+const imposibles = new Set<string>();
+export const noSePudo = (id: string): void => { imposibles.add(id); bump(); };
+/** se vota al empezar el día: el voto hace falta la víspera */
+export const mustDecide = (): InboxItem[] => inbox().filter((i) => waiting(i) && !imposibles.has(i.id) && (i.urgent || (i.expires !== undefined && diffDays(game().date, i.expires) <= (votoDe(i) ? 1 : 0))));
 export const horizon = (): HorizonItem[] => query('horizon', (a) => a.horizon(game()), []);
 
 let cancel = false;
@@ -43,6 +47,7 @@ export const advance = async (until: 'next' | 'day' | string = 'next'): Promise<
       const t0 = performance.now(), before = s.date;
       stop = hasApi('advanceDay') ? api.advanceDay(s) : api.advance(s, 1);
       if (stop?.reason === 'dayLimit') stop = null;
+      cerrarVotadas(s);
       const fresh: Happened[] = [];
       for (const i of s.inbox) if (!seenMail.has(i.id)) { seenMail.add(i.id); fresh.push({ date: s.date, kind: 'mail', id: i.id, title: i.subject, from: i.from, urgent: i.urgent || waiting(i), link: { screen: 'correo', id: i.id } }); }
       for (const x of s.news as NewsItem[]) if (!seenNews.has(x.id)) { seenNews.add(x.id); if (x.big || x.about.includes(s.playerTeam)) fresh.push({ date: s.date, kind: 'news', id: x.id, title: x.headline, from: x.outlet, link: { screen: 'prensa', id: x.id } }); }

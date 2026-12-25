@@ -7,7 +7,7 @@ import { num } from '@core/util/format';
 import { query } from '@app/api';
 import { cuando, hace, milestones, nextRace, type Milestone } from '@app/milestones';
 import { navigate } from '@app/router';
-import { delegateWeekend, enterWeekend, roundNow } from '@app/advance';
+import { delegateWeekend, enterWeekend, noSePudo, roundNow } from '@app/advance';
 import { run, useGame } from '@app/store';
 import { Button, CarImage, Causes, ChoiceList, cx, EntityLink, fallbackChoice, FieldStrip, Flag, Icono, LinkRow, mailChoices, PosBadge, Prose, Screen, TrackOutline, type FieldPoint, type IconName } from '@ui/kit';
 import { Cambios } from '../../shell/Cambios';
@@ -32,7 +32,7 @@ function Lead({ a, s }: { a: Attn; s: GameState }) {
       <h1>{m.subject}</h1>
       <p className="esc-quien">{m.from}{m.fromRole && !m.from.toLowerCase().includes(m.fromRole.toLowerCase()) && `, ${lower(m.fromRole)}`}</p>
       <Prose text={m.body} />
-      <ChoiceList key={m.id} choices={mailChoices(s, m)} busy={busy} onChoose={(id) => { setBusy(true); run((x, g) => x.chooseInbox(g, m.id, id), { ok: `Decidido: ${lower(m.choices?.find((c) => c.id === id)?.label ?? '')}` }); setBusy(false); }}
+      <ChoiceList key={m.id} choices={mailChoices(s, m)} busy={busy} onChoose={(id) => { setBusy(true); if (!run((x, g) => x.chooseInbox(g, m.id, id), { ok: `Decidido: ${lower(m.choices?.find((c) => c.id === id)?.label ?? '')}` }).ok) noSePudo(m.id); setBusy(false); }}
         extra={<>{n !== null && (n <= 0 ? 'Es para hoy. ' : `Hay tiempo hasta ${cuando(s.date, m.expires!)}. `)}{def ? `Si no contestás, se hace esto: ${lower(def.label)}.` : ''}</>} />
     </>
   );

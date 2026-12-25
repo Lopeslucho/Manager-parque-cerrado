@@ -1,0 +1,109 @@
+/** Sucesos de plata: proveedores, marcas, monedas, tope de gastos y ventas que se arrepienten. */
+import { COMER, DEPOR, DT, de, voz } from '../cast';
+import { caja, daysOk, entre, faltan, nadie, patrocinador, pos, puntos, rival, si, temporada, topeLibre } from '../cond';
+import { board, cash, dev, fab, fans, inst, leak, legal, mor, op, P, pit, pol, pres, relT, rep, spon, uni } from '../fx';
+import type { EventDef } from '../types';
+import { aquel, cierra, con, deja, ev, tras } from './_kit';
+
+export const DINERO: EventDef[] = [
+  ev('pago-anticipado', s => si(caja(s) > 12 && faltan(s) > 6, 1.1), de('finanzas'), 'decision', ['Veinte por ciento menos si pagamos todo hoy', 'Una oferta con apuro adentro'],
+    'El proveedor de carbono nos ofrece un año entero de material con veinte por ciento de descuento. La condición es pagar todo ahora: 4,6 millones. Tenemos {cajaM} en caja.\n\nEs un ahorro enorme. También es lo que ofrece quien necesita la plata antes del viernes. Pedí el balance y me mandaron un folleto.',
+    { actors: nadie, vars: s => ({ cajaM: Math.round(caja(s)) }), cd: 1100, choices: [
+      op('todo', 'Pagar el año entero', 'Si siguen abiertos en diciembre, fue un gran negocio.', [cash(-4.6, 'manufacture'), deja('carbono', 1)]),
+      op('mitad', 'Pagar la mitad, con garantía bancaria', 'Menos descuento. El banco también cobra.', [cash(-2.5, 'manufacture'), deja('carbono', 2)]),
+      op('mes', 'Seguir pagando mes a mes', 'Lo aburrido suele salir lo que dice que sale.', [board(0.5)])] }),
+  ev('carbono-cumple', s => si(tras(s, 'carbono', 1, 120), 3) + si(tras(s, 'carbono', 2, 120), 4), de('finanzas'), 'info', 'El proveedor de carbono sigue ahí',
+    'Llevamos cuatro meses recibiendo el material que pagamos por adelantado. Llega en fecha y está bien. La cuenta final: 1,1 millones menos que comprando mes a mes, y ese margen ahora se puede usar en {equipo}.\n\nLes pregunté por qué tenían tanto apuro aquella vez. Querían comprar el galpón de al lado antes que un supermercado.', { effects: [cash(1.1, 'other_in'), board(1), cierra('carbono')] }),
+  ev('carbono-quiebra', s => si(tras(s, 'carbono', 1, 90), 3), de('finanzas'), 'decision', 'El teléfono del proveedor da ocupado',
+    'Hoy no llegó el camión de carbono. Mandé a alguien: la persiana está baja y hay otros nueve camiones esperando. Nos deben ocho meses de material.\n\nEn el concurso vamos a cobrar algo dentro de dos años. Adentro del galpón hay rollos que ya son nuestros, y un sereno que no opina. El horno de {sede} se queda sin tela el jueves.',
+    { urgent: true, expiresDays: 3, choices: [op('comprar', 'Comprar en otro lado a precio de urgencia', 'Pagás dos veces lo mismo.', [cash(-2.2, 'manufacture'), board(-2), cierra('carbono')]), op('juez', 'Pedirle al juez que libere los rollos', 'Tres semanas, si el juez entiende de carbono.', [dev(-5), cash(-0.12, 'other_out'), cierra('carbono')]), op('sereno', 'Hablar con el sereno', 'Hay una versión de esta historia en la que nadie pregunta.', [dev(-1), legal(-6), rep(-1), cierra('carbono')])] }),
+
+  ev('marca-nueva', s => si(faltan(s) > 4 && caja(s) < 60, 1.2), COMER, 'decision', ['Una marca que paga de más', 'Cuarenta por ciento arriba del mercado'],
+    'Nexaro quiere la tapa de motor hasta fin de año. Ofrece 5,5 millones por un espacio que vale cuatro. Vende «soluciones de valor digital». Pedí que me explicaran qué vende y me lo explicaron tres personas distintas, con tres productos distintos.\n\nTiene oficina en {proximoLugar}, un director muy joven y ningún cliente que yo conozca. Paga al contado.',
+    { cd: 1500, choices: [
+      op('firmar', 'Firmar', 'Plata ya. Tu nombre va a quedar en la misma foto.', [cash(5.5, 'sponsor'), board(3), deja('nexaro', 1)]),
+      op('investigar', 'Contratar a alguien que averigüe', 'Tres semanas. Otro equipo puede no hacer preguntas.', [cash(-0.08, 'marketing'), deja('nexaro', 2)]),
+      op('no', 'Rechazarla', 'El director financiero de {rival} te va a mandar un saludo.', [board(-2), rep(0.5)])] , actors: rival() }),
+  ev('nexaro-cae', s => si(tras(s, 'nexaro', 1, 70), 3.5), voz('pressChief'), 'press', 'El logo de la tapa de motor está en los diarios',
+    'Intervinieron Nexaro esta mañana. Hay diez mil personas que no pueden sacar sus ahorros y una foto que usan todos los medios: el logo, enorme, arriba de {chasis}.\n\nTengo a siete periodistas en línea. Puedo sacarlo del auto hoy, y el síndico nos va a pedir la plata que cobramos. O esperar a que haya sentencia, con el logo puesto. El titular de mañana es tuyo en cualquiera de los dos casos.',
+    { urgent: true, expiresDays: 2, choices: [op('devolver', 'Sacarlo y ofrecer la plata a los damnificados', 'Son 5,5 millones que ya no están enteros. Se va a recordar.', [cash(-5.5, 'sponsor'), rep(4), fans(3), board(-5), cierra('nexaro')]), op('sacar', 'Sacarlo y guardar silencio sobre la plata', 'La pregunta va a volver en cada conferencia.', [rep(-2), fans(-1.5), cash(-0.4, 'marketing'), cierra('nexaro')]), op('esperar', 'Esperar la sentencia', 'Jurídicamente impecable.', [rep(-4), fans(-3), spon(-6), cierra('nexaro')])] }),
+  ev('nexaro-sigue', s => si(tras(s, 'nexaro', 1, 110), 1.2), COMER, 'info', 'Nexaro renovó la página',
+    'Ahora vende energía solar. El director es otro, más joven todavía. Pagó en fecha las tres cuotas y pidió ocho pases para {proximoLugar}.\n\nSigo sin saber qué hace. Contabilidad dice que la plata es buena. Voy a dormir mejor cuando termine el contrato.', { effects: [pres(1), cierra('nexaro')] }),
+  ev('nexaro-informe', s => si(tras(s, 'nexaro', 2, 18, 200), 6), COMER, 'decision', 'Lo que averiguaron sobre Nexaro',
+    'El informe tiene cuarenta páginas y se resume en una: la empresa tiene ocho meses, tres nombres anteriores y un inversor que nadie vio en persona. Nada ilegal. Todo raro.\n\nTodavía quieren la tapa de motor de {equipo}. Bajaron la oferta a 4,8 porque «el momento cambió».',
+    { choices: [op('igual', 'Firmar con una cláusula de salida inmediata', 'La cláusula te deja bajarlos. No borra las fotos.', [cash(4.8, 'sponsor'), pres(2), cierra('nexaro')]), op('chau', 'Cerrar la carpeta', 'Cuatro millones que no entran, y dormir.', [rep(1), board(-1), cierra('nexaro')])] }),
+
+  ev('paga-tarde', s => si(temporada(s) && caja(s) < 45, 1.3), de('finanzas'), 'sponsor', ['{patrocinador} paga a los noventa días', 'Una factura que envejece'],
+    'La cuota de {patrocinador} venció hace siete semanas. Contestan todos los mails con mucho cariño y ninguna fecha. No es que no tengan plata: descubrieron que con nosotros se puede.\n\nPuedo aplicar el interés del contrato. Puedo tapar el logo con cinta en {proximoLugar}, que está permitido y sale en televisión.',
+    { actors: patrocinador(), cd: 500, choices: [op('interes', 'Aplicar el interés y avisar por carta', 'Pagan. En la renovación se van a acordar de la carta.', [cash(0.25, 'sponsor'), spon(-6, P)]), op('cinta', 'Tapar el logo un viernes', 'Media hora de cámara. Todas las demás marcas toman nota, para bien y para mal.', [cash(0.15, 'sponsor'), spon(-12, P), rep(1), fans(0.5)]), op('charla', 'Llamar vos y arreglar un calendario', 'Van a pagar. En cuotas, y agradecidos.', [cash(-0.1, 'interest'), spon(5, P)])] }),
+
+  ev('seguro-carga', s => si(faltan(s) > 6, 0.7), de('finanzas'), 'decision', 'La aseguradora quiere duplicar la prima',
+    'Cada vez que viajamos asegurar los dos autos, los repuestos y las herramientas cuesta más. La aseguradora duplicó el precio después de {ultimoLugar}: 900.000 por lo que queda del año.\n\nLa otra opción es viajar sin seguro completo y guardar esa plata. En diez años tuvimos un solo siniestro grande. Fue muy grande.',
+    { cd: 700, choices: [op('pagar', 'Pagar la prima entera', 'La plata se va y casi seguro no vuelve en forma de nada.', [cash(-0.9, 'logistics')]), op('parcial', 'Asegurar sólo los autos', 'Si se pierde el contenedor de herramientas, son dos millones.', [cash(-0.45, 'logistics'), deja('seguro', 2)]), op('nada', 'Viajar sin seguro', '900.000 disponibles. Cada tormenta te va a despertar.', [pres(4), deja('seguro', 1)])] }),
+  ev('seguro-contenedor', s => si(tras(s, 'seguro', 1, 40, 200), 1.4) + si(tras(s, 'seguro', 2, 40, 200), 1.4), de('logistica'), 'decision', 'Un contenedor cayó de la grúa',
+    'Doce metros. Adentro iban las herramientas del segundo auto, los bancos de {proximoLugar} y la cocina. La grúa es del puerto, el puerto dice que el error fue del viento y el viento no contesta.\n\nNo estaba asegurado. Un equipo que no corre la semana próxima nos puede alquilar lo suyo. Con el puerto se puede hacer juicio: dura más que un reglamento.',
+    { urgent: true, choices: [op('alquilar', 'Comprar lo indispensable y alquilar el resto', 'Se corre con cosas ajenas. Las llaves no están donde uno espera.', [cash(-1.7, 'logistics'), pit(-1), cierra('seguro')]), op('juicio', 'Comprar todo nuevo y demandar al puerto', 'Tres años de abogados. Capaz ganan.', [cash(-2.3, 'logistics'), board(-2), cierra('seguro')])] }),
+
+  ev('auto-coleccionista', s => si(faltan(s) > 3 && caja(s) < 80, 0.8), de('finanzas'), 'decision', ['Quieren comprar un auto que ganó', 'El último auto con caja manual'],
+    'Un coleccionista ofrece 3,8 millones por el auto que está en la entrada de {sede}. Es el último que corrió con palanca. Lo quiere andando.\n\nMantenerlo cuesta 40.000 por año y no hace nada, salvo estar ahí cuando entra la gente. {^mecanico} lo armó. No le dije que preguntaron.',
+    { cd: 2500, choices: [
+      op('vender', 'Venderlo', 'Una mejora entera del auto de este año. Va a quedar una marca en el piso.', [cash(3.8, 'other_in'), fab(-6), fans(-2), deja('coleccion', 1)]),
+      op('prestar', 'Prestarlo dos años a cambio de una donación', 'Vuelve. Eso dice el contrato.', [cash(0.9, 'other_in'), fab(-1), deja('coleccion', 2)]),
+      op('no', 'No está en venta', 'Finanzas lo anota en la columna «sentimientos».', [fab(4), fans(1), board(-1)])] }),
+  ev('coleccion-golpe', s => si(tras(s, 'coleccion', 2, 90, 600) || tras(s, 'coleccion', 1, 90, 600), 2.2), voz('chiefMechanic'), 'decision', 'Lo puso contra un fardo',
+    'Hay un video. El coleccionista salió a mostrarlo en una subida de montaña, le erró al segundo cambio y lo dejó contra los fardos. Rompió la trompa y el triángulo izquierdo. Él, perfecto.\n\nPide que lo arreglemos nosotros porque nadie más sabe. Los muchachos lo vieron siete veces. No dicen nada. Yo voy a buscarlo si me decís que sí, y no le voy a hablar en todo el viaje. Es el auto de {equipo}, lo tenga quien lo tenga.',
+    { choices: [op('arreglar', 'Traerlo y arreglarlo, cobrando', 'Dos meses de sábados. Lo van a hacer con gusto.', [cash(0.25, 'other_in'), fab(5), dev(-1), cierra('coleccion')]), op('recomprar', 'Recomprarlo como está', 'Más caro que lógico.', [cash(-2.9, 'other_out'), fab(8), fans(2), board(-3), cierra('coleccion')]), op('suerte', 'Contestarle que ya no es asunto nuestro', 'Es cierto si uno lee el contrato y no mira el video.', [fab(-5), cierra('coleccion')])] }),
+
+  ev('cuenta-catering', s => si(topeLibre(s) < 60 && faltan(s) > 2, 1.5), de('finanzas'), 'decision', ['Dos millones que podrían estar en otra planilla', 'Una lectura generosa del reglamento'],
+    'Quien audita nuestro tope de gastos me hizo una sugerencia sin levantar la vista. Dos millones que hoy figuran en Ingeniería podrían figurar en Hospitalidad, que no cuenta. Es gente que trabaja en el auto y también, dos veces por año, da visitas guiadas.\n\nNos quedan {margen} millones de margen. Otros equipos ya lo hacen, o eso dicen los que lo venden.',
+    { actors: nadie, vars: s => ({ margen: Math.max(0, Math.round(topeLibre(s))) }), cd: 900, choices: [
+      op('mover', 'Pasarlos a Hospitalidad', 'Aire para dos piezas. La revisión llega al año siguiente, cuando nadie se acuerda.', [dev(4), legal(-4), deja('catering', 1)]),
+      op('consultar', 'Preguntarle antes a la FIA', 'La respuesta tarda, y se la mandan a todos.', [pol(1), rep(0.5), deja('catering', 2)]),
+      op('dejar', 'Dejarlos donde están', 'Se corre con menos. Se duerme con más.', [dev(-1), board(1)])] }),
+  ev('catering-revision', s => si(tras(s, 'catering', 1, 200, 700), 5), de('fiaCap'), 'fia', 'Observación sobre gastos de hospitalidad',
+    'En la revisión anual de {equipo} se registran catorce ingenieros imputados a tareas de hospitalidad. Se solicita detallar cuántas visitas guiadas realizaron.\n\nConforme al artículo aplicable, un acuerdo de aceptación reduce la sanción. La negativa a acordar deriva el caso al panel.',
+    { expiresDays: 12, choices: [op('acuerdo', 'Aceptar y pagar', 'Multa y titulares por una semana.', [cash(-3, 'fines'), rep(-2), board(-3), cierra('catering')]), op('panel', 'Defenderlo ante el panel', 'Hay una planilla de visitas. La letra es toda de la misma persona.', [legal(-6), pol(-5), pres(8), cierra('catering')], null, { action: 'investigate:cap' })] }),
+  ev('catering-aclaracion', s => si(tras(s, 'catering', 2, 40), 5), de('fiaCap'), 'fia', 'Respuesta a la consulta sobre personal compartido',
+    'En relación con la consulta de {equipo}: quien dedique más de la mitad de su tiempo al auto se imputa completo dentro del tope. La presente aclaración se comunica a todos los participantes.\n\nTres equipos solicitaron en las últimas horas una prórroga para corregir sus informes.', { effects: [pol(2), rep(1), cierra('catering')] }),
+
+  ev('moneda', s => si(faltan(s) > 5, 0.9), de('finanzas'), 'decision', ['Cobramos en dólares y pagamos en otra cosa', 'El tipo de cambio no corre carreras'],
+    'Los premios y los patrocinadores entran en dólares. Los sueldos de {sede} salen en otra moneda. Este mes esa diferencia nos costó 600.000 y nadie hizo nada mal.\n\nPuedo fijar el cambio hasta fin de año: se paga una comisión y se termina la novela. O dejarlo suelto. Si el dólar sube, ganamos. Todos los que me dijeron que va a subir trabajan vendiendo dólares.',
+    { cd: 700, choices: [op('fijar', 'Fijar el cambio', 'Pagás por no enterarte.', [cash(-0.35, 'interest'), board(1)]), op('suelto', 'Dejarlo suelto', 'Puede salir muy bien.', [pres(2), deja('moneda', 1)]), op('medio', 'Fijar la mitad', 'Media comisión y media novela.', [cash(-0.18, 'interest'), deja('moneda', 2)])] }),
+  ev('moneda-arriba', s => si(tras(s, 'moneda', 1, 60, 260), 1.6), de('finanzas'), 'info', 'El dólar subió',
+    'Sin mover un dedo, {equipo} tiene 1,9 millones más que en el presupuesto. Lo sumé tres veces buscando el error.\n\nQue conste que no lo predije. Que conste también que mañana puede volver. Ya lo cambié.', { effects: [cash(1.9, 'other_in'), board(2), cierra('moneda')] }),
+  ev('moneda-abajo', s => si(tras(s, 'moneda', 1, 60, 260), 1.6), de('finanzas'), 'info', 'El dólar bajó',
+    'Bajó siete por ciento en dos semanas. Son 2,1 millones menos para pagar los mismos sueldos en {sede}. El auto es el mismo, la gente es la misma, y ahora falta plata.\n\nEl directorio va a preguntar por qué no lo fijamos. La respuesta honesta es que salía 350.000.', { effects: [cash(-2.1, 'other_out'), board(-3), cierra('moneda')] }),
+  ev('moneda-media', s => si(tras(s, 'moneda', 2, 60, 260), 2.4), de('finanzas'), 'info', 'La mitad fija fue la mitad buena',
+    'El cambio se movió bastante desde {ultimoLugar}. Con la mitad fijada, el golpe fue de 400.000 en vez de 800.000.\n\nNadie va a festejar una pérdida más chica. Yo sí, en mi oficina, con la puerta cerrada.', { effects: [cash(-0.4, 'other_out'), cierra('moneda')] }),
+
+  ev('vender-caja', s => si(entre(s, 5, 9) && caja(s) < 70, 0.9), DT, 'decision', ['{rival} quiere comprarnos la caja de cambios', 'Un cliente que corre contra nosotros'],
+    'El reglamento permite venderle a otro equipo la caja y la suspensión trasera. {rival} quiere las nuestras para el auto {anioProx}: seis millones por año, dos años.\n\nEs la mejor caja de la zona de la tabla en la que estamos. Esa plata paga un grupo de aerodinámica entero. También les deja libre a ellos el suyo.',
+    { actors: rival(true), cd: 1500, choices: [
+      op('vender', 'Vendérselas', 'Ingreso fijo y un rival con menos problemas.', [cash(6, 'engineSales'), relT(8), fab(-2), dev(2, 'nextCar'), deja('cajavendida', 1, '$team')]),
+      op('vieja', 'Ofrecerles la del año pasado', 'Menos plata. Van a saber por qué se la ofrecés.', [cash(2.8, 'engineSales'), relT(1)]),
+      op('no', 'No armar a un rival', 'Te quedás con la ventaja y sin los seis millones.', [fab(2), relT(-3), board(-2)])] }),
+  ev('caja-nos-gana', s => si(tras(s, 'cajavendida', 1, 240, 800) && temporada(s) && puntos(s) > 0, 3), voz('pressChief'), 'press', 'Nos preguntan por nuestra propia caja de cambios',
+    'Titular de hoy: «{rival} pelea con {equipo} usando piezas de {equipo}». Está bien escrito, me dio bronca no haberlo pensado yo.\n\nQuieren saber si te arrepentís. Hay una segunda cuota por cobrar. También hay una cláusula que permite no renovarles, y {rival} todavía no empezó a dibujar una propia.',
+    { actors: aquel('cajavendida', 'team'), choices: [op('orgullo', 'Decir que somos proveedores de los mejores', 'Suena seguro. En la fábrica van a leerlo dos veces.', [cash(6, 'engineSales'), rep(1), fab(-2), cierra('cajavendida', '$team')]), op('cortar', 'Avisar que no se renueva', 'Se quedan sin caja en el peor mes. No lo van a olvidar.', [relT(-12), fab(3), board(-2), cierra('cajavendida', '$team')])] }),
+
+  ev('camara-fabrica', s => si(faltan(s) > 4, 0.8), COMER, 'decision', 'Una productora quiere filmar un año entero',
+    'Ofrecen 3 millones y prometen «acceso total». Total quiere decir micrófonos en la reunión de los lunes. Tienen experiencia: en {rival} filmaron hasta una pelea por una silla, y la silla ahora tiene cuenta propia.\n\nLa jefa de prensa ya compró otra caja de chicles.',
+    { actors: rival(), cd: 1500, choices: [op('total', 'Acceso total', 'Se va a ver todo, también lo que preferirías no haber dicho.', [cash(3, 'marketing'), fans(3), leak(8), uni(-3)]), op('medio', 'Acceso con derecho a cortar', 'Menos plata y una serie más parecida a un folleto.', [cash(1.4, 'marketing'), fans(1), leak(3)]), op('no', 'Que filmen la carrera, como todos', 'En la fábrica se trabaja sin maquillaje.', [fab(2), spon(-3)])] }),
+
+  ev('dos-bancos', s => si(temporada(s) && pos(s) > 2, 0.8), COMER, 'decision', 'Dos bancos y una sola tapa',
+    '{patrocinador} tiene exclusividad en su rubro. Ayer firmé una carta de intención con una empresa de pagos. Hoy {patrocinador} me hizo saber que eso también es su rubro.\n\nLeí el anexo cuatro veces. Se puede leer de las dos maneras, y por eso existen los anexos. La empresa nueva pone 2,2 millones y pregunta dónde va el logo.',
+    { actors: patrocinador(), cd: 1100, choices: [op('viejo', 'Dejar caer a la nueva', 'Se respeta a quien estaba. Se pierde el año nuevo.', [spon(8, P), board(-1)]), op('ambos', 'Firmar con la nueva y bancar el reclamo', 'Entra la plata y entran los abogados.', [cash(2.2, 'sponsor'), spon(-14, P), legal(-1)]), op('mediar', 'Sentarlos en la misma mesa en {proximoLugar}', 'Una cena larga. Puede salir un acuerdo o dos bajas.', [cash(1.1, 'sponsor'), spon(-3, P), pres(2)])] }),
+
+  ev('camisetas', s => si(temporada(s) && daysOk(s, 4, 14), 0.6), de('digital'), 'decision', 'Cuatro mil camisetas con el apellido mal escrito',
+    'Llegaron a {proximoLugar} las camisetas nuevas. Dicen «{mal}». Son cuatro mil. La imprenta reconoce el error y ofrece reimprimir para dentro de un mes, que es cuando ya no sirven.\n\nPublicamos una foto por equivocación. Hay 900 personas preguntando dónde se compra la que está mal.',
+    { actors: s => ({ driver: s.teams[s.playerTeam]!.drivers[0]! }), vars: (s, a) => { const l = s.drivers[a.driver ?? '']?.last ?? 'Colapinto', i = Math.max(1, Math.floor(l.length / 2)); return { mal: l.slice(0, i - 1) + (l[i] ?? '') + (l[i - 1] ?? '') + l.slice(i + 1) }; }, cd: 2500, choices: [
+      op('vender', 'Venderlas así, como edición limitada', 'A quien lleva el apellido hay que contárselo antes.', [cash(0.18, 'merch'), fans(1.5), mor(-2, '$driver')]), op('tirar', 'Destruirlas', 'Prolijo. Una pena.', [cash(-0.06, 'merch')]),
+      con(op('donar', 'Regalarlas a una escuela de {sede}', 'Cuatro mil chicos con el apellido mal escrito.', [cash(-0.06, 'merch'), fans(1), rep(1), fab(1)]), 'Las están usando para educación física. La maestra de lengua pidió hablar conmigo.')] }),
+
+  ev('premio-taller', s => si(puntos(s) > 0 && faltan(s) < 8 && faltan(s) > 0, 1.3), DEPOR, 'decision', '¿Cómo se reparte el premio de fin de año?',
+    'Si {equipo} termina donde está, hay un premio de 1,8 millones para la gente. La costumbre es por categoría: quien más gana, más cobra. El taller propone que sea igual para todos, de la recepción a Dirección técnica.\n\nLos ingenieros dicen que eso no es un premio, es una colecta. Los del taller contestan que sí. Hay que decirlo antes de {proximoLugar}, para que sirva de algo.',
+    { cd: 330, choices: [op('igual', 'Igual para todos', 'Dos o tres nombres difíciles de reemplazar van a mirar ofertas.', [cash(-1.8, 'salStaff'), fab(7), dev(-2, 'nextCar'), uni(4)]), op('categoria', 'Por categoría, como siempre', 'Nadie se sorprende. Nadie corre a contarlo en su casa.', [cash(-1.8, 'salStaff'), fab(1), dev(1)]), op('guardar', 'Usar esa plata en el auto', 'Un auto un poco mejor, hecho por gente un poco más fría.', [dev(5, 'nextCar'), fab(-9)])] }),
+
+  ev('agua-embotellada', s => si(caja(s) < 25, 1), de('finanzas'), 'info', 'Encontré 210.000 dólares en botellitas de agua',
+    'Revisé los gastos chicos de {equipo}, los que nadie mira porque son chicos. Compramos 310.000 botellas de agua por año. La canilla de {sede} funciona.\n\nPuse dispensadores y le di a cada persona una botella con su nombre. Ahorro real y nadie se quejó, salvo por la letra. El próximo mes me ocupo de los taxis.', { cd: 2500, effects: [cash(0.21, 'other_in'), inst('hq', 2)] }),
+];

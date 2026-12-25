@@ -97,7 +97,7 @@ export const GENTE: EventDef[] = [
     'Llegó una carta de los abogados de {rival}. Hicieron un inventario y les falta un pendrive. Preguntan, con mucha cortesía, si Gaspard Lemaire trajo algo a {sede}.\n\nHay un registro de lo que pasó. Hay también una forma de contestar que no es mentira y tampoco es la respuesta. Las dos cartas están escritas. Falta la firma.',
     { actors: s => { const k = Object.keys(s.flags).find((f) => f.startsWith('guion.pendrive.') && Number(s.flags[f]) > 0); return k ? { team: k.slice('guion.pendrive.'.length) } : null; }, expiresDays: 5, choices: [
       op('verdad', 'Contar todo, con el acta', 'Tarde es mejor que nunca, y peor que en su momento.', [relT(-4), rep(-1.5), pol(-3), cierra('pendrive', '$team')]),
-      op('vuelta', 'Firmar la otra carta', 'Se termina acá, si Gaspard no cambia de trabajo otra vez.', [legal(-3), pres(4), leak(2), cierra('pendrive', '$team')], null, {}),
+      op('vuelta', 'Firmar la otra carta', 'Se termina acá, si Gaspard no cambia de trabajo otra vez.', [legal(-3), pres(4), leak(2), cierra('pendrive', '$team')]),
       op('entregar', 'Presentarte vos en la FIA antes que ellos', 'Te va a costar. Elegís el momento y las palabras.', [cash(-0.5, 'fines'), rep(1), board(-3), relT(2), cierra('pendrive', '$team')])] }),
 
   ev('sindicato-cafe', s => si(directorio(s) > 20, 0.6), voz('cook'), 'decision', 'Sacaron la máquina de café de la nave 2',

@@ -43,6 +43,6 @@ export const ORIGINS = [
 export const LEVELS = [
   { id: 'accesible', name: 'Accesible', rivals: 'Los rivales se equivocan seguido', live: 'La carrera se frena en cada decisión' },
   { id: 'realista', name: 'Realista', rivals: 'Los rivales deciden bien casi siempre', live: 'La carrera se frena en cada decisión' },
-  { id: 'exigente', name: 'Exigente', rivals: 'Los rivales deciden como los mejores muros', live: 'Las decisiones corren con el reloj de carrera' },
-  { id: 'leyenda', name: 'Leyenda', rivals: 'Los rivales casi no fallan', live: 'Las decisiones corren con el reloj de carrera' },
+  { id: 'exigente', name: 'Exigente', rivals: 'Los rivales deciden como los mejores muros', live: 'Las decisiones corren con el reloj de carrera, salvo en la primera' },
+  { id: 'leyenda', name: 'Leyenda', rivals: 'Los rivales casi no fallan', live: 'Las decisiones corren con el reloj de carrera, salvo en la primera' },
 ] as const;

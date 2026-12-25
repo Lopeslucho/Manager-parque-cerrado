@@ -1,0 +1,6 @@
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createTrackApi } from '/home/user/manager-parque-cerrado/src/render/world/api';
+for (const id of readdirSync('/home/user/manager-parque-cerrado/public/tracks')) { const f = `/home/user/manager-parque-cerrado/public/tracks/${id}/track.json`; if (!existsSync(f)) continue; const g = JSON.parse(readFileSync(f, 'utf8')); const a = createTrackApi(g); let m = 1e9, at = 0; const side = g.pit.side === 'L' ? 1 : -1;
+  for (let s = g.pit.limitS0; s <= g.pit.limitS1; s += 4) { const p = a.pitPoint(s, 0), l = a.locate(p.pos.x, p.pos.z, 200); if (!l) continue; const v = l.d * side > 0 ? Math.abs(l.d) - a.halfWidth(l.s, l.d >= 0 ? 'L' : 'R') : -Math.abs(l.d); if (v < m) { m = v; at = s; } }
+  let b = 1e9; for (const s of g.pit.boxS) { const p = a.pitPoint(s, 0), l = a.locate(p.pos.x, p.pos.z, 200); if (l) b = Math.min(b, Math.abs(l.d) - a.halfWidth(l.s, l.d >= 0 ? 'L' : 'R')); }
+  console.log(id.padEnd(16), 'gap min', m.toFixed(1), 'en', at.toFixed(0), 'de', g.pit.limitS0.toFixed(0), g.pit.limitS1.toFixed(0), '| cajones', b.toFixed(1), 'muro', a.pitLane.wall.toFixed(2), 'garaje', a.pitLane.garage.toFixed(1), g.pit.side, g.pit.garageSide); }

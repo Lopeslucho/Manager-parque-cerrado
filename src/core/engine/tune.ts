@@ -13,7 +13,7 @@ export const TUNE = {
   /** qué parte de lo que le sobra se guarda un piloto en Q1 y Q2 */ qHold: 0.45,
   // errores por curva y reparto
   errRate: 1, wideP: 0.30, spinP: 0.055, crashP: 0.034,
-  /** con la pista mojada, dirección de carrera usa menos el VSC: 38 % de las carreras contra 70 en seco (2019-26) */ wetVsc: 0.3,
+  /** con la pista mojada, dirección de carrera usa menos el VSC: 38 % de las carreras contra 70 en seco (2019-26) */ wetVsc: 0.4,
   // fallas y toques
   mechRate: 1.55, contact: 2.6,
 };

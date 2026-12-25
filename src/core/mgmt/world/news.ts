@@ -2,10 +2,10 @@
 import type { Vars } from '../../../content/types';
 import type { Driver, DriverId, GameState, PartDesign, Rumor, SessionCarResult, SessionResult, Team, TeamId } from '../../types';
 import { clamp, sum } from '../../util/math';
-import { diffDays, mondayOf, weekday } from '../../util/dates';
+import { addDays, diffDays, mondayOf, weekday } from '../../util/dates';
 import { dinero, tiempo } from '../../util/format';
 import { chance, pick, rnd, shuffle, weighted } from '../../util/rng';
-import { addNews, allTeams, driverStanding, isRaceDriver, lastDoneRound, newId, numFlag, player, raceDrivers, schedule, teamDrivers, teammate, teamStanding, upcomingRound } from '../common';
+import { addNews, allTeams, driverStanding, isRaceDriver, lastDoneRound, newId, numFlag, player, raceDrivers, schedule, teamDrivers, teammate, teamStanding, unflag, upcomingRound } from '../common';
 import { content } from './content';
 import { daysSince, doneRounds, raceInWeek, roundsLeft, scorelessRun, sillySeason, teamPos, titleAlive } from './ctx';
 import { fittedDesigns } from './effects';
@@ -131,8 +131,10 @@ export function practiceNews(s: GameState, r: SessionResult): void {
 // ───────────── Mercado y rumores ─────────────
 const LOG_KEY: Record<string, string> = { sign: 'market.signing', renew: 'market.renewal', release: 'market.sacked', retire: 'market.retirement', comeback: 'market.comeback', promote: 'market.rookie', academy: 'junior.signing', swap: 'market.swap', staffSign: 'staff.signing', staffLeave: 'staff.poached', staffRelease: 'staff.sacked' };
 function marketNews(s: GameState): void {
-  const log = s.market.transferLog, seen = numFlag(s, 'world:tlog'); s.flags['world:tlog'] = log.length;
-  for (const e of log.slice(Math.min(seen, log.length))) {
+  // lo nuevo está adelante y el registro se recorta: se marca hasta dónde se leyó, no cuántos había
+  const log = s.market.transferLog, tag = (e: (typeof log)[number]): string => `${e.date}|${e.who}|${e.kind}`, seen = s.flags['world:tlogTop'], at = typeof seen === 'string' ? log.findIndex(e => tag(e) === seen) : -1;
+  const fresh = at >= 0 ? log.slice(0, at) : log.filter(e => e.date >= addDays(s.date, -1)); if (log[0]) s.flags['world:tlogTop'] = tag(log[0]); unflag(s, 'world:tlog');
+  for (const e of fresh.reverse()) {
     let key = LOG_KEY[e.kind]; if (!key) continue; const d = s.drivers[e.who], p = s.staff[e.who], team = e.to ?? e.from, base: Vars = { ...teamVars(s, team) };
     if (d) {
       if (d.series !== 'F1' && !isRaceDriver(s, d.id) && e.kind !== 'academy' && !d.contract?.role.match(/first|second|equal/) && !chance(s, 0.25)) continue;

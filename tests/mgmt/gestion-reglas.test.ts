@@ -14,6 +14,8 @@ import { crewFor, pitForecast, pitWeek } from '../../src/core/mgmt/people/pit';
 import { marketSalary } from '../../src/core/mgmt/people/model';
 import { usedRuns } from '../../src/core/mgmt/tech/develop';
 import { estimatedRatings, publicError } from '../../src/core/mgmt/tech/level';
+import { dailyNews } from '../../src/core/mgmt/world/news';
+import { compact, packSave, unpackSave } from '../../src/core/mgmt/save';
 import { dailyPress } from '../../src/core/mgmt/world/press';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
 import { addDays } from '../../src/core/util/dates';
@@ -97,6 +99,15 @@ describe('previsiones y estimaciones', () => {
   });
   it('un proyecto que salió del túnel no ocupa corridas', () => {
     const s = fresh(), t = player(s); t.projects = [{ id: 'a', type: 'floor', stage: 'tunnel', atrPerWeek: 9 }, { id: 'b', type: 'sidepods', stage: 'design', atrPerWeek: 7 }, { id: 'c', type: 'nose', stage: 'manufacture', atrPerWeek: 5 }] as unknown as typeof t.projects; expect(usedRuns(t)).toBe(9);
+  });
+});
+
+describe('registro de pases', () => {
+  it('las noticias cuentan lo nuevo y al guardar se conserva lo último', () => {
+    const s = fresh(), log = s.market.transferLog, [a, b] = Object.values(s.drivers).filter(d => d.series === 'F1' && d.contract?.team !== s.playerTeam); log.length = 0;
+    for (let i = 0; i < 450; i++) log.push({ date: '2025-01-01', who: a!.id, kind: 'renew' }); dailyNews(s); const n = s.news.length; log.unshift({ date: s.date, who: b!.id, kind: 'sign', to: b!.contract!.team }); dailyNews(s);
+    expect(s.news.slice(0, s.news.length - n + 4).some(x => x.about.includes(b!.id))).toBe(true); const again = s.news.filter(x => x.about.includes(b!.id)).length; dailyNews(s); expect(s.news.filter(x => x.about.includes(b!.id) && x.date === s.date).length).toBeLessThanOrEqual(again);
+    compact(s); const back = unpackSave(packSave(s)); expect(back.market.transferLog.length).toBeLessThanOrEqual(400); expect(back.market.transferLog[0]!.who).toBe(b!.id);
   });
 });
 

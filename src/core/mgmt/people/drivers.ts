@@ -17,6 +17,8 @@ const CURVE: Record<AttrKey, [number, number, number]> = {
   starts: [1.05, 0.9, 1.2], energyMgmt: [0.95, 1.2, 0.6], feedback: [0.7, 1.4, 0.1], adaptability: [1.05, 0.95, 1.1], composure: [0.75, 1.35, 0.4], fitness: [1.1, 0.8, 1.8],
 };
 /** Velocidad de aprendizaje según edad efectiva (corrida por la curva propia). */
+/** Parte del aprendizaje de un titular de F1 que logra un juvenil. Con 1, la F2 pasaba de 66,7 a 73,8 de nivel medio en tres años. */
+const JUNIOR_PACE = 0.72;
 export const learnRate = (eff: number): number => (eff < 18 ? 1.1 : eff < 21 ? 1.1 - (eff - 18) * 0.04 : eff < 25 ? 0.98 - (eff - 21) * 0.11 : eff < 30 ? 0.54 - (eff - 25) * 0.085 : eff < 33 ? 0.115 - (eff - 30) * 0.035 : 0);
 /** Puntos de media que se pierden por año según años pasados del inicio de la caída. */
 export const declineRate = (over: number): number => (over <= 0 ? 0 : 0.35 + 0.42 * over);
@@ -32,7 +34,8 @@ function environment(s: GameState, d: Driver, t: Team | undefined): number {
 export function developMonth(s: GameState, d: Driver): void {
   const age = ageExact(s, d), eff = age - (d.peakAge - 29.5), o = overall(d), a = d.attrs, team = d.contract ? s.teams[d.contract.team] : d.academy ? s.teams[d.academy] : undefined;
   if (o < d.potential - 0.05) {
-    const gain = clamp((d.potential - o) * 0.032 * learnRate(eff) * d.growthRate * environment(s, d, team) + (eff < 25 ? normal(s, 0, 0.09) : 0), -0.25, 2.2), old = clamp((eff - 21) / 6, 0, 1);
+    const school = d.series === 'F2' || d.series === 'F3' ? JUNIOR_PACE : 1; // pocas fechas y autos iguales: se aprende menos que en la F1
+    const gain = clamp((d.potential - o) * 0.032 * school * learnRate(eff) * d.growthRate * environment(s, d, team) + (eff < 25 ? normal(s, 0, 0.09) : 0), -0.25, 2.2), old = clamp((eff - 21) / 6, 0, 1);
     for (const k of ATTR_KEYS) { const c = CURVE[k]; a[k] = clamp(a[k] + gain * (c[0] * (1 - old) + c[1] * old), 5, 99); }
   }
   const over = age - (d.peakAge + 3.8);

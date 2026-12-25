@@ -34,7 +34,7 @@ export function compact(s: GameState): void {
   }
   for (const d of Object.values(s.drivers)) if (d.moraleLog.length > 12) d.moraleLog = d.moraleLog.slice(-12);
   s.inbox = s.inbox.filter(m => isPending(m) || yearOf(m.date) >= y - 1); s.news = s.news.filter(n => yearOf(n.date) >= y - 1 || n.big).slice(0, 180); s.agenda.log = s.agenda.log.slice(-80);
-  const m = s.market; m.negotiations = m.negotiations.filter(n => n.status === 'open' || n.status === 'agreed' || yearOf(n.startedOn) >= y - 1); m.rumors = m.rumors.filter(r => yearOf(r.date) >= y - 1); m.transferLog = m.transferLog.slice(-400); m.reports = m.reports.filter(r => yearOf(r.date) >= y - 2);
+  const m = s.market; m.negotiations = m.negotiations.filter(n => n.status === 'open' || n.status === 'agreed' || yearOf(n.startedOn) >= y - 1); m.rumors = m.rumors.filter(r => yearOf(r.date) >= y - 1); m.transferLog = m.transferLog.slice(0, 400); m.reports = m.reports.filter(r => yearOf(r.date) >= y - 2);
   s.storylines = s.storylines.filter(x => !x.done || yearOf(x.startedOn) >= y - 2); s.commitments = s.commitments.filter(c => c.status === 'open' || yearOf(c.madeOn) >= y - 2);
   s.politics.proposals = s.politics.proposals.filter(p => p.status === 'open' || p.effectiveYear >= y - 1); s.politics.investigations = s.politics.investigations.filter(i => i.status === 'open' || yearOf(i.date) >= y - 2); s.politics.intel = s.politics.intel.filter(i => i.status === 'running' || yearOf(i.startedOn) >= y - 2);
   // ficticios retirados sin carrera en F1: nadie los va a buscar

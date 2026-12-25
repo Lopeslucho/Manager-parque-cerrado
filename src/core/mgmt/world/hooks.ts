@@ -27,7 +27,7 @@ const inTeam = (s: GameState, d: Driver): boolean => player(s).drivers.includes(
 function leaveTeam(s: GameState, p: Staff, to?: TeamId): void {
   const t = p.team ? s.teams[p.team] : undefined; if (t) t.staff = t.staff.filter(x => x !== p.id);
   delete p.team; delete p.engineerOf; if (to) { const from = addDays(s.date, Math.round(rndRange(s, 180, 365))); p.next = { team: to, from }; p.gardeningUntil = from; }
-  s.market.transferLog.push({ date: s.date, who: p.id, ...(t ? { from: t.id } : {}), ...(to ? { to } : {}), kind: to ? 'staffLeave' : 'staffRelease' });
+  s.market.transferLog.unshift({ date: s.date, who: p.id, ...(t ? { from: t.id } : {}), ...(to ? { to } : {}), kind: to ? 'staffLeave' : 'staffRelease' });
 }
 const bank = (s: GameState, nat: string): (typeof NAMES)[number] | undefined => NAMES.find(n => n.nat === nat) ?? NAMES[Math.floor(rnd(s) * NAMES.length)];
 /** Persona ficticia para el plantel del jugador. */

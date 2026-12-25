@@ -98,7 +98,7 @@ export function createDriver(s: GameState, o: GenOpts): Driver {
   const nat = o.nat ?? pickNation(s), female = o.female ?? chance(s, 0.05), n = makeName(s, nat, female), age = o.age ?? rndRange(s, 16.6, 18.6);
   const potential = o.potential ?? rollPotential(s, numFlag(s, 'people:talentShift')), raw = clamp(o.overall ?? 0, 0, 99);
   // a los 17 un gran talento ya se nota, pero no del todo
-  const target = raw || clamp(49 + (potential - 71) * 0.32 + (age - 17.5) * 2.2 + normal(s, 0, 2.6), 38, potential - 1);
+  const target = raw || clamp(51.5 + (potential - 71) * 0.32 + (age - 17.5) * 2.2 + normal(s, 0, 2.6), 38, potential - 1);
   const traits = rollTraits(s, rnd(s) < 0.35 ? 2 : 1);
   let id = slug(`${n.first} ${n.last}`); if (s.drivers[id]) id = `${id}-${(numFlag(s, 'people:seq') + 1).toString(36)}`; flag(s, 'people:seq', numFlag(s, 'people:seq') + 1);
   const d: Driver = {

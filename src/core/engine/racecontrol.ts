@@ -292,15 +292,16 @@ export class Control implements RaceControl {
   private stepBlue(dt: number): void {
     const st = this.st, cars = this.ctx.cars; let far = -Infinity; for (const o of cars) if (!o.retired && o.dist > far) far = o.dist;
     for (const c of cars) {
-      let b = false, by = -1;
+      let b = false, by = -1, tapa = false;
       if (far - c.dist > this.L * 0.5 && !c.retired && c.pitS < 0 && c.lapsDown !== undefined && st.flag === 'green') {
         const reach = 18 + 1.3 * c.v;
         let near = reach; for (const o of cars) if (o !== c && o.dist - c.dist > this.L * 0.5 && o.pitS < 0 && !o.retired) { const g = mod(c.s - o.s, this.L); if (g < near) { b = true; near = g; by = o.idx; } }
+        tapa = b && near < 8 + 0.55 * c.v; // con el que dobla a más de medio segundo no le está tapando nada
       }
       // la infracción es taparle el paso a uno mismo, no que lo doblen cinco seguidos
       if (b && by !== st.blueBy[c.idx]) { st.blueBy[c.idx] = by; if (st.blueT[c.idx]! > 0) st.blueT[c.idx] = 0; }
       st.blue[c.idx] = b;
-      if (b) { const v = (st.blueT[c.idx]! += dt); if (v > 45) { st.blueT[c.idx] = -240; this.note(c.idx, -1, 'blueFlags', 0.8, 0.2); } } else if (st.blueT[c.idx]! > 0) st.blueT[c.idx] = Math.max(0, st.blueT[c.idx]! - 3 * dt); else st.blueT[c.idx] = Math.min(0, st.blueT[c.idx]! + dt);
+      if (tapa) { const v = (st.blueT[c.idx]! += dt); if (v > 45) { st.blueT[c.idx] = -240; this.note(c.idx, -1, 'blueFlags', 0.8, 0.2); } } else if (st.blueT[c.idx]! > 0) st.blueT[c.idx] = Math.max(0, st.blueT[c.idx]! - 3 * dt); else st.blueT[c.idx] = Math.min(0, st.blueT[c.idx]! + dt);
     }
   }
   private stepTime(): void {

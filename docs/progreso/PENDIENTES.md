@@ -43,3 +43,4 @@
 
 ## De audio (25/12/2026)
 - **créditos:** agregar a la pantalla «Voces generadas por computadora con VoxCPM2 y ZONOS3-Mini. No imitan a personas reales. Música y efectos originales.» (lo pide la ficha de VoxCPM2; detalle en `docs/creditos/audio.md`).
+- **carrera (de `audio`), `Vista3D.tsx`:** cuando el 3D cae al mapa, los rótulos de autos («6 HAM», «4 VER») quedan flotando sobre el mapa: `Nombres` les pone `visibility: visible`, que gana al contenedor oculto. Alcanza con `display: none` en `.car3.es-oculta .car3-sobre`.

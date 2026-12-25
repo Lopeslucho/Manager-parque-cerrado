@@ -261,17 +261,21 @@
 "¡Vamos por él!|urgente, enérgico"
 ],
 "modoAd": [
-"Tenés el modo adelantamiento."
+"Tenés el modo adelantamiento.",
+"Modo adelantamiento disponible. Usalo en la recta.",
+"Estás a menos de un segundo. Modo adelantamiento."
 ],
 "modoAt": [
-"Tiene el modo adelantamiento. Cuidate."
+"Tiene el modo adelantamiento. Cuidate.",
+"Ojo, que tiene el modo adelantamiento."
 ],
 "ataca": [
 "Elegí bien dónde.",
 "Presionalo, que se equivoque."
 ],
 "gomaRival": [
-"Su goma está mucho más gastada que la tuya."
+"Su goma está mucho más gastada que la tuya.",
+"Tenés mucha mejor goma que él."
 ],
 "ritmo": [
 "Buen ritmo, seguí así.",
@@ -320,20 +324,25 @@
 "El de atrás entró a boxes para pasarnos ahí. Estamos mirando."
 ],
 "plan": [
-"Seguimos con el plan."
+"Seguimos con el plan.",
+"El plan no cambia.",
+"Vamos según el plan."
 ],
 "hastaFinal": [
-"Con esta goma, hasta el final."
+"Con esta goma, hasta el final.",
+"No paramos más. Cuidá esta goma hasta el final."
 ],
 "punta": [
-"Adelante no hay nadie. Marcá vos el ritmo."
+"Adelante no hay nadie. Marcá vos el ritmo.",
+"Vas adelante de todos. Manejá la diferencia."
 ],
 "box": [
 "¡Box, box! ¡Box, box!|urgente, enérgico",
 "A boxes, a boxes. Entrás ahora.|urgente, enérgico"
 ],
 "boxEsta": [
-"Entrás en esta vuelta. Box, box.|firme, concentrado"
+"Entrás en esta vuelta. Box, box.|firme, concentrado",
+"Al final de esta vuelta, a boxes.|firme, concentrado"
 ],
 "pone.S": [
 "Ponemos blandos."
@@ -376,18 +385,23 @@
 ],
 "dale": [
 "¡Dale, dale, dale!|urgente, enérgico",
-"Pista libre. ¡Dale!|urgente, enérgico"
+"Pista libre. ¡Dale!|urgente, enérgico",
+"¡Vamos, vamos, vamos!|urgente, enérgico",
+"¡A fondo ahora!|urgente, enérgico"
 ],
 "paradaBien": [
 "¡Paradón! Excelente trabajo de los muchachos.|contento",
-"Buena parada."
+"Buena parada.",
+"¡Parada perfecta! Dale con todo.|contento",
+"Muy buena parada."
 ],
 "paradaMal": [
 "Tuvimos un problema en la parada. Perdón. Hay que recuperarlo en la pista.",
 "Se demoró la parada. Vamos a recuperarlo."
 ],
 "bateria": [
-"Batería baja. Recargá esta vuelta."
+"Batería baja. Recargá esta vuelta.",
+"Estás corto de batería. Recargá."
 ],
 "danoAla": [
 "Hay daño en el alerón delantero."
@@ -400,7 +414,8 @@
 "¡Sí, sí, sí! ¡Ganaste! ¡Qué carrera, por favor!|eufórico, gritando de alegría"
 ],
 "podio": [
-"¡Podio! ¡Es podio! ¡Qué carrera hiciste!|eufórico, gritando de alegría"
+"¡Podio! ¡Es podio! ¡Qué carrera hiciste!|eufórico, gritando de alegría",
+"¡Podio, podio! ¡Enorme lo tuyo!|eufórico, gritando de alegría"
 ],
 "puntos": [
 "Bandera a cuadros. Muy buen trabajo, sumamos puntos.|contento",
@@ -459,10 +474,12 @@
 "La delantera izquierda ya no responde igual.|preocupado, agitado"
 ],
 "gomaBien": [
-"Las gomas están bien, puedo apurar.|confiado, agitado"
+"Las gomas están bien, puedo apurar.|confiado, agitado",
+"Tengo goma de sobra. Puedo ir más rápido.|confiado, agitado"
 ],
 "virutas": [
-"Se me están haciendo virutas adelante.|preocupado, agitado"
+"Se me están haciendo virutas adelante.|preocupado, agitado",
+"Hay virutas en las de adelante, no doblo.|preocupado, agitado"
 ],
 "sucio": [
 "No puedo seguirlo tan de cerca. Se me calientan las gomas.|molesto, agitado",
@@ -494,20 +511,25 @@
 "copiado": [
 "Copiado.|agitado",
 "Sí, sí, entendido.|agitado",
-"Voy.|agitado"
+"Voy.|agitado",
+"Recibido.|agitado",
+"Bien, entro.|agitado"
 ],
 "gane": [
 "¡Vamos! ¡Vamos, carajo! ¡Qué carrera, muchachos!|eufórico, gritando de alegría",
 "¡Sí! ¡Sí! ¡Gracias, gracias a todos!|eufórico, gritando de alegría"
 ],
 "decepcion": [
-"Perdón, equipo. Hoy no pude.|triste, cansado"
+"Perdón, equipo. Hoy no pude.|triste, cansado",
+"No hubo ritmo. Lo siento, muchachos.|triste, cansado"
 ],
 "choque": [
-"Estoy bien. Perdón, muchachos.|frustrado, agitado"
+"Estoy bien. Perdón, muchachos.|frustrado, agitado",
+"Estoy entero. El auto no. Perdón.|frustrado, agitado"
 ],
 "toque": [
-"¡Me tocó! ¡Me sacó de la pista!|furioso, gritando"
+"¡Me tocó! ¡Me sacó de la pista!|furioso, gritando",
+"¡Se me tiró encima! ¿Lo vieron?|furioso, gritando"
 ],
 "fb.vague": [
 "No sé bien qué decirte. Necesito más vueltas.|tranquilo, analítico"
@@ -715,45 +737,67 @@
 "pasa": [
 "¡Lo pasó! ¡Qué maniobra!|relator deportivo, emocionado, gritando",
 "¡Se tiró por adentro y lo pasó!|relator deportivo, emocionado, gritando",
-"¡Ganó el puesto en la frenada!|relator deportivo, emocionado, gritando"
+"¡Ganó el puesto en la frenada!|relator deportivo, emocionado, gritando",
+"¡Lo tiene, lo tiene... lo pasó!|relator deportivo, emocionado, gritando",
+"¡Por afuera! ¡Qué sobrepaso!|relator deportivo, emocionado, gritando",
+"¡Lo superó en la recta!|relator deportivo, emocionado, gritando",
+"¡Puesto ganado! ¡No le tembló el pulso!|relator deportivo, emocionado, gritando",
+"¡Se metió en el hueco y salió adelante!|relator deportivo, emocionado, gritando"
 ],
 "puntaNueva": [
-"¡Tenemos nuevo líder! ¡Cambió la punta!|relator deportivo, emocionado, gritando"
+"¡Tenemos nuevo líder! ¡Cambió la punta!|relator deportivo, emocionado, gritando",
+"¡Cambio en la punta! ¡Hay nuevo líder!|relator deportivo, emocionado, gritando",
+"¡Pasa a comandar la carrera!|relator deportivo, emocionado, gritando"
 ],
 "choque": [
 "¡Choque! ¡Hay un auto contra el muro!|relator deportivo, emocionado, gritando",
-"¡Golpe fuerte! ¡Se quedó sin auto!|relator deportivo, emocionado, gritando"
+"¡Golpe fuerte! ¡Se quedó sin auto!|relator deportivo, emocionado, gritando",
+"¡Se fue contra las defensas! ¡Qué golpe!|relator deportivo, emocionado, gritando"
 ],
 "trompo": [
 "¡Trompo! ¡Se le fue la cola!|relator deportivo, emocionado, gritando",
-"¡Perdió el auto y se dio vuelta!|relator deportivo, emocionado, gritando"
+"¡Perdió el auto y se dio vuelta!|relator deportivo, emocionado, gritando",
+"¡Se cruzó y quedó mirando para atrás!|relator deportivo, emocionado, gritando"
 ],
 "toque": [
-"¡Se tocaron! ¡Hubo contacto!|relator deportivo, emocionado, gritando"
+"¡Se tocaron! ¡Hubo contacto!|relator deportivo, emocionado, gritando",
+"¡Contacto entre los dos!|relator deportivo, emocionado, gritando",
+"¡Rueda con rueda, y se tocaron!|relator deportivo, emocionado, gritando"
 ],
 "afuera": [
-"¡Se fue afuera de la pista! ¡Vuelve, vuelve!|relator deportivo, emocionado, gritando"
+"¡Se fue afuera de la pista! ¡Vuelve, vuelve!|relator deportivo, emocionado, gritando",
+"¡Se pasó de largo! ¡Tuvo que usar el escape!|relator deportivo, emocionado, gritando",
+"¡Se fue largo en la frenada!|relator deportivo, emocionado, gritando"
 ],
 "abandona": [
-"Se termina la carrera para él. Abandona.|relator deportivo, emocionado, gritando"
+"Se termina la carrera para él. Abandona.|relator deportivo, emocionado, gritando",
+"No va más. Lleva el auto a un costado.|relator deportivo, emocionado, gritando",
+"Final anticipado. Se baja del auto.|relator deportivo, emocionado, gritando"
 ],
 "potencia": [
 "Pierde potencia. Algo le pasa a ese auto.|relator deportivo, emocionado, gritando"
 ],
 "rapida": [
-"¡Vuelta rápida de la carrera!|relator deportivo, emocionado, gritando"
+"¡Vuelta rápida de la carrera!|relator deportivo, emocionado, gritando",
+"¡Nadie había girado tan rápido! ¡Vuelta rápida!|relator deportivo, emocionado, gritando",
+"¡Bajó el récord de la carrera!|relator deportivo, emocionado, gritando"
 ],
 "mejorTiempo": [
-"¡Mejor tiempo! ¡Se pone primero!|relator deportivo, emocionado, gritando"
+"¡Mejor tiempo! ¡Se pone primero!|relator deportivo, emocionado, gritando",
+"¡Baja el tiempo! ¡Se va a la punta!|relator deportivo, emocionado, gritando",
+"¡Qué vuelta metió! ¡Es el más rápido!|relator deportivo, emocionado, gritando"
 ],
 "gana": [
-"¡Bandera a cuadros! ¡Ganó la carrera!|relator deportivo, emocionado, gritando"
+"¡Bandera a cuadros! ¡Ganó la carrera!|relator deportivo, emocionado, gritando",
+"¡Cruza la meta y gana! ¡Qué carrera, señores!|relator deportivo, emocionado, gritando"
 ],
 "eliminado": [
-"Queda eliminado.|relator deportivo, emocionado, gritando"
+"Queda eliminado.|relator deportivo, emocionado, gritando",
+"No le alcanzó. Afuera.|relator deportivo, emocionado, gritando"
 ],
 "pinchazo": [
-"¡Tiene una goma pinchada!|relator deportivo, emocionado, gritando"
+"¡Tiene una goma pinchada!|relator deportivo, emocionado, gritando",
+"¡Pinchó! ¡Va con la goma destruida!|relator deportivo, emocionado, gritando"
 ],
 "ultima": [
 "¡Entramos en la última vuelta!|relator deportivo, emocionado, gritando"

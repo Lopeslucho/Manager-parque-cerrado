@@ -19,7 +19,7 @@ export default function Desarrollo({ param }: { param?: string }) {
   const list = [...activeProjects(t)].sort((a, b) => (a.eta < b.eta ? -1 : 1)), sel = t.projects.find((p) => p.id === param) ?? list[0], b = budget(s);
   const soon = list.find((p) => p.forYear === s.year), r = soon ? roundFor(s, soon.eta) : null, stuck = list.filter((p) => p.blocked && p.blocked !== 'shutdown');
   const vence = !!b && b.idle > b.v.runs.total * 0.12, title = next ? `El ${s.year + 1} se lleva el ${num(t.nextCar.focusPct)} % del trabajo` : stuck.length ? (stuck.length === 1 ? 'Hay un proyecto frenado' : `Hay ${stuck.length} proyectos frenados`) : vence ? `Se vencen ${num(b.idle)} corridas de túnel` : soon ? (r ? `Lo próximo llega en ${gpShort(r)}` : 'Lo próximo ya no llega este año') : 'No hay nada en marcha';
-  const lead = next ? `Lo que va al ${s.year + 1} deja de ir a las piezas de este año.`
+  const lead = next ? (t.nextCar.concept ? `Ya elegiste con qué idea se hace. Cuanto más sepas antes de diciembre, mejor arranca.` : s.date.slice(5) >= '07-01' ? 'Falta elegir con qué idea se hace: cambiarla después sale mucho más caro.' : 'La idea se elige desde julio. Hasta entonces, lo que decidís es el reparto.')
     : stuck.length ? `${stuck.length === 1 ? `Es ${PART[stuck[0]!.type].the}` : 'Miralos abajo'}: cada semana así es una semana perdida.`
       : vence ? `Son del período que cierra el ${fechaCorta(b.v.to)} y nadie las tiene asignadas. ${soon && r ? `Lo próximo que llega es ${PART[soon.type].the}, para ${gpShort(r)}.` : 'Los rivales sí están trabajando.'}`
         : soon ? `Es ${PART[soon.type].the}. ${list.length > 1 ? `Hay ${list.length} proyectos abiertos.` : 'Es el único proyecto abierto.'}` : 'Los rivales sí están trabajando.';

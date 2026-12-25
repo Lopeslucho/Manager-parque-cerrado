@@ -63,7 +63,7 @@ export function PartPanel({ s, type, focusUnit }: { s: GameState; type: PartType
           );
         })}</ul>
       </div>
-      {coming.length > 0 && <p className="u-chico u-2">En fabricación: {coming.length === 1 ? 'una unidad' : `${coming.length} unidades`} ({[...new Set(coming.map((u) => specName(designOf(t, u.designId))))].join(', ')}), {coming.length === 1 ? 'sale' : 'la primera sale'} el {fechaCorta(coming[0]!.readyOn!)}.</p>}
+      {coming.length > 0 && <p className="u-chico u-2">En el taller: {coming.length === 1 ? 'una unidad' : `${coming.length} unidades`} ({[...new Set(coming.map((u) => specName(designOf(t, u.designId))))].join(', ')}), {coming.length === 1 ? 'sale' : 'la primera sale'} el {fechaCorta(coming[0]!.readyOn!)}.</p>}
       {(m[0]!.u?.condition ?? 100) < 50 || (m[1]!.u?.condition ?? 100) < 50 ? <p className="u-chico u-2">Una pieza gastada pierde carga y confiabilidad: por debajo de 30 ya está para descarte.</p> : null}
     </Panel>
   );

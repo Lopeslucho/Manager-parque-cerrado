@@ -36,3 +36,5 @@
 - **interfaz (opciones):** `consultame` sigue sin efecto propio; el juego ya no lo pone por defecto salvo en `staff`.
 - **guion:** faltan textos de `dec.swap` y la noticia `fin.sponsor.renewed` (renovación; antes usaba `fin.sponsor.new`).
 - **tipos (de motor, `session.ts`):** pasar ahí lo que queda en `mgmt/augment.ts` (`PuElementState.km/since`) y borrar ese archivo.
+- **gestion (`core/mgmt/decisions.ts`):** `base()` corta en el primer `:` y por eso `biz:pos:<equipo>` y `standing.team` no entran en `LOWER`: terminar 4.º cuando esperabas 2.º da «mejor». Cuaderno ya lo muestra bien; falta el correo de revisión y los contadores `core:goodCalls/badCalls`.
+- **gestion (técnica):** `estimatedRatings`/`publicError` no usan `intelOn(s, equipo)`; el informe de GPS promete «el análisis rival ahora es más preciso» y hoy no cambia nada.

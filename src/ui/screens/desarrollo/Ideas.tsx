@@ -23,7 +23,7 @@ export function Ideas({ s }: { s: GameState }) {
   const max = Math.max(...list.map((x) => band(x.v.lapGainS, x.ambition, x.v.confidence)[1]));
   return (
     <Panel title="Por dónde empezar" note={`Lo que más suma de acá a fin de año. Cada una, con ${num(e)} ingenieros y ${num(r)} corridas por semana.`} actions={<Button size="s" kind="ghost" onClick={() => navigate('desarrollo', 'nuevo')}>Comparar las ocho piezas</Button>}>
-      <ul className="des-ideas">{list.map(({ ty, ambition, v, gp, quedan }, i) => { const [lo, hi] = band(v.lapGainS, ambition, v.confidence), z = byZone(s, v.expected).filter((x) => x.s > 0).slice(0, 2); return (
+      <ul className="des-piezas">{list.map(({ ty, ambition, v, gp, quedan }, i) => { const [lo, hi] = band(v.lapGainS, ambition, v.confidence), z = byZone(s, v.expected).filter((x) => x.s > 0).slice(0, 2); return (
         <li key={ty}><header><Icono n={PART[ty].icon} size={22} /><h3>{PART[ty].name}</h3></header><b className="u-dato">{seg(v.lapGainS)}</b><small>por vuelta{z.length > 0 && `, sobre todo en ${lista(z.map((x) => PACE[x.key].name.toLowerCase()))}`}</small>
           <span className="des-i-via" aria-hidden><i style={{ left: `${(Math.max(0, lo) / max) * 100}%`, width: `${((hi - Math.max(0, lo)) / max) * 100}%` }} /><em style={{ left: `${(v.lapGainS / max) * 100}%` }} /></span>
           <p>{ambition === 'major' ? 'Paquete mayor' : 'Retoque'}: estrena en <b>{gpShort(gp)}</b> y rinde en {quedan === 1 ? 'una carrera' : `${quedan} carreras`}. Cuesta {dinero(v.costM)} y funciona {enDe(v.confidence)}{Math.round(v.confidence * 10) < 10 ? ' veces' : ''}.</p>

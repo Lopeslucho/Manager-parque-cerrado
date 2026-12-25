@@ -12,7 +12,7 @@
 - **Clasificación:** tus autos no salían si no dabas la orden. Ahora los mandan los ingenieros salvo que lo apagues (`ingenieroEnClasi`, `carrera/sesion.ts`).
 - **Grilla con lluvia en el pronóstico:** después de elegir la goma había casi cuatro minutos de espera real. `Vivo.largar()` sigue solo hasta la largada.
 - **3D:** la primera imagen era una pared (`camera/shots.ts`). La sede no abría (`world/forest.ts`); ya se ve en Fábrica › Instalaciones.
-- **Muro en ventanas de 1000 a 1330 px:** texto en vertical y números encimados (final de `carrera.css`).
+- **Muro en ventanas de 1000 a 1330 px:** texto en vertical, números encimados y cartel del duelo cortado (`carrera.css`).
 - **Simulacro:** mandaba a boxes a los dos autos en la primera vuelta.
 - **Decisiones:** en el simulacro y hasta la primera carrera frenan el reloj en cualquier nivel, como pide el diseño.
 - **Calendario trabado** si no contestabas una votación de la Comisión (`cerrarVotadas`, `noSePudo`).
@@ -26,4 +26,6 @@
 2. Oír a los pilotos por radio en una carrera.
 3. Celular: final de la primera carrera, informe y semana siguiente; mirar el margen nuevo del mapa.
 4. Rehacer las muestras con `npx tsx src/app/muestra.mts`.
-5. Para el núcleo: asuntos repetidos del correo y caja de Alpine (en PENDIENTES).
+5. Mirar en pantalla lo arreglado sin ver: línea del socio minoritario en Directorio, guía que se cierra sola, orden del documental, resumen de avance al cambiar de pantalla, vista 3D ancha en ventana angosta.
+
+El núcleo contestó lo del correo (los asuntos ya varían) y la caja de Alpine (es lo buscado).

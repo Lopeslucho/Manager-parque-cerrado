@@ -3,7 +3,7 @@ import { useMemo, type CSSProperties } from 'react';
 import type { GameState, PartType } from '@core/types';
 import { num } from '@core/util/format';
 import { navigate } from '@app/router';
-import { Button, cx, ensureContrast, Icono, sfx, Tip } from '@ui/kit';
+import { Button, cx, ensureContrast, Icono, sfx, TeamMark, Tip } from '@ui/kit';
 import { believed, g, mine, mounted, PACE, PART, PARTS, seg, type PaceKey, type PaceRow } from './comun';
 
 /** cuánto aporta cada pieza a esa zona en el auto de hoy, 0-1 */
@@ -40,7 +40,7 @@ export function Gap({ s, rows, rival, open, onOpen }: { s: GameState; rows: Pace
                 {ticks.map((t) => <u key={t} style={{ left: `${X(t)}%` }} className={t === 0 ? 'es-cero' : undefined} />)}
                 <i className={cx('aut-b-barra', x.s > 0 ? 'es-mal' : 'es-bien')} style={{ left: `${X(Math.min(0, x.s))}%`, width: `${X(Math.max(0, x.s)) - X(Math.min(0, x.s))}%` }} />
                 <i className="aut-b-duda" style={{ left: `${X(x.s - x.err)}%`, width: `${X(x.s + x.err) - X(x.s - x.err)}%` }} />
-                {r.teams.filter((t) => t.team !== me && t.team !== rival).map((t) => <s key={t.team} style={{ left: `${X(t.s)}%` }} />)}
+                {r.teams.filter((t) => t.team !== me && t.team !== rival).map((t) => <s key={t.team} style={{ left: `${X(t.s)}%`, '--c': ensureContrast(s.teams[t.team]?.colors.primary ?? '#888888', '#17191b', 2.4) } as CSSProperties} />)}
                 <em style={{ left: `${X(x.s)}%`, '--c': ensureContrast(R.colors.primary, '#17191b', 2.4) } as CSSProperties} />
               </span>
               <span className="aut-b-val"><b className={cx('u-dato', sure && (x.s > 0 ? 'u-mal' : 'u-bien'))}>{!sure ? 'parejos' : x.s > 0 ? `perdés ${seg(x.s)}` : `ganás ${seg(x.s)}`}</b><small className="u-dato">± {seg(x.err)}</small></span>
@@ -48,6 +48,7 @@ export function Gap({ s, rows, rival, open, onOpen }: { s: GameState; rows: Pace
             </button>
             {on && (
               <div className="aut-b-det">
+                <ol className="aut-orden" aria-label={`Orden en ${PACE[r.key].name.toLowerCase()}`}>{[...r.teams.filter((t) => t.team !== me), { team: me, s: 0, err: 0 }].sort((a, b) => b.s - a.s).map((t, i) => <li key={t.team} className={cx(t.team === me && 'es-mio')}><Tip text={`${i + 1}.º ${s.teams[t.team]?.name}${t.team === me ? '' : t.s > 0 ? `, ${seg(t.s)} más rápido` : `, ${seg(t.s)} más lento`}`}><span><TeamMark team={s.teams[t.team]!} size={26} /></span></Tip></li>)}</ol>
                 <p>{PACE[r.key].tip} {parts.length > 0 && <>En tu auto depende de {parts.map(([p, v], i) => <span key={p}>{i > 0 && (i === parts.length - 1 ? ' y ' : ', ')}<b>{PART[p].the}</b> ({num(v * 100)} %)</span>)}.</>}{r.key === 'straight' && ' El resto lo pone el motor.'}</p>
                 <div>{parts.slice(0, 2).map(([p]) => <Button key={p} size="s" icon="tunel" onClick={() => navigate('desarrollo', `nuevo-${p}`)}>Desarrollar {PART[p].plural ? 'unos' : PART[p].fem ? 'una' : 'un'} {PART[p].name.toLowerCase()} {g(p, 'nuevo')}</Button>)}{r.key === 'straight' && <Button size="s" kind="ghost" icon="motor" onClick={() => navigate('motor')}>Ver el motor</Button>}</div>
               </div>
@@ -55,7 +56,7 @@ export function Gap({ s, rows, rival, open, onOpen }: { s: GameState; rows: Pace
           </li>
         );
       })}</ol>
-      <Tip text="Las marcas grises son los otros equipos. La franja rayada es el margen: de un rival sólo se sabe lo que se ve desde afuera."><p className="aut-b-nota" tabIndex={0}>Estimación propia, no telemetría ajena. <span className="u-3">Cómo se lee</span></p></Tip>
+      <Tip text="Las marcas chicas de abajo son los otros equipos, con su color: abrí una fila para ver el orden. La franja rayada es el margen: de un rival sólo se sabe lo que se ve desde afuera."><p className="aut-b-nota" tabIndex={0}>Estimación propia, no telemetría ajena. <span className="u-3">Cómo se lee</span></p></Tip>
     </div>
   );
 }

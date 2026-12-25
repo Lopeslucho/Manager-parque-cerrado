@@ -42,7 +42,7 @@ export function Tunnel({ s }: { s: GameState }) {
       <ol className="des-periodos" aria-label="Los seis períodos del año">{v.periods.map((p, i) => <li key={p.from} className={cx(i === v.index && 'es-hoy', i < v.index && 'es-ido')} style={{ flexGrow: diffDays(p.from, p.to) } as CSSProperties}><span className="u-dato">{fechaCorta(p.to)}</span></li>)}</ol>
       {v.index < 3 && v.pctIfToday !== v.pct && <p className="u-2 u-chico">El 1 de julio el cupo se recalcula con la tabla de este año. Si cerrara hoy, pasarías de {num(v.pct)} % a <b className="u-dato">{num(v.pctIfToday)} %</b>.</p>}
       {held > 0.5 && <Notice tone="warn" action={<Button size="s" onClick={() => holders.forEach((p, i) => run((a, x) => a.updateProject(x, p.id, { atrPerWeek: 0 }), i ? { quiet: true } : { ok: `Liberadas ${num(held)} corridas por semana` }))}>Liberarlas</Button>}>{holders.length === 1 ? `${PART[holders[0]!.type].name} ya salió del túnel y sigue` : `${holders.length} proyectos ya salieron del túnel y siguen`} reservando {num(held)} corridas por semana.</Notice>}
-      {b.idle > T * 0.12 && days > 0 && <Notice tone="warn" action={<Button size="s" onClick={() => navigate('desarrollo', 'nuevo')}>Usarlas en una pieza</Button>}><b>{num(b.idle)} corridas se vencen el {fechaCorta(v.to)}</b> y nadie las tiene asignadas. También podés pasárselas al <button type="button" className="enlace" onClick={() => navigate('desarrollo', 'proximo')}>auto {s.year + 1}</button>.</Notice>}
+      {b.idle > T * 0.12 && days > 0 && <p className="u-2 u-chico">Lo que no use una pieza se lo podés pasar al <button type="button" className="enlace" onClick={() => navigate('desarrollo', 'proximo')}>auto {s.year + 1}</button>.</p>}
     </Panel>
   );
 }

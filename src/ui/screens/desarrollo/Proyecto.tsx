@@ -11,13 +11,14 @@ import { AMBITION, BLOCKED, byZone, enDe, FOCUS, g, gpShort, margen, mine, needs
 import { budget } from './Cupo';
 import { Steps } from './Linea';
 
-/** La previsión con su margen: de lo peor razonable a lo mejor. */
+/** La previsión con su margen: de lo peor razonable a lo mejor. Cada número va debajo de su punta. */
 export function GainRange({ lo, mid, hi, max }: { lo: number; mid: number; hi: number; max: number }) {
-  const a = Math.min(0, lo), X = (v: number): number => ((v - a) / (max - a)) * 100;
+  const a = Math.min(0, lo), X = (v: number): number => ((v - a) / (max - a)) * 100, L = lo < 0 ? segS(lo) : seg(lo), junto = X(hi) - X(lo) < 34;
   return (
     <div className="des-rango" role="img" aria-label={`Se esperan ${seg(mid)} por vuelta, entre ${segS(lo)} y ${segS(hi)}`}>
+      <p className="u-dato"><strong>{seg(mid)} por vuelta</strong><span>lo más probable</span></p>
       <div><u style={{ left: `${X(0)}%` }} /><i style={{ left: `${X(lo)}%`, width: `${X(hi) - X(lo)}%` }} /><b style={{ left: `${X(mid)}%` }} /></div>
-      <p className="u-dato"><span>{lo < 0 ? segS(lo) : seg(lo)}</span><strong>{seg(mid)} por vuelta</strong><span>{seg(hi)}</span></p>
+      <div className="des-r-pies u-dato">{junto ? <span style={{ left: `${Math.max(16, Math.min(84, X((lo + hi) / 2)))}%`, translate: '-50%' }}>entre {L} y {seg(hi)}</span> : <><span style={{ left: `${X(lo)}%` }}>{L}</span><span style={{ right: `${100 - X(hi)}%` }}>{seg(hi)}</span></>}</div>
     </div>
   );
 }

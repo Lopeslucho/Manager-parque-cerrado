@@ -7,7 +7,7 @@ import { designOf, gainS, lastName, mine, mounted, PART, specName, usable } from
 
 export type Zone = PartType | 'motor';
 /** dónde cae cada pieza sobre el perfil (trompa a la izquierda), en % del ancho y del alto del dibujo */
-const SPOT: Record<Zone, [number, number]> = { suspension: [29, 60], chassis: [43, 56], sidepods: [59, 60], motor: [70, 47], rearWing: [93, 38], frontWing: [8, 84], brakes: [19.8, 69], floor: [52, 90], gearbox: [80.5, 69] };
+const SPOT: Record<Zone, [number, number]> = { suspension: [29, 60], chassis: [43, 56], sidepods: [59, 60], motor: [70, 47], rearWing: [93, 38], frontWing: [8, 84], brakes: [19.8, 69], floor: [52, 90], gearbox: [89, 64] };
 const TOP: Zone[] = ['suspension', 'chassis', 'sidepods', 'motor', 'rearWing'], BOTTOM: Zone[] = ['frontWing', 'brakes', 'floor', 'gearbox'];
 
 const Bar = ({ v, label }: { v: number; label: string }) => <span className="aut-barra" role="img" aria-label={label}><i style={{ width: `${Math.max(3, v)}%` }} className={v < 30 ? 'es-mal' : v < 50 ? 'es-ojo' : undefined} /></span>;
@@ -46,8 +46,8 @@ export function CarMap({ s, sel, lit, onPick }: { s: GameState; sel: Zone | null
     );
   };
   const lines = (zs: Zone[], top: boolean): ReactNode => zs.map((z, i) => {
-    const x0 = ((i + 0.5) / zs.length) * 100, [x, y] = SPOT[z], hot = sel === z || (z !== 'motor' && (lit?.[z] ?? 0) >= 0.1);
-    return <path key={z} d={top ? `M${x0} 0V${Math.max(2, y * 0.18)}L${x} ${y}` : `M${x0} 100V${Math.min(98, 100 - (100 - y) * 0.3)}L${x} ${y}`} className={hot ? 'es-viva' : undefined} vectorEffect="non-scaling-stroke" />;
+    const [x, y] = SPOT[z], w = 100 / zs.length, x0 = Math.max(i * w + 1.6, Math.min((i + 1) * w - 1.6, x)), hot = sel === z || (z !== 'motor' && (lit?.[z] ?? 0) >= 0.1);
+    return <path key={z} d={top ? `M${x0} 0V${Math.max(2, y * 0.3)}L${x} ${y}` : `M${x0} 100V${Math.min(97, 100 - (100 - y) * 0.2)}L${x} ${y}`} className={hot ? 'es-viva' : undefined} vectorEffect="non-scaling-stroke" />;
   });
   return (
     <section className="aut-mapa" aria-label={`Piezas del ${t.chassis || t.name}`}>

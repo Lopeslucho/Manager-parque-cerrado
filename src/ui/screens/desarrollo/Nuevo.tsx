@@ -30,7 +30,8 @@ export function Designer({ s, start }: { s: GameState; start?: PartType }) {
   const table = useMemo(() => PARTS.flatMap((ty) => {
     const v = preview(s, recipe(ty, same.e, same.r)); if (!v) return [];
     const z = goal === 'all' ? v.lapGainS : byZone(s, v.expected).find((x) => x.key === goal)?.s ?? 0;
-    return [{ ty, v, z, race: roundFor(s, addDays(s.date, v.days)), r: band(z, amb, v.confidence) }];
+    const race = roundFor(s, addDays(s.date, v.days)), mas = race ? null : preview(s, recipe(ty, Math.max(4, maxE), ty === 'gearbox' ? 0 : Math.max(1, pool)));
+    return [{ ty, v, z, race, apura: !!mas && !!roundFor(s, addDays(s.date, mas.days)), r: band(z, amb, v.confidence) }];
   }).sort((x, y) => y.z - x.z), [s, s.date, goal, amb, focus, kit, rush, edge, same.e, same.r]);
   const top = Math.max(0.02, ...table.map((x) => x.r[1]));
 
@@ -62,14 +63,14 @@ export function Designer({ s, start }: { s: GameState; start?: PartType }) {
           <Select label="Enfoque" value={focus} onChange={setFocus} options={(Object.keys(FOCUS) as DevProject['focus'][]).map((k) => ({ value: k, label: FOCUS[k].name, sub: FOCUS[k].gives }))} />
         </div>
         <p className="u-2 des-explica">{kit === 'all' ? AMBITION[ambition].hint : 'Versión para un tipo de circuito: es siempre un retoque.'} {FOCUS[focus].gives} {FOCUS[focus].costs}</p>
-        <ul className="des-ocho">{table.map(({ ty, v: p, z, race: r, r: [a, c] }) => {
+        <ul className="des-ocho">{table.map(({ ty, v: p, z, race: r, apura, r: [a, c] }) => {
           const off = busy.has(ty) && kit === 'all', X = (n: number): number => Math.max(0, Math.min(100, (n / top) * 100));
           return (
             <li key={ty}><button type="button" aria-pressed={type === ty} aria-disabled={off || undefined} className={cx(type === ty && 'es-elegida', off && 'es-off')} onClick={() => { sfx(off ? 'error' : 'tap'); if (off) return; setType(ty); if (!KIT.includes(ty)) setKit('all'); if (mobile) setTimeout(() => document.querySelector('.des-receta')?.scrollIntoView({ behavior: 'smooth' }), 60); }}>
               <Icono n={PART[ty].icon} size={20} /><b>{PART[ty].name}</b>
               <span className="des-o-via" aria-hidden><i style={{ left: `${X(a)}%`, width: `${X(c) - X(a)}%` }} /><em style={{ left: `${X(z)}%` }} /></span>
               <span className="u-dato des-o-gana">{z > 0.0015 ? seg(z) : 'nada'}</span>
-              <span className="des-o-det">{off ? 'Ya está en marcha' : <>{r ? gpShort(r) : 'No llega este año'}<small className="u-dato">{dinero(p.costM)}, funciona {enDe(p.confidence)}</small></>}</span>
+              <span className="des-o-det">{off ? 'Ya está en marcha' : <>{r ? gpShort(r) : apura ? 'Llega con más gente' : 'No llega este año'}<small className="u-dato">{dinero(p.costM)}, funciona {enDe(p.confidence)}</small></>}</span>
             </button></li>
           );
         })}</ul>
@@ -80,7 +81,7 @@ export function Designer({ s, start }: { s: GameState; start?: PartType }) {
           {KIT.includes(type) && <Segmented block size="s" label="Versión" value={kit} onChange={setKit} options={[{ value: 'all', label: 'Todo el año' }, { value: 'low', label: 'Baja carga' }, { value: 'high', label: 'Alta carga' }]} />}
           {kit !== 'all' && <p className="u-2 u-chico">{kit === 'low' ? 'Para pistas de recta larga, como Monza. En el resto pierde.' : 'Para pistas lentas, como Mónaco. En el resto pierde.'} La cuenta de abajo es para ese circuito.</p>}
           <div className="des-carreras" role="group" aria-label="Carrera de estreno">{races.slice(0, 16).map((r) => { const ok = !!first && r.round >= first.round; return (
-            <button key={r.round} type="button" aria-pressed={race?.round === r.round} disabled={!ok} title={ok ? undefined : 'No llega ni con toda la gente'} className={cx(race?.round === r.round && 'es-elegida')} onClick={() => aim(r.round)}><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={20} /><span className="u-corta">{gpShort(r)}</span><small className="u-dato">{fechaCorta(r.dates[0])}</small></button>); })}</div>
+            <button key={r.round} type="button" aria-pressed={race?.round === r.round} disabled={!ok} title={ok ? undefined : 'No llega ni con toda la gente'} className={cx(race?.round === r.round && 'es-elegida')} onClick={() => aim(r.round)}><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={20} /><span>{gpShort(r)}</span><small className="u-dato">{fechaCorta(r.dates[0])}</small></button>); })}</div>
           {!first && <p className="u-2 u-chico">Ni con toda la gente llega a correr este año. Probá con un retoque.</p>}
           <Slider label="Ingenieros" min={4} max={Math.max(5, maxE)} value={Math.min(Math.max(4, eng), Math.max(5, maxE))} onChange={setEng} format={(x) => `${num(x)} de ${num(free)} libres`} marks={base && base.ideal < maxE ? [{ at: base.ideal, label: 'ideal' }] : undefined} />
           {type === 'gearbox' ? <p className="u-2 u-chico">La caja no usa túnel: se resuelve en el banco de pruebas.</p> : <Slider label="Túnel por semana" min={0} max={Math.max(4, pool)} value={Math.min(runs, Math.max(4, pool))} onChange={setRuns} format={(x) => `${num(x)} de ${num(pool)} corridas`} />}

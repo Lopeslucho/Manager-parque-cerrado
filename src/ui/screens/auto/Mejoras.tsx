@@ -1,17 +1,17 @@
 /** Mejoras del año: lo que prometió el túnel contra lo que midió la pista. */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { GameState } from '@core/types';
 import { num } from '@core/util/format';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
-import { Button, cx, EmptyState, LineChart, Panel, Tag } from '@ui/kit';
+import { Button, cx, EmptyState, LineChart, Panel, Tag, useMobile } from '@ui/kit';
 import { gpShort, isPart, mine, PART, seg, specName, segS } from './comun';
 
 interface Row { id: string; name: string; sub: string; gp: string; promised: number; real: number | null; verdict?: 'ok' | 'partial' | 'fail'; verified: number; order: number }
 const WORD = { ok: ['ok', 'Cumplió'], partial: ['warn', 'A medias'], fail: ['bad', 'No funcionó'] } as const;
 
 export function Upgrades({ s }: { s: GameState }) {
-  const t = mine(s), log = t.tech?.log, trace = t.tech?.trace;
+  const t = mine(s), log = t.tech?.log, trace = t.tech?.trace, mobile = useMobile(), [todas, setTodas] = useState(false);
   const rows = useMemo<Row[]>(() => {
     const gp = (n: number | null | undefined): string => { const r = s.season.rounds.find((x) => x.round === n); return r ? gpShort(r) : 'sin estrenar'; };
     const done: Row[] = (log ?? []).filter((x) => x.year === s.year).map((x, i) => ({ id: x.designId, name: isPart(x.type) ? PART[x.type].name : x.name, sub: /espec\. \d+|(?:baja|alta) carga/.exec(x.name)?.[0] ?? '', gp: gp(x.round), promised: x.promisedS, real: x.measuredS, verdict: x.verdict, verified: 1, order: (x.round ?? 0) * 100 + i }));
@@ -30,7 +30,7 @@ export function Upgrades({ s }: { s: GameState }) {
     <Panel title="Mejoras del año" note={lead}>
       {rows.length === 0 ? <EmptyState icon="tunel" title="Este año no estrenaste nada" action={<Button onClick={() => navigate('desarrollo', 'nuevo')}>Abrir un proyecto</Button>}>Los rivales sí van a traer piezas. Un paquete mayor tarda entre dos y tres meses en llegar al auto.</EmptyState> : (
         <div className={cx('aut-mej', moved && chart.x.length > 1 && 'con-graf')}>
-          <ol className="aut-mejoras">{rows.map((r) => (
+          <ol className="aut-mejoras">{(mobile && !todas ? rows.slice(0, 3) : rows).map((r) => (
             <li key={r.id}>
               <span className="aut-m-que"><b>{r.name} <span className="u-2">{r.sub}</span></b><small>{r.gp}</small></span>
               <span className="aut-m-via" aria-hidden><u style={{ left: `${X(0)}%` }} />
@@ -39,7 +39,7 @@ export function Upgrades({ s }: { s: GameState }) {
               <span className="aut-m-num u-dato"><span>prometía {seg(r.promised)}</span><b>{r.real === null ? (r.verified > 0 ? `en prueba, ${num(r.verified * 100)} %` : 'sin probar') : `dio ${segS(r.real)}`}</b></span>
               <span>{r.verdict ? <Tag tone={WORD[r.verdict][0]}>{WORD[r.verdict][1]}</Tag> : <Tag tone="info">Falta pista</Tag>}</span>
             </li>
-          ))}</ol>
+          ))}{mobile && !todas && rows.length > 3 && <li className="es-mas"><Button size="s" onClick={() => setTodas(true)}>Ver las {rows.length}</Button></li>}</ol>
           {moved && chart.x.length > 1 && <div><h3 className="aut-sub">Ganado desde el arranque, s por vuelta</h3><LineChart label="Ganancia acumulada del auto desde el arranque de la temporada" x={chart.x} series={chart.series} height={200} area step fmtX={(v) => `Fecha ${v}`} fmtY={(v) => num(v, 2)} range={[0, null]} /></div>}
         </div>
       )}

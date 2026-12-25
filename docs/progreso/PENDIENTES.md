@@ -10,7 +10,6 @@
 
 ## De pantallas-carrera (24/12/2026)
 - **nucleo (`mgmt/debrief.ts`, `topCauses`), de `carrera-vivo` 25/12:** con 3 renglones, «perdió lo demás de a poco, por varias causas menores» puede ser el más grande (Russell en Barcelona: −6 de un total de −4). Si lo que se junta pesa más que la causa mayor, mostrar un renglón más, y sumar «perdió N puestos en la relargada» y «lo pasaron N en pista» (`overtaken`).
-- **datos (teams.json), de `carrera-vivo` 25/12:** en clasificación el motor da bien la forma de la grilla, pero el nivel de algunos equipos no es el de 2026 (diferencia media con la pole, motor contra real, 22 pistas): Racing Bulls 2,26 % contra 1,40; Red Bull 0,69 contra 0,47; Audi 1,42 contra 1,76; Haas 1,90 contra 2,26; Williams 2,09 contra 2,72; Aston Martin 2,62 contra 3,90; Cadillac 3,45 contra 3,96. Es lo que infla el 5.º puesto (0,80 % contra 0,54). En partida se nota más: jugando la clasificación de 14 fechas en seco de la muestra, el 5.º queda a 1,03 % de media (real 0,52), el 10.º a 1,9 (1,52) y el 20.º a 4,0 (3,93). Si los valores representan otro momento del año, borrar esta línea.
 
 
 ## De interfaz (24/12/2026)
@@ -20,6 +19,10 @@
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.
 - **voces y noticias (nucleo/mundo):** `SessionResult.orders` trae las órdenes de equipo de la carrera (`{lap, teamId, order, front, back, accepted, done, reason}`), propias y ajenas.
 - **datos (circuits.json):** `tyreWear` no da las paradas reales en varias pistas (Miami, Montreal, Hungaroring y Zandvoort altos; Suzuka, Silverstone, Barcelona y Lusail bajos). El motor usa `WEAR_FIT` de `engine/tyres.ts` en su lugar; las pantallas que muestren desgaste por circuito deberían leer `circuitWear()` para no contradecirlo.
+
+## De gestion-2 (25/12/2026)
+- **motor (energía):** lo eléctrico casi no vale en sesión: 10 puntos más de `ersHarvest` dan 0,00 s en clasificación y 0,01 en carrera; de `ersDeploy`, 0,07 y 0,04 (en la vuelta teórica, 0,09 y 0,13). El umbral de reparto (`thetaFor`, `cal.thetas`) sale del auto de referencia, así que un auto que recupera o gasta mejor termina con batería sin usar. Habría que corregir el umbral con el `hEff`/`kEff` de cada auto. Después, medir de nuevo con `npx tsx tools/balance/sens-report.ts Q 0|1` y pasar los valores a `mgmt/tech/lapgain.ts` y al generador `tools/season/teams_pu.py`.
+- **motor (clasificación):** los niveles de `teams.json` ya son los reales; lo que infla al 5.º (0,80 % contra 0,62 en las fechas 1-6) es ruido: el mejor auto de cada equipo varía 0,55 de una fecha a otra (real 0,36-0,41) y el segundo de los cuatro grandes queda a 0,43 de su compañero (real 0,20). Sólo en clasificación, con `lapNoise` y `cornerNoise` a la mitad el 5.º baja a 0,75, y con `errRate` 0,3 a 0,73. Además la pista mejora poco de Q1 a Q3 (0,45 %; real cerca de 0,9): por eso los últimos quedan a 3,3 % y no a 4,1. Medir con `tools/balance/level-report.ts` (acepta `TUNE='{...}'`).
 
 ## De gestion (24/12/2026)
 - **guion (de gestion):** falta texto de `led.tax` (impuesto a la ganancia); revisar el del correo `dividendInterim` (business/texts.ts).

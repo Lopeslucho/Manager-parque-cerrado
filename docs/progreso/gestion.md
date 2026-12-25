@@ -1,3 +1,9 @@
+# gestion-2 (sigue a gestion; mismas carpetas) — EN CURSO, 25-12-2026
+**1. Nivel de equipos: hecho.** `teams.json` = auto de las fechas 1 a 6 (la partida arranca en enero y cada uno desarrolla). Causa de los niveles torcidos: el generador (`tools/season/teams_pu.py`) usaba sensibilidades viejas y no descontaba al piloto. Ahora usa las medidas en sesión (`tools/balance/sens-report.ts`) y `AUTO` = déficit sin piloto. `lapgain.ts` (SENS, PU_SENS) y `quickResult` (`carScore`, `areaWeights`, `DRIVER_PCT`, fallas como en `sim.ts`) usan la misma cuenta: motor y rápido dan lo mismo.
+Medido con `tools/balance/level-report.ts` (22 pistas × 6, contra fechas 1-6 reales): los 11 equipos a ±0,1 (Racing Bulls 2,20 → 1,57, real 1,56). En partida, clasificación rápida: P5 0,52 (0,54), P10 1,24 (1,58); con motor completo P5 0,75 (antes 1,03). Pole gana 58 % en 88 carreras del motor (56-65), 55 % en `quickResult`. Puntos 2026 de 8 partidas casi calcados a los reales.
+Lo que queda de P5 (motor 0,80, real 0,62) NO es `teams.json`: es ruido de vuelta y errores en clasificación (ver PENDIENTES, motor).
+**2. IA y tope:** `techBudget` le guarda a la IA la plata de choques que faltan; excesos de 7 a 4 en 264 años-equipo, todos < 1 %.
+
 # gestion (src/core/mgmt entero, types/{game,api}.ts, tests/mgmt, tools/balance salvo engine-*) — CORTADO a pedido el 25-12-2026
 Sigue a nucleo, negocio, personas, tecnica y mundo (sus notas valen salvo lo que se corrige acá). Con el último cambio: `npx vitest run tests/mgmt` 147 de 147; tsc sin errores propios.
 **Cambios de esta sesión y por qué**

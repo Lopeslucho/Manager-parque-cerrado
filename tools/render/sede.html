@@ -1,0 +1,8 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Prueba: componente de la sede</title>
+<style>html,body{margin:0;height:100%;background:#0f1011}#r{width:100vw;height:100vh}</style><div id="r"></div>
+<script type="module">
+import '@fontsource-variable/archivo/wdth.css';
+import React from 'react'; import { createRoot } from 'react-dom/client'; import teams from '../../src/core/data/json/teams.json';
+const Sede = (await import('../../src/render/campus/Sede.tsx')).default, t = teams.find((x) => x.id === 'williams') ?? teams[0], N = { windTunnel: 'Túnel de viento', cfd: 'Centro de cálculo', designOffice: 'Oficina técnica', factory: 'Taller', simulator: 'Simulador', pitTraining: 'Centro de paradas', academy: 'Academia', hq: 'Sede' };
+const r = createRoot(document.getElementById('r')); window.pinta = (p) => r.render(p ? React.createElement(Sede, { levels: t.facilities, works: { cfd: true }, colors: t.colors, selected: 'factory', nombres: N, quality: 'media', onPick: (k) => { window.tocado = k; window.pinta({ selected: k }); }, ...p }) : null); window.pinta({});
+</script></html>

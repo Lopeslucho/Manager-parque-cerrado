@@ -1,5 +1,5 @@
 /** El muro: arma barra, torre, pista, tus autos y el lado derecho. Acá viven las teclas. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { hotkeyList, useHotkeys } from '@app/hotkeys';
 import type { Speed } from '@app/raceLoop';
 import { Button, cx, Icono, KeyHint, Modal, Tabs, useMobile } from '@ui/kit';
@@ -16,7 +16,9 @@ import { Diferencias } from './Diferencias';
 import { Vueltas } from './Vueltas';
 import { Clima } from './Clima';
 import { Duelo } from './Duelo';
-import { MapaVivo, SelectorVista, type VistaPista } from './Mapa';
+import { MapaVivo, SelectorVista } from './Mapa';
+import { CAMARAS, elegir, es3d, useCamara, type VistaPista } from './camara';
+import { camara, Camaras, Carga3D, Cuadros, Rotulo, Subtitulo, Vista3D } from './Vista3D';
 import { usePulso, useUi, useVivo } from './sesion';
 import { linea, SESION, vueltas } from './textos';
 
@@ -25,24 +27,32 @@ type Solapa = 'pista' | 'torre' | 'autos' | 'muro';
 const VEL: Exclude<Speed, 0>[] = [1, 2, 4, 8, 16, 32];
 
 export function Muro() {
-  const v = useVivo(), movil = useMobile(), [vista, setVista] = useState<VistaPista>('circuito'), [lado, setLado] = useState<Lado>(v.esPractica ? 'puesta' : 'radio'), [parar, setParar] = useState<number | null>(null), [solapa, setSolapa] = useState<Solapa>('pista'), fin = useUi((u) => u.finished), dec = useUi((u) => !!u.decision), rep = v.rep((r) => !!r.m), [ayuda, setAyuda] = useState(false);
+  const v = useVivo(), movil = useMobile(), [lado, setLado] = useState<Lado>(v.esPractica ? 'puesta' : 'radio'), [parar, setParar] = useState<number | null>(null), [solapa, setSolapa] = useState<Solapa>('pista'), fin = useUi((u) => u.finished), dec = useUi((u) => !!u.decision), rep = v.rep((r) => !!r.m), [ayuda, setAyuda] = useState(false);
+  // la vista queda elegida para la próxima; el 3D se arma la primera vez que se pide y queda listo mientras dure la sesión
+  const pedida = useCamara((c) => c.vista), vista: VistaPista = pedida === 'reloj' && !v.esCarrera ? 'circuito' : pedida, tres = es3d(vista), lista = useCamara((c) => c.estado === 'lista'), en3d = tres && lista, ancha = useCamara((c) => c.ancha) && en3d && !movil, [armada, setArmada] = useState(tres);
+  useEffect(() => { if (tres) setArmada(true); else if (movil || useCamara.getState().estado === 'no') setArmada(false); }, [tres, movil]);
+  const VISTAS: VistaPista[] = v.esCarrera ? ['circuito', 'reloj', '3d', 'ambos'] : ['circuito', '3d', 'ambos'], ponerVista = (x: VistaPista): void => elegir({ vista: x, ...(es3d(x) ? {} : { insiste: false }) });
   const cambiaAuto = (d: number): void => { const k = v.mios.indexOf(v.foco.getState().car), n = v.mios[(k + d + v.mios.length) % v.mios.length]; if (n !== undefined) v.foco.setState({ car: n }); };
   useHotkeys([
     { k: 'espacio', label: 'Pausa o seguir', group: 'Tiempo', run: () => v.loop.toggle() }, ...VEL.map((x, i) => ({ k: String(i + 1), label: `Velocidad ${x}×`, group: 'Tiempo' as const, run: () => { const u = v.loop.ui.getState(); if (u.auto && (!u.playing || Math.round(u.speed) === u.base)) v.loop.setBase(x); else v.loop.setSpeed(x); } })),
     { k: 'a', label: 'Dirección automática', group: 'Tiempo', run: () => v.loop.setAuto(!v.loop.ui.getState().auto) }, { k: 'n', label: 'Ir al próximo suceso', group: 'Tiempo', run: () => void v.loop.jumpToEvent() },
     ...(['radio', ...(v.esCarrera ? ['estrategia', 'diferencias'] as const : []), 'vueltas', 'clima'] as const).map((x, k) => ({ k: ['r', 'p', 'g', 't', 'l'][v.esCarrera ? k : [0, 3, 4][k]!]!, label: `Muro: ${x === 'diferencias' ? 'ritmo' : x}`, group: 'Pantalla' as const, run: () => setLado(x) })),
-    { k: 'm', label: 'Cambiar la vista de la pista', group: 'Pantalla', run: () => setVista(vista === 'circuito' ? 'reloj' : 'circuito') }, { k: 'z', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(1) }, { k: 'x', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(-1) },
+    { k: 'm', label: 'Cambiar la vista de la pista', group: 'Pantalla', run: () => ponerVista(VISTAS[(VISTAS.indexOf(vista) + 1) % VISTAS.length]!) }, { k: 'z', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(1) }, { k: 'x', label: 'Tu otro auto', group: 'Pantalla', run: () => cambiaAuto(-1) },
+    ...(en3d ? [...CAMARAS.filter((c) => c.tecla).map((c) => ({ k: c.tecla!, label: `Cámara: ${c.t.toLowerCase()}`, group: 'Pantalla' as const, run: () => camara(c.id) })), { k: 'k', label: 'Agrandar la imagen', group: 'Pantalla' as const, run: () => elegir({ ancha: !useCamara.getState().ancha }) }] : []),
     { k: '?', label: 'Ver las teclas', group: 'Pantalla', run: () => setAyuda(true) }, ...(rep ? [{ k: 'escape', label: 'Volver a la carrera', group: 'Tiempo' as const, run: () => v.cerrarRepeticion() }] : []),
     ...(v.esCarrera ? [{ k: 'b', label: 'A boxes', group: 'Pantalla' as const, run: () => { const i = v.foco.getState().car, c = v.auto(i); if (!fin && v.cuadro.phase === 'running' && c.status === 'track') setParar(i); } }] : []),
   ]);
   return (
-    <div className={cx('car', movil && 'es-movil', dec && 'con-dec')} data-solapa={solapa}>
+    <div className={cx('car', movil && 'es-movil', dec && 'con-dec', ancha && 'es-ancha')} data-solapa={solapa}>
       <Barra teclas={() => setAyuda(true)} />
       <Torre />
-      <main className="car-pista">
-        <MapaVivo modo={vista === 'reloj' ? 'reloj' : 'circuito'} />
-        {v.esCarrera && <div className="car-vista"><SelectorVista value={vista} onChange={setVista} con3d={false} /></div>}
-        {v.esCarrera && !rep && <Duelo />}<Repeticion /><Salto /><Antes />
+      <main className={cx('car-pista', en3d && 'es-3d')}>
+        {!en3d && <MapaVivo modo={vista === 'reloj' ? 'reloj' : 'circuito'} />}
+        {armada && <Vista3D visible={tres} />}
+        {tres && !lista && <Carga3D />}
+        {en3d && <><Rotulo />{vista === 'ambos' && <MapaVivo mini className="car3-mapa" />}<Subtitulo tapada={ancha || lado !== 'radio' || movil} /><Camaras /></>}
+        <div className="car-vista"><SelectorVista value={vista} onChange={ponerVista} reloj={v.esCarrera} /></div>
+        {v.esCarrera && !rep && <Duelo />}<Repeticion /><Salto /><Antes /><Cuadros />
       </main>
       <div className="car-autos">{v.mios.map((i) => (v.esCarrera ? <PanelAuto key={i} i={i} parar={setParar} /> : <PanelGaraje key={i} i={i} />))}</div>
       <aside className="car-lado">

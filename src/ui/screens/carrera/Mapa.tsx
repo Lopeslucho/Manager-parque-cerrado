@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cx, IconButton, Segmented, Switch, useSize } from '@ui/kit';
 import { Mapa, type Capas, type Fantasma, type ModoMapa } from './dibujo';
+import type { VistaPista } from './camara';
 import { useUi, useVivo, type Vivo } from './sesion';
 
 /** Dónde vuelve si para ahora, según el muro */
@@ -68,7 +69,6 @@ export function MapaVivo({ modo = 'circuito', mini, className, siPara = true }: 
     </div>
   );
 }
-export type VistaPista = ModoMapa | '3d' | 'ambos';
-export const SelectorVista = ({ value, onChange, con3d }: { value: VistaPista; onChange: (v: VistaPista) => void; con3d: boolean }) => (
-  <Segmented size="s" label="Cómo ver la pista" value={value} onChange={onChange} options={[{ value: 'circuito', label: 'Circuito' }, { value: 'reloj', label: 'Diferencias' }, ...(con3d ? [{ value: '3d' as const, label: '3D' }, { value: 'ambos' as const, label: '3D y mapa' }] : [])]} />
+export const SelectorVista = ({ value, onChange, reloj }: { value: VistaPista; onChange: (v: VistaPista) => void; reloj: boolean }) => (
+  <Segmented size="s" label="Cómo ver la pista" value={value} onChange={onChange} options={[{ value: 'circuito', label: 'Mapa' }, ...(reloj ? [{ value: 'reloj' as const, label: 'Diferencias' }] : []), { value: '3d', label: '3D' }, { value: 'ambos', label: '3D y mapa' }]} />
 );

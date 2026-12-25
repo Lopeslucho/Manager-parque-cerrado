@@ -32,11 +32,17 @@ SERIO=re.compile('choque|trompo|toque|afuera|abandona|muro|pincha')
 def refer(p,est,cl=''):
     r=f'{REF}/{p}.wav'; k=('urgente' if SERIO.search(cl) else 'euforia') if p=='rel' else 'urgente' if p=='dir' and re.match('sc|vsc|roja|amarilla|doble',cl) else 'euforia' if 'eufórico' in est else 'enojo' if re.search('furioso|alarmado|enojado',est) else 'urgente' if re.search('urgente|contento',est) else 'calma' if re.search('analítico|triste',est) else ''
     q=f'{REF}/{p}_{k}.wav'; return q if k and os.path.exists(q) else r
+COD={}
+def codigos(ref): # la referencia se codifica una sola vez (~30 s) y queda en disco
+    if ref not in COD:
+        f=ref[:-4]+'.npy'
+        if not os.path.exists(f):
+            from transformers.audio_utils import load_audio
+            np.save(f,proc._process_audio([load_audio(ref,sampling_rate=44100)],sampling_rate=44100)[0].cpu().numpy())
+        COD[ref]=torch.from_numpy(np.load(f)).long()
+    return COD[ref]
 def graba(txt,ref,sem):
-    x=proc.apply_chat_template([{'role':'user','content':[{'type':'audio','path':ref},{'type':'text','text':txt}]}],tokenize=True,return_dict=True,processor_kwargs={'language':'es'}).to(mod.device); 
-    for k,v in x.items():
-        if torch.is_tensor(v) and v.is_floating_point(): x[k]=v.to(torch.bfloat16)
-    torch.manual_seed(sem)
+    x=proc.apply_chat_template([{'role':'user','content':[{'type':'audio'},{'type':'text','text':txt}]}],tokenize=True,return_dict=True,processor_kwargs={'language':'es','speaker_audio_codes':[codigos(ref)]}); torch.manual_seed(sem)
     with torch.inference_mode(): o=mod.generate(**x,return_dict_in_generate=True,max_new_tokens=220)
     a=proc.decode(o.audio_sequences,o.sequences); a=a[0] if isinstance(a,(list,tuple)) else a; return np.asarray(a.float().cpu()).squeeze(),44100
 log=open(OUT+'/log.jsonl','a',buffering=1); os.makedirs(OUT,exist_ok=True); t0=time.time(); hechos=0

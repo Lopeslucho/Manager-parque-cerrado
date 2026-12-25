@@ -101,7 +101,7 @@ export const RELATO: BancoCarrera = {
     {ad} a tiro, {gA}. Elegí bien dónde.
     {gA} con {ad}. Presionalo, que se equivoque.
     {ad} a {gA}. Modo adelantamiento, usalo en la recta.
-    {gA} con {ad}. Está defendiendo con el espejo. Elegí bien dónde.
+    {gA} con {ad}. Va manejando con los espejos. Elegí bien dónde.
     {ad} a {gA}. Paciencia y elegí bien dónde.
     viejo>=5 ~ {ad} a tiro, {gA}. Su goma tiene {viejo} vueltas más.
     viejo<=-5 ~ {ad} a {gA}, con goma más nueva que la tuya. Si vas a ir, elegí bien dónde.
@@ -147,8 +147,10 @@ export const RELATO: BancoCarrera = {
   viene: I('at vieneRapido viene', `
     {at} viene más rápido: {gD}, y baja {rD} por vuelta.
     Ojo atrás: {at} te alcanza en {falD}.
-    {at} a {gD} atrás. Necesitamos dos décimas más.
-    {at} te descuenta {rD} por vuelta. Está a {gD} atrás. Necesitamos dos décimas más.
+    poco ~ {at} a {gD} atrás. Necesitamos dos décimas más.
+    poco ~ {at} te descuenta {rD} por vuelta. Está a {gD} atrás. Necesitamos dos décimas más.
+    {at} viene más rápido, te descuenta {rD} por vuelta. Está a {gD} atrás.
+    mucho ~ {at} viene más rápido: {rD} por vuelta. No lo vas a sostener por ritmo, elegí bien dónde defender.
     Ojo atrás: {at}, a {gD}, te alcanza en {falD}.
     viejo2>=5 ~ {at} viene más rápido, con goma {viejo2} vueltas más nueva: {gD}.
     adCerca ~ Ojo atrás: mientras peleás con {ad}, {at} te alcanza en {falD}.

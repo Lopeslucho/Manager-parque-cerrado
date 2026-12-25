@@ -244,6 +244,23 @@ export const PISTA: BancoCarrera = {
     mojado ~ ¡Gana {q} en una carrera pasada por agua!
     sprint ~ ¡Gana {q} la sprint!
   `),
+  // órdenes de equipo ajenas, y el cambio de puestos ya hecho
+  'orden.cumplida': P('', `
+    Orden de {eq}: {q} deja pasar a {o}.
+    {q} se corre y pasa {o}. Lo pidió el muro de {eq}.
+    Cambio de puestos en {eq}: {o} adelante de {q}.
+    {eq} ordena y {q} cumple: pasa {o}.
+    {q} levanta y deja pasar a {o}.
+    {eq} acomoda sus autos: {o} pasa a estar delante de {q}.
+  `),
+  'orden.negada': P('', `
+    {eq} le pide a {q} que deje pasar a {o}. No hace caso.
+    Problemas en {eq}: {q} no quiere dejar pasar a {o}.
+    {q} ignora la orden de {eq} y sigue delante de {o}.
+    En la radio de {eq} hay discusión: {q} no cede el puesto.
+    {q} dice que no. {o} se queda atrás, y en {eq} va a haber charla.
+    debe ~ {q} tenía que devolverle el puesto a {o} por la parada, y se niega.
+  `),
   lastLap: P('ultima', `
     ¡Entramos en la última vuelta!
     ¡Última vuelta! {lider} manda.

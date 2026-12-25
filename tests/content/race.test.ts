@@ -22,7 +22,7 @@ const base = (x: string): string => x.split('#')[0]!.split('.')[0]!;
 describe('relato y radio', () => {
   it('hay variedad y ninguna frase se repite', () => {
     const vistas = new Map<string, string>(), rep: string[] = []; for (const x of frases) { const y = vistas.get(x.f.t); if (y && x.f.t.length > 25 && !/pit(Stop|Error)#0/.test(y)) rep.push(`${y} = ${x.id}: ${x.f.t}`); vistas.set(x.f.t, x.id); } expect(rep).toEqual([]);
-    expect(grupos.filter((x) => x.g.frases.length < (CORTOS.test(x.id) ? 1 : 6)).map((x) => `${x.id}: ${x.g.frases.length}`)).toEqual([]); expect(frases.length).toBeGreaterThan(560);
+    expect(grupos.filter((x) => x.g.frases.length < (CORTOS.test(x.id) ? 1 : 6)).map((x) => `${x.id}: ${x.g.frases.length}`)).toEqual([]); expect(frases.length).toBeGreaterThan(620);
   });
   it('todas cierran, sin huecos, y entran en un subtítulo', () => { expect(frases.filter((x) => MAL.test(x.t) || x.t.length > 125 || !/[.!?]$/.test(x.t)).map((x) => `${x.id} (${x.t.length}): ${x.t}`)).toEqual([]); });
   it('siempre hay una frase sin condiciones, salvo donde el tema las pide', () => {

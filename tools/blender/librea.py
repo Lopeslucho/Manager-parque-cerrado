@@ -69,7 +69,7 @@ def equipo(t, P, N, no):
         b = s(wf, aa(.30 - x), b); c = s(wf, band(x - .315, .010), c); b = s(wr, ep * aa(.70 - y), b); c = s(wr, 0, c)
     elif t == 'mercedes':
         # plata que se rompe en barras diagonales hacia el negro de atras
-        u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035); b = np.maximum(b, aa(-1.15 - u))
+        u = z + .55 * (y - .45); f = np.clip((.35 - u) / 1.5, 0, 1); q = (u * 11) % 1.0; b = aa(f - q, .035) * aa(y - .585) ; b = np.maximum(b, aa(-1.02 - u)); b = np.maximum(b, aa(-.93 - z + .9 * (y - .5)) * aa(.585 - y))
         l = band(y - (.395 + .02 * z), .0075) * aa(side - .25, .08) * aa(z + 1.9) * aa(2.3 - z); c = l
         k = aa(.30 - y); b = s(wf, aa(x - .55), b); c = s(wf, band(x - .53, .012), c); k = s(wf, 0, k); b = s(wr, 1., b); c = s(wr, ep * band(y - .66, .010), c); k = s(wr, 0, k)
     elif t == 'redbull':
@@ -88,20 +88,20 @@ def equipo(t, P, N, no):
     elif t == 'racingbulls':
         d = .41 + .06 * np.sin(z * 1.5 + .4) - .02 * z - y; b = aa(d); c = band(d + .022, .007)
         # trazos cortos que se pierden hacia atras
-        for j, (y0, l) in enumerate(((.60, .9), (.645, 1.25), (.69, .7))): b = np.maximum(b, band(y - y0 - .05 * (z + .6), .0085) * aa(-.45 - z) * aa(z + .45 + l) * aa(side - .3, .08))
+        for j, (y0, l) in enumerate(((.60, .9), (.645, 1.25), (.69, .7))): b = np.maximum(b, band(y - y0 - .05 * (z + .6), .0085) * aa(-1.04 - z) * aa(z + 1.04 + l * .6) * aa(side - .3, .08))
         n = aa(z - 2.45); b = np.maximum(b, n); c = c * (1 - n); b = s(wf, aa(x - .5), b); c = s(wf, band(x - .485, .010), c); b = s(wr, ep, b); c = s(wr, 0, c)
     elif t == 'astonmartin':
         k = aa(.31 + .05 * sst(.6, -1.5, z) - y); d = .31 + .05 * sst(.6, -1.5, z) - y; c = band(d + .008, .0045)
         e = np.minimum(-.55 - z - .8 * np.abs(y - .62), .9); b = aa(e) * (1 - k); c = np.maximum(c, band(e + .012, .005) * (1 - k)); c = np.maximum(c, band(x - .165 + .03 * (z - 1), .004) * aa(up - .35, .05) * aa(z - .95) * aa(2.75 - z))
         b = s(wf, 0, b); c = s(wf, aa(x - .80) * (no == 2) + band(x - .56, .006), c); k = s(w, 0, k); b = s(wr, 0, b); c = s(wr, ep * band(y - .66, .006), c)
     elif t == 'haas':
-        e = -.25 - z + 1.4 * (y - .5); b = aa(e); c = band(e + .045, .028) + band(e + .105, .010); d = .27 - y; b = np.maximum(b, aa(d)); c = np.clip(c, 0, 1) * (1 - aa(d))
+        e = -.93 - z + 1.1 * (y - .5); b = aa(e); c = band(e + .045, .028) + band(e + .105, .010); d = .27 - y; b = np.maximum(b, aa(d)); c = np.clip(c, 0, 1) * (1 - aa(d))
         n = aa(z - 2.30 + .4 * x); b = np.maximum(b, n); c = np.maximum(c * (1 - n), band(z - 2.30 + .4 * x + .02, .012)); b = s(wf, aa(.36 - x), b); c = s(wf, aa(x - .82), c); b = s(wr, 1., b); c = s(wr, ep * aa(y - .80), c)
     elif t == 'audi':
         # tres bloques netos: titanio, rojo, fibra
-        u = z + .18 * (y - .5); c = aa(.20 - u) * aa(u + .62); k = aa(-.62 - u); b = o; k = np.maximum(k, aa(.255 - y)); c = c * aa(y - .255); b = s(wf, aa(x - .62), b); c = s(wf, 0, c); k = s(wf, 0, k); c = s(wr, ep, c); k = s(wr, 0, k); b = s(wr, 1 - ep, b)
+        u = z + .18 * (y - .5); c = aa(.24 - u) * aa(u + .90); k = aa(-.90 - u); b = o; k = np.maximum(k, aa(.255 - y)); c = c * aa(y - .255); b = s(wf, aa(x - .62), b); c = s(wf, 0, c); k = s(wf, 0, k); c = s(wr, ep, c); k = s(wr, 0, k); b = s(wr, 1 - ep, b)
     elif t == 'alpine':
-        e = -.30 - z + .75 * (y - .5); b = aa(e); u = np.clip((e + .55) / .55, 0, 1); q = ((z * .8 + y * 1.1) * 14) % 1; b = np.maximum(b, aa(u * .85 - q, .05) * aa(u - .02)); d = .26 - y; c = aa(d); b = b * (1 - c)
+        e = -.92 - z + .95 * (y - .5); b = aa(e); u = np.clip((e + .34) / .34, 0, 1); q = ((z * .8 + y * 1.1) * 14) % 1; b = np.maximum(b, aa(u * .85 - q, .05) * aa(u - .02)); d = .26 - y; c = aa(d); b = b * (1 - c)
         n = aa(z - 2.42); c = np.maximum(c, band(z - 2.42, .010)); b = np.maximum(b, n); b = s(wf, aa(x - .66), b); c = s(wf, aa(.28 - x), c); b = s(wr, 1., b); c = s(wr, 0, c)
     elif t == 'cadillac':
         # asimetrico: izquierda negra, derecha blanca, con la costura en cheurones
@@ -141,7 +141,7 @@ def pintar(pesos, col, ley, size=4096):
     """-> (RGB sRGB uint8, fibra 0..1). col: primary/secondary/accent"""
     P, N, no, ok, pxm = posmap(size); b, c, k = pesos; A, B, C = (lin(col[q]) for q in ('primary', 'secondary', 'accent'))
     img = A * (1 - b[..., None]) + B * b[..., None]; img = img * (1 - c[..., None]) + C * c[..., None]; img = img * (1 - k[..., None]) + np.array([.018, .019, .021]) * k[..., None]
-    lum = np.array([.2126, .7152, .0722]); T = lin(col.get('text', '#FFFFFF'))
+    lum = np.array([.2126, .7152, .0722]); base = img.copy(); T = lin(col.get('text', '#FFFFFF'))
     for txt, ce, n, u, w, h, dep, est, nod in ley:
         n = np.array(n, float); n /= np.linalg.norm(n); u = np.array(u, float); u -= n * (u @ n); u /= np.linalg.norm(u); r = np.cross(u, n); D = P - np.array(ce)
         qx = D @ r / w; qy = D @ u / h; qz = D @ n / dep; m = (np.abs(qx) < .5) & (np.abs(qy) < .5) & (np.abs(qz) < 1) & (N @ n > .3) & np.isin(no, nod) & ok
@@ -149,8 +149,8 @@ def pintar(pesos, col, ley, size=4096):
         g = palabra(txt, w, h, est); H, W = g.shape; fx = (qx[m] + .5) * W - .5; fy = (.5 - qy[m]) * H - .5; x0 = np.clip(np.floor(fx).astype(int), 0, W - 2); y0 = np.clip(np.floor(fy).astype(int), 0, H - 2); tx = np.clip(fx - x0, 0, 1); ty = np.clip(fy - y0, 0, 1)
         a = g[y0, x0] * (1 - tx) * (1 - ty) + g[y0, x0 + 1] * tx * (1 - ty) + g[y0 + 1, x0] * (1 - tx) * ty + g[y0 + 1, x0 + 1] * tx * ty
         # el color de la leyenda contrasta con lo que hay debajo, letra por letra si el fondo cambia
-        lu = float(np.average(img[m] @ lum, weights=a + 1e-3)); K = T if (max(T @ lum, lu) + .05) / (min(T @ lum, lu) + .05) > 2.6 else (np.full(3, .010) if lu > .20 else np.full(3, .90))
-        img[m] = img[m] * (1 - a[:, None]) + K * a[:, None]; k[m] *= 1 - a
+        l0 = base[m] @ lum; lu = float(np.average(l0, weights=a + 1e-3)); okT = (np.maximum(T @ lum, l0) + .05) / (np.minimum(T @ lum, l0) + .05) > 2.6; todo = np.average(okT, weights=a + 1e-3) > .97
+        K = np.where((l0 > .20)[:, None], np.full(3, .010), np.full(3, .90)) if not todo else np.broadcast_to(T, (len(l0), 3)); img[m] = img[m] * (1 - a[:, None]) + K * a[:, None]; k[m] *= 1 - a
     return (srgb(img) * 255 + .5).astype(np.uint8), k
 
 # ---------------------------------------------------------------- juntas, tornillos y rejillas (altura en metros)
@@ -174,7 +174,7 @@ def normal(h, pxm, ok):
 def equipos():
     T = json.load(open(os.path.join(RAIZ, 'src/core/data/json/teams.json'))); return T if isinstance(T, list) else T.get('teams', list(T.values()))
 SP = [s['name'] for s in json.load(open(os.path.join(RAIZ, 'src/core/data/json/sponsors.json')))] if isinstance(json.load(open(os.path.join(RAIZ, 'src/core/data/json/sponsors.json'))), list) else [s['name'] for s in list(json.load(open(os.path.join(RAIZ, 'src/core/data/json/sponsors.json'))).values())[0]]
-def patro(i): c = [s for s in SP if len(s) <= 9 and ' ' not in s]; return [c[(i * 4 + j * 1) % len(c)] for j in range(4)]
+def patro(i): c = [s for s in SP if 6 <= len(s) <= 10 and ' ' not in s]; return [c[(i * 4 + j * 1) % len(c)] for j in range(4)]
 
 def textura(t, size=4096):
     """archivos de la librea de un equipo; devuelve rutas (color, fibra). Se guardan en TMP/cache"""

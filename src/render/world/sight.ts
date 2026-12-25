@@ -21,8 +21,9 @@ export class Sight {
     const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(l / 1.1), d0 = a.y - this.height(a.x, a.z) < 2 ? 4 : 1.2; /* al ras, el muro de al lado comparte celda */ for (let i = 1; i < n; i++) { const d = (i / n) * l; if (l - d < 1.5) break; const t = i / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t; if (d > d0) { const u = Math.floor((x - this.x0) / CELL), v = Math.floor((z - this.z0) / CELL); if (u >= 0 && v >= 0 && u < this.nx && v < this.nz) { const q = v * this.nx + u; if (y > this.lo[q]! - 0.05 && y < this.hi[q]! + 0.05) return true; } } if (i % 4 === 0 && l - d > 6 && this.api.heightAt(x, z) > y + 0.1) return true; } return false;
   }
   private p = makePathPoint(); private t = new Vector3();
-  /** 0-1: cuánto del tramo s0-s1 se ve desde ahí, con más peso en el punto de interés */
-  visible(eye: Vector3, s0: number, s1: number, focus: number): number {
-    if (this.height(eye.x, eye.z) > eye.y - 0.1 && this.api.heightAt(eye.x, eye.z) > eye.y - 0.1) return 0; const L = this.api.length, len = (((s1 - s0) % L) + L) % L, n = 9; let ok = 0, w = 0; const test = (s: number, k: number): void => { this.api.trackPoint(s, 0, this.p); this.t.copy(this.p.pos); this.t.y += 0.9; w += k; if (!this.blocked(eye, this.t)) ok += k; }; for (let i = 0; i < n; i++) test(s0 + (len * (i + 0.5)) / n, 1); test(focus, 3); return ok / w;
+  /** el pedazo de s0-s1 que se ve seguido desde ahí, y qué parte del total es; null si no alcanza para una toma */
+  clip(eye: Vector3, s0: number, s1: number): { s0: number; s1: number; k: number } | null {
+    if (this.height(eye.x, eye.z) > eye.y - 0.1 && this.api.heightAt(eye.x, eye.z) > eye.y - 0.1) return null; const L = this.api.length, len = (((s1 - s0) % L) + L) % L, n = Math.max(4, Math.round(len / 11)), h = len / n, ve = (i: number): boolean => { this.api.trackPoint(s0 + h * (i + 0.5), 0, this.p); this.t.copy(this.p.pos); this.t.y += 0.9; return !this.blocked(eye, this.t); };
+    const v = Array.from({ length: n }, (_, i) => ve(i)); for (let i = 1; i < n - 1; i++) if (!v[i] && v[i - 1] && v[i + 1]) v[i] = true; /* un poste o una esquina no cortan la toma */ let a = 0, b = 0; for (let i = 0; i < n; ) { let j = i; while (j < n && v[j]) j++; if (j - i > b - a) { a = i; b = j; } i = Math.max(j, i + 1); } if ((b - a) * h < Math.min(60, len * 0.8)) return null; return { s0: (s0 + a * h + L) % L, s1: (s0 + b * h + L) % L, k: (b - a) / n };
   }
 }

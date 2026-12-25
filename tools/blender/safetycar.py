@@ -5,9 +5,10 @@ import numpy as np, bpy
 from PIL import Image, ImageDraw
 from librea import aa, band, sst, fuente
 W = 1024
+_P = {}
 def pch(xs, ys, x):
     from scipy.interpolate import PchipInterpolator
-    return PchipInterpolator(xs, ys)(x)
+    k = (xs.tobytes(), ys.tobytes()); f = _P.get(k) or _P.setdefault(k, PchipInterpolator(xs.copy(), ys.copy())); return f(x)
 Z0, Z1 = -2.27, 2.30; EJ = (1.36, -1.30); RR = .352; AR = .398
 # (z, semiancho, piso, hombro, techo de carroceria)
 B = np.array([[-2.27, .80, .47, .80, .915], [-2.18, .885, .36, .84, .960], [-1.95, .955, .24, .86, .985], [-1.30, .992, .17, .87, .985], [-.75, .965, .15, .82, .955], [0., .935, .14, .77, .915], [.60, .930, .14, .76, .900], [1.00, .950, .14, .77, .880], [1.36, .975, .14, .785, .855], [1.75, .955, .15, .73, .800], [2.05, .895, .17, .64, .725], [2.22, .79, .21, .56, .640], [2.30, .66, .27, .49, .560]])
@@ -42,13 +43,6 @@ def resta(o, c, op='DIFFERENCE'):
     m = o.modifiers.new('b', 'BOOLEAN'); m.operation = op; m.object = c; m.solver = 'EXACT'; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='b'); bpy.data.objects.remove(c)
 # ---------------- pintura por proyeccion: lado, arriba, frente y cola en una sola textura
 Q = dict(lado=(0, 0, 4.7, 1.45), otro=(0, 1.45, 4.7, 1.45), arriba=(0, 2.90, 4.7, 2.1), frente=(4.7, 0, 2.1, 1.45), cola=(4.7, 1.45, 2.1, 1.45)); TOT = 6.85; PX = 2048 / TOT
-def uv(p, n):
-    x, y, z = p; a = np.abs(n)
-    if a[1] > .74 and y > .3: c = 'arriba'; s, t = z + 2.35, x + 1.05
-    elif a[2] > .72 or (abs(z) > 2.12 and a[2] > .45): c = 'frente' if n[2] > 0 else 'cola'; s, t = (x + 1.05) if n[2] > 0 else (1.05 - x), y
-    elif n[0] >= 0: c = 'lado'; s, t = 2.35 - z, y
-    else: c = 'otro'; s, t = z + 2.35, y
-    q = Q[c]; return ((q[0] + s) / TOT, 1 - (q[1] + (q[3] - t if c != 'arriba' else t)) / TOT)
 PLATA = (.60, .62, .64); ROJO = (.50, .018, .014); NEG = (.012, .013, .015)
 def textura(d):
     n = 2048; Y, X = np.mgrid[0:n, 0:n].astype(np.float32); X = (X + .5) / PX; Y = (Y + .5) / PX; A = np.zeros((n, n, 3), np.float32); A[:] = PLATA; Rg = np.full((n, n), .24, np.float32); M = np.full((n, n), .55, np.float32); E = .0022
@@ -91,9 +85,9 @@ def poner_uv(o):
             l.data[li].uv = uv2(P, n, c0)
 def uv2(p, n, ce):
     """misma carta para toda la cara: la decide su centro"""
-    a = np.abs(n); x, y, z = p
-    if a[1] > .74 and ce[1] > .3: c = 'arriba'; s, t = z + 2.35, x + 1.05
-    elif a[2] > .72 or (abs(ce[2]) > 2.12 and a[2] > .45): c = 'frente' if n[2] > 0 else 'cola'; s, t = ((x + 1.05) if n[2] > 0 else (1.05 - x)), y
+    a = np.abs(n); x, y, z = p; zc = np.clip(ce[2], C[0, 0], C[-1, 0]); cab = C[0, 0] < ce[2] < C[-1, 0] and ce[1] > pch(B[:, 0], B[:, 4], zc) + .015; techo = abs(ce[0]) < pch(C[:, 0], C[:, 2], zc) * .90
+    if (cab and techo) or (not cab and a[1] > .74 and ce[1] > .3): c = 'arriba'; s, t = z + 2.35, x + 1.05
+    elif not cab and (a[2] > .72 or (abs(ce[2]) > 2.12 and a[2] > .45)): c = 'frente' if n[2] > 0 else 'cola'; s, t = ((x + 1.05) if n[2] > 0 else (1.05 - x)), y
     elif n[0] >= 0: c = 'lado'; s, t = 2.35 - z, y
     else: c = 'otro'; s, t = z + 2.35, y
     q = Q[c]; return ((q[0] + s) / TOT, 1 - (q[1] + (q[3] - t if c != 'arriba' else t)) / TOT)
@@ -120,7 +114,7 @@ def main(d):
     for e in EJ:
         for x in (-1, 1): bpy.ops.mesh.primitive_cylinder_add(radius=AR, depth=.62, vertices=48, rotation=(0, math.pi / 2, 0), location=(x * .86, -e, RR + .012)); q = bpy.context.object; q.data.materials.append(ng); resta(c, q)
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -2.33, .335)); q = bpy.context.object; q.scale = (.92, .30, .15); bpy.ops.object.transform_apply(scale=True); q.data.materials.append(ng); resta(c, q)
-    bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, 11000 / max(1, sum(len(p.vertices) - 2 for p in c.data.polygons))); bpy.ops.object.modifier_apply(modifier='d'); c.data.update(); poner_uv(c); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.shade_auto_smooth(angle=.6); [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(c.modifiers)]
+    bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, 9000 / max(1, sum(len(p.vertices) - 2 for p in c.data.polygons))); bpy.ops.object.modifier_apply(modifier='d'); c.data.update(); poner_uv(c); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.shade_auto_smooth(angle=.6); [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(c.modifiers)]
     X = [caja((0, -2.24, .185), (1.62, .34, .028), ng, bisel=.008), caja((0, 2.20, .235), (1.55, .30, .16), ng, bisel=.02)] + [caja((s * .955, .02, .215), (.075, 1.98, .13), ng, bisel=.02) for s in (-1, 1)] + [caja((s * (.30 + q * .001), 2.33, .25), (.012, .16, .15), ng) for s in (-1, 1) for q in (0,)]
     X += [caja((0, 2.10, 1.215), (1.70, .30, .032), ng, (-.10, 0, 0), .010)] + [caja((s * .855, 2.10, 1.225), (.018, .36, .15), ng, bisel=.006) for s in (-1, 1)] + [caja((s * .46, 2.06, 1.09), (.026, .16, .26), ng, (.18, 0, 0), .006) for s in (-1, 1)]
     for s in (-1, 1): X += [caja((s * .985, -.60, .985), (.20, .11, .115), pt, bisel=.035), caja((s * .865, -.62, .935), (.16, .04, .03), ng, bisel=.008), caja((s * .33, 2.30, .33), (.11, .14, .08), mt['llanta'], bisel=.03)]

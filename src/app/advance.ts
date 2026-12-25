@@ -9,7 +9,7 @@ import { api, hasApi, query } from './api';
 import { sfx } from './audio';
 import { markBefore } from './cambios';
 import { prefersLessMotion, usePrefs } from './prefs';
-import { bump, cerrarVotadas, game, run, saveSoon, useApp, votoDe } from './store';
+import { bump, cerrarVotadas, game, run, saveSoon, useApp } from './store';
 import { navigate, useRouter } from './router';
 
 export interface Happened { date: string; kind: 'mail' | 'news' | 'horizon'; id: string; title: string; from?: string; urgent?: boolean; link?: { screen: string; id?: string } }
@@ -25,7 +25,7 @@ const waiting = (i: InboxItem): boolean => !!i.choices?.length && !i.chosen;
 const imposibles = new Set<string>();
 export const noSePudo = (id: string): void => { imposibles.add(id); bump(); };
 /** se vota al empezar el día: el voto hace falta la víspera */
-export const mustDecide = (): InboxItem[] => inbox().filter((i) => waiting(i) && !imposibles.has(i.id) && (i.urgent || (i.expires !== undefined && diffDays(game().date, i.expires) <= (votoDe(i) ? 1 : 0))));
+export const mustDecide = (): InboxItem[] => inbox().filter((i) => waiting(i) && !imposibles.has(i.id) && (i.urgent || (i.expires !== undefined && diffDays(game().date, i.expires) <= 0)));
 export const horizon = (): HorizonItem[] => query('horizon', (a) => a.horizon(game()), []);
 
 let cancel = false;

@@ -35,6 +35,13 @@ El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. 
 ## Hitos por circuito (`world/landmarks.ts`)
 Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands y Flyer), Bakú (Flame Towers), Austin (torre), Montreal (Biosphère), Bahréin (torre Sakhir), Yas Marina (malla del hotel), Shanghái (alas sobre la recta), Monza (peralte viejo sobre su trazado de OSM, `public/tracks/monza/peralte.json`). La orientación de las ruedas y las alas es aproximada. Falta la noria de Suzuka (OSM no trae su posición).
 
+## Gente, paddock y Safety Car
+- `world/people.ts`: banderilleros en los puestos y mecánicos que salen del garaje cuando un auto suyo entra a boxes (`garageOf` llega desde `RaceView`), atienden la parada y vuelven. Todo instanciado; a más de 420 m de boxes no se dibuja.
+- `world/paddock.ts`: camiones y casas rodantes con los colores de cada equipo detrás de los garajes, sólo donde no hay un edificio real ni pista.
+- `world/safetycar.ts`: cupé propio sin marca con barra de luces; sigue a `frame.sc`.
+- En los autódromos permanentes, los edificios a menos de 95 m de la pista o dentro del circuito salen como pabellones claros (`venue` en `buildCity`), no como casas de barrio.
+- El suelo «construido» genérico de WorldCover sólo se pinta de pavimento donde la foto satelital es gris; el resto queda como pasto o tierra.
+
 **Trampas**
 - `d` positivo = izquierda de la marcha. `s=0` es la línea de cronometraje. `runoff` se mide desde el borde de pista.
 - En boxes el motor deja `CarFrame.d` con el valor de pista: RaceView lo recalcula en su copia.

@@ -79,7 +79,7 @@ export class FocusShadow extends LightShadow {
   }
 }
 export function makeSun(mapSize: number, radius: number): { light: SunLight; shadow: FocusShadow } {
-  patchShaderChunks(); const light = new SunLight(0xffffff, 1), shadow = new FocusShadow(); shadow.mapSize.set(mapSize, mapSize); shadow.radius = radius; shadow.bias = -0.00012; shadow.normalBias = 1.1;
+  patchShaderChunks(); const light = new SunLight(0xffffff, 1), shadow = new FocusShadow(); shadow.mapSize.set(mapSize, mapSize); shadow.radius = radius; shadow.bias = -0.00012; shadow.normalBias = 0.6 + radius * 0.75; /* en téxeles: tiene que cubrir el radio del filtro */
   light.shadow.dispose(); (light as unknown as { shadow: FocusShadow }).shadow = shadow; light.castShadow = true; return { light, shadow };
 }
 

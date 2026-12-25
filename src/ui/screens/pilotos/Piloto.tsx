@@ -6,9 +6,9 @@ import { dinero, num } from '@core/util/format';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
-import { Button, cx, DocPaper, EntityLink, Flag, HelmetAvatar, LinkRow, Meter, Panel, SealTag, Tag } from '@ui/kit';
-import { animo, animoTono, ask, chem, clausulas, contractFor, edad, engineerOf, nombre, plural, promesa, promesaCon, promesaRiesgo, quimica, RASGO, ROL_PILOTO, seatOf, vinculo, enDias } from './gente';
-import { causa, contraEsperado, licencia, necesita, tranquilo, type Necesidad } from './necesita';
+import { Button, cx, DocPaper, EntityLink, Flag, LinkRow, Meter, Panel, SealTag, Tag } from '@ui/kit';
+import { animo, animoTono, ask, chem, clausulas, contractFor, edad, engineerOf, plural, promesa, promesaCon, promesaRiesgo, RASGO, ROL_PILOTO, seatOf, vinculo, enDias } from './gente';
+import { causa, licencia, necesita, tranquilo, type Necesidad } from './necesita';
 import { Anio } from './Anio';
 import { anotada, Cita, Salio, ultimaCita } from './Cita';
 import { Banco, Estatus, Rescision } from './Decidir';
@@ -66,7 +66,7 @@ export function Ficha({ s, d }: { s: GameState; d: Driver }) {
       <aside className="pil-der">
         <Panel title="Cómo está" actions={<span className="pil-id"><Flag c={d.nat} w={20} /> {edad(s, d)} años</span>}>
           <div className="pil-niveles"><Meter value={d.morale} tone={animoTono(d.morale)} label="Ánimo" right={animo(d.morale)} /><Meter value={d.confidence} tone={d.confidence < 42 ? 'warn' : 'neutral'} label="Confianza en el auto" right={d.confidence >= 75 ? 'Va al límite' : d.confidence >= 55 ? 'Buena' : d.confidence >= 42 ? 'Justa' : 'No confía'} /><Meter value={d.fatigue} tone="neutral" warnAt={58} badAt={78} label="Cansancio" right={d.fatigue >= 78 ? 'Fundido' : d.fatigue >= 58 ? 'Cansado' : d.fatigue >= 32 ? 'Con carga' : 'Fresco'} /></div>
-          <ul className="pil-lazos"><Lazo quien="Con vos" v={d.relTeam} word={vinculo(d.relTeam)} />{mate && <Lazo quien={<>Con <EntityLink kind="driver" id={mate} /></>} v={d.relMate} word={vinculo(d.relMate)} />}{e && <Lazo quien={<>Con <EntityLink kind="staff" id={e.id} /></>} sub="su ingeniero" v={chem(s, d.id, e.id)} min={0} word={quimica(chem(s, d.id, e.id)).replace('Se entienden ', '').replace('Se van conociendo', 'Se van conociendo')} />}</ul>
+          <ul className="pil-lazos"><Lazo quien="Con vos" v={d.relTeam} word={vinculo(d.relTeam)} />{mate && <Lazo quien={<>Con <EntityLink kind="driver" id={mate} /></>} v={d.relMate} word={vinculo(d.relMate)} />}{e && <Lazo quien={<>Con <EntityLink kind="staff" id={e.id} /></>} sub="su ingeniero" v={chem(s, d.id, e.id)} min={0} word={((q) => (q >= 78 ? 'De memoria' : q >= 60 ? 'Se entienden' : q >= 42 ? 'Se van conociendo' : 'Recién arrancan'))(chem(s, d.id, e.id))} />}</ul>
           {rasgos.length > 0 && <ul className="pil-rasgos">{rasgos.map((x) => <li key={x}><b>{RASGO[x]![0]}.</b> {RASGO[x]![1]}</li>)}</ul>}
           {pp > 0 && <p className={cx('pil-lic', pp >= 9 ? 'u-mal' : pp >= 6 && 'u-ojo')}>Licencia: {plural(pp, 'punto', 'puntos')} de 12 en doce meses.</p>}
         </Panel>
@@ -86,4 +86,3 @@ function Suplente({ s, d }: { s: GameState; d: Driver }) {
   const ok = query('superLicenceOk', (a) => a.superLicenceOk(d, s.year, s.date), null), fp = query('rookieEligible', (a) => a.rookieEligible(s, d.id), null), last = d.seasons[d.seasons.length - 1];
   return <div className="pil-sup"><p>{ok?.ok ? `Tiene la superlicencia en regla: si falta uno de los titulares, puede correr mañana.` : `No puede correr un gran premio. ${ok?.reason ?? ''}`}{fp?.ok ? ' Sirve para cumplir con las prácticas de novatos.' : ''}</p>{d.career.starts > 0 ? <p>Largó {plural(d.career.starts, 'gran premio', 'grandes premios')} y sumó {plural(d.career.points, 'punto', 'puntos')}.</p> : last ? <p>Lo último que corrió completo: {last.series} en {last.year}{last.pos ? `, ${last.pos}.º` : ''}.</p> : null}{(d.academy === s.playerTeam || s.teams[s.playerTeam]!.academy.includes(d.id)) && <Button icon="academia" onClick={() => navigate('academia', d.id)}>Ver su plan de carrera</Button>}</div>;
 }
-export { contraEsperado, HelmetAvatar, nombre };

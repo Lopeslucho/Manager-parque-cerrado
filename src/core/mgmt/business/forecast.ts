@@ -4,7 +4,8 @@ import { clamp, round, sum } from '../../util/math';
 import { dayOf, monthOf } from '../../util/dates';
 import { teamStanding } from '../common';
 import { PRIZE_MONTHS, entryFeeM } from './config';
-import { MERCH_MONTH, T, academyPayM, bonusesM, crashLeftM, driversM, engineSalesM, engineersM, liveRounds, logisticsNeedM, merchM, partsBuyM, partsSellM, payDriversM, planM, roundCostM, sponsorsM, staffPay, techSpentM } from './flows';
+import { MERCH_MONTH, T, academyPayM, bonusesM, crashLeftM, depreciationM, driversM, engineSalesM, engineersM, liveRounds, logisticsNeedM, merchM, partsBuyM, partsSellM, payDriversM, planM, roundCostM, sponsorsM, staffPay, taxRate, techSpentM } from './flows';
+import { ytdM } from './books';
 import { prizeFor, prizeLeftM } from './prizes';
 
 export interface MonthPlan { inM: number; outM: number; techM: number }
@@ -38,11 +39,15 @@ function monthPlan(s: GameState, team: TeamId, Y: Year, year: number, m: number,
 export function nextPrizeM(s: GameState, team: TeamId): number {
   const n = s.teamOrder.length, done = s.season.rounds.some(r => r.status === 'done'), pos = (done ? teamStanding(s, team)?.pos : undefined) ?? s.biz?.lastPos[team] ?? n; return prizeFor(s, team, pos, n, s.year + 1).totalM;
 }
+/** Impuesto a las ganancias de este año, si la caja cierra en `endM`: lo que creció la caja sin contar aportes, obras ni retiros, menos la amortización. */
+function yearTaxM(s: GameState, team: TeamId, endM: number): number {
+  const grew = endM - (s.biz!.openCash[team] ?? endM) - T(s, team).finance.ownerBudgetM - ytdM(s, team, 'facilityBuild') + Number(s.flags[`biz.interim.${team}`] ?? 0); return Math.max(0, taxRate(T(s, team)) * (grew - depreciationM(s, team)));
+}
 /** Doce meses hacia adelante para un equipo, con la caja al cierre de cada uno. */
 export function forecastFor(s: GameState, team: TeamId, months = 12): { month: string; inM: number; outM: number; cashM: number }[] {
   const out: { month: string; inM: number; outM: number; cashM: number }[] = []; let cash = T(s, team).finance.cashM, y = s.year, m = monthOf(s.date); const Y = yearOf(s, team);
   for (let k = 0; k < months; k++) {
-    const p = monthPlan(s, team, Y, y, m, k === 0 ? dayOf(s.date) + 1 : 1), o = p.outM + p.techM; cash += p.inM - o;
+    const p = monthPlan(s, team, Y, y, m, k === 0 ? dayOf(s.date) + 1 : 1), o = p.outM + p.techM + (m === 12 ? yearTaxM(s, team, cash + p.inM - p.outM - p.techM) : 0); cash += p.inM - o;
     out.push({ month: `${y}-${String(m).padStart(2, '0')}`, inM: round(p.inM, 2), outM: round(o, 2), cashM: round(cash, 2) }); if (++m > 12) { m = 1; y++; }
   }
   return out;

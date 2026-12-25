@@ -1,13 +1,13 @@
 /** Qué necesita cada piloto de vos hoy, de lo más urgente a lo que puede esperar. Sólo con lo que el jefe puede ver. */
 import type { Driver, GameState, InboxItem } from '@core/types';
-import { addDays, diffDays, fechaCorta } from '@core/util/dates';
-import { ask, bidFor, chem, contractFor, engineerOf, enDias, fechas, isRace, lower, negFor, plural, promesa, promesaCon, promesaRiesgo, retiring, seatOf, texto } from './gente';
+import { addDays, diffDays } from '@core/util/dates';
+import { ask, bidFor, chem, contractFor, engineerOf, enDias, fechas, isRace, negFor, plural, promesa, promesaCon, promesaRiesgo, retiring, seatOf, texto } from './gente';
 
 export type Accion = { k: 'renovar' } | { k: 'mesa' } | { k: 'charla' } | { k: 'cena' } | { k: 'promesa'; id: string } | { k: 'correo'; id: string } | { k: 'ir'; to: string; id?: string; label: string } | { k: 'suplente' };
 export interface Necesidad { id: string; w: number; /** cómo se dice en el título de la pantalla */ titular: string; t: string; d: string; tone?: 'warn' | 'bad'; act?: Accion }
 
 export const licencia = (s: GameState, d: Driver): number => d.penaltyPoints.filter((p) => p.date > addDays(s.date, -365)).reduce((n, p) => n + p.points, 0);
-export const correoDe = (s: GameState, d: Driver): InboxItem | undefined => s.inbox.find((m) => m.choices?.length && !m.chosen && (!m.expires || m.expires >= s.date) && (m.link?.id === d.id || m.vars?.piloto === d.last || m.from === `${d.first} ${d.last}`));
+export const correoDe = (s: GameState, d: Driver): InboxItem | undefined => s.inbox.find((m) => m.choices?.length && !m.chosen && (!m.expires || m.expires >= s.date) && (m.link?.id === d.id || m.vars?.piloto === d.last || m.from === `${d.first} ${d.last}` || m.subject.includes(d.last)));
 export const causaMoral = (d: Driver): { key: string; vars?: Record<string, string | number>; delta: number; date: string } | null => { const l = d.moraleLog.filter((m) => m.delta < -1.5); return l.length ? { ...[...l].sort((a, b) => a.delta - b.delta)[0]!, key: [...l].sort((a, b) => a.delta - b.delta)[0]!.reasonKey } : null; };
 /** `world.morale` trae el título del correo o del suceso que lo movió */
 export const causa = (key: string, vars?: Record<string, string | number>): string => (key === 'world.morale' && vars?.texto ? `Por «${vars.texto}»` : texto(key, vars));
@@ -15,8 +15,9 @@ export const causa = (key: string, vars?: Record<string, string | number>): stri
 export function necesita(s: GameState, d: Driver): Necesidad[] {
   const o: Necesidad[] = [], t = s.teams[s.playerTeam]!, seat = seatOf(s, d.id), bid = bidFor(s, d.id), neg = negFor(s, d.id), nx = contractFor(d, s.year + 1), left = diffDays(s.date, `${s.year}-12-20`), quit = retiring(s, d.id), msg = correoDe(s, d), run = !!seat && seat.team.id === t.id;
   const sub = run && seat ? t.cars[seat.car].driverId : null;
+  const suyo = msg?.from === `${d.first} ${d.last}`;
   if (d.injury) o.push({ id: 'lesion', w: 100, tone: 'bad', titular: `${d.last} no puede correr`, t: `Tiene ${d.injury.desc}`, d: `Vuelve ${enDias(s.date, d.injury.until)}.${sub && sub !== d.id ? ` Mientras tanto corre ${s.drivers[sub]?.last}.` : ''}`, act: run ? { k: 'suplente' } : undefined });
-  if (msg) o.push({ id: 'correo', w: 88, tone: 'warn', titular: `${d.last} espera una respuesta tuya`, t: 'Hay algo suyo sin contestar', d: `«${msg.subject}»${msg.expires ? `. Se decide solo ${enDias(s.date, msg.expires)}.` : '.'}`, act: { k: 'correo', id: msg.id } });
+  if (msg) o.push({ id: 'correo', w: 88, tone: 'warn', titular: suyo ? `${d.last} espera una respuesta tuya` : `Hay un tema de ${d.last} sin resolver`, t: suyo ? 'Te escribió y no contestaste' : 'Hay un correo sobre él sin contestar', d: `«${msg.subject}»${msg.expires ? `. Se decide solo ${enDias(s.date, msg.expires)}.` : '.'}`, act: { k: 'correo', id: msg.id } });
   if (neg) o.push({ id: 'mesa', w: neg.status === 'agreed' ? 92 : 80, tone: 'warn', titular: neg.status === 'agreed' ? `A ${d.last} le falta tu firma` : `Estás negociando con ${d.last}`, t: neg.status === 'agreed' ? 'Hay trato: falta la firma' : 'La charla por su contrato está abierta', d: neg.status === 'agreed' ? 'Si se enfría, se cae.' : 'Si pasan cuatro semanas sin hablar, se enfría.', act: { k: 'mesa' } });
   else if (quit) o.push({ id: 'retiro', w: 62, titular: `${d.last} se retira a fin de año`, t: 'Se retira a fin de año', d: 'Hay que buscarle reemplazo. Es el momento de una despedida como corresponde.', act: { k: 'ir', to: 'mercado', id: 'pilotos', label: 'Buscar reemplazo' } });
   else if (nx && nx.team !== t.id && isRace(nx)) o.push({ id: 'seva', w: 50, titular: `${d.last} se va a ${s.teams[nx.team]?.name}`, t: `Ya firmó con ${s.teams[nx.team]?.name} para ${nx.from}`, d: 'Le quedan pocas razones para callarse lo que piensa. Cuidado con lo que ve del auto nuevo.', act: { k: 'ir', to: 'mercado', id: 'butacas', label: 'Ver quién puede venir' } });
@@ -38,6 +39,5 @@ export function necesita(s: GameState, d: Driver): Necesidad[] {
 /** una línea para la cabecera cuando no hay nada urgente */
 export const tranquilo = (d: Driver): string => (d.morale >= 78 ? 'Está con todo. No pide nada.' : d.morale >= 63 ? 'Está bien. No pide nada.' : 'Sin pedidos por ahora.');
 /** evaluación del equipo, en palabras */
-export const contraEsperado = (v: number): string => (v >= 25 ? 'Muy por encima de lo que el auto da' : v >= 8 ? 'Un poco por encima de lo que el auto da' : v > -8 ? 'Lo que se espera de él' : v > -25 ? 'Un poco por debajo de lo que el auto da' : 'Muy por debajo de lo que el auto da');
+export const evaluacion = (v: number): string => (v >= 25 ? 'El equipo está encantado con él' : v >= 8 ? 'El equipo lo ve muy bien' : v > -8 ? 'Para el equipo, cumple' : v > -25 ? 'El equipo esperaba más de él' : 'El equipo está decepcionado con él');
 export const esperado = (s: GameState, id: string): number => ask<number>('expectedPos', 11, s, id);
-export { fechaCorta, lower };

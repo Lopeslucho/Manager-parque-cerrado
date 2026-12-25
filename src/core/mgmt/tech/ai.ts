@@ -74,8 +74,8 @@ function launchPackage(s: GameState, t: Team, plan: NonNullable<Team['tech']>['p
   const days = diffDays(s.date, r.dates[0]), ambition: Ambition = days > 58 ? 'major' : 'minor', opts = options(s, t, ambition), max = profile(t).patience > 0.6 ? 5 : 4;
   let spent = 0;
   for (const o of opts) {
-    if (plan.projects.length >= max || (plan.projects.length >= 1 && spent + o.cost > money) || money < 1) break;
-    const opt = PARTS[o.type].optEng[o.ambition], eng = Math.min(opt, Math.floor(freeEngineers(t))); if (eng < opt * 0.4) break;
+    if (plan.projects.length >= max || (plan.projects.length >= 1 && spent + o.cost > money) || money < 1) { if (process.env.DBG) console.log('BRK', t.id, s.date, ambition, plan.projects.length>=max?'max':'money', money.toFixed(1), spent.toFixed(1), freeEngineers(t)); break; }
+    const opt = PARTS[o.type].optEng[o.ambition], eng = Math.min(opt, Math.floor(freeEngineers(t))); if (eng < opt * 0.4) { if (process.env.DBG) console.log('BRK', t.id, s.date, ambition, 'eng', money.toFixed(1), spent.toFixed(1), freeEngineers(t)); break; }
     const res = startFor(s, t.id, { type: o.type, forYear: s.year, focus: o.focus, ambition: o.ambition, atrPerWeek: Math.max(1, runsNeeded(o) / Math.max(3, days / 7 - 3)), engineers: eng, rush: false, legalityRisk: clamp(profile(t).risk * 0.45 + normal(s, 0, 0.08), 0, 0.8) }, { qty: 2, targetRound: plan.round });
     if (res.ok) { plan.projects.push(res.value); spent += o.cost; if (progress > 0) { const pr = t.projects.find(x => x.id === res.value)!; pr.workDone = pr.workTotal * progress; pr.progress = progress; pr.spentM = pr.costM * progress; } }
   }
@@ -150,14 +150,16 @@ export function aiMonth(s: GameState): void {
     const p = profile(t), room = biz.techBudget(s, t.id);
     // obras: sólo con caja holgada y de a una
     if (!FACILITIES.some(k => t.facilities[k].upgrading) && chance(s, 0.05 + 0.1 * p.spend)) {
-      const w = { windTunnel: 1.25, cfd: 1.05, factory: 1.05, designOffice: 1.15, simulator: 0.95, pitTraining: 0.7, academy: 0.6, hq: 0.6 };
+      // sin escritorios libres no se puede crecer: la sede pasa primero
+      const full = t.engineers + 14 > engineerCapacity(facLevel(t, 'hq')) && biz.projectedCapM(s, t.id) < t.finance.capLimitM - 10, w = { windTunnel: 1.25, cfd: 1.05, factory: 1.05, designOffice: 1.15, simulator: 0.95, pitTraining: 0.7, academy: 0.6, hq: full ? 4 : 0.6 };
       const k = [...FACILITIES].filter(x => t.facilities[x].level < 10).sort((a, b) => (10 - facLevel(t, b)) * w[b] - (10 - facLevel(t, a)) * w[a])[0];
       if (k) { const cost = upgradeCostM(k, t.facilities[k].level + 1); if (room.cashRoomM - Math.max(0, room.planM) > cost * 1.5 && t.finance.cashM > cost * 1.6 + 10) upgradeFacilityFor(s, t.id, k); }
     }
     // plantel: crece si sobra tope, se achica si aprieta
     const cap = engineerCapacity(facLevel(t, 'hq')), over = biz.projectedCapM(s, t.id) - t.finance.capLimitM;
     if (over > 3 && t.engineers > 150) hireFor(s, t.id, -Math.min(10, Math.ceil(over * 1.5)), cap);
-    else if (over < -14 && room.cashRoomM > 25 && t.engineers + 5 <= cap && chance(s, 0.4)) hireFor(s, t.id, 5, cap);
+    // con lugar en el tope y en la caja se contrata en serie: Williams pasó de 949 a 1.151 personas en 2025, Aston Martin de 845 a 996
+    else if (over < -10 && room.cashRoomM > 25 && t.engineers + 4 <= cap && chance(s, 0.6)) hireFor(s, t.id, Math.min(cap - t.engineers, Math.round(clamp(-over * 0.25, 4, 14))), cap);
   }
 }
 /** Arranque de partida: cada equipo ya venía trabajando en su primer paquete (el jugador hereda el suyo). */

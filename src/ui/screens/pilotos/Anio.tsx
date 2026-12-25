@@ -4,16 +4,16 @@ import { CIRCUIT_BY_ID } from '@core/data';
 import { num } from '@core/util/format';
 import { cx, Flag, Tip } from '@ui/kit';
 import { fechas, plural, type Fecha } from './gente';
-import { contraEsperado, esperado } from './necesita';
+import { evaluacion, esperado } from './necesita';
 
 const cuenta = (f: Fecha, mate?: string): string => `${f.gp.replace(/^Gran Premio (de |del )?/, '')}: ${f.grid ? `largó ${f.grid}.º` : 'largó desde boxes'}, ${f.dnf ? 'abandonó' : `llegó ${f.pos}.º`}${f.points ? `, ${plural(f.points, 'punto', 'puntos')}` : ''}.${mate && f.mate ? ` ${mate}, ${f.mate}.º.` : ''}`;
 export function Anio({ s, d, eva }: { s: GameState; d: Driver; eva: number }) {
   const l = fechas(s, d.id), n = s.teamOrder.length * 2, e = esperado(s, d.id), y = (p: number): string => `${((p - 1) / (n - 1)) * 100}%`, total = s.season.rounds.length, mate = l.length ? s.drivers[l[l.length - 1]!.mateId ?? '']?.last : undefined;
-  const fin = l.filter((f) => !f.dnf && f.pos), gana = fin.filter((f) => f.grid && f.pos! < f.grid).length, mejora = fin.reduce((a, f) => a + (f.grid ? f.grid - f.pos! : 0), 0);
+  const fin = l.filter((f) => !f.dnf && f.pos), media = fin.length ? fin.reduce((x, f) => x + f.pos!, 0) / fin.length : null, gana = fin.filter((f) => f.grid && f.pos! < f.grid).length, mejora = fin.reduce((a, f) => a + (f.grid ? f.grid - f.pos! : 0), 0);
   if (!l.length) return <p className="u-2">Todavía no corrió este año. Por el auto y por su nivel, se lo espera cerca del {num(Math.round(e))}.º puesto.</p>;
   return (
     <div className="pil-anio">
-      <p className="pil-frase"><b>{contraEsperado(eva)}.</b> Hoy lo esperable es terminar cerca del {num(Math.round(e))}.º. {gana ? `Ganó puestos en ${gana} de ${plural(fin.length, 'carrera terminada', 'carreras terminadas')}${mejora > 0 ? ` (${mejora} en total)` : ''}.` : ''}</p>
+      <p className="pil-frase"><b>{evaluacion(eva)}.</b> Por el auto y por su nivel se lo espera cerca del {num(Math.round(e))}.º{media === null ? '.' : `; llega, en promedio, ${num(Math.round(media))}.º.`} {gana ? `Ganó puestos en ${gana} de ${plural(fin.length, 'carrera terminada', 'carreras terminadas')}${mejora > 0 ? ` (${mejora} en total)` : ''}.` : ''}</p>
       <div className="pil-graf" role="img" aria-label={`Puesto de llegada de ${d.last} en cada carrera`}>
         <div className="pil-eje" aria-hidden>{[1, 5, 10, 15, n].map((p) => <span key={p} style={{ top: y(p) }}>{p}.º</span>)}</div>
         <div className="pil-campo"><i className="pil-zona" style={{ height: y(10.5) }} aria-hidden /><i className="pil-espera" style={{ top: y(Math.min(n, Math.max(1, e))) }} aria-hidden />

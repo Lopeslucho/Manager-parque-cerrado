@@ -4,11 +4,12 @@ import { clamp, round } from '../../util/math';
 import { addDays, monthOf } from '../../util/dates';
 import { chance, rndRange } from '../../util/rng';
 import { dinero } from '../../util/format';
-import { addLedger, aiQuality, allTeams, fail, ok } from '../common';
+import { addLedger, aiQuality, allTeams, fail, ok, unflag } from '../common';
 import { infl } from './config';
 import { biz } from './state';
+import { ytdM } from './books';
 import { KINDS } from './owners';
-import { PLAN_CATS, T, annualCostsM, committedCapM, crashLeftM, fixedCostsM, funding, needs, ownIncomeM, payDriversM, planM, reserveM, sponsorsM, techSpentM, type PlanCat } from './flows';
+import { PLAN_CATS, T, annualCostsM, committedCapM, crashLeftM, depreciationM, fixedCostsM, funding, needs, ownIncomeM, payDriversM, planM, reserveM, sponsorsM, taxRate, techSpentM, type PlanCat } from './flows';
 import { SLOTS } from './config';
 import { slotFree, slotValueM } from './sponsors';
 import { nextPrizeM, restOfYear } from './forecast';
@@ -16,6 +17,7 @@ import { bizNews, mail } from './texts';
 import { cutEngineers } from './neighbors';
 
 const TECH_FLOOR = 14;
+const LEDGER_CATS: readonly LedgerCat[] = ['prize', 'sponsor', 'merch', 'engineSales', 'driverSales', 'other_in', 'salDrivers', 'salStaff', 'salEngineers', 'development', 'manufacture', 'crash', 'pu', 'facilities', 'logistics', 'hospitality', 'marketing', 'academy', 'scouting', 'politics', 'entryFee', 'interest', 'fines', 'other_out'];
 /** Lo que cabe esperar de los lugares sin vender. */
 const openSlotsM = (s: GameState, team: TeamId): number => SLOTS.reduce((a, _, i) => a + (slotFree(T(s, team), i, s.year, s.year) ? slotValueM(s, team, i) : 0), 0);
 /** Lugar para técnica bajo el tope, con el margen de prudencia de cada uno. */
@@ -104,10 +106,25 @@ export function underfunding(s: GameState): void {
     const tired = Math.max(0, st - 0.06) * 14 + Math.max(0, lo - 0.06) * 26; if (tired > 0) t.pit.fatigue = clamp(t.pit.fatigue + tired, 0, 100);
   }
 }
-/** 31 de diciembre: los dueños retiran parte de lo que sobra por encima de la reserva. */
-export function dividends(s: GameState): void {
+/** Ganancia del año antes de impuestos: sin lo que ponen los dueños, sin obras (se amortizan) ni utilidades ya retiradas. */
+export function yearResultM(s: GameState, team: TeamId): number {
+  let v = Number(s.flags[`biz.interim.${team}`] ?? 0) - depreciationM(s, team);
+  for (const c of LEDGER_CATS) v += ytdM(s, team, c);
+  return v;
+}
+/** 31 de diciembre: impuesto a las ganancias. Sólo paga el que ganó plata. */
+export function profitTax(s: GameState): void {
+  for (const t of allTeams(s)) { const v = round(taxRate(t) * yearResultM(s, t.id), 1); if (v >= 0.1 && t.finance.cashM > v) addLedger(s, t.id, 'other_out', -v, { inCap: false, noteKey: 'led.tax' }); }
+}
+/**
+ * Los dueños retiran parte de lo que sobra por encima de la reserva: un adelanto el 30 de junio, si el año viene holgado, y el resto el 31 de diciembre.
+ * Mercedes repartió £125 M en 2024 en dos pagos, casi toda su ganancia.
+ */
+export function dividends(s: GameState, interim = false): void {
   for (const t of allTeams(s)) {
-    const o = biz(s).owners[t.id]!, over = t.finance.cashM - reserveM(s, t.id) * 1.6 - 12; if (over < 4 || biz(s).crisis[t.id]) continue; const v = round(over * clamp(KINDS[o.kind].extract + 0.25, 0.45, 0.85), 1);
-    addLedger(s, t.id, 'other_out', -v, { inCap: false, noteKey: 'led.dividend' }); if (t.isPlayer && !s.manager.unemployed) mail(s, 'dividend', { monto: dinero(v) }, { kind: 'board', from: KINDS[o.kind].from });
+    const o = biz(s).owners[t.id]!, keep = reserveM(s, t.id) * 1.6 + 12; if (biz(s).crisis[t.id]) continue; const part = clamp(KINDS[o.kind].extract + 0.25, 0.45, 0.85);
+    let v: number; if (interim) { const y = restOfYear(s, t.id), end = t.finance.cashM + y.inM - y.outM - Math.max(0, planM(s, t.id, 'development') + planM(s, t.id, 'manufacture') - techSpentM(s, t.id)); v = Math.min((end - keep) * 0.75 * part * 0.5, t.finance.cashM - reserveM(s, t.id) * 1.2); if (v < 8 * infl(s.year)) continue; } else { v = (t.finance.cashM - keep) * part; if (v < 4 * part) continue; }
+    v = round(v, 1); addLedger(s, t.id, 'other_out', -v, { inCap: false, noteKey: 'led.dividend' }); if (interim) s.flags[`biz.interim.${t.id}`] = v; else unflag(s, `biz.interim.${t.id}`);
+    if (t.isPlayer && !s.manager.unemployed) mail(s, interim ? 'dividendInterim' : 'dividend', { monto: dinero(v) }, { kind: 'board', from: KINDS[o.kind].from });
   }
 }

@@ -14,7 +14,7 @@ import { brandName, counter, dropDeal, initialDeals, rejectOffer, renewals, sett
 import { askOwner, boardAfterRound, boardMonth, boardSeasonEnd, boardView, goalsMail, initBoard, newBoss, reviewGoals, setGoals } from './board';
 import { careerSeasonEnd, contractEnd, contractTalk, dueJob, jobMarket, settleIn } from './career';
 import { capProjection, capRumors, capVerdicts, capWarning, fileReports, openCapYear, payFine } from './cap';
-import { adjustPlan, budgetMail, dividends, ownerShock, planYear, setBudget, spareMail, underfunding } from './plan';
+import { adjustPlan, budgetMail, dividends, ownerShock, planYear, profitTax, setBudget, spareMail, underfunding } from './plan';
 import { fansAfterRound, fansMonth, reputationYear } from './fans';
 import { forecastFor, prizeEstimate } from './forecast';
 import { crisisWeek } from './crisis';
@@ -58,7 +58,7 @@ function onDay(s: GameState): void {
   if (d === 3) ownerInstalment(s); if (d === 5) shopAndLoans(s); if (d === 10) bills(s); if (d === 15 && [1, 4, 7, 10].includes(m)) sponsorQuarter(s); if (d === 20) payInstalments(s, m); if (d === 25) payroll(s);
   for (const id of Object.keys(biz(s).crisis)) clearArrears(s, id);
   if (m === 3 && d === 31) fileReports(s); if (m === 8 && d === 25) capRumors(s); if (m === 10 && d === 5) capVerdicts(s); if (m === 9 && d === 1) renewals(s); if (m === 9 && d === 15) contractTalk(s);
-  if (m === 12) { if (d === 15) entryFees(s); if (d === 20) contractEnd(s); if (d === 31) { dividends(s); closeYear(s); } }
+  if (m === 12) { if (d === 15) entryFees(s); if (d === 20) contractEnd(s); if (d === 31) { profitTax(s); dividends(s); closeYear(s); } } if (m === 6 && d === 30) dividends(s, true);
   const tests = s.season.testing.days, end = tests[tests.length - 1]?.date; if (end && s.date === addDays(end, 1)) reviewGoals(s);
   dueJob(s); resolveDecisions(s);
 }

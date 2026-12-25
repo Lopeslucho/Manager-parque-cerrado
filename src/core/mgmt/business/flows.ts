@@ -3,13 +3,15 @@ import type { CircuitId, Driver, GameState, LedgerCat, RoundState, Staff, Team, 
 import { CIRCUIT_BY_ID } from '../../data';
 import { clamp, sum } from '../../util/math';
 import { diffDays, monthOf } from '../../util/dates';
-import { ACTIVATION, CAP, CAP_SHARE, ENGINE_MARGIN, LOGISTICS, OVERDRAFT_SHARE, PARTS_MARGIN, RESERVE_SHARE, SUPPORT_WAGE, engineerCostM, infl, supportPerEngineer } from './config';
+import { ACTIVATION, CAP, CAP_SHARE, ENGINE_MARGIN, LOGISTICS, OVERDRAFT_SHARE, PARTS_MARGIN, RESERVE_SHARE, SUPPORT_WAGE, TAX, TAX_DEFAULT, engineerCostM, infl, supportPerEngineer } from './config';
 import { biz } from './state';
 import { equipmentM, upkeepM } from './neighbors';
 import { ytdM } from './books';
 
 export const T = (s: GameState, id: TeamId): Team => s.teams[id]!;
 export const wageFactor = (t: Team): number => CAP.wageFactor[t.base.country.toLowerCase()] ?? 1;
+
+export const taxRate = (t: Team): number => TAX[t.base.country.toLowerCase()] ?? TAX_DEFAULT;
 
 // ───────────── Personas ─────────────
 export const paidDrivers = (s: GameState, team: TeamId): Driver[] =>

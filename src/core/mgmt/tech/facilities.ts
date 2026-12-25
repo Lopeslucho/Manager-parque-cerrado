@@ -16,14 +16,14 @@ interface FacSpec {
   name: string; effectKeys: string[];
 }
 const SPEC: Record<FacilityKey, FacSpec> = {
-  windTunnel: { baseM: 15, days: 330, upkeepM: 2.6, equip: 0.55, life: 20, name: 'túnel de viento', effectKeys: ['fac.windTunnel.correlation', 'fac.windTunnel.quality', 'fac.windTunnel.runs'] },
-  cfd: { baseM: 4.5, days: 100, upkeepM: 1.6, equip: 0.95, life: 6, name: 'centro de cálculo', effectKeys: ['fac.cfd.speed', 'fac.cfd.estimate'] },
-  simulator: { baseM: 7, days: 190, upkeepM: 1.3, equip: 0.9, life: 10, name: 'simulador', effectKeys: ['fac.simulator.setup', 'fac.simulator.validation', 'fac.simulator.drivers'] },
-  factory: { baseM: 17, days: 300, upkeepM: 3.4, equip: 0.6, life: 15, name: 'fábrica', effectKeys: ['fac.factory.time', 'fac.factory.cost', 'fac.factory.capacity'] },
-  designOffice: { baseM: 5, days: 140, upkeepM: 1.1, equip: 0.4, life: 6, name: 'oficina técnica', effectKeys: ['fac.designOffice.speed', 'fac.designOffice.nextCar'] },
-  pitTraining: { baseM: 1.8, days: 70, upkeepM: 0.4, equip: 0.7, life: 10, name: 'centro de paradas', effectKeys: ['fac.pitTraining.speed', 'fac.pitTraining.errors'] },
-  academy: { baseM: 2.6, days: 150, upkeepM: 0.9, equip: 0.2, life: 10, name: 'academia', effectKeys: ['fac.academy.growth', 'fac.academy.attraction'] },
-  hq: { baseM: 11, days: 280, upkeepM: 2.2, equip: 0.05, life: 15, name: 'sede', effectKeys: ['fac.hq.staff', 'fac.hq.sponsors', 'fac.hq.capacity'] },
+  windTunnel: { baseM: 15, days: 330, upkeepM: 2.6, equip: 0.55, life: 25, name: 'túnel de viento', effectKeys: ['fac.windTunnel.correlation', 'fac.windTunnel.quality', 'fac.windTunnel.runs'] },
+  cfd: { baseM: 4.5, days: 100, upkeepM: 1.6, equip: 0.95, life: 7, name: 'centro de cálculo', effectKeys: ['fac.cfd.speed', 'fac.cfd.estimate'] },
+  simulator: { baseM: 7, days: 190, upkeepM: 1.3, equip: 0.9, life: 12, name: 'simulador', effectKeys: ['fac.simulator.setup', 'fac.simulator.validation', 'fac.simulator.drivers'] },
+  factory: { baseM: 17, days: 300, upkeepM: 3.4, equip: 0.6, life: 18, name: 'fábrica', effectKeys: ['fac.factory.time', 'fac.factory.cost', 'fac.factory.capacity'] },
+  designOffice: { baseM: 5, days: 140, upkeepM: 1.1, equip: 0.4, life: 8, name: 'oficina técnica', effectKeys: ['fac.designOffice.speed', 'fac.designOffice.nextCar'] },
+  pitTraining: { baseM: 1.8, days: 70, upkeepM: 0.4, equip: 0.7, life: 12, name: 'centro de paradas', effectKeys: ['fac.pitTraining.speed', 'fac.pitTraining.errors'] },
+  academy: { baseM: 2.6, days: 150, upkeepM: 0.9, equip: 0.2, life: 12, name: 'academia', effectKeys: ['fac.academy.growth', 'fac.academy.attraction'] },
+  hq: { baseM: 11, days: 280, upkeepM: 2.2, equip: 0.05, life: 20, name: 'sede', effectKeys: ['fac.hq.staff', 'fac.hq.sponsors', 'fac.hq.capacity'] },
 };
 export const facilityName = (k: FacilityKey): string => SPEC[k].name;
 

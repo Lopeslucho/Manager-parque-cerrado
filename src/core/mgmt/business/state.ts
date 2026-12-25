@@ -34,7 +34,6 @@ export interface BizState {
   deals: Record<Id, DealMeta>; offers: Record<Id, OfferMeta>;
   parts: PartsDeal[];
   cases: CapCase[]; carryM: Record<TeamId, number>; capCutM: Record<TeamId, number>;
-  /** obras del equipamiento que se amortizan dentro del tope */
   crisis: Record<TeamId, CrisisState>;
   demands: Demand[]; sales: SaleState[]; ultimatums: Record<TeamId, Ultimatum>; warnings: Record<TeamId, Warning>;
   jobTerms: Record<TeamId, JobTerms>; pendingJob?: { team: TeamId; on: ISODate };

@@ -88,7 +88,7 @@ export const PARTS_MARGIN = 0.4;
  */
 export const ACTIVATION = { fromM: 200, share: 0.6 } as const;
 /** Impuesto a las ganancias por país de la sede. En 2024 Mercedes ganó £164 M antes y £120 M después de impuestos. */
-export const TAX: Record<string, number> = { suiza: 0.18, switzerland: 0.18, italia: 0.28, italy: 0.28, 'estados unidos': 0.25, 'united states': 0.25, usa: 0.25 };
+export const TAX: Record<string, number> = { suiza: 0.18, italia: 0.28, 'estados unidos': 0.25 };
 export const TAX_DEFAULT = 0.25;
 /** Reserva de caja sana: parte del gasto anual. */
 export const RESERVE_SHARE = 0.16;

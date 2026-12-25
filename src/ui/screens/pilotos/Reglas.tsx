@@ -1,7 +1,7 @@
 /** Las reglas entre compañeros: se escriben en frío, para no discutirlas en caliente por radio. */
 import { useState } from 'react';
 import type { Driver, GameState, HouseRules } from '@core/types';
-import { fechaCorta, fechaLarga } from '@core/util/dates';
+import { fechaCorta } from '@core/util/dates';
 import { run } from '@app/store';
 import { navigate } from '@app/router';
 import { Button, cx, DocPaper, Notice, Panel, Seal, Segmented } from '@ui/kit';
@@ -49,4 +49,3 @@ export function Reglas({ s }: { s: GameState }) {
     </div>
   );
 }
-export { fechaLarga };

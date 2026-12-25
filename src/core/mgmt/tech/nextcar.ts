@@ -26,17 +26,17 @@ interface ConceptSpec {
   /** puntos por área que define la filosofía */ bias: PartStats; noteKeys: string[];
 }
 export const CONCEPTS: Record<ConceptId, ConceptSpec> = {
-  bold: { ceiling: 4.5, sd: 1.8, mean: 0.7, flop: 0.32, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
-  balanced: { ceiling: 1, sd: 1.1, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
+  bold: { ceiling: 4.2, sd: 1.45, mean: 0.7, flop: 0.32, costM: 3.2, weeks: 8, bias: { aeroMid: 1.2, aeroHigh: 1.6, following: -2.5, tyreWarm: -1.5, reliability: -3, cooling: -2 }, noteKeys: ['concept.bold.ceiling', 'concept.bold.window', 'concept.bold.correlation'] },
+  balanced: { ceiling: 1, sd: 0.85, mean: 0.2, flop: 0.1, costM: 1.6, weeks: 5, bias: {}, noteKeys: ['concept.balanced.ceiling', 'concept.balanced.room'] },
   safe: { ceiling: -2.5, sd: 0.55, mean: 0.5, flop: 0.02, costM: 0.6, weeks: 3, bias: { reliability: 2.5, tyreDeg: 0.8, cooling: 1, aeroHigh: -0.8 }, noteKeys: ['concept.safe.ceiling', 'concept.safe.reliable', 'concept.safe.cheap'] },
 };
-const FLOP_POINTS = 4.5;
+const FLOP_POINTS = 3.6;
 /** Nivel al que arranca, por área, el mejor auto del año anterior antes de sumar lo aprendido. */
 const CARRY_TOP = 80;
 /** Parte de la distancia al mejor que se recorta copiando en un invierno. */
 const COPY = 0.4;
-/** Con reglamento nuevo nadie sabe nada: las sorpresas son más grandes. 1 = reglamento estable. */
-const wildness = (keep: number | undefined): number => 1 + 1.4 * Math.max(0, 1 - (keep ?? 1));
+/** Con reglamento nuevo nadie sabe nada: las sorpresas son más grandes, pero el orden no se da vuelta (2009, 2014, 2022 y 2026: 3 saltos de 5 puestos o más en unos 40 equipos). 1 = reglamento estable. */
+const wildness = (keep: number | undefined): number => 1 + 0.6 * Math.max(0, 1 - (keep ?? 1));
 /** Riesgo de callejón sin salida según quién lo diseña y con qué herramientas. */
 export function flopRisk(s: GameState, t: Team, id: ConceptId): number {
   const a = staffOf(s, t.id, 'headAero')?.attrs.aero ?? 55, inn = staffOf(s, t.id, 'technicalDirector')?.attrs.innovation ?? 55;
@@ -186,8 +186,8 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
     const p = prev[a] ?? 55;
     if (a === 'weightOver') { const w = p * (1 - 0.62 * (k.weightOver ?? 0) / 100) + (Object.keys(reset).length >= 6 ? 6 : 0.8); promised[a] = Math.max(-2, w - 0.5); real[a] = Math.max(-2, w + normal(s, id === 'bold' ? 1.2 : 0, 1.3)); surprise[a] = real[a]! - promised[a]!; continue; }
     const r = clamp(reset[a] ?? 1, 0.3, 1.1), drift = Math.max(0, grid.top[a]! * r - CARRY_TOP), kept = p * r - drift, best = grid.top[a]! * r - drift, kn = (k[a] ?? 0) / 100, q = a === 'mech' || a === 'brakes' || a === 'reliability' ? qm : qa;
-    // lo aprendido cierra una parte de la distancia al ideal; con reglamento nuevo pesa mucho más
-    const gap = Math.max(0, 99 - kept), phi = kn * (0.20 + 1.15 * (1 - r)) * (0.6 + 0.4 * q);
+    // lo aprendido cierra una parte de la distancia al ideal; con reglamento nuevo pesa mucho más, y ahí manda quién lo diseña y con qué herramientas
+    const gap = Math.max(0, 99 - kept), phi = kn * (0.20 + 1.15 * (1 - r)) * clamp(1.1 * q - 0.15, 0.7, 1.25);
     // copiar lo que ya se vio funcionar cuesta menos que inventarlo: así se aprieta la parrilla con reglas estables
     const copy = Math.max(0, best - kept) * COPY * (0.35 + 0.65 * kn) * r;
     const base = kept + gap * phi + copy + (c.bias[a] ?? 0);

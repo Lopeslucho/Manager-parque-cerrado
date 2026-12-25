@@ -33,9 +33,9 @@ export function newCorner(S: Sim, c: Car, k: number): void {
     * (c.gapBehind > 0 && c.gapBehind < 0.9 ? 1 + (85 - a.composure) * 0.012 : 1) * (co.vApex > 55 ? 0.7 : 1)
     * (c.paceMode === 5 || push ? 1.9 : c.paceMode === 4 ? 1.3 : c.paceMode <= 2 ? 0.65 : 1) * (1 + 3.2 * c.tyre.cliff) * (c.tyre.core[0]! < 75 ? 1.8 : 1)
     * (S.lap <= 1 && S.isRace ? 2 : 1) * (1 + Math.abs(c.setupFx.balance) * 0.8) * (c.atk >= 0 ? 1.8 : 1);
-  p *= (1 + w * 7 * (1 - (a.wet - 70) * 0.012)) * (w > 0.12 && c.tyre.kind !== 'I' && c.tyre.kind !== 'W' ? 3.5 : 1); if (tr.includes('crasher')) p *= 1.35; if (tr.includes('iceCold')) p *= 0.85;
+  p *= (1 + w * 3.6 * (1 - (a.wet - 70) * 0.012)) * (w > 0.12 && c.tyre.kind !== 'I' && c.tyre.kind !== 'W' ? 3.5 : 1); if (tr.includes('crasher')) p *= 1.35; if (tr.includes('iceCold')) p *= 0.85;
   const x = S.streams.incident; if (!x.chance(p)) return;
-  const u = x.float(); const cr = TUNE.crashP * (S.cfg.circuit.street ? 1.8 : 1) * (1 + 0.8 * w); const sp = TUNE.spinP * (1 + 2.2 * w);
+  const u = x.float(); const cr = TUNE.crashP * (S.cfg.circuit.street ? 1.8 : 1) * (1 + 0.5 * w); const sp = TUNE.spinP * (1 + 2.2 * w);
   let to = co.brakeS - c.s; if (to < 0) to += S.track.L; if (to > S.track.L * 0.5) to = 0;
   startError(S, c, u < cr ? ERR.crash : u < cr + sp ? ERR.spin : u < cr + sp + TUNE.wideP ? ERR.wide : ERR.lockup, -co.dir, to / Math.max(20, c.v));
 }

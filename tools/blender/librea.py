@@ -148,8 +148,8 @@ def pintar(pesos, col, ley, size=4096):
         g = palabra(txt, w, h, est); H, W = g.shape; fx = (qx[m] + .5) * W - .5; fy = (.5 - qy[m]) * H - .5; x0 = np.clip(np.floor(fx).astype(int), 0, W - 2); y0 = np.clip(np.floor(fy).astype(int), 0, H - 2); tx = np.clip(fx - x0, 0, 1); ty = np.clip(fy - y0, 0, 1)
         a = g[y0, x0] * (1 - tx) * (1 - ty) + g[y0, x0 + 1] * tx * (1 - ty) + g[y0 + 1, x0] * (1 - tx) * ty + g[y0 + 1, x0 + 1] * tx * ty
         # el color de la leyenda contrasta con lo que hay debajo, letra por letra si el fondo cambia
-        l0 = base[m] @ lum; lu = float(np.average(l0, weights=a + 1e-3)); okT = (np.maximum(T @ lum, l0) + .05) / (np.minimum(T @ lum, l0) + .05) > 2.6; todo = np.average(okT, weights=a + 1e-3) > .97
-        K = np.where((l0 > .20)[:, None], np.full(3, .010), np.full(3, .90)) if not todo else np.broadcast_to(T, (len(l0), 3)); img[m] = img[m] * (1 - a[:, None]) + K * a[:, None]; k[m] *= 1 - a
+        l0 = base[m] @ lum; lu = float(np.average(l0, weights=a + 1e-3)); okT = (np.maximum(T @ lum, l0) + .05) / (np.minimum(T @ lum, l0) + .05) > 2.6; todo = np.average(okT, weights=a + 1e-3) > .97 and not (T @ lum < .2 and lu < .27)   # sobre rojo, blanco
+        K = np.where((l0 > .27)[:, None], np.full(3, .010), np.full(3, .90)) if not todo else np.broadcast_to(T, (len(l0), 3)); img[m] = img[m] * (1 - a[:, None]) + K * a[:, None]; k[m] *= 1 - a
     return (srgb(img) * 255 + .5).astype(np.uint8), k
 
 # ---------------------------------------------------------------- juntas, tornillos y rejillas (altura en metros)

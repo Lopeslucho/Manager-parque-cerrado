@@ -26,7 +26,7 @@ export function MapaVivo({ modo = 'circuito', mini, className, siPara = true }: 
   useEffect(() => { const m = mapa.current; if (m) { m.modo = modo; m.tocar(); } }, [modo, v, mini]);
   useEffect(() => { const m = mapa.current; if (m) { m.capas = capas; m.tocar(); } try { localStorage.setItem(LLAVE, JSON.stringify(capas)); } catch { /* sin espacio */ } }, [capas, v, mini]);
   useEffect(() => {
-    const poner = (): void => { const m = mapa.current; if (!m) return; m.fantasma = siPara || modo === 'reloj' ? fantasmaDe(v, v.foco.getState().car) : null; m.tocar(); };
+    const poner = (): void => { const m = mapa.current; if (!m) return; m.fantasma = (siPara || modo === 'reloj') && (v.proxima(v.foco.getState().car) || v.cuadro.flag === 'sc' || v.cuadro.flag === 'vsc') ? fantasmaDe(v, v.foco.getState().car) : null; m.tocar(); };
     poner(); const t = setInterval(poner, 500); return () => clearInterval(t);
   }, [v, siPara, modo]);
   // mecha: el tramo que falta hasta la entrada de boxes, sólo en decisiones que vencen ahí

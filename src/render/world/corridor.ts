@@ -19,6 +19,8 @@ export interface SideProfile {
   type: Uint8Array;
   /** altura de piano 0-1 y ancho en m */
   kerb: Float32Array; kerbW: Float32Array;
+  /** 1 = del otro lado está la calle de boxes */
+  zone: Uint8Array;
 }
 /** Calle de boxes por muestra de su eje; desplazamientos firmados, + izquierda de la marcha */
 export interface PitProfile {
@@ -35,6 +37,8 @@ export interface PitProfile {
   g0: number; g1: number;
   /** fondo útil de los garajes */
   depth: number;
+  /** m libres hacia afuera desde el borde opuesto a la pista (paddock) */
+  apron: Float32Array;
 }
 export interface Corridor {
   readonly n: number; readonly step: number;
@@ -87,13 +91,14 @@ export function buildCorridor(geom: TrackGeom, track: Path, index: PathIndex, pi
   const tSide = (-pSide) as 1 | -1; // la pista, vista desde la calle
   const pitP: PitProfile = {
     n: pn, step: pstep, inner: new Float32Array(pn), outer: new Float32Array(pn), free: new Float32Array(pn), s: pS, trackSide: tSide,
-    g0: Math.max(0, b0 - boxW * 0.5), g1: Math.min(pit.length, b1 + boxW * 0.5 + (own ? boxW * 1.2 : 0)), depth: own ? 14 : Math.max(2, gapMin - garageOff - 0.8),
+    g0: Math.max(0, b0 - boxW * 0.5), g1: Math.min(pit.length, b1 + boxW * 0.5 + (own ? boxW * 1.2 : 0)), depth: own ? 14 : Math.max(2, gapMin - garageOff - 0.8), apron: new Float32Array(pn),
   };
   for (let j = 0; j < pn; j++) {
     const ps = j * pstep, g = pGap[j]!; const gz = Math.min(1, Math.max(0, Math.min((ps - pitP.g0 + 14) / 14, (pitP.g1 + 14 - ps) / 14)));
     const nearW = own ? wallOff : 2.6 + (garageOff - 2.6) * gz, farW = own ? 2.6 + (garageOff - 2.6) * gz : 3.6;
     pitP.inner[j] = tSide * Math.max(-3, Math.min(nearW, g - 0.02)); pitP.outer[j] = -tSide * farW; pitP.free[j] = Math.min(1, Math.max(0, (g - nearW - 0.7) / 0.5));
   }
+  for (let j = 0; j < pn; j++) { pit.sample(j * pstep, 0, p); const px = p.pos.x, pz = p.pos.z, sg = -tSide, o = Math.abs(pitP.outer[j]!), h = Math.hypot(p.left.x, p.left.z) || 1; let e = 1; for (; e < 46; e += 1.5) { const x = px + ((p.left.x * sg) / h) * (o + e), z = pz + ((p.left.z * sg) / h) * (o + e), a = index.nearest(x, z, o + e + 2), b = pitIndex.nearest(x, z, o + e + 2); if ((a.i >= 0 && a.dist < o + e - 0.6) || (b.i >= 0 && b.dist < o + e - 1.6)) break; } pitP.apron[j] = Math.max(0, e - 1.5); }
   // distancia eje de pista → borde cercano de la calle, por muestra de pista
   const pitNear = new Float32Array(n).fill(Infinity), pitFar = new Float32Array(n).fill(0);
   for (let j = 0; j + 1 < pn; j++) for (let q = 0; q < 4; q++) {
@@ -123,7 +128,7 @@ export function buildCorridor(geom: TrackGeom, track: Path, index: PathIndex, pi
     const ls = smooth(minf(lim, 1), 1); for (let i = 0; i < n; i++) lim[i] = Math.max(w[i]!, Math.min(lim[i]!, fold[i] === 3 ? lim[i]! : ls[i]!));
     const bs = smooth(minf(bar, 1), 2); for (let i = 0; i < n; i++) { if (fold[i] !== 3) bar[i] = Math.min(lim[i]!, Math.max(w[i]! + 0.7, bs[i]!)); else bar[i] = Math.min(lim[i]!, bar[i]!); }
     for (const k of geom.kerbs) if ((k.side === 'L') === (sg > 0)) { const len = (((k.s1 - k.s0) % L) + L) % L; const a = Math.ceil(k.s0 / step), m = Math.floor(len / step); for (let j = 0; j <= m; j++) { const i = (a + j) % n, e = Math.min(j, m - j) * step; if (fold[i] === 3 && lim[i]! - w[i]! < KERB_W) continue; kerb[i] = Math.max(kerb[i]!, Math.min(1, 0.15 + e / 5)); kerbW[i] = Math.min(KERB_W, Math.max(0.5, bar[i]! - w[i]! - 0.25)); } }
-    return { bar, lim, wall, type, kerb, kerbW };
+    return { bar, lim, wall, type, kerb, kerbW, zone: fold.map((f) => (f === 3 ? 1 : 0)) };
   };
   const PL = build(1), PR = build(-1);
   const prof = (d: number): SideProfile => (d >= 0 ? PL : PR);

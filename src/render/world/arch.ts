@@ -1,0 +1,53 @@
+/** Material único para todo lo construido (muros, edificios, techos, carteles) y el atlas de publicidad ficticia. */
+import { DoubleSide, MeshStandardMaterial, Texture } from 'three';
+import sponsors from '@core/data/json/sponsors.json';
+import { MeshBuf } from './meshbuf';
+import { GROUND_PARS, patchMaterial, type Shared } from './materials';
+import { canvasTexture, rng } from './textures';
+
+/** tipo de superficie: aM = [rugosidad, metal, emisión, tipo] */
+export const K = { plain: 0, concrete: 1, glass: 2, ribbed: 3, ad: 4, facade: 5, tyres: 6, tecpro: 7, seats: 8, rail: 9 } as const;
+export const archBuf = (): MeshBuf => new MeshBuf({ aC: 3, aM: 4 });
+export type Mat = number[][];
+const lin = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+/** color css + material → atributos */
+export const mat = (css: string, rough = 0.8, metal = 0, emis = 0, kind: number = K.plain): Mat => { const n = parseInt(css.slice(1), 16); return [[lin(((n >> 16) & 255) / 255), lin(((n >> 8) & 255) / 255), lin((n & 255) / 255)], [rough, metal, emis, kind]]; };
+
+export function archMaterial(S: Shared, ads: Texture, emissive: { value: number }): MeshStandardMaterial {
+  const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: DoubleSide });
+  return patchMaterial(m, {
+    key: 'obra', uniforms: { ...S, tAds: { value: ads }, uEmis: emissive }, vPars: 'varying vec3 vWp; attribute vec3 aC; attribute vec4 aM; varying vec3 vC; varying vec4 vM; varying vec2 vU; varying float vUp;', vMain: 'vWp = (modelMatrix * vec4(transformed, 1.)).xyz; vC = aC; vM = aM; vU = uv; vUp = (modelMatrix * vec4(objectNormal, 0.)).y;',
+    fPars: `${GROUND_PARS} varying vec3 vC; varying vec4 vM; varying vec2 vU; varying float vUp; uniform sampler2D tAds; uniform float uEmis; float gR, gMe; vec3 gE; vec3 gN;`,
+    color: /* glsl */ `{ int k = int(vM.w + .5); vec3 c = vC; float ro = vM.x, me = vM.y; vec3 em = vC * vM.z; gN = vec3(0.); vec2 u = vU; vec2 fw = fwidth(u); float dirt = nz(vec2(u.x * .05 + vWp.x * .01, u.y * .21)).r;
+      if (k == 0) { c *= .9 + .14 * dirt; }
+      else if (k == 1) { vec3 t = vec3(0.), n = vec3(0.); vec2 q = u / 2.4; layerS(3., q, .3, dFdx(q), dFdy(q), t, n, 1.); float st = nz(vec2(u.x * .31, u.y * .03)).g; c *= mix(vec3(1.), t, .6) * (.74 + .3 * dirt) * (1. - .22 * smoothstep(.55, .9, st)); float j = lineAA(mod(u.x, 4.) - 2., .012, fw.x); c *= 1. - .5 * j; }
+      else if (k == 2) { vec2 g = vec2(fract(u.x / 1.5), fract(u.y / 3.4)); vec2 f2 = fw / vec2(1.5, 3.4); float fr = max(1. - smoothstep(0., .03 + f2.x, min(g.x, 1. - g.x)), 1. - smoothstep(0., .025 + f2.y, min(g.y, 1. - g.y))); float slab = step(g.y, .13); vec2 id = floor(vec2(u.x / 1.5, u.y / 3.4)); float r = hs2(id * 1.7 + 3.); vec3 gl = vec3(.018, .024, .03) + vec3(.05, .05, .045) * r * r; c = mix(gl, vC, max(fr * .8, slab)); ro = mix(.06, .6, max(fr, slab)); me = 0.; float on = step(r, .72); em = vec3(1., .82, .58) * on * (.35 + .65 * hs2(id + 9.)) * (1. - max(fr, slab)) * 1.5 * uNight + vec3(.02); }
+      else if (k == 3) { float z = u.x * 6.2832 / .32; float a = smoothstep(2.4, .6, fwidth(z)); gN += vec3(0.); c *= .84 + .2 * dirt + .12 * cos(z) * a; ro = mix(ro, .75, dirt * .4); }
+      else if (k == 4) { vec4 t = texture2D(tAds, u); c = t.rgb; ro = .55; em = t.rgb * .55 * uNight; }
+      else if (k == 5) { vec2 w = vec2(3.2, 3.1), g = fract(u / w), id = floor(u / w); vec2 f2 = fw / w; float sd = floor(vM.z * 97.); vec2 ws = mix(vec2(.3, .26), vec2(.42, .34), fract(vM.z * 7.3)); float win = smoothstep(ws.x + f2.x, ws.x, abs(g.x - .5)) * smoothstep(ws.y + f2.y, ws.y, abs(g.y - .52)); win *= step(.3, u.y); float lod = smoothstep(.9, .35, max(f2.x, f2.y)); win = mix(4. * ws.x * ws.y, win, lod); float r = hs2(id + sd); vec3 gl = mix(vec3(.03, .04, .05), vec3(.1, .1, .095), r * r); float sh = step(.72, hs2(id * 1.3 + sd)) * .5; gl = mix(gl, vC * .8, sh); vec3 t = vec3(0.), n = vec3(0.); vec2 q = u / 3.; layerS(3., q, .5, dFdx(q), dFdy(q), t, n, 1.); vec3 wall = vC * mix(vec3(1.), t, .35) * (.8 + .28 * dirt) * (1. - .12 * lineAA(g.y - .02, .03, f2.y)); c = mix(wall, gl, win); ro = mix(.88, .14, win * (1. - sh)); me = 0.; em = vec3(1., .74, .45) * step(hs2(id + sd + 5.), .42) * win * (.3 + .7 * r) * 1.1 * uNight; }
+      else if (k == 6) { vec2 g = vec2(fract(u.x / .62) - .5, fract(u.y / .21) - .5); float sh = 1. - 1.4 * dot(g, g); c = vC * (.55 + .5 * sh); ro = .9; }
+      else if (k == 7) { float b = fract(u.x / 1.5), id = floor(u.x / 1.5); c = mix(vC, vec3(.62, .64, .66), step(.5, fract(id * .25))); float e = min(b, 1. - b) * 1.5; c *= .55 + .45 * smoothstep(.0, .07, e); float h = abs(fract(u.y / .6) - .5); c *= .8 + .2 * smoothstep(.46, .4, h); ro = .7; }
+      else if (k == 8) { float z = fract(u.x / .5); float s1 = smoothstep(.5, .36, abs(z - .5)); float sec = hs(floor(u.x / 24.) + vM.z * 31.); c = vC * (.45 + .6 * s1) * (.85 + .3 * sec); ro = .6; }
+      else if (k == 9) { c *= .82 + .22 * dirt; ro = .42 + .25 * dirt; }
+      float w = uWet * smoothstep(-.2, .6, vUp); c *= mix(1., .62, w * step(k == 2 ? 1. : 0., .5)); ro = mix(ro, .22, w * .8); if (k == 0 && vM.z > 0.) c *= .25; diffuseColor.rgb = c; gR = ro; gMe = me; gE = em * (k == 0 || k == 9 ? uEmis : 1.); }`,
+    rough: 'roughnessFactor = gR;', emissive: 'totalEmissiveRadiance += gE;', normal: '', lights: '',
+  });
+}
+
+interface Sp { name: string; colors: string[] }
+export const ADS_N = 32;
+const lum = (c: string): number => { const n = parseInt(c.slice(1), 16); return 0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255); };
+/** 32 carteles de 8:1 en un atlas de 2 × 16, con las marcas inventadas del juego */
+export function adsTexture(seed: number, event: string): Texture {
+  const R = rng(seed), L = [...(sponsors as unknown as Sp[])].sort(() => R() - 0.5).slice(0, ADS_N);
+  return canvasTexture(2048, 2048, (g) => {
+    for (let i = 0; i < ADS_N; i++) {
+      const s = L[i % L.length]!, x = (i % 2) * 1024, y = (i >> 1) * 128, A = s.colors[0] ?? '#1d2f55', B = s.colors[1] ?? '#ffffff'; const inv = R() < 0.35; const bg = inv ? '#f1f1ee' : A; let fg = inv ? A : lum(A) > 140 ? '#121416' : '#f7f7f4'; if (inv && lum(A) > 190) fg = '#17191c'; const ac = Math.abs(lum(B) - lum(bg)) > 40 ? B : fg;
+      g.save(); g.beginPath(); g.rect(x, y, 1024, 128); g.clip(); g.fillStyle = bg; g.fillRect(x, y, 1024, 128); const k = Math.floor(R() * 5), name = i % 11 === 7 ? event : s.name; g.fillStyle = ac;
+      if (k === 0) { g.beginPath(); g.moveTo(x + 40, y + 98); g.lineTo(x + 84, y + 30); g.lineTo(x + 104, y + 30); g.lineTo(x + 60, y + 98); g.fill(); } else if (k === 1) { g.beginPath(); g.arc(x + 72, y + 64, 32, 0, 7); g.arc(x + 84, y + 58, 20, 0, 7, true); g.fill('evenodd'); } else if (k === 2) { for (let q = 0; q < 3; q++) g.fillRect(x + 40, y + 34 + q * 23, 64 - q * 16, 13); } else if (k === 3) { g.fillRect(x, y + 112, 1024, 16); } else { g.beginPath(); g.moveTo(x + 890, y); g.lineTo(x + 1024, y); g.lineTo(x + 1024, y + 128); g.lineTo(x + 830, y + 128); g.fill(); }
+      const st = ['800 78px', '600 74px', '900 80px', 'italic 800 78px', '700 72px'][Math.floor(R() * 5)]!; g.fillStyle = fg; g.font = `${st} "Archivo Variable", "Archivo", Arial, sans-serif`; (g as unknown as { fontStretch: string }).fontStretch = R() < 0.5 ? 'expanded' : 'normal'; g.textBaseline = 'middle'; const t = R() < 0.4 ? name.toUpperCase() : name; const mw = k < 3 ? 860 : 780, w = g.measureText(t).width, sc = Math.min(1, mw / w); g.translate(x + (k < 3 ? 132 : 60), y + 68); g.scale(sc, 1); g.fillText(t, 0, 0); g.restore();
+    }
+  }, { aniso: 16, repeat: false });
+}
+/** uv de un cartel: [u0, v0, u1, v1] con margen para que no sangre el vecino */
+export const adUV = (i: number): [number, number, number, number] => { const a = ((i % ADS_N) + ADS_N) % ADS_N, x = a % 2, y = a >> 1; return [x * 0.5 + 0.003, 1 - (y + 1) / 16 + 0.002, x * 0.5 + 0.497, 1 - y / 16 - 0.002]; };

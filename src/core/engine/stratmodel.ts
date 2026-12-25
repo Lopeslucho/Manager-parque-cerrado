@@ -175,9 +175,15 @@ export function pickPlans(all: readonly OptPlan[], n = 5, maxMargin = 22): OptPl
   return out.sort((a, b) => a.cost - b.cost);
 }
 
+/**
+ * s que un muro le carga a cada compuesto para largar un sprint: 100 km pegado a otro auto recalientan la blanda y no hay parada que lo arregle.
+ * Real (OpenF1): en los sprints en seco de 2026 largó con medios el 85 %, con blandos el 10 % y con duros el 5 %; en 2024-25, medios el 95 %.
+ */
+const SPRINT_START: Record<Slick, number> = { S: 3, M: 0, H: 0.4 };
 /** Planes antes de largar (pantalla de estrategia y motor). `belief` = lo que el equipo cree del desgaste. */
 export function racePlans(cfg: SessionConfig, e: SessionEntry, belief: Belief = TRUE_BELIEF, cond: Cond = { track: 35, air: 23, water: 0 }, m = new StratModel(cfg)): StrategyPlan[] {
   const start = e.startSet ? e.tyreSets.find((s) => s.id === e.startSet) : undefined, base = m.clean(e, cond) * m.N;
   const all = optimise(m, { entry: e, belief, cond, lap: 1, sets: e.tyreSets, usedCompounds: new Set(), rainUsed: false, stopsDone: 0, maxStops: cfg.kind === 'SPRINT' ? 1 : 3, traffic: preTraffic(m), option: optionValue(m), stopRisk: stopRiskOf(e), ...(start && isSlick(start.kind) ? { startOnly: start.kind } : {}) });
+  if (cfg.kind === 'SPRINT') { for (const p of all) p.cost += SPRINT_START[p.kinds[0] as Slick] ?? 0; all.sort((a, b) => a.cost - b.cost); }
   return pickPlans(all).map((p, i) => toPlan(p, `p${i + 1}`, planRisk(m, e, p, 1, cond, belief), base + p.cost, cfg));
 }

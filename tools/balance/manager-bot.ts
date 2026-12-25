@@ -15,7 +15,7 @@ export type BossKind = 'prolijo' | 'dejado' | 'manirroto';
 const ROTA = ['sponsorHunt', 'sponsorEvent', 'boardMeeting', 'techMeeting', 'financeReview', 'sponsorHunt', 'sponsorEvent', 'ownerCall'] as const;
 const WORKS = ['designOffice', 'windTunnel', 'factory', 'cfd', 'simulator', 'hq'] as const;
 /** Perillas del jefe prolijo, para comparar decisiones con la misma semilla. */
-export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0, /** M por año para desarrollo y piezas que tienen que entrar bajo el tope */ capTech: 58 };
+export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0, /** obras a la vez */ works: 3, /** M por año para desarrollo y piezas que tienen que entrar bajo el tope */ capTech: 58 };
 const month = (s: GameState): number => Number(s.date.slice(5, 7));
 const flag = (s: GameState, k: string): number => Number(s.flags[`bot:${k}`] ?? 0);
 
@@ -88,12 +88,17 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), steady = yearly + Math.max(0, tech - TUNE.devFirst * k), after = t.finance.cashM + Math.min(0, steady), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
   // lugar para el auto bajo el tope en un año entero, con la gente y las obras de hoy: si queda chico, ni un sueldo ni un edificio más
   const capTech = b.capRoomM + techSpentM(s, t.id) - crashLeftM(s, t.id), tight = capTech < TUNE.capTech * k;
-  const w = full ? 'hq' : [...WORKS].filter(x => x !== 'hq').sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, next = api.facilityInfo(s, w).next, c = next?.costM ?? 99;
   // gente sin proyecto es plata quieta: se contrata cuando falta mano de obra y se achica cuando sobran ingenieros y falta plata para darles trabajo
   const idle = s.flags['bot:idle'] = 0.75 * flag(s, 'idle') + 0.25 * api.workforce(s).free / t.engineers, busyMonths = month(s) >= 3 && month(s) <= 10;
   if (idle < TUNE.idleMax && tech > 45 * k && steady > 2 && low > 2 && !full && !tight) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
   else if (t.engineers > 140 && (capTech < TUNE.capTech * k * 0.8 || (busyMonths && idle > TUNE.idleCut && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
-  if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * TUNE.worksCash && low > c * 0.38 * TUNE.worksCash && capTech - (next?.capYearM ?? 0) > TUNE.capTech * k) api.upgradeFacility(s, w);
+  // obras: hasta `works` a la vez, de la que más atrasada está a la que menos, mientras quede la reserva; mejorar oficina, túnel y cálculo es lo que más rinde a la larga
+  let left = after, dip = low, room = capTech; const going = WORKS.filter(x => t.facilities[x].upgrading).length;
+  const list = [...WORKS].filter(x => !t.facilities[x].upgrading && (x !== 'hq' || full)).sort((x, y) => (full && x === 'hq' ? -1 : full && y === 'hq' ? 1 : t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])).slice(0, Math.max(0, TUNE.works - going));
+  for (const w of list) {
+    const next = api.facilityInfo(s, w).next; if (!next || left < next.costM + safe * TUNE.worksCash || dip < next.costM * 0.38 * TUNE.worksCash || room - (next.capYearM ?? 0) < TUNE.capTech * k) continue;
+    if (api.upgradeFacility(s, w).ok) { left -= next.costM; dip -= next.costM; room -= next.capYearM ?? 0; }
+  }
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */
 const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1 } as const;

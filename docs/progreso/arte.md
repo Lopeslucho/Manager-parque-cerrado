@@ -1,7 +1,7 @@
 # arte (imágenes: auto, ambientes, cascos, trofeos, safety car, campus)
 **Cola de renders (un solo comando, reanudable, saltea lo hecho, no deja correr dos a la vez):**
 `cd /home/user/manager-parque-cerrado && HILOS=2 nohup /tmp/claude-0/s/446207330628/scratchpad/auto3d/venv/bin/python tools/blender/cola.py >> /tmp/claude-0/s/446207330628/scratchpad/arte/cola.log 2>&1 &`
-**Estado (25/12, agente `visual`):** revisados en hojas los perfiles, tres cuartos, ambientes, cascos, trofeos, capas de perfil, AO, normal y máscaras: bien. Los únicos flojos eran `oficina-tarde` y `oficina-noche` (iguales a la de día): guion corregido, se rehacen con `--rehacer=ambientes/oficina-tarde --rehacer=ambientes/oficina-noche`.
+**Estado (25/12, agente `visual`): cola terminada, 107 de 107**, `public/img` en 7,1 MB (tope 25) y los cuatro `index.json` completos. Todo revisado en hojas; `oficina-tarde` y `oficina-noche` se rehicieron porque salían iguales a la de día y ahora se distinguen. No queda ninguna imagen por rehacer.
 Cuánto tarda con 2 hilos y otro agente midiendo: perfil 200 s, capa 34 unos 350 s.
 Hilos: manda el número escrito en `/tmp/claude-0/s/446207330628/scratchpad/arte/hilos` (quedó en 4, vale desde la próxima imagen). Si vuelve a trabajar otro agente: `echo 2 >` a ese archivo, sin frenar la cola.
 Estado: mismo comando con `--lista`. Filtrar: `--solo=ambientes/`. Repetir: `--rehacer=ferrari-side`. Escribe webp en `public/img` y los `index.json` de `car`, `ambientes`, `cascos`, `trofeos`; el juego las toma solas. Si está congelada (la freno mientras pruebo): `/tmp/claude-0/s/446207330628/scratchpad/arte/pausa.sh cont`.

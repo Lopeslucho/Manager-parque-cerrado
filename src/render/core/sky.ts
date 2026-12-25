@@ -60,7 +60,7 @@ float dens(vec3 q, float h, bool hi){ float f = (h - base0) / (top0 - base0); if
 float hg(float c, float g){ return (1. - g*g) / (4. * PI * pow(1. + g*g - 2.*g*c, 1.5)); }
 void main(){
   vec3 d0 = normalize(vD), d = d0; d.y = max(d.y, .0008); d = normalize(d); vec3 p = vec3(0., Rg + .35, 0.); float tt = raySphere(p, d, Rt); bool night = uSun.y < -.12; vec3 s = uSun; float E = uE;
-  vec3 L = vec3(0.), tr = vec3(1.); float alpha = 1.; float jit = fract(hn(gl_FragCoord.xy + floor(d0 * 7.) * 17.) + uPass * .61803);
+  vec3 L = vec3(0.), tr = vec3(1.); float alpha = 1.; float jit = fract(hn(gl_FragCoord.xy + floor(d0.xz * 7.) * 17.) + uPass * .61803);
   base0 = mix(1.35, .9, uOver); top0 = base0 + mix(1.5, 1.7, uOver); vec3 moonE = vec3(.55, .7, 1.) * .0006 * uE;
   if (uClouds > .5 && d.y > .012) {
     float ta = raySphere(p, d, Rg + base0), tb = raySphere(p, d, Rg + top0); int n = uSteps; float seg = min((tb - ta), 9.) / float(n); float t = ta + seg * jit; float Tc = 1.; vec3 Lc = vec3(0.); float tw = 0., td = 0.; float c = dot(d, s); float sig = mix(26., 20., uOver);

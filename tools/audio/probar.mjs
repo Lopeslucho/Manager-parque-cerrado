@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'; import { writeFileSync } from 'node
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [sal, seg = '8', url = '/?muestra#escritorio', js = ''] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader'] });
-const p = await b.newPage({ viewport: { width: 1400, height: 860 } }); const vistos = new Set();
+const p = await b.newPage({ viewport: { width: 1400, height: 860 } }); await p.routeWebSocket(/.*/, () => {}); /* sin recargas de Vite si otro edita */ const vistos = new Set();
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) { const t = m.text().slice(0, 220); if (!vistos.has(t)) { vistos.add(t); console.log(`[${m.type()}]`, t); } } }); p.on('pageerror', (e) => console.log('[pageerror]', e.message));
 try {
   await p.goto((process.env.URL_BASE || 'http://localhost:5317') + url, { waitUntil: 'load' }); await p.waitForTimeout(+(process.env.ANTES || 2500)); await p.mouse.click(700, 6); await p.waitForFunction(() => window.audioDirector?.m.indice, null, { timeout: 15000 }); await p.waitForTimeout(600);

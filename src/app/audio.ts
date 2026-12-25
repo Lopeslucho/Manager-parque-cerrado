@@ -2,7 +2,9 @@
  * Puente con el AudioDirector (src/audio/index.ts). La interfaz sólo conoce este archivo.
  * Si el director todavía no está o falla, los sonidos del kit salen de un sintetizador mínimo propio.
  */
+import type { SesionSonora, VistaSonora } from '../audio/carrera';
 import { usePrefs } from './prefs';
+import { useRouter } from './router';
 
 export type UiSound = 'tap' | 'tab' | 'sealTick' | 'sealLock' | 'sealRelease' | 'advanceDay' | 'notify' | 'error' | 'paper' | 'cash' | 'confirm' | 'back' | 'hover' | 'toggle' | 'signature' | 'alert';
 export type MusicScene = 'title' | 'factory' | 'paddock' | 'race' | 'podium' | 'defeat' | 'none';
@@ -12,12 +14,14 @@ export interface AudioDirectorLike {
   mute: boolean; suspend(): void; resume(): void;
   ui(name: string): void; music(scene: MusicScene): void;
   playMusic?(id: string | null, fadeS?: number): void;
+  session(s: SesionSonora | null): void; view(v: VistaSonora | null): void;
 }
 
 const mods = import.meta.glob<{ audio?: AudioDirectorLike }>('../audio/index.ts');
 let director: AudioDirectorLike | null = null;
 let started = false, scene: MusicScene = 'none';
 let ctx: AudioContext | null = null;
+let sesion: SesionSonora | null = null, vista: VistaSonora | null = null;
 
 const loadDirector = async (): Promise<void> => {
   const load = mods['../audio/index.ts'];
@@ -28,7 +32,7 @@ const loadDirector = async (): Promise<void> => {
     await a.init();
     director = a;
     syncVolumes();
-    a.music(scene);
+    a.music(scene); if (vista) a.view(vista); if (sesion) a.session(sesion);
   } catch (e) { console.warn('audio: sigue el sintetizador mínimo', e); }
 };
 const syncVolumes = (): void => {
@@ -48,7 +52,16 @@ export const initAudio = (): void => {
   };
   addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
   usePrefs.subscribe(syncVolumes);
+  // la música sigue a la pantalla: título, oficina y fin de semana de carrera. En la sesión en vivo mandan los motores.
+  const lugar = (p: string): void => { const m = ESCENA[p] ?? 'factory'; if (m !== 'none' || !sesion) music(m); };
+  lugar(useRouter.getState().screen); useRouter.subscribe((a, b) => { if (a.screen !== b.screen) lugar(a.screen); });
 };
+const ESCENA: Record<string, MusicScene> = { titulo: 'title', nueva: 'title', cargar: 'title', creditos: 'title', desafios: 'title', finde: 'paddock', carrera: 'none' };
+
+/** La sesión en vivo empieza a sonar (motores, ambiente, efectos y radio hablada). Pasarle el `Vivo`; null al salir. */
+export const raceAudio = (s: SesionSonora | null): void => { sesion = s; try { director?.session(s); } catch (e) { console.warn('audio de carrera:', e); } };
+/** La vista 3D (`RaceView`) manda desde dónde se escucha; null vuelve al micrófono del mapa 2D. */
+export const raceView = (v: VistaSonora | null): void => { vista = v; try { director?.view(v); } catch (e) { console.warn('audio de la vista:', e); } };
 export const getAudio = (): AudioDirectorLike | null => director;
 export const music = (s: MusicScene): void => { if (scene === s) return; scene = s; try { director?.music(s); } catch { /* nada */ } };
 

@@ -66,6 +66,9 @@ export function AdvancePanel() {
   useHotkeys(open && !running ? [{ k: 'escape', label: 'Cerrar el resumen', group: 'Tiempo', run: () => closeAdvance() }] : []);
   useEffect(() => { if (open && !running && stop) ref.current?.focus(); }, [open, running, stop]);
   useEffect(() => { if (open && raced) ref.current?.focus(); }, [open, raced]);
+  // el resumen es de esa pantalla: si te vas a otra, no la tapa
+  const donde = useRef(screen); useEffect(() => { donde.current = useRouter.getState().screen; }, [open, running, racing]);
+  useEffect(() => { if (open && !running && !racing && screen !== donde.current) closeAdvance(); }, [screen]);
   if (!open || !date) return null;
   if (racing || raced) return (
     <aside ref={ref} tabIndex={-1} className={cx('dias', racing && 'es-corriendo')} aria-label="Fin de semana" aria-live="polite">

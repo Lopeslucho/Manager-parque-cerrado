@@ -93,7 +93,7 @@ export class Brain implements StrategyBrain {
     let delta = now && later ? now.cost - later.cost : now ? -99 : 99, why: Why = f === 'sc' ? 'sc' : f === 'vsc' ? 'vsc' : c.tyre.cliff > 0.25 ? 'tyres' : 'plan';
     // una parada de más con neutralización: la ventaja de goma se gasta en parte en volver a pasar gente
     if (neutral && now && later && now.stops > later.stops) delta = delta * (0.55 + 0.35 * (ov / 100)) + 3 + 5 * (1 - ov / 100);
-    if (!neutral && now && later) { const b = this.positional(c, rj.pos); if (b.v > 0) { delta -= b.v; why = b.why; } }
+    if (!neutral && now && later) { const b = this.positional(c, rj.pos); if (b.v > 0) { delta -= b.v; if (b.v > 0.5) why = b.why; } /* por menos de medio segundo no es el motivo, ni vale una pregunta al jugador */ }
     const id = now?.sets[1] ?? null; return { now, later, delta, set: id, kind: now?.kinds[1] ?? 'M', why, loss, pos: rj.pos };
   }
   livePos(c: CarState): number { const t = this.wall.T(c); let p = 1; for (const o of this.ctx.cars) if (o !== c && !o.retired && !o.finished && this.wall.T(o) > t) p++; return p; }

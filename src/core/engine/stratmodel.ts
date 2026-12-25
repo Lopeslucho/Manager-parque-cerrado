@@ -176,10 +176,10 @@ export function pickPlans(all: readonly OptPlan[], n = 5, maxMargin = 22): OptPl
 }
 
 /**
- * s que un muro le carga a cada compuesto para largar un sprint: 100 km pegado a otro auto recalientan la blanda y no hay parada que lo arregle.
+ * s que un muro le carga a cada compuesto para largar un sprint: el blando nuevo que se gasta ahí es un intento menos en la clasificación de esa tarde, y pegado a otro auto recalienta.
  * Real (OpenF1): en los sprints en seco de 2026 largó con medios el 85 %, con blandos el 10 % y con duros el 5 %; en 2024-25, medios el 95 %.
  */
-const SPRINT_START: Record<Slick, number> = { S: 3, M: 0, H: 0.4 };
+const SPRINT_START: Record<Slick, number> = { S: 7, M: 0, H: 1.4 };
 /** Planes antes de largar (pantalla de estrategia y motor). `belief` = lo que el equipo cree del desgaste. */
 export function racePlans(cfg: SessionConfig, e: SessionEntry, belief: Belief = TRUE_BELIEF, cond: Cond = { track: 35, air: 23, water: 0 }, m = new StratModel(cfg)): StrategyPlan[] {
   const start = e.startSet ? e.tyreSets.find((s) => s.id === e.startSet) : undefined, base = m.clean(e, cond) * m.N;

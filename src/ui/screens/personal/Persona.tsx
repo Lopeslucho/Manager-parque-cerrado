@@ -5,7 +5,7 @@ import { fechaCorta } from '@core/util/dates';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
-import { Button, cx, EntityLink, FieldStrip, Meter, Modal, Notice, Panel, PersonAvatar, RangeBar, Seal } from '@ui/kit';
+import { Button, cx, EntityLink, FieldStrip, Meter, Modal, Notice, Panel, PersonAvatar, Que, RangeBar, Seal } from '@ui/kit';
 import { animo, animoTono, APORTE, ask, ATR_STAFF, chem, cooling, edad, flagStr, lista, negFor, PESA, plantel, quimica, RASGO, ROL, staffRange } from '../pilotos/gente';
 import { area, EL, leSirve, llamado, llegan, rumores, sinEsa, sueldo, vence } from './datos';
 

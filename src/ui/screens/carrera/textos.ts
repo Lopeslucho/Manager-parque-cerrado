@@ -2,6 +2,7 @@
  * Todo lo que se lee en el muro. El relato y la radio salen de src/content/race: acá se arman los hechos de cada suceso y se elige la frase.
  * Regla: el que habla se nombra, y cada mensaje dice qué pasó y qué cambia.
  */
+import { MODE_HELP } from '../../../content/help';
 import type { CarFrame, ErsMode, Explanation, FightMode, Flag, PaceMode, RunProgram, SessionCarResult, SessionFrame, SessionKey, SetupKey, SimEvent, TyreSet } from '@core/types';
 import type { Decision, WhyKey } from '@app/raceLoop';
 import { useApp } from '@app/store';
@@ -23,17 +24,19 @@ export const rango = ([a, b]: [number, number]): string => (a === b ? `${a}.º` 
 export const SESION: Record<SessionKey | 'simulacro', string> = { FP1: 'Práctica 1', FP2: 'Práctica 2', FP3: 'Práctica 3', Q: 'Clasificación', SQ: 'Clasificación sprint', SPRINT: 'Carrera sprint', RACE: 'Carrera', simulacro: 'Simulacro de muro' } as Record<SessionKey | 'simulacro', string>;
 export const BANDERA: Record<Flag, string> = { green: 'Bandera verde', yellow: 'Bandera amarilla', doubleYellow: 'Doble amarilla', vsc: 'Safety Car virtual', sc: 'Safety Car', red: 'Bandera roja', chequered: 'Bandera a cuadros', formation: 'Vuelta de formación' };
 
+/** el detalle sale del banco de ayudas; lo escrito acá queda de respaldo */
+const conAyuda = <V extends string | number>(g: string, l: Orden<V>[]): Orden<V>[] => l.map((o) => ({ ...o, que: MODE_HELP[g]?.[String(o.v)] ?? o.que }));
 export interface Orden<V> { v: V; nombre: string; que: string }
-export const RITMOS: Orden<PaceMode>[] = [
+export const RITMOS: Orden<PaceMode>[] = conAyuda('paceMode', [
   { v: 1, nombre: 'Conservar', que: 'Lo más lento que tiene sentido. La goma y la nafta duran más.' }, { v: 2, nombre: 'Cuidar', que: 'Un par de décimas por vuelta a cambio de estirar la goma.' }, { v: 3, nombre: 'Normal', que: 'El ritmo del plan.' },
   { v: 4, nombre: 'Apurar', que: 'Más rápido, con más desgaste y algún error más.' }, { v: 5, nombre: 'A fondo', que: 'Todo ahora. La goma se cae antes y sube el riesgo de error.' },
-];
-export const BATERIAS: Orden<ErsMode>[] = [
+]);
+export const BATERIAS: Orden<ErsMode>[] = conAyuda('ersMode', [
   { v: 'recharge', nombre: 'Recargar', que: 'Junta carga. Perdés velocidad en las rectas.' }, { v: 'balanced', nombre: 'Normal', que: 'Gasta lo que recupera en cada vuelta.' }, { v: 'push', nombre: 'Empujar', que: 'Gasta un poco más de lo que recupera.' },
   { v: 'attack', nombre: 'Atacar', que: 'Guarda en las curvas y suelta donde se puede pasar.' }, { v: 'defend', nombre: 'Defender', que: 'Suelta donde te pueden atacar.' },
-];
-export const PELEAS: Orden<FightMode>[] = [{ v: 'safe', nombre: 'Sin riesgos', que: 'No se tira si no está clarísimo. Menos toques.' }, { v: 'normal', nombre: 'Normal', que: 'Pelea como sabe.' }, { v: 'aggressive', nombre: 'Al límite', que: 'Se tira a todo hueco. Más pasadas y más toques.' }];
-export const LEVANTES: Orden<0 | 1 | 2 | 3>[] = [{ v: 0, nombre: 'No', que: 'Frena donde corresponde.' }, { v: 1, nombre: 'Poco', que: 'Levanta unos metros antes de frenar: ahorra nafta y enfría frenos.' }, { v: 2, nombre: 'Medio', que: 'Unas 3 décimas por vuelta. Baja la temperatura del motor.' }, { v: 3, nombre: 'Mucho', que: 'Medio segundo o más por vuelta. Para llegar con lo justo.' }];
+]);
+export const PELEAS: Orden<FightMode>[] = conAyuda('fightMode', [{ v: 'safe', nombre: 'Sin riesgos', que: 'No se tira si no está clarísimo. Menos toques.' }, { v: 'normal', nombre: 'Normal', que: 'Pelea como sabe.' }, { v: 'aggressive', nombre: 'Al límite', que: 'Se tira a todo hueco. Más pasadas y más toques.' }]);
+export const LEVANTES: Orden<0 | 1 | 2 | 3>[] = conAyuda('liftCoast', [{ v: 0, nombre: 'No', que: 'Frena donde corresponde.' }, { v: 1, nombre: 'Poco', que: 'Levanta unos metros antes de frenar: ahorra nafta y enfría frenos.' }, { v: 2, nombre: 'Medio', que: 'Unas 3 décimas por vuelta. Baja la temperatura del motor.' }, { v: 3, nombre: 'Mucho', que: 'Medio segundo o más por vuelta. Para llegar con lo justo.' }]);
 export const PROGRAMAS: { v: RunProgram; nombre: string; que: string; laps: number; nafta: number }[] = [
   { v: 'setup', nombre: 'Puesta a punto', que: 'El piloto prueba el auto y te dice qué le falta. Achica la zona donde está lo mejor.', laps: 5, nafta: 5 },
   { v: 'longRun', nombre: 'Tanda larga', que: 'Con nafta de carrera. Aprendés cuánto dura cada goma: mejora la estrategia del domingo.', laps: 10, nafta: 14 },

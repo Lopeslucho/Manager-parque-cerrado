@@ -122,6 +122,7 @@
   .ayudita { max-width: 300px; padding: 7px 11px; font-size: var(--t-2); font-weight: 520; line-height: 1.4; pointer-events: none; background: #e9e7df; color: var(--tinta); box-shadow: 0 6px 20px rgb(0 0 0 / .5); }
   .ayudita-grande { padding: 11px 14px; } .ayudita-grande strong { display: block; margin-bottom: 3px; font-size: var(--t-3); } .ayudita-grande[popover] span { display: block; font-weight: 430; }
   .termino { font: inherit; color: inherit; text-decoration: underline dotted var(--linea-fuerte); text-underline-offset: 3px; cursor: help; } .termino:hover { text-decoration-color: currentColor; }
+  .que { font: inherit; color: inherit; text-align: inherit; cursor: help; text-decoration: underline dotted var(--linea-fuerte) 1px; text-underline-offset: 4px; } .que:hover { text-decoration-color: currentColor; }
   .btn-ayuda { color: var(--txt-3); vertical-align: -3px; padding: 2px; cursor: help; } .btn-ayuda:hover { color: var(--txt); }
 
   /* ── Precinto ── */

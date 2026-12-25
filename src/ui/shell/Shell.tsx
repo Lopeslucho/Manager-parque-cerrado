@@ -14,6 +14,8 @@ import { ask, Button, cx, Flag, Icono, IconButton, KeyHint, Modal, sfx, Tabs, Te
 import { AdvanceButton, AdvancePanel } from './Advance';
 import { Finder, openFinder } from './Finder';
 import { Guide } from './Guide';
+import { Manual, openManual } from './Manual';
+import { Primeros } from './Primeros';
 import { PinHere, Pins, RailNav } from './Atajos';
 
 const go = (id: string): void => { sfx('tab'); navigate(id); };
@@ -47,6 +49,7 @@ function Rail({ area, screen }: { area?: AreaId; screen: string }) {
       <Pins compact={compact} />
       <div className="riel-pie">
         <button type="button" onClick={openFinder}><Icono n="buscar" size={19} /><span>Buscar</span>{!compact && <KeyHint k="Ctrl+K" />}</button>
+        <button type="button" onClick={() => openManual()}><Icono n="ayuda" size={19} /><span>Ayuda</span>{!compact && <KeyHint k="H" />}</button>
         <button type="button" aria-current={screen === 'opciones' ? 'page' : undefined} onClick={() => go('opciones')}><Icono n="opciones" size={19} /><span>Opciones</span></button>
         {!compact && <small className={cx(err && 'u-mal')}>{dev ? 'Partida de muestra: no se guarda' : err ? 'Sin guardar' : saving ? 'Guardando…' : 'Guardado'}</small>}
       </div>
@@ -115,7 +118,7 @@ function BottomNav({ area }: { area?: AreaId }) {
         <Pins onGo={() => setMore(false)} />
         <div className="mapa">{AREAS.map((a) => <section key={a.id}><h3>{a.title}</h3>{areaScreens(a.id).map((x) => <button key={x.id} type="button" onClick={() => { setMore(false); go(x.id); }}><Icono n={x.icon} size={19} /><span>{x.title}</span><Badge id={x.id} /></button>)}</section>)}</div>
         <PinHere />
-        <div className="fila" style={{ gap: 8, marginTop: 16 }}><Button block icon="buscar" onClick={() => { setMore(false); openFinder(); }}>Buscar</Button><Button block icon="opciones" onClick={() => { setMore(false); go('opciones'); }}>Opciones</Button></div>
+        <div className="fila" style={{ gap: 8, marginTop: 16 }}><Button block icon="buscar" onClick={() => { setMore(false); openFinder(); }}>Buscar</Button><Button block icon="ayuda" onClick={() => { setMore(false); openManual(); }}>Ayuda</Button><Button block icon="opciones" onClick={() => { setMore(false); go('opciones'); }}>Opciones</Button></div>
       </Modal>
     </>
   );
@@ -139,7 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { k: 'ctrl+k', label: 'Buscar', group: 'Moverse', run: openFinder, always: true }, { k: '/', label: 'Buscar', group: 'Moverse', run: openFinder },
     ...AREAS.map((a, i) => ({ k: String(i + 1), label: a.title, group: 'Moverse' as const, run: () => go(areaScreens(a.id)[0]!.id) })),
     { k: 'c', label: 'Correo', group: 'Moverse', run: () => go('correo') }, { k: 'f', label: 'Fin de semana', group: 'Moverse', run: () => go('finde') },
-    { k: 'ctrl+s', label: 'Guardar', group: 'Pantalla', run: () => void saveNow().then(() => toast('Partida guardada', { tone: 'ok' })), always: true }, { k: '?', label: 'Ver los atajos', group: 'Pantalla', run: () => setHelp(true) },
+    { k: 'ctrl+s', label: 'Guardar', group: 'Pantalla', run: () => void saveNow().then(() => toast('Partida guardada', { tone: 'ok' })), always: true }, { k: 'h', label: 'Ayuda y glosario', group: 'Pantalla', run: () => openManual() }, { k: '?', label: 'Ver los atajos', group: 'Pantalla', run: () => setHelp(true) },
   ]);
   return (
     <div className="arm">
@@ -147,12 +150,13 @@ export function Shell({ children }: { children: ReactNode }) {
       {mobile ? <MobileTop title={def?.title ?? ''} /> : <><Rail area={area} screen={screen} /><TopBar /></>}
       <main id="contenido" tabIndex={-1} className="arm-main">
         {tabs.length > 1 && <Tabs className="arm-solapas" label="Pantallas de esta sección" value={screen} options={tabs.map((x) => ({ value: x.id, label: x.title, badge: badges[x.id] }))} onChange={(v) => navigate(v)} />}
+        <Primeros />
         {children}
       </main>
       <AdvancePanel />
       <Guide />
       {mobile && <BottomNav area={area} />}
-      <Finder /><HotkeysHelp open={help} onClose={() => setHelp(false)} />
+      <Finder /><Manual /><HotkeysHelp open={help} onClose={() => setHelp(false)} />
     </div>
   );
 }

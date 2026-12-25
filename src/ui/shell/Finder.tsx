@@ -8,6 +8,8 @@ import { sfx } from '@app/audio';
 import { navigate } from '@app/router';
 import { saveNow, useApp } from '@app/store';
 import { SCREENS } from '@ui/screens/registry';
+import { GLOSSARY } from '../../content/help';
+import { openManual } from './Manual';
 import { cx, driverName, HelmetAvatar, Icono, KeyHint, label, Modal, openEntity, PersonAvatar, TeamMark, toast, TrackOutline } from '@ui/kit';
 
 export const useFinder = create<{ open: boolean }>()(() => ({ open: false }));
@@ -23,6 +25,7 @@ const build = (s: GameState): Hit[] => {
   for (const d of Object.values(s.drivers)) if (d.series !== 'RETIRED') add({ key: `d${d.id}`, group: 'Pilotos', text: driverName(d), sub: d.contract ? s.teams[d.contract.team]?.name : (d.seriesTeam ? `${d.series}, ${d.seriesTeam}` : 'sin equipo'), find: d.code, art: <HelmetAvatar colors={d.helmet} seed={d.id} size={24} />, run: () => openEntity('driver', d.id), weight: d.series === 'F1' ? 2.4 : 1 });
   for (const p of Object.values(s.staff)) add({ key: `s${p.id}`, group: 'Plantel', text: p.name, sub: `${label('staffRole', p.role)}${p.team ? `, ${s.teams[p.team]?.name}` : ', libre'}`, art: <PersonAvatar name={p.name} colors={p.team ? s.teams[p.team]?.colors : undefined} size={24} />, run: () => openEntity('staff', p.id), weight: p.team === s.playerTeam ? 2 : 0.8 });
   for (const c of CIRCUITS) add({ key: `c${c.id}`, group: 'Circuitos', text: c.name, sub: c.country, find: `${c.city} ${c.shortName}`, art: <TrackOutline id={c.id} size={24} stroke={7} />, run: () => openEntity('circuit', c.id), weight: s.season.rounds.some((r) => r.circuit === c.id) ? 1.6 : 0.6 });
+  for (const t of GLOSSARY) add({ key: `g${t.id}`, group: 'Glosario', text: t.title, sub: t.short.length > 60 ? undefined : t.short, art: <Icono n="ayuda" />, run: () => openManual(t.id), weight: 0.4 });
   return out;
 };
 export function Finder() {
@@ -41,7 +44,7 @@ export function Finder() {
       <div className="buscador-caja" onKeyDown={(e) => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % Math.max(1, hits.length); setAt(n); list.current?.children[n]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); go(hits[at]); } else if (e.key === 'Escape') { e.preventDefault(); close(); }
       }}>
-        <label className="buscador-campo"><Icono n="buscar" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Piloto, equipo, pantalla o circuito" aria-label="Buscar" role="combobox" aria-expanded aria-controls="buscador-lista" autoComplete="off" spellCheck={false} /><button type="button" className="enlace" onClick={close}>Cerrar</button></label>
+        <label className="buscador-campo"><Icono n="buscar" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Piloto, equipo, pantalla, circuito o término" aria-label="Buscar" role="combobox" aria-expanded aria-controls="buscador-lista" autoComplete="off" spellCheck={false} /><button type="button" className="enlace" onClick={close}>Cerrar</button></label>
         <div ref={list} id="buscador-lista" role="listbox" aria-label="Resultados">
           {hits.map((h, i) => <button key={h.key} type="button" role="option" aria-selected={i === at} className={cx(i === at && 'es-actual')} onPointerMove={() => setAt(i)} onClick={() => go(h)}><span className="buscador-ic">{h.art}</span><span className="u-crece u-corta">{h.text}{h.sub && <small> {h.sub}</small>}</span><small>{h.group}</small></button>)}
           {!hits.length && <p className="lista-nada">No hay nada con «{q}». Probá con el apellido o parte del nombre.</p>}

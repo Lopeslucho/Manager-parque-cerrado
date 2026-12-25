@@ -6,7 +6,7 @@ import { dinero, num } from '@core/util/format';
 import { query } from '@app/api';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
-import { Button, cx, EntityLink, Flag, HelmetAvatar, Notice, PersonAvatar, RangeBar, Segmented, Select, Tip } from '@ui/kit';
+import { Button, cx, EntityLink, Flag, HelmetAvatar, Notice, PersonAvatar, Que, RangeBar, Segmented, Select, Tip } from '@ui/kit';
 import { anios, ATR, ATR_GRUPOS, ATR_STAFF, bidFor, contractFor, cooling, donde, duelo, edad, enDias, ganas, isRace, juniorTeam, lista, lower, negFor, nombre, PESA, plural, RASGO, retiring, ROL, seatOf, staffRange, texto } from '../pilotos/gente';
 import './mercado.css';
 

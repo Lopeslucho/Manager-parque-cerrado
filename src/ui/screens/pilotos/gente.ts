@@ -2,6 +2,7 @@
  * Lo común a pilotos, mercado, personal, academia y boxes: palabras, lecturas del estado y puerta a las consultas de personas.
  * Los textos de src/content mandan si existen; acá está el respaldo para las claves que el banco no trae.
  */
+import { TRAIT_INFO } from '../../../content/help';
 import type { Commitment, Contract, Driver, DriverId, GameApi, GameState, Negotiation, Rumor, SessionResult, Staff, StaffRole, Team, TeamId } from '@core/types';
 import { JUNIOR_SERIES } from '@core/data';
 import { ageAt, diffDays, fechaCorta, yearOf } from '@core/util/dates';
@@ -48,14 +49,7 @@ export const ATR: Record<string, string> = {
 };
 export const ATR_GRUPOS: [string, string[]][] = [['Rápido', ['pace', 'racePace', 'wet']], ['Cuerpo a cuerpo', ['overtaking', 'defending', 'starts']], ['Cuida el resultado', ['tyreMgmt', 'energyMgmt', 'consistency']], ['Con el equipo', ['feedback', 'adaptability', 'composure', 'fitness']]];
 /** rasgo: nombre y qué hace */
-export const RASGO: Record<string, [string, string]> = {
-  rainMaster: ['Especialista en lluvia', 'Con pista mojada rinde por encima de su nivel.'], qualyBeast: ['Una vuelta bestial', 'Los sábados saca lo que el auto no promete.'], tyreWhisperer: ['Cuida las gomas', 'Estira los relevos sin perder ritmo.'], lateBraker: ['Frena tarde', 'Pasa donde otros no; a veces se pasa de largo.'],
-  streetFighter: ['Le gustan los muros', 'Rinde más en circuitos callejeros.'], crasher: ['Rompe autos', 'Comete más errores caros que la media.'], iceCold: ['Hielo en las venas', 'La presión no lo mueve.'], hothead: ['Se calienta rápido', 'El enojo le dura y se nota en la pista.'],
-  teamPlayer: ['Juega para el equipo', 'Acepta órdenes y se lleva bien con el compañero.'], egoist: ['Primero yo', 'Mide cada gesto contra el del compañero.'], fanFavourite: ['Ídolo de la tribuna', 'Vende y atrae patrocinadores.'], techSavvy: ['Entiende el auto', 'Su devolución acelera el desarrollo.'],
-  slowStarter: ['Le cuesta arrancar', 'Tarda en encontrar el ritmo en la temporada.'], rocketStart: ['Larga como nadie', 'Gana lugares en los primeros metros.'], comebackKid: ['Remontador', 'Cuanto más atrás larga, mejor corre.'], moneyDriven: ['Va por la plata', 'El sueldo pesa más que el proyecto.'],
-  loyal: ['Leal', 'Le cuesta irse de donde lo tratan bien.'], partyLife: ['Vida nocturna', 'Vende, pero descansa poco.'], workaholic: ['No para nunca', 'Crece más rápido y se cansa más.'], politician: ['Sabe moverse', 'Usa a la prensa a su favor.'], mediaShy: ['Rehúye los micrófonos', 'La prensa lo desgasta.'],
-  injuryProne: ['Se lesiona fácil', 'Cada golpe puede dejarlo afuera.'], sundaySpecialist: ['Hombre de domingos', 'En carrera rinde más que en clasificación.'], consistentPoints: ['Siempre suma', 'Pocas carreras en cero.'], homeHero: ['Se agranda en casa', 'En su país rinde más.'], mentor: ['Maestro', 'El compañero joven crece más rápido a su lado.'],
-};
+export const RASGO: Record<string, [string, string]> = Object.fromEntries(Object.entries(TRAIT_INFO).map(([k, v]) => [k, [v.name, v.text]]));
 const ES: Record<string, string> = {
   // negociación
   'neg.openRenew': 'Quiere seguir. Para firmar pide {monto} por temporada y {anios}.', 'neg.openKeen': 'Le interesa de verdad. Arranca en {monto} por temporada y {anios}.', 'neg.openNeutral': 'Escucha. Pide {monto} por temporada y {anios}.', 'neg.openCold': 'Se sentó por cortesía. Habla de {monto} por temporada y {anios}.',

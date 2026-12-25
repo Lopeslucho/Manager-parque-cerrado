@@ -32,6 +32,6 @@ Simulador de mánager / jefe de equipo de Fórmula 1 para navegador. Temporada 2
 - Recursos sólo con licencia que permita redistribuir; cada fuente se anota en `docs/creditos/`. Sin logos ni imágenes oficiales de F1, FIA, equipos o marcas. El juego muestra que es de fans, no oficial y ficticio.
 - Interfaz: sólo tokens y piezas de `src/ui/kit`. Sin neón, sin tarjetas genéricas, sin emojis. Los colores de tiempos (violeta, verde, amarillo) no se usan de adorno.
 - Sin apuro: primero una versión completa, después una pasada de mejora contra la mejor referencia real. Verificá de verdad (tipos, pruebas, capturas miradas) antes de decir que algo está listo.
-- Guardá en GitHub seguido, en la rama `main`.
+- Guardá en GitHub seguido. **Si venís de otra herramienta (Antigravity, Gemini u otra), nunca en `main`:** trabajá en una rama `gemini/<tema>`, un commit por tarea, y dejá el informe en `docs/progreso/gemini.md`. El usuario la hace revisar antes de pasarla a `main`.
 
 Lo que cada área le pide a otra, y las fallas conocidas, están en `docs/progreso/PENDIENTES.md`: leelo antes de tocar un área y borrá la línea cuando la resuelvas.

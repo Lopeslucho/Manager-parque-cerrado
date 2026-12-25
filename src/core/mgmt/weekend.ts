@@ -106,7 +106,7 @@ const rookieKey = (t: TeamId, c: 0 | 1): string => `core:rk:${t}:${c}`, SOLD = (
 /** Primeras prácticas con novato que le faltan a cada auto en el año. */
 export const rookiePending = (s: GameState, t: TeamId, c: 0 | 1): number => Math.max(0, rookiePerCar(s.regs) - numFlag(s, rookieKey(t, c)));
 function rookieFor(s: GameState, t: Team): DriverId | null {
-  const cand = [t.reserve, ...t.academy, ...Object.values(s.drivers).filter(d => d.series === 'F2' || d.series === 'FREE').map(d => d.id)].filter((x): x is DriverId => !!x);
+  const cand = [t.reserve, ...t.academy, ...['F2', 'FREE'].flatMap(k => Object.values(s.drivers).filter(d => d.series === k).sort((a, b) => b.superLicence.reduce((n, x) => n + x.points, 0) - a.superLicence.reduce((n, x) => n + x.points, 0)).map(d => d.id))].filter((x): x is DriverId => !!x);
   // ni los que corren, ni los que ya eligió otro equipo esta fecha, ni los juveniles de otra academia
   const busy = new Set<unknown>([...s.teamOrder.flatMap(x => s.teams[x]!.cars.map(c => c.driverId)), ...Object.keys(s.flags).filter(k => k.startsWith('core:fp1:')).map(k => s.flags[k])]);
   return cand.find(x => { const d = s.drivers[x]; return !!d && !busy.has(x) && !d.injury && (!d.academy || d.academy === t.id || !s.teams[d.academy]) && (!d.contract || d.contract.team === t.id || !s.teams[d.contract.team]) && rookieEligible(s, x).ok; }) ?? null;

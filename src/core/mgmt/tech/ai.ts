@@ -16,7 +16,7 @@ import { lapValue } from './lapgain';
 import { specLevel } from './level';
 import { con, PART_NAME, segundos } from './mails';
 import { setFocusFor } from './nextcar';
-import { canBeTrackPart, PARTS, PART_TYPES, SHARE, type Ambition } from './parts';
+import { canBeTrackPart, PARTS, PART_TYPES, priceIndex, SHARE, type Ambition } from './parts';
 
 /** Fechas donde la F1 real concentra los paquetes, de la más a la menos habitual. */
 const WINDOWS = ['barcelona', 'silverstone', 'miami', 'montreal', 'hungaroring', 'zandvoort', 'cota', 'singapore', 'suzuka'];
@@ -52,7 +52,7 @@ function options(s: GameState, t: Team, ambition: Ambition): Pick[] {
     else if (p.risk > 0.65 && type === 'floor') focus = 'peak';
     const amb: Ambition = ambition === 'major' && p.risk > 0.55 && type !== 'chassis' && roomLeft(t, lvl, type) < 5 ? 'concept' : ambition;
     const gain = lapValue(theoreticalGain(s, t, { type, ambition: amb, focus, legalityRisk: p.risk * 0.45 }), { race: true }) + bonus;
-    const cost = projectCostM(t, { type, ambition: amb, rush: false }) + 4 * unitCostM(s, t, type, false);
+    const cost = projectCostM(s, t, { type, ambition: amb, rush: false }) + 4 * unitCostM(s, t, type, false);
     out.push({ type, ambition: amb, focus, gain: gain * (1 + normal(s, 0, noise)), cost });
   }
   // valor por millón, con peso extra a la ganancia bruta: el túnel también es escaso
@@ -155,11 +155,12 @@ export function aiMonth(s: GameState): void {
       // sin escritorios libres no se puede crecer: la sede pasa primero
       const full = t.engineers + 14 > engineerCapacity(facLevel(t, 'hq')) && biz.projectedCapM(s, t.id) < t.finance.capLimitM - 10, w = { windTunnel: 1.25, cfd: 1.05, factory: 1.05, designOffice: 1.15, simulator: 0.95, pitTraining: 0.7, academy: 0.6, hq: full ? 4 : 0.6 };
       const k = [...FACILITIES].filter(x => t.facilities[x].level < 10).sort((a, b) => (10 - facLevel(t, b)) * w[b] - (10 - facLevel(t, a)) * w[a])[0];
-      if (k) { const cost = upgradeCostM(k, t.facilities[k].level + 1); if (room.cashRoomM - Math.max(0, room.planM) > cost * 1.5 && t.finance.cashM > cost * 1.6 + 10) upgradeFacilityFor(s, t.id, k); }
+      if (k) { const cost = upgradeCostM(k, t.facilities[k].level + 1, s.year); if (room.cashRoomM - Math.max(0, room.planM) > cost * 1.5 && t.finance.cashM > cost * 1.6 + 10) upgradeFacilityFor(s, t.id, k); }
     }
     // plantel: crece si sobra tope, se achica si aprieta
     const cap = engineerCapacity(facLevel(t, 'hq')), over = biz.projectedCapM(s, t.id) - t.finance.capLimitM;
-    if (over > 3 && t.engineers > 150) hireFor(s, t.id, -Math.min(10, Math.ceil(over * 1.5)), cap);
+    // pasado del tope, primero se recorta desarrollo (adjustPlan); se despide sólo cuando los sueldos ya no dejan nada para el auto
+    if (over > 3 && (t.finance.budgetPlan.development ?? 0) + (t.finance.budgetPlan.manufacture ?? 0) < 46 * priceIndex(s.year) && t.engineers > 150) hireFor(s, t.id, -Math.min(6, Math.ceil(over)), cap);
     // con lugar en el tope y en la caja se contrata en serie: Williams pasó de 949 a 1.151 personas en 2025, Aston Martin de 845 a 996
     else if (over < -10 && room.cashRoomM > 25 && t.engineers + 4 <= cap && chance(s, 0.6)) hireFor(s, t.id, Math.min(cap - t.engineers, Math.round(clamp(-over * 0.25, 4, 14))), cap);
   }

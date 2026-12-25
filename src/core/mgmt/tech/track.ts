@@ -15,7 +15,7 @@ import { autoFitTeam, ensureFit, markDebuts, refreshAsym, restock } from './fact
 import { lapValue } from './lapgain';
 import { believed, designOf, unitOf } from './level';
 import { lugar, mail, news, PART_NAME } from './mails';
-import { addStats, PART_TYPES, PARTS, roundStats, type Area } from './parts';
+import { addStats, PART_TYPES, PARTS, priceIndex, roundStats, type Area } from './parts';
 
 /** Vueltas equivalentes para dar un veredicto. */
 const LAPS_FOR_VERDICT = 95;
@@ -119,7 +119,7 @@ export function applyDirective(s: GameState, types: PartType[], severity = 1): v
       d.legality = 88; const l = -lapValue(loss, { race: true }); if (l > worst) { worst = l; hit = d; }
     }
     if (!hit) continue;
-    addLedger(s, t.id, 'manufacture', -PARTS[type].unitCostM * 2, { inCap: true, noteKey: 'led.directive' });
+    addLedger(s, t.id, 'manufacture', -PARTS[type].unitCostM * priceIndex(s.year) * 2, { inCap: true, noteKey: 'led.directive' });
     news(s, 'tech.directive', { equipo: t.name, pieza: PART_NAME[type] }, [t.id]);
     if (t.isPlayer) mail.directive(s, hit, worst);
   }

@@ -6,6 +6,7 @@ import { clamp, round } from '../../util/math';
 import { addInbox, addLedger, fail, isShutdown, ok, schedule, staffOf } from '../common';
 import { biz } from './finance';
 import { news } from './mails';
+import { priceIndex } from './parts';
 
 export const FACILITIES: readonly FacilityKey[] = ['windTunnel', 'cfd', 'simulator', 'factory', 'designOffice', 'pitTraining', 'academy', 'hq'];
 interface FacSpec {
@@ -40,19 +41,19 @@ export function facLevel(t: Team, k: FacilityKey): number {
 export const facilityEffect = (s: GameState, team: TeamId, k: FacilityKey): number => { const t = s.teams[team]; return t ? clamp(facLevel(t, k) / 10, 0, 1) : 0.5; };
 
 /** Mantenimiento anual de una instalación, M USD. */
-export const upkeepM = (k: FacilityKey, level: number): number => round(SPEC[k].upkeepM * (0.3 + 0.7 * (level / 5) ** 1.35), 3);
+export const upkeepM = (k: FacilityKey, level: number, year = 2026): number => round(priceIndex(year) * SPEC[k].upkeepM * (0.3 + 0.7 * (level / 5) ** 1.35), 3);
 /** Mantenimiento anual total del equipo. Lo cobra `business` por mes. */
-export const facilityUpkeepM = (s: GameState, team: TeamId): number => { const t = s.teams[team]; return t ? round(FACILITIES.reduce((a, k) => a + upkeepM(k, t.facilities[k]?.level ?? 1), 0), 3) : 0; };
+export const facilityUpkeepM = (s: GameState, team: TeamId): number => { const t = s.teams[team]; return t ? round(FACILITIES.reduce((a, k) => a + upkeepM(k, t.facilities[k]?.level ?? 1, s.year), 0), 3) : 0; };
 /** Parte de una obra que es equipamiento (0-1), para la amortización dentro del tope. */
 export const equipmentShare = (k: FacilityKey): number => SPEC[k].equip;
 
-export const upgradeCostM = (k: FacilityKey, to: number): number => round(SPEC[k].baseM * (0.45 + 0.55 * (to / 6) ** 2.2), 2);
+export const upgradeCostM = (k: FacilityKey, to: number, year = 2026): number => round(priceIndex(year) * SPEC[k].baseM * (0.45 + 0.55 * (to / 6) ** 2.2), 2);
 /**
  * Amortización anual del equipamiento instalado, M USD. Desde 2026 no hay límite aparte para inversiones: máquinas, túnel y computadoras entran al tope
  * por su desgaste contable (los edificios no). No mueve caja: reponerlas es parte del mantenimiento. Años de uso: estimación propia.
  */
-export const equipmentYearM = (k: FacilityKey, level: number): number => { let v = 0; for (let i = 1; i <= level; i++) v += upgradeCostM(k, i); return round(v * SPEC[k].equip / SPEC[k].life, 3); };
-export const facilityDepreciationM = (s: GameState, team: TeamId): number => { const t = s.teams[team]; return t ? round(FACILITIES.reduce((a, k) => a + equipmentYearM(k, t.facilities[k]?.level ?? 1), 0), 3) : 0; };
+export const equipmentYearM = (k: FacilityKey, level: number, year = 2026): number => { let v = 0; for (let i = 1; i <= level; i++) v += upgradeCostM(k, i, year); return round(v * SPEC[k].equip / SPEC[k].life, 3); };
+export const facilityDepreciationM = (s: GameState, team: TeamId): number => { const t = s.teams[team]; return t ? round(FACILITIES.reduce((a, k) => a + equipmentYearM(k, t.facilities[k]?.level ?? 1, s.year), 0), 3) : 0; };
 export const upgradeDays = (k: FacilityKey, to: number): number => Math.round(SPEC[k].days * (0.7 + 0.05 * to));
 
 const EFFECT: Record<FacilityKey, (l: number) => string> = {
@@ -77,8 +78,8 @@ export const engineerCapacity = (level: number): number => Math.round(170 + 22 *
 export function facilityInfo(s: GameState, key: FacilityKey, team: TeamId = s.playerTeam): { level: number; next?: { costM: number; days: number; inCap: boolean; capYearM: number; effectKeys: string[] }; upkeepM: number; effect: string } {
   const t = s.teams[team]!, f = t.facilities[key], to = f.level + 1;
   return {
-    level: f.level, upkeepM: upkeepM(key, f.level), effect: EFFECT[key](facLevel(t, key)),
-    ...(f.level < 10 && !f.upgrading ? { next: { costM: upgradeCostM(key, to), days: upgradeDays(key, to), inCap: false, capYearM: round(equipmentYearM(key, to) - equipmentYearM(key, f.level), 2), effectKeys: SPEC[key].effectKeys } } : {}),
+    level: f.level, upkeepM: upkeepM(key, f.level, s.year), effect: EFFECT[key](facLevel(t, key)),
+    ...(f.level < 10 && !f.upgrading ? { next: { costM: upgradeCostM(key, to, s.year), days: upgradeDays(key, to), inCap: false, capYearM: round(equipmentYearM(key, to, s.year) - equipmentYearM(key, f.level, s.year), 2), effectKeys: SPEC[key].effectKeys } } : {}),
   };
 }
 
@@ -89,7 +90,7 @@ export function upgradeFacilityFor(s: GameState, team: TeamId, key: FacilityKey)
   if (f.level >= 10) return fail(`${cap(art(key))} ya está en el máximo.`);
   if (biz.frozen(s, team)) return fail('El equipo está en administración: no se pueden contratar obras.');
   if (FACILITIES.filter(k => t.facilities[k].upgrading).length >= 2) return fail('Ya tenés dos obras en marcha: la fábrica no puede absorber otra.');
-  const to = f.level + 1, costM = upgradeCostM(key, to);
+  const to = f.level + 1, costM = upgradeCostM(key, to, s.year);
   if (!biz.canSpend(s, team, costM, false)) return fail(`No alcanza la caja: la obra sale ${costM.toFixed(1).replace('.', ',')} M.`);
   const days = upgradeDays(key, to);
   addLedger(s, team, 'facilityBuild', -costM, { inCap: false, noteKey: 'led.facilityBuild', vars: { instalacion: key, nivel: to } });

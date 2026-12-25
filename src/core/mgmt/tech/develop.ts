@@ -19,7 +19,7 @@ import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { believed, bestDesign, specLevel } from './level';
 import { con, mail, PART_NAME, PART_SHORT } from './mails';
-import { addStats, AREAS, canBeTrackPart, CFD_PER_RUN, CONCEPT_CEILING, FOCUS, GAIN, PACE_AREAS, PARTS, roundStats, SHARE, STAGE_FRAC, STAGES, TRACK_KIT, WEIGHT_CUT, type Area } from './parts';
+import { addStats, AREAS, canBeTrackPart, CFD_PER_RUN, CONCEPT_CEILING, FOCUS, GAIN, PACE_AREAS, PARTS, priceIndex, roundStats, SHARE, STAGE_FRAC, STAGES, TRACK_KIT, WEIGHT_CUT, type Area } from './parts';
 
 export type ProjectInput = Parameters<TechApi['previewProject']>[1];
 export const MAX_PROJECTS = 12;
@@ -92,8 +92,8 @@ export function theoreticalGain(s: GameState, t: Team, p: Pick<ProjectInput, 'ty
 }
 
 // ───────────── Previsión ─────────────
-export const projectCostM = (t: Team, p: Pick<ProjectInput, 'type' | 'ambition' | 'rush' | 'trackType'>): number =>
-  PARTS[p.type].devM[p.ambition] * (p.rush ? 1.35 : 1) * (p.trackType ? 0.8 : 1) * (1.06 - 0.01 * facLevel(t, 'factory'));
+export const projectCostM = (s: GameState, t: Team, p: Pick<ProjectInput, 'type' | 'ambition' | 'rush' | 'trackType'>): number =>
+  priceIndex(s.year) * PARTS[p.type].devM[p.ambition] * (p.rush ? 1.35 : 1) * (p.trackType ? 0.8 : 1) * (1.06 - 0.01 * facLevel(t, 'factory'));
 export const runsNeeded = (p: Pick<ProjectInput, 'type' | 'ambition' | 'trackType'>): number => PARTS[p.type].runs[p.ambition] * (p.trackType ? 0.75 : 1);
 export const workNeeded = (p: Pick<ProjectInput, 'type' | 'ambition' | 'trackType'>): number => PARTS[p.type].work[p.ambition] * (p.trackType ? 0.75 : 1);
 /** Rinde más cada corrida con mejor túnel, y cada cálculo con mejor CFD. */
@@ -129,7 +129,7 @@ export function previewFor(s: GameState, team: TeamId, raw: ProjectInput): Retur
   const sd = { minor: 0.1, major: 0.15, concept: 0.24 }[p.ambition] * clamp(1.5 - 0.06 * facLevel(t, 'cfd') - 0.02 * facLevel(t, 'windTunnel'), 0.6, 1.4);
   const k = clamp(r.normal(1.04, sd), 0.5, 1.6), expected: PartStats = {};
   for (const a in theo) expected[a as Area] = theo[a as Area]! * (theo[a as Area]! > 0 ? k : 1);
-  const costM = projectCostM(t, p), days = Math.ceil(designDays(s, t, p) + (next ? 0 : unitDays(t, p.type, p.rush)) + (needsCrash(p) ? 9 : 0));
+  const costM = projectCostM(s, t, p), days = Math.ceil(designDays(s, t, p) + (next ? 0 : unitDays(t, p.type, p.rush)) + (needsCrash(p) ? 9 : 0));
   const build = next ? 0 : DEFAULT_QTY * unitCostM(s, t, p.type, p.rush), confidence = clamp(1 - failProb(s, t, p), 0.2, 0.97);
   const free = freeEngineers(t), wk = atrWeekly(s, team);
   if (p.engineers < 4) warnings.push('warn.noEngineers'); else if (p.engineers > free) warnings.push('warn.engineersOver');
@@ -166,7 +166,7 @@ export function startFor(s: GameState, team: TeamId, raw: ProjectInput, o: { qty
   if (p.engineers < 4) return fail('Hacen falta al menos 4 ingenieros.');
   if (p.engineers > freeEngineers(t)) return fail(`Sólo quedan ${Math.max(0, freeEngineers(t))} ingenieros libres.`);
   if (runsNeeded(p) > 0 && p.atrPerWeek <= 0) return fail('Esta pieza necesita horas de túnel: asignale corridas por semana.');
-  const costM = projectCostM(t, p);
+  const costM = projectCostM(s, t, p);
   if (!biz.canSpend(s, team, costM * 0.4, true)) return fail('No hay fondos para arrancar este proyecto.');
   const theo = theoreticalGain(s, t, p), pv = previewFor(s, team, p), pf = failProb(s, t, p), roll = rndRange(s, 0, 1);
   const corr: 'ok' | 'partial' | 'fail' = roll >= pf ? 'ok' : roll < pf * 0.4 ? 'fail' : 'partial';

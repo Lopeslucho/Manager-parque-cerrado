@@ -44,6 +44,8 @@ export const PARTS: Record<PartType, PartSpec> = {
   gearbox: { weightKg: 42, unitCostM: 0.42, buildDays: 24, lifeKm: 8000, devM: amb(0.5, 1.8, 4), runs: amb(0, 0, 0), work: amb(70, 260, 600), optEng: amb(14, 38, 56), spares: 1, crashTest: false, aero: 0.25 },
   chassis: { weightKg: 78, unitCostM: 1.0, buildDays: 34, lifeKm: 20000, devM: amb(0.8, 3, 7), runs: amb(6, 15, 60), work: amb(110, 380, 1000), optEng: amb(20, 50, 80), spares: 1, crashTest: true, aero: 0.45 },
 };
+/** Suba de costos del oficio: las tablas están en dólares de 2026 y el tope de gastos también se ajusta por año. */
+export const priceIndex = (year: number): number => 1.03 ** Math.max(0, year - 2026);
 export const CFD_PER_RUN = 6.25; // 2000 cálculos / 320 corridas
 /** Puntos de ganancia bruta, a repartir según SHARE. */
 export const GAIN: Record<Ambition, number> = { minor: 1.75, major: 5.0, concept: 7.5 };

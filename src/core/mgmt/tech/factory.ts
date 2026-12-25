@@ -11,13 +11,13 @@ import { biz } from './finance';
 import { lapValue } from './lapgain';
 import { believed, bestDesign, designOf, unitOf, usable } from './level';
 import { con, mail, PART_NAME, PART_SHORT } from './mails';
-import { addStats, PARTS, PART_TYPES } from './parts';
+import { addStats, PARTS, PART_TYPES, priceIndex } from './parts';
 import { repairQuote } from './views';
 
 export const unitDays = (t: Team, type: PartType, rush: boolean): number => PARTS[type].buildDays * (1.42 - 0.06 * facLevel(t, 'factory')) * (rush ? 0.6 : 1);
 /** La caja y la suspensión compradas a otro equipo ya vienen pagas en el contrato anual: acá queda sólo la adaptación. */
 const BOUGHT: Partial<Record<PartType, number>> = { gearbox: 0.2, suspension: 0.5 };
-export const unitCostM = (s: GameState, t: Team, type: PartType, rush: boolean): number => (biz.buysParts(s, t.id) ? BOUGHT[type] ?? 1 : 1) * PARTS[type].unitCostM * (1.14 - 0.02 * facLevel(t, 'factory')) * (rush ? 1.45 : 1);
+export const unitCostM = (s: GameState, t: Team, type: PartType, rush: boolean): number => (biz.buysParts(s, t.id) ? BOUGHT[type] ?? 1 : 1) * priceIndex(s.year) * PARTS[type].unitCostM * (1.14 - 0.02 * facLevel(t, 'factory')) * (rush ? 1.45 : 1);
 /** Piezas en producción hoy. */
 export const inProduction = (s: GameState, t: Team): number => t.units.filter(u => u.readyOn && u.readyOn > s.date && !u.broken).length;
 

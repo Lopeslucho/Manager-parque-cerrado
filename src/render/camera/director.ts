@@ -25,7 +25,7 @@ export class TvDirector {
   /** la dirección automática de la carrera bajó la velocidad por este auto: la cámara va con él. null = que elija sola */
   propose(car: number | null, kind = 'ritmo'): void { if (car === this.hint) return; this.hint = car; if (car !== null) this.pend = { car, other: -1, score: 2, until: this.now + 12, kind }; }
   constructor(private spots: CameraSpot[]) {}
-  reset(): void { this.pend = null; this.shot = null; this.age = 0; this.recent = []; this.cur = null; this.stories = []; }
+  reset(): void { this.shot = null; this.age = 0; this.recent = []; this.cur = null; this.stories = []; }
 
   private interest(c: CamCtx): Story[] {
     const list: Story[] = this.stories.filter((s) => s.until > c.time && alive(c.states[s.car])); const pl = new Set(c.player);
@@ -48,7 +48,7 @@ export class TvDirector {
     if (this.shot?.kind === 'largada' && this.shot.left(c) > 0) return this.keep();
     const left = this.shot ? this.shot.left(c) : 0; this.lost = left <= 0 ? this.lost + c.dt : 0; const t = c.states[this.target]; const gone = !alive(t);
     const urgent = this.pend; if (urgent && (urgent.until < c.time || !alive(c.states[urgent.car]) || this.pinned !== null)) this.pend = null;
-    else if (urgent && this.age > 1.8) { this.pend = null; if (urgent.car !== this.target || !this.shot || left < 1 ) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); } }
+    else if (urgent && (this.age > 1.8 || !this.shot)) { this.pend = null; if (urgent.car !== this.target || !this.shot || left < 1 ) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); } }
     if (!this.shot || gone) return this.next(c, 'perdida');
     if (t.mode === 1 && this.shot.kind !== 'boxes' && this.age > 1.8) { const falta = this.toBox(c, t); if (falta < 90 && falta > 0) return this.pick(c, { car: this.target, other: -1, score: 1, until: 0, kind: 'boxes' }, 'boxes'); }
     if (left <= 0.02 && this.age > 1.8) return this.next(c, 'fin-cobertura'); // el auto salió del tramo

@@ -51,7 +51,7 @@ export function Vista3D({ visible }: { visible: boolean }) {
       let cola: SimEvent[] = []; const oye = (ev: SimEvent[]): void => { cola.push(...ev); if (cola.length > 400) cola = cola.slice(-120); }; v.oyentes.add(oye); suelta.push(() => v.oyentes.delete(oye));
       const nom = new Nombres(sobre, v); let sum = 0, n = 0, malo = 0, ant = 0, tRep = -1;
       const pintor: Pintor = (p, q, a, dt, vel) => {
-        const m = v.rep.getState(); if (cola.length && !m.m) { const van = cola.filter((e) => e.t > q.t - 5); cola = []; if (van.length && ver.current) w.events(van); }
+        const m = v.rep.getState(); if (cola.length && !m.m && ver.current) { const van = cola.filter((e) => e.t > q.t - 5); cola = []; if (van.length) w.events(van); }
         if (!ver.current || !lienzo.clientWidth) { ant = 0; return; }
         if (m.m) { if (tRep >= 0 && tRep < m.m.ev.t && m.t >= m.m.ev.t) w.events([m.m.ev]); tRep = m.t; } else tRep = -1;
         w.pintor(p, q, a, dt, vel); nom.pintar(); const r = w.rig; if (r.target !== useCamara.getState().target || r.kind !== useCamara.getState().toma) useCamara.setState({ target: r.target, toma: r.kind });

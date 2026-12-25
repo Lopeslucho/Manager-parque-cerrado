@@ -194,7 +194,7 @@ const correlacion: StorylineDef = {
     },
     finSuerte: {
       delayDays: [20, 30], kind: 'staff', ...voz('telemetry'), end: true, outcome: 'era una pieza mala y nada más, o eso dijeron', subject: ['Dato: esta vez coincidió'],
-      body: ['Dato: la pieza que siguió dio lo que decía el túnel. Todos respiraron. Alguien dijo «vieron, era una pieza mala».\n\nYo hice la cuenta: con la cantidad de piezas que probamos, que una coincida por casualidad es bastante probable. No lo dije en voz alta. Te lo escribo.'],
+      body: ['Dato: la pieza que siguió dio lo que decía el túnel. Todos respiraron. Alguien dijo: «¿Vieron? Era una pieza mala».\n\nYo hice la cuenta: con la cantidad de piezas que probamos, que una coincida por casualidad es bastante probable. No lo dije en voz alta. Te lo escribo.'],
       effects: [dev(3)],
     },
     finCinta: {

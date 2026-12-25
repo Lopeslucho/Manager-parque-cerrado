@@ -1,6 +1,6 @@
 /** Sucesos de la fábrica: hornos, moldes, pesos, turnos y vecinos. */
 import { AERO, DISENO, DT, RENDI, de, voz } from '../cast';
-import { apurados, diasGp, entre, faltan, hay, mes, nadie, player, proyectos, si, temporada } from '../cond';
+import { apurados, daysOk, diasGp, entre, faltan, hay, mes, nadie, player, proyectos, si, temporada } from '../cond';
 import { board, cash, conf, dev, fab, fans, inst, leak, legal, mor, op, pol, pres, rep, uni } from '../fx';
 import type { EventDef } from '../types';
 import { con, enCurso, enTaller, ev } from './_kit';
@@ -13,7 +13,7 @@ export const FABRICA: EventDef[] = [
     { ...obra, choices: [op('repuestos', 'Los repuestos', 'Viajan tranquilos y la mejora espera.', [dev(-2), conf(1)]), op('mejora', 'La mejora', 'Un día ganado. Si alguien toca un muro, hay que improvisar.', [dev(3), pres(2)]), op('dos', 'Las dos, con turno extra y horno alquilado', 'Se puede. Lo paga Finanzas y lo sufre el turno noche.', [cash(-0.12, 'manufacture'), dev(2), fab(-2)])] }),
 
   ev('maqueta-dedo', s => si(proyectos(s) > 0 && player(s).atr.runsLeft > 20, 1.2), voz('tunnel'), 'report', 'Se rompió una aleta de la maqueta a las tres de la mañana',
-    'En la corrida 14 de {pieza} una aleta de resina de cuatro milímetros se soltó, dio la vuelta entera al circuito del túnel y volvió a pegarle a la maqueta por atrás. Es la primera vez que la veo ir más rápido que el auto.\n\nPerdimos el turno. Los datos hasta la corrida 13 sirven; los de la 14 los guardé porque son hermosos y no significan nada.', { ...obra, effects: [dev(-1.5)] }),
+    'En la corrida 14 de {pieza} una aleta de resina de cuatro milímetros se soltó, dio la vuelta entera al circuito del túnel y volvió a pegarle a la maqueta por atrás. Es la primera vez que la veo ir más rápido que el auto.\n\nPerdimos el turno y nos quedan {corridas} corridas en el período. Los datos hasta la corrida 13 sirven; los de la 14 los guardé porque son hermosos y no significan nada.', { ...obra, vars: (s) => ({ ...enCurso(s), corridas: player(s).atr.runsLeft }), effects: [dev(-1.5)] }),
 
   ev('horno-pizza', s => si(faltan(s) > 0, 0.6), de('calidad'), 'decision', 'Olor a muzzarella en el horno de curado',
     'Durante el control de rutina encontré restos de queso en el horno pequeño de Compuestos. El registro muestra un ciclo de doce minutos a 220 grados, el jueves a las 2:40, con el nombre de pieza «Margarita». Los tres del turno estaban terminando el lote de {proximoLugar} y la cocina ya había cerrado.\n\nEl horno quedó fuera de servicio hasta una limpieza completa. Necesito saber si esto es una falta grave o una falta con atenuantes.',
@@ -37,8 +37,8 @@ export const FABRICA: EventDef[] = [
   ev('visita-escuela', s => si(entre(s, 3, 11) && !(mes(s) === 8), 0.7), voz('cook'), 'info', 'Vinieron treinta chicos de una escuela de {sede}',
     'Comieron fideos y preguntaron de todo. Uno le preguntó a {dt} por qué el auto no tiene limpiaparabrisas. {^dt} se quedó pensando un rato más largo de lo que se piensa para contestarle a un chico.\n\nOtra nena quiso saber quién lava las medias de los mecánicos. Nadie supo. Averigüé: cada uno las suyas.', { cd: 700, effects: [fab(2), fans(0.5)] }),
 
-  ev('estacionamiento', s => si(hay(s, 'headAero') && hay(s, 'chiefDesigner'), 0.5), de('edificio'), 'decision', 'La guerra del lugar número 7',
-    'El lugar 7 del estacionamiento de {sede} está al lado de la puerta y es a la sombra. Hace seis años que es de Diseño. Esta semana Aerodinámica puso un cono. Diseño corrió el cono. Aerodinámica trajo dos conos y calculó, con un software que cuesta una fortuna, que el 7 tiene «mejor flujo de entrada».\n\nHoy apareció una cadena. Yo tengo la tenaza. Usted me dice.',
+  ev('estacionamiento', s => si(hay(s, 'headAero') && hay(s, 'chiefDesigner') && faltan(s) > 0 && daysOk(s, 3, 60), 0.5), de('edificio'), 'decision', 'La guerra del lugar número 7',
+    'El lugar 7 del estacionamiento de {sede} está al lado de la puerta y es a la sombra. Hace seis años que es de Diseño. Esta semana Aerodinámica puso un cono. Diseño corrió el cono. Aerodinámica trajo dos conos y calculó, con un software que cuesta una fortuna, que el 7 tiene «mejor flujo de entrada».\n\nHoy, con {diasGp} días por delante hasta {proximoLugar}, los dos jefes de área fueron a medir el cono. Apareció también una cadena. Yo tengo la tenaza. Usted me dice.',
     { cd: 1500, choices: [op('nadie', 'Que el 7 sea para quien llegue primero', 'Van a empezar a llegar a las seis.', [fab(1), dev(0.5)]), op('mes', 'Que lo use cada mes quien haya hecho la mejor pieza', 'Un premio ridículo. Funcionan muy bien los premios ridículos.', [fab(3), dev(1), uni(-1)]), con(op('bici', 'Convertirlo en estacionamiento de bicicletas', 'Los dos bandos quedan unidos contra vos.', [uni(3), fab(-1)]), 'Hecho. Entran nueve bicicletas. Por ahora hay una, y es mía.')] }),
 
   ev('impresora', s => si(player(s).facilities.factory.level >= 2, 0.5), de('sistemas'), 'info', 'Alguien imprimió un dinosaurio',

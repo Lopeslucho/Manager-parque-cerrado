@@ -12,7 +12,7 @@ const N = ONBOARDING.length, raced = (s: GameState): boolean => s.season.year > 
 /** lo que se cumple solo porque ya lo hiciste; lo demás se cumple mirándolo */
 const HECHO: Record<string, (s: GameState) => boolean> = {
   proyecto: (s) => s.teams[s.playerTeam]!.projects.some((p) => p.stage !== 'done'), agenda: (s) => s.agenda.log.length + s.agenda.planned.length > 0, correo: (s) => s.inbox.some((m) => m.chosen), avanzar: (s) => s.date > `${s.season.year}-01-12`,
-  practica: (s) => ran(s, 'FP1'), plan: (s) => ran(s, 'Q'), carrera: (s) => ran(s, 'RACE'),
+  practica: (s) => ran(s, 'FP1'), plan: (s) => ran(s, 'Q'), carrera: (s) => ran(s, 'RACE'), informe: (s) => s.season.year > 2026 || s.season.rounds.filter((r) => r.results.RACE).length > 1, // si no la cerró, la guía no se queda todo el año
 };
 /** los que recién se pueden hacer cuando llega la fecha */
 const ESPERA: Record<string, (s: GameState) => string | null> = {

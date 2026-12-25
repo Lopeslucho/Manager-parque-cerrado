@@ -14,9 +14,12 @@ export function endAttack(S: Sim, c: Car): void {
 }
 /** distancia en tiempo (s) al paragolpes del de adelante, a la velocidad media de los dos */
 export const timeGap = (gap: number, v: number, va: number): number => (gap - CAR_LEN - 1.2) / (0.5 * (v + va) + 1);
-/** separación en segundos que busca quien va en fila sin atacar: en 2026 los trenes ruedan entre 0,4 y 0,8 s */
+/** azar parejo 0-1 que depende sólo de sus dos números: no gasta flujo ni se guarda */
+const u01 = (a: number, b: number): number => { let h = Math.imul(a ^ Math.imul(b, 0x9e3779b1), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+/** separación en segundos que busca quien va en fila sin atacar. Va y viene: se acerca para intentar y después se descuelga para enfriar gomas. En la raya, los trenes de 2023-26 ruedan entre 0,2 y 1 s */
 export function headway(S: Sim, c: Car): number {
-  const h = 0.48 - (c.entry.aggression - 60) * 0.0015 + (c.fight === 'safe' ? 0.3 : c.fight === 'aggressive' ? -0.06 : 0) + Math.min(0.5, S.weather.wetness * 1.2);
+  const x = (c.dist / S.track.L) * 1.7, k = Math.floor(x), f = x - k, a = (S.cfg.seed | 0) + c.idx * 977, u = u01(a, k) * (1 - f) + u01(a, k + 1) * f;
+  const h = TUNE.headMin + (TUNE.headMax - TUNE.headMin) * u - (c.entry.aggression - 60) * 0.0015 + (c.fight === 'safe' ? 0.3 : c.fight === 'aggressive' ? -0.06 : 0) + Math.min(0.5, S.weather.wetness * 1.2);
   return S.lap <= 1 ? h * 0.6 : S.lap === 2 || S.t - S.phaseT < 90 ? h * 0.8 : h;
 }
 /** win: 1 = la maniobra sale, 2 = queda en intento. len: metros que dura. brakeAt: distancia de carrera de la frenada donde se define (0 = pase a un auto lento o doblado) */

@@ -4,6 +4,7 @@ export const TUNE = {
   /** s al de adelante desde donde se puede intentar; empuje máximo creíble (m/s²): rebufo + energía extra */ reachT: 0.85, passAcc: 2.8,
   passK: 0.4, passAdv: 2.7, passSkill: 0.012, attemptExtra: 0.5, /** cuánto cuenta en la pelea la diferencia de energía de los dos (1 = lo que vale en tiempo de vuelta) */ passMJ: 1,
   /** largada: dispersión de la reacción (s) y de la tracción, largada mala, lado sucio, y cuánto pesan los pases en la vuelta 1 */ launchReact: 0.03, launchGrip: 0.02, launchBad: 0.03, dirtySide: 0.004, lap1Pass: 0.35,
+  /** separación (s) que busca el que va en fila: entre estos dos valores, cambiando a lo largo de la carrera */ headMin: 0.48, headMax: 0.48,
   // aire: pérdida de carga y rebufo según segundos al de adelante
   dirty: 0.125, dirtyTau: 0.85, slip: 0.30, slipTau: 0.6,
   // ruido de ritmo (en agarre): por vuelta y por curva

@@ -156,7 +156,7 @@ goma ~ {tiempo}: menos de lo que tardás en leer este título ~ Bien ahí, mecá
 previa ~ {piloto} estableció un récord de vuelta en {lugar} ~ Marcó {tiempo}.
 tercera ~ {tiempo} en {lugar}: una vuelta para guardar ~ Goma nueva, tanque vacío y aire limpio. {pilotoApellido} juntó las tres cosas.
 vespertino ~ Nadie había ido tan rápido en {lugar} ~ {pilotoApellido} bajó la marca con {tiempo}.
-corde ~ {tiempo} ~ {pilotoApellido} y {lugar} se entendieron por una vuelta.
+corde ~ {tiempo}, y silencio ~ {pilotoApellido} y {lugar} se entendieron por una vuelta.
 horquilla ~ Récord y a la ducha ~ {pilotoApellido} dejó {tiempo} en {lugar}. Que lo saque el que pueda.`),
   'rec.teamWins': N(0.5, 'gana', `
 previa ~ {equipo} alcanzó las {n} victorias en su historia ~ La marca lo ubica entre los equipos más ganadores de la categoría.

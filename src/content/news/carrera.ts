@@ -21,7 +21,7 @@ goma ~ Nos avisan que {pilotoApellido} ya se bañó ~ Mientras {segundo} cruzaba
 horquilla ~ ¡Por {margen}! {pilotoApellido} ganó de milagro ~ Yo estaba parado arriba de la silla, no les voy a mentir. {^segundo} lo intentó en las últimas tres vueltas y {pilotoApellido} le cerró todas las puertas que había.
 previa ~ {piloto} se impuso por {margen} en {lugar} ~ {piloto} ({equipo}) resistió el ataque final de {segundo} y ganó el {gp}. {^tercero} terminó tercero.
 cordolo ~ Final con el corazón en la mano ~ {segundo} lo vio, lo tuvo y no pudo. {pilotoApellido} ganó en {lugar} con el auto cruzado en la última curva y {margen} de aire.
-tercera ~ La batería que decidió la carrera de {lugar} ~ {pilotoApellido} guardó energía durante cuatro vueltas para poder defenderse en la última recta. {^segundo} llegó con más goma y con menos carga: {margen} de diferencia.
+tercera ~ {margen} después de toda una carrera ~ A esa distancia, {segundo} tuvo a {pilotoApellido} al alcance de la mano y no de la nariz. Una parada una décima más lenta y en {lugar} estaríamos hablando de otro ganador.
 vespertino ~ {pilotoApellido} aguantó hasta la bandera ~ Hacía tiempo que una carrera no se definía así. {equipo} festejó recién cuando el cronómetro mostró los {margen}, y todavía hubo quien pidió verlo otra vez.
 corde ~ Una victoria del ancho de una mano ~ {^segundo} estuvo al lado, atrás y otra vez al lado. {piloto} ganó el {gp} sin perder nunca la trazada, que era lo que le quedaba.`, true),
   'race.win.fromBack': N(0.7, 'gana', `
@@ -59,7 +59,7 @@ goma ~ Reportan que el podio ya lo saluda por el nombre ~ {n} al hilo para {pilo
   'race.win.wet': N(0.6, 'gana', `
 horquilla ~ Con agua y todo: ganó {pilotoApellido} ~ Con el piso así, manejar es adivinar. {pilotoApellido} fue el que menos veces se fue afuera, y en una carrera así con eso casi alcanza.
 vespertino ~ {piloto} se impuso bajo la lluvia de {lugar} ~ El asfalto cambió varias veces y {equipo} acertó en las que contaban. {^segundo} y {tercero} completaron un podio empapado.
-tercera ~ La vuelta en que {equipo} ganó en {lugar} ~ Entrar por intermedios un giro antes que el resto valió más que cualquier mejora del año. {pilotoApellido} cuidó esa ventaja hasta la meta.
+tercera ~ Cómo se gana en {lugar} cuando llueve ~ Con la pista cambiando, cada vuelta con la goma equivocada cuesta varios segundos. {pilotoApellido} pasó menos tiempo que nadie en esa situación.
 corde ~ Bajo el agua, {pilotoApellido} ~ La lluvia ordena de otra manera. En {lugar} puso primero a quien tuvo más paciencia con el acelerador.
 previa ~ {piloto} ganó un {gp} con lluvia ~ {piloto} ({equipo}) terminó {margen} por delante de {segundo}. Hubo varios despistes a lo largo de la carrera.`, true),
   'race.win.strategy': N(0.6, 'gana', `
@@ -254,7 +254,7 @@ tercera ~ ¿Cuánto tarda en volver el ritmo? ~ {pilotoApellido} reaparece en {l
   'quali.pole': N(0.4, 'pole', `
 previa ~ Pole de {piloto} en {lugar} ~ {piloto} ({equipo}) marcó {tiempo} y largará primero. {^segundo} lo acompañará en la primera fila.
 horquilla ~ {tiempo} y a otra cosa ~ {pilotoApellido} clavó la pole en {lugar} en la última salida. {segundo} venía mejorando y se quedó con las ganas.
-tercera ~ Dónde ganó {pilotoApellido} la pole de {lugar} ~ En la frenada más fuerte y en la salida de la última curva. {^segundo} fue más rápido en la recta, pero no alcanzó.
+tercera ~ Dónde ganó {pilotoApellido} la pole de {lugar} ~ En hacer su mejor vuelta cuando valía. {^segundo} quedó cerca, y en clasificación cerca es la segunda fila de la foto.
 vespertino ~ {piloto} largará desde la primera posición ~ {equipo} se quedó con la clasificación en {lugar}. {^segundo} promete pelea para mañana.
 corde ~ La vuelta limpia de {pilotoApellido} ~ {tiempo}. Hay vueltas que se escuchan distinto, y la de {lugar} fue de ésas.
 cordolo ~ {pilotoApellido}, dueño del sábado ~ Se tomó un minuto en el box, salió y dejó a {lugar} mirando el cronómetro.`),

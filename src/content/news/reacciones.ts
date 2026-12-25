@@ -234,7 +234,17 @@ A mí mostrame el cronómetro
 Me encanta esta parte del deporte y no se lo puedo contar a nadie
 Mirá el borde de abajo, ahí está la diferencia
 Que alguien le ponga flechitas a la foto
-Una pieza no arregla un auto. Dos tampoco. Pero por algo se empieza.`),
+Una pieza no arregla un auto. Dos tampoco. Pero por algo se empieza.
+Cuarenta personas trabajando para que nosotros digamos «parece igual»
+Mañana la copia media grilla con otro color
+Quiero creer
+En la foto está hermosa. En la pista vemos.
+¿Y la versión vieja la venden? Tengo una pared libre
+Que la prueben los dos autos y después hablamos
+Mi teoría es que esto lo pensaron para el año que viene
+Que no se rompa el viernes, es todo lo que pido
+Leí tres veces la palabra «vórtice» y sigo igual
+A {equipo} le tengo paciencia, pero que sea la última`),
   lanzamiento: B(`
 ¡Qué lindo es, por favor!
 Muestren el piso, cobardes

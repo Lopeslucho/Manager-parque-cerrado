@@ -8,7 +8,7 @@ import { gpShort, plural } from '../clasificacion/comun';
 import { num } from '@core/util/format';
 import { anios, colorDe, rachas } from './anios';
 
-const ap = (n: string): string => n.split(' ').slice(1).join(' ').replace(/^(da|de|van) /i, '') || n;
+const ap = (n: string): string => n.split(' ').at(-1) ?? n;
 export function Campeones({ s, year }: { s: GameState; year?: number }) {
   const L = anios(s), at = L.findIndex((a) => a.year === year), i = at >= 0 ? at : L.length - 1, a = L[i]!, [who, setWho] = useState<'pilotos' | 'equipos'>('pilotos'), mobile = useMobile(), rows = a[who], max = Math.max(1, ...rows.map((r) => r.points)), go = (k: number): void => navigate('historia', String(L[k]!.year), { replace: true }), R = rachas(L, 'piloto'), E = rachas(L, 'equipo');
   const t = R.find((r) => i >= r.from && i < r.from + r.n)!, nth = i - t.from + 1, total = L.slice(0, i + 1).filter((x) => x.piloto === a.piloto).length;

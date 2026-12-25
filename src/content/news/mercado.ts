@@ -110,7 +110,7 @@ carga ~ Lo que se llevaría {staff} ~ Los planos se quedan en {equipo}. Lo que s
 balance ~ {rival} abre la billetera ~ Los sueldos del personal más alto quedan afuera del tope. Por eso {staff}, {rol} de {equipo}, vale lo que vale.
 row ~ {equipo} no comenta, {rival} no comenta, {staff} no comenta ~ Tres silencios idénticos suelen significar algo.`),
   'rumor.boss': N(-0.3, 'rumor', `
-vespertino ~ Presión sobre la conducción de {equipo} ~ El directorio espera resultados de {jefe}. La próxima reunión estaría fijada para después de la carrera.
+vespertino ~ {jefe}, en la cuerda floja ~ El directorio de {equipo} espera resultados. La próxima reunión estaría fijada para después de la carrera.
 chicana ~ En {equipo} ya circulan nombres ~ Ninguno es el de {jefe}. Cuando empieza la lista, cuesta frenarla.
 balance ~ Los dueños de {equipo} piden explicaciones ~ {jefe} tendrá que mostrar un plan, y el plan tendrá que tener fechas.
 row ~ {jefe} goza de la confianza del directorio ~ La información la difundió el directorio, que es justamente lo que nos preocupa.

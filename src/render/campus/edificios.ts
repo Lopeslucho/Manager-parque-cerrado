@@ -40,7 +40,7 @@ export class Obra {
   }
   cupula(x: number, y: number, z: number, r: number, m: Mat): void { const p: [number, number, number, number][] = []; for (let i = 0; i <= 10; i++) { const a = (i / 10) * 1.5708; p.push([x, y + Math.sin(a) * r, z, Math.max(0.01, Math.cos(a) * r)]); } const b = this.b; let prev = -1; const S = 32; for (const q of p) { const o = b.count; for (let j = 0; j <= S; j++) { const g = (j / S) * 6.28318, nx = Math.cos(g) * (q[3] / r), nz = Math.sin(g) * (q[3] / r), ny = (q[1] - y) / r; b.v(q[0] + Math.cos(g) * q[3], q[1], q[2] + Math.sin(g) * q[3], nx, ny, nz, (j / S) * r * 6.28, q[1] - y, ...m); } if (prev >= 0) for (let j = 0; j < S; j++) b.quad(prev + j, o + j, o + j + 1, prev + j + 1); prev = o; } this.alto = Math.max(this.alto, y + r); }
   private get pri(): Mat { return mat(this.c.primary, 0.45, 0.1); }
-  private franja(x: number, z: number, y: number, w: number, d: number, h: number, m: Mat = this.pri): void { this.b.box(O.set(x, y, z), X, Zl, w + 0.12, h, d + 0.12, m, 'slfbt'); }
+  private franja(x: number, z: number, y: number, w: number, d: number, h: number, tapa = false): void { this.b.box(O.set(x, y, z), X, Zl, w + 0.12, h, d + 0.12, this.pri, tapa ? 'slfbt' : 'slfb'); }
   private equipos(x: number, z: number, y: number, w: number, d: number, n: number, s: number): void { for (let i = 0; i < n; i++) { const r = ((Math.sin((i + 1) * 12.9898 + s) * 43758.5453) % 1 + 1) % 1, q = ((Math.sin((i + 1) * 78.233 + s) * 12543.123) % 1 + 1) % 1; this.caja(x + (r - 0.5) * w * 0.8, z + (q - 0.5) * d * 0.7, y, 2.2 + 2 * q, 1.3 + r, 2 + r, mat('#a9adae', 0.7), mat('#8d9192', 0.7)); } }
 
   /** Sede: media luna vidriada que abraza la plaza y el estanque */
@@ -59,7 +59,7 @@ export class Obra {
     // frente: cinta vidriada, portones y andenes
     this.caja(x - w * 0.18, zs + 2.2, 0, w * 0.5, 6.2, 4.4, vidrio('#d4d8d8', 1, GRIS, 6.2)); for (let i = 0; i < 3 + Math.floor(n / 3); i++) { const gx = x + w * 0.18 + i * 5.6; if (gx > x + w / 2 - 3) break; this.b.box(O.set(gx, 0, zs + 0.06), X, Zl, 4.2, 4.8, 0.16, mat('#5a6268', 0.6, 0.2, 0, K.ribbed), 'slfbt'); this.b.box(O.set(gx, 4.9, zs + 1), X, Zl, 4.8, 0.2, 2, mat(BLANCO, 0.6), 'tslfbu'); }
     if (n >= 4) for (let i = 0; i < Math.min(4, n - 3); i++) { const sx = x + w / 2 + 3.4, sz = zn + 5 + i * 5.4; this.tubo([[sx, 0, sz, 2], [sx, 8.6 + (i % 2) * 1.4, sz, 2], [sx, 9.4 + (i % 2) * 1.4, sz, 1.2], [sx, 9.6 + (i % 2) * 1.4, sz, 0.02]], mat('#d9dcdb', 0.35, 0.45)); }
-    if (n >= 7) { this.caja(x - w * 0.18, cz + 2, h, w * 0.3, 7.6, 9, vidrio('#cdd2d3', 1, GRIS, 7.6)); this.franja(x - w * 0.18, cz + 2, h + 7.6, w * 0.3, 9, 0.6); }
+    if (n >= 7) { this.caja(x - w * 0.18, cz + 2, h, w * 0.3, 7.6, 9, vidrio('#cdd2d3', 1, GRIS, 7.6)); this.franja(x - w * 0.18, cz + 2, h + 7.0, w * 0.3, 9, 0.62); }
   }
   /** Túnel de viento: nave y circuito cerrado de aire por afuera, con el ventilador a la vista */
   windTunnel(n: number): void {
@@ -93,7 +93,7 @@ export class Obra {
   }
   /** Academia: escuela de dos plantas junto a la pista de karting */
   academy(n: number): void {
-    const { x, z } = LOTE.academy, w = 20 + 2.2 * n, h = 7.4; this.caja(x - 26 + w / 2, z - 19, 0, w, h, 12, mat('#d8c9ae', 2, 0, 0.62, K.facade)); this.caja(x - 26 + w / 2, z - 19, h, w + 1.6, 0.5, 13.6, mat(BLANCO, 0.5), mat('#c9cbc7', 0.85, 0, 0, K.roof), 'slfbu'); this.franja(x - 26 + w / 2, z - 19, h + 0.5, w * 0.5, 5, 1.6); if (n >= 6) { this.caja(x - 21, z - 19, h + 0.5, 10, 3.6, 10, vidrio('#d9dcda', 1, VERDE, 3.6)); }
+    const { x, z } = LOTE.academy, w = 20 + 2.2 * n, h = 7.4; this.caja(x - 26 + w / 2, z - 19, 0, w, h, 12, mat('#d8c9ae', 2, 0, 0.62, K.facade)); this.caja(x - 26 + w / 2, z - 19, h, w + 1.6, 0.5, 13.6, mat(BLANCO, 0.5), mat('#c9cbc7', 0.85, 0, 0, K.roof), 'slfbu'); this.franja(x - 26 + w / 2, z - 19, h + 0.5, w * 0.5, 5, 1.6, true); if (n >= 6) { this.caja(x - 21, z - 19, h + 0.5, 10, 3.6, 10, vidrio('#d9dcda', 1, VERDE, 3.6)); }
     if (n >= 4) for (let i = 0; i < 4; i++) this.caja(x + 2, z - 9.2 + i * -0.9, 0, 20 + n, 0.45 * (i + 1), 0.9, mat(i % 2 ? this.c.primary : '#c9ccca', 0.7), mat(i % 2 ? this.c.primary : '#d9dbd8', 0.7));
   }
   /** Lo que se ve durante una obra: andamio, grúa, cerco y materiales */

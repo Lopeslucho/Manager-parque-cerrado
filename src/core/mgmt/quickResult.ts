@@ -55,7 +55,7 @@ interface Wx { wet: number; air: number; track: number; start: number; end: numb
 /** wet: 0 seco, 1 lluvia fuerte. start/end: tramo mojado de la sesión, 0-1. */
 function weather(cfg: SessionConfig): Wx {
   const g = new Rng(hashSeed(cfg.weatherSeed, 'wx')), day = cfg.kind === 'RACE' ? 2 : cfg.kind.startsWith('FP') && cfg.kind !== 'FP3' ? 0 : 1; for (let i = 0; i < day * 5; i++) g.float();
-  const m = cfg.circuit.climate.find(x => x.month === cfg.month) ?? cfg.circuit.climate[0], p = (m?.rainProb ?? 0.15) * 0.62, rain = (cfg.startWetness ?? 0) > 0.3 || g.chance(p), air = m ? g.range(m.airMin, m.airMax) : 24;
+  const m = cfg.circuit.climate.find(x => x.month === cfg.month) ?? cfg.circuit.climate[0], p = (m?.rainProb ?? 0.15) * 0.57, rain = (cfg.startWetness ?? 0) > 0.3 || g.chance(p), air = m ? g.range(m.airMin, m.airMax) : 24;
   if (!rain) return { wet: 0, air, track: Math.min(m?.trackMax ?? 45, air + g.range(6, 20)), start: 1, end: 1 };
   const full = g.chance(0.45), a = full ? 0 : g.range(0, 0.75); return { wet: g.range(0.25, 1), air: air - 4, track: air, start: a, end: full && g.chance(0.6) ? 1 : clamp01(a + g.range(0.15, 0.7)) };
 }

@@ -73,8 +73,8 @@ Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluv
 - Mirados en captura los 25 circuitos, casi todos desde uno o dos puntos y en nivel media: no hay una recorrida completa de cada vuelta. Baja, alta y ultra, sólo en Spa.
 
 ## Qué falta, en orden
-1. Montarlo en la pantalla de carrera (lo hace `carrera`; línea en PENDIENTES) y medir fps en una PC con placa de verdad: los niveles y la detección están puestos por estimación.
-2. Paradas, choques y Safety Car con el motor real (hasta ahora mirados con cuadros falsos; los choques, sin mirar).
+1. Ya está montado en la pantalla de carrera (`pantallas-carrera.md`, «Vista 3D»). Medir fps en una PC con placa de verdad: los niveles y la detección están puestos por estimación.
+2. Con el motor real ya se miraron parada, choque, fila detrás del Safety Car, roja y repetición, en Baréin y en baja. Falta ver el Safety Car de cerca.
 3. Circuitos callejeros: quedan explanadas grises vacías entre la pista y los edificios (Mónaco, Bakú, Singapur).
 4. Safety Car y mecánicos: se ven bien a distancia de transmisión, simples de cerca. El Safety Car pide un modelo propio en Blender.
 5. Los edificios altos salen con ventanas parecidas entre sí; en Singapur las tres torres del hotel se leen como una sola pared.

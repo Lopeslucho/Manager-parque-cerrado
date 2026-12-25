@@ -2,7 +2,7 @@
 """Graba el guion con ZONOS3-Mini (Apache-2.0) a partir de referencias sintéticas propias (VoxCPM2, voz diseñada por descripción: no es nadie).
    Cada frase se transcribe y se repite con otra semilla si no se entiende. Reanuda: sólo hace lo que falta.
    Uso: voces.py <modelo ZONOS> <modelo ASR parakeet> <carpeta de referencias> <salida> [persona,persona…]
-   Referencias: <refs>/<persona>.wav y <persona>_{urgente,euforia,calma,enojo}.wav (si falta un estilo usa la de base)."""
+   Referencias (tools/audio/refs): <persona>.ogg o .wav y <persona>_{urgente,euforia,calma,enojo}.wav (si falta un estilo usa la de base)."""
 import sys, os, json, re, time, unicodedata, numpy as np, soundfile as sf, torch
 from math import gcd; from scipy.signal import resample_poly
 torch.set_num_threads(2)
@@ -30,8 +30,8 @@ def recorta(a,sr): # saca el silencio de las puntas y nivela por la parte hablad
     i=max(0,k[0]*w-int(.025*sr)); f=min(len(a),(k[-1]+1)*w+int(.07*sr)); corte=e[-2:].max()/ref; a=a[i:f].copy(); act=e[e>ref*.15]; a*=.12/np.sqrt((act**2).mean()); pk=np.abs(a).max(); a=a if pk<.94 else np.tanh(a/pk*1.4)/np.tanh(1.4)*.94; q=int(.008*sr); a[:q]*=np.linspace(0,1,q); q=int(.03*sr); a[-q:]*=np.linspace(1,0,q); return a,corte
 SERIO=re.compile('choque|trompo|toque|afuera|abandona|muro|pincha')
 def refer(p,est,cl=''):
-    r=f'{REF}/{p}.wav'; k=('urgente' if SERIO.search(cl) else 'euforia') if p=='rel' else 'urgente' if p=='dir' and re.match('sc|vsc|roja|amarilla|doble',cl) else 'euforia' if 'eufórico' in est else 'enojo' if re.search('furioso|alarmado|enojado',est) else 'urgente' if re.search('urgente|contento',est) else 'calma' if re.search('analítico|triste',est) else ''
-    q=f'{REF}/{p}_{k}.wav'; return q if k and os.path.exists(q) else r
+    X='.wav' if os.path.exists(f'{REF}/{p}.wav') else '.ogg'; r=f'{REF}/{p}{X}'; k=('urgente' if SERIO.search(cl) else 'euforia') if p=='rel' else 'urgente' if p=='dir' and re.match('sc|vsc|roja|amarilla|doble',cl) else 'euforia' if 'eufórico' in est else 'enojo' if re.search('furioso|alarmado|enojado',est) else 'urgente' if re.search('urgente|contento',est) else 'calma' if re.search('analítico|triste',est) else ''
+    q=f'{REF}/{p}_{k}{X}'; return q if k and os.path.exists(q) else r
 COD={}
 def codigos(ref): # la referencia se codifica una sola vez (~30 s) y queda en disco
     if ref not in COD:

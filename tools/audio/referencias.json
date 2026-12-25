@@ -1,0 +1,263 @@
+[
+ {
+  "id": "ing1",
+  "text": "Ya está, llegás bien a la parada. Cuidá las gomas de atrás, acelerá tranquilo a la salida, y avisame si empieza a llover.",
+  "style": "A 50-year-old man, very deep, warm baritone voice, calm and steady, Argentine Spanish accent from Buenos Aires",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing2",
+  "text": "Ya está, llegás bien a la parada. Cuidá las gomas de atrás, acelerá tranquilo a la salida, y avisame si empieza a llover.",
+  "style": "A 35-year-old woman, clear and confident mid-pitched female voice, focused, Argentine Spanish accent from Buenos Aires",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil1",
+  "text": "Ya no me queda goma atrás, se me va la cola en cada salida. Decime cuánto falta para parar, que así no llego.",
+  "style": "A 24-year-old man, young tenor voice, tense and out of breath, speaking loudly, Argentine Spanish accent",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil2",
+  "text": "Ya no me queda goma atrás, se me va la cola en cada salida. Dime cuánto falta para parar, que así no llego.",
+  "style": "A 32-year-old man, raspy low hoarse voice, tired and blunt, speaking loudly, Castilian Spanish accent from Madrid",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "dir",
+  "text": "Atención a todos los equipos. Bandera amarilla en el sector dos. Reduzcan la velocidad y no adelanten hasta la próxima señal.",
+  "style": "A 60-year-old man, very deep bass voice, formal, slow, monotone official announcement, neutral Latin American Spanish",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "rel",
+  "text": "¡Se largó la carrera! ¡Salieron todos juntos hacia la primera curva, por adentro, por afuera, qué largada, señoras y señores!",
+  "style": "A 45-year-old male sports commentator, powerful voice, shouting with excitement, fast, Argentine Spanish accent",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing3",
+  "text": "Ya está, llegás bien a la parada. Cuidá las gomas de atrás, acelerá tranquilo a la salida, y avisame si empieza a llover.",
+  "style": "A 30-year-old man, light bright voice, quick and precise, professional, Uruguayan Spanish accent",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil3",
+  "text": "Ya no me queda goma atrás, se me va la cola en cada salida. Dime cuánto falta para parar, que así no llego.",
+  "style": "A 27-year-old man, high-pitched nasal voice, annoyed and energetic, speaking loudly, Mexican Spanish accent",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil4",
+  "text": "Ya no me queda goma atrás, se me va la cola en cada salida. Dime cuánto falta para parar, que así no llego.",
+  "style": "A 21-year-old young man, soft thin voice, nervous, breathing hard, neutral Latin American Spanish",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing1_urgente",
+  "ref": "ing1",
+  "style": "urgent, loud and energetic, speaking fast",
+  "text": "¡Dale, dale, empujá ahora! ¡Lo tenés ahí adelante, es ahora, no aflojes! ¡Una vuelta más, vamos!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing2_urgente",
+  "ref": "ing2",
+  "style": "urgent, loud and energetic, speaking fast",
+  "text": "¡Dale, dale, empujá ahora! ¡Lo tenés ahí adelante, es ahora, no aflojes! ¡Una vuelta más, vamos!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil1_euforia",
+  "ref": "pil1",
+  "style": "euphoric, screaming with joy, out of breath",
+  "text": "¡Vamos! ¡Sí, sí! ¡Qué carrera, muchachos! ¡Gracias a todos, gracias! ¡Lo hicimos!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil1_calma",
+  "ref": "pil1",
+  "style": "calm, thoughtful, analytical, normal volume",
+  "text": "En las curvas lentas le cuesta meter la trompa, y a la salida patina un poco. En las rápidas está mejor que ayer.",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil1_enojo",
+  "ref": "pil1",
+  "style": "furious, shouting, out of breath",
+  "text": "¡Me cerró! ¡Me tocó y me sacó de la pista! ¡Esto es una locura, hagan algo, por favor!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil2_euforia",
+  "ref": "pil2",
+  "style": "euphoric, screaming with joy, out of breath",
+  "text": "¡Vamos! ¡Sí, sí! ¡Qué carrera, muchachos! ¡Gracias a todos, gracias! ¡Lo hicimos!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil2_calma",
+  "ref": "pil2",
+  "style": "calm, thoughtful, analytical, normal volume",
+  "text": "En las curvas lentas le cuesta meter la trompa, y a la salida patina un poco. En las rápidas está mejor que ayer.",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil2_enojo",
+  "ref": "pil2",
+  "style": "furious, shouting, out of breath",
+  "text": "¡Me cerró! ¡Me tocó y me sacó de la pista! ¡Esto es una locura, hagan algo, por favor!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing1_euforia",
+  "ref": "ing1",
+  "style": "euphoric, shouting with joy, laughing",
+  "text": "¡Sí, sí, sí! ¡Ganamos! ¡Qué carrera, por favor! ¡Sos un fenómeno! ¡Vamos todavía!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing2_euforia",
+  "ref": "ing2",
+  "style": "euphoric, shouting with joy, laughing",
+  "text": "¡Sí, sí, sí! ¡Ganamos! ¡Qué carrera, por favor! ¡Sos un fenómeno! ¡Vamos todavía!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing3_euforia",
+  "ref": "ing3",
+  "style": "euphoric, shouting with joy, laughing",
+  "text": "¡Sí, sí, sí! ¡Ganamos! ¡Qué carrera, por favor! ¡Sos un fenómeno! ¡Vamos todavía!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil3_euforia",
+  "ref": "pil3",
+  "style": "euphoric, screaming with joy, out of breath",
+  "text": "¡Vamos! ¡Sí, sí! ¡Qué carrera, muchachos! ¡Gracias a todos, gracias! ¡Lo hicimos!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil3_calma",
+  "ref": "pil3",
+  "style": "calm, thoughtful, analytical, normal volume",
+  "text": "En las curvas lentas le cuesta meter la trompa, y a la salida patina un poco. En las rápidas está mejor que ayer.",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil3_enojo",
+  "ref": "pil3",
+  "style": "furious, shouting, out of breath",
+  "text": "¡Me cerró! ¡Me tocó y me sacó de la pista! ¡Esto es una locura, hagan algo, por favor!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil4_euforia",
+  "ref": "pil4",
+  "style": "euphoric, screaming with joy, out of breath",
+  "text": "¡Vamos! ¡Sí, sí! ¡Qué carrera, muchachos! ¡Gracias a todos, gracias! ¡Lo hicimos!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil4_calma",
+  "ref": "pil4",
+  "style": "calm, thoughtful, analytical, normal volume",
+  "text": "En las curvas lentas le cuesta meter la trompa, y a la salida patina un poco. En las rápidas está mejor que ayer.",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "pil4_enojo",
+  "ref": "pil4",
+  "style": "furious, shouting, out of breath",
+  "text": "¡Me cerró! ¡Me tocó y me sacó de la pista! ¡Esto es una locura, hagan algo, por favor!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "ing3_urgente",
+  "ref": "ing3",
+  "style": "urgent, loud and energetic, speaking fast",
+  "text": "¡Dale, dale, empujá ahora! ¡Lo tenés ahí adelante, es ahora, no aflojes! ¡Una vuelta más, vamos!",
+  "seed": 11,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "dir_urgente",
+  "ref": "dir",
+  "style": "urgent and firm, official announcement",
+  "text": "¡Atención! Safety Car en pista. Bandera amarilla en toda la pista. Reduzcan la velocidad, todos los equipos.",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "rel_euforia",
+  "ref": "rel",
+  "style": "excited sports commentator, shouting",
+  "text": "¡Lo pasó, lo pasó! ¡Qué maniobra, señores! ¡Se la jugó por afuera y salió adelante! ¡Impresionante!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ },
+ {
+  "id": "rel_urgente",
+  "ref": "rel",
+  "style": "alarmed sports commentator, loud and fast",
+  "text": "¡Choque, choque! ¡Hay un auto contra el muro en la primera curva! ¡Atención, que hay piezas en la pista!",
+  "seed": 5,
+  "steps": 8,
+  "cfg": 2.0
+ }
+]

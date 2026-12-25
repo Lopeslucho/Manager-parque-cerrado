@@ -19,7 +19,8 @@ node tools/audio/motor-prueba.mjs <trabajo>/pruebas              # barrido, pasa
 python tools/audio/efectos.py <trabajo>/fx "" <trabajo>/pruebas/rumor.wav
 python tools/audio/musica.py <trabajo>/musica [pista]
 python tools/audio/guion.py > tools/audio/guion.json
-python tools/audio/voces.py <ZONOS3> <parakeet> <referencias> <trabajo>/voz    # sólo graba lo que falta
+python tools/audio/voces.py <ZONOS3> <parakeet> tools/audio/refs <trabajo>/voz [personas]    # sólo graba lo que falta
+python tools/audio/referencias.py <VoxCPM2> <carpeta>            # sólo para inventar voces nuevas
 python tools/audio/empacar.py <trabajo>                          # → public/audio
 ```
 ## Probar

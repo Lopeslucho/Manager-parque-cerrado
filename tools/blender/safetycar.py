@@ -78,7 +78,7 @@ def textura(d):
     im = Image.fromarray((np.clip(np.where(A <= .0031308, A * 12.92, 1.055 * A ** (1 / 2.4) - .055), 0, 1) * 255).astype(np.uint8)); D = ImageDraw.Draw(im)
     def ley(t, c, s, y, alto, col, it=True): q = Q[c]; f = fuente(int(alto * PX * 1.38), 850, 118, it); bb = D.textbbox((0, 0), t, font=f); D.text(((q[0] + s) * PX - (bb[0] + bb[2]) / 2, (q[1] + q[3] - y) * PX - (bb[1] + bb[3]) / 2), t, font=f, fill=col)
     for c, z in (('lado', .12), ('otro', .12)): ley('SAFETY CAR', c, 2.35 - z if c == 'lado' else z + 2.35, .640, .115, (28, 29, 31))
-    ley('SAFETY CAR', 'cola', 1.05, .565, .085, (28, 29, 31)); ley('SAFETY CAR', 'frente', 1.05, .60, .001, (28, 29, 31))
+    ley('SAFETY CAR', 'cola', 1.05, .565, .085, (28, 29, 31))
     im.save(os.path.join(d, 'sc_c.png')); O = np.stack([np.full((n, n), 1.), Rg, M], -1); Image.fromarray((np.clip(O, 0, 1) * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(os.path.join(d, 'sc_orm.png'))
 def poner_uv(o):
     me = o.data; l = me.uv_layers.new(name='UVMap'); me.calc_loop_triangles()
@@ -95,3 +95,53 @@ def uv2(p, n, ce):
     elif n[0] >= 0: c = 'lado'; s, t = 2.35 - z, y
     else: c = 'otro'; s, t = z + 2.35, y
     q = Q[c]; return ((q[0] + s) / TOT, 1 - (q[1] + (q[3] - t if c != 'arriba' else t)) / TOT)
+def rueda(nm, x, z, mt):
+    s = 1 if x > 0 else -1; P = [(.10, -.125), (.235, -.120), (.258, -.128), (.300, -.135), (RR - .012, -.125), (RR, -.10), (RR, .10), (RR - .012, .125), (.300, .135), (.262, .128), (.250, .110), (.236, .02), (.236, -.02)]; n = 40; V = []; F = []; m = len(P)
+    for i in range(n): a = 2 * math.pi * i / n; V += [(w, r * math.cos(a), r * math.sin(a)) for r, w in P]
+    for i in range(n):
+        for j in range(m): F.append((i * m + j, i * m + (j + 1) % m, ((i + 1) % n) * m + (j + 1) % m, ((i + 1) % n) * m + j))
+    me = bpy.data.meshes.new(nm); me.from_pydata([(a, -c, b) for a, b, c in V], [], F); [me.materials.append(mt[k]) for k in ('goma', 'llanta', 'freno', 'pinza')]
+    for i, p in enumerate(me.polygons): p.material_index = 0 if i % m in range(2, 9) else 1
+    o = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(o); L = [o]
+    for k in range(10):   # rayos dobles
+        a = 2 * math.pi * (k // 2) / 5 + (.17 if k % 2 else -.17); bpy.ops.mesh.primitive_cube_add(size=1); b = bpy.context.object; b.scale = (.030, .026, .205); b.data.materials.append(mt['llanta']); b.matrix_world = __import__('mathutils').Matrix.Rotation(a, 4, 'X') @ __import__('mathutils').Matrix.Translation((.088, 0, .135)) @ __import__('mathutils').Matrix.Rotation(-.12, 4, 'Y') @ __import__('mathutils').Matrix.Diagonal((.030, .026, .215, 1)); L.append(b)
+    for r, h, q, m_ in ((.060, .05, .085, 'llanta'), (.185, .030, .02, 'freno')): bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=24, rotation=(0, math.pi / 2, 0), location=(q, 0, 0)); b = bpy.context.object; b.data.materials.append(mt[m_]); L.append(b)
+    bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in L]; bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); o.data.transform(__import__('mathutils').Matrix.Scale(1, 4)); 
+    if s < 0: o.data.transform(__import__('mathutils').Matrix.Rotation(math.pi, 4, 'Z'))
+    o.location = (x, -z, RR); return o
+def main(d):
+    from f1scene import reset, mat; from taller import caja, cil, liso, tubo
+    os.makedirs(d, exist_ok=True); reset(2); textura(d); S = bpy.context.scene
+    pt = mat('sc_paint', (.6, .6, .6), .25, .5); nt = pt.node_tree; b = nt.nodes['Principled BSDF']; i = nt.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(os.path.join(d, 'sc_c.png')); nt.links.new(i.outputs[0], b.inputs['Base Color']); r = nt.nodes.new('ShaderNodeTexImage'); r.image = bpy.data.images.load(os.path.join(d, 'sc_orm.png')); r.image.colorspace_settings.name = 'Non-Color'; sp = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(r.outputs[0], sp.inputs[0]); nt.links.new(sp.outputs[1], b.inputs['Roughness']); nt.links.new(sp.outputs[2], b.inputs['Metallic'])
+    ng = liso('sc_black', (.012, .013, .015), .5); mt = dict(goma=liso('sc_tyre', (.018, .018, .019), .8), llanta=liso('sc_rim', (.10, .102, .108), .28, .9), freno=liso('sc_disc', (.22, .22, .23), .4, .9), pinza=liso('sc_cal', (.45, .02, .015), .4))
+    c = a_malla(cuerpo(), 'cuerpo', pt); k = a_malla(cabina(), 'cab', pt); resta(c, k, 'UNION')
+    for e in EJ:
+        for x in (-1, 1): bpy.ops.mesh.primitive_cylinder_add(radius=AR, depth=.62, vertices=48, rotation=(0, math.pi / 2, 0), location=(x * .86, -e, RR + .012)); q = bpy.context.object; q.data.materials.append(ng); resta(c, q)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -2.33, .335)); q = bpy.context.object; q.scale = (.92, .30, .15); bpy.ops.object.transform_apply(scale=True); q.data.materials.append(ng); resta(c, q)
+    bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, 11000 / max(1, sum(len(p.vertices) - 2 for p in c.data.polygons))); bpy.ops.object.modifier_apply(modifier='d'); c.data.update(); poner_uv(c); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.shade_auto_smooth(angle=.6); [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(c.modifiers)]
+    X = [caja((0, -2.24, .185), (1.62, .34, .028), ng, bisel=.008), caja((0, 2.20, .235), (1.55, .30, .16), ng, bisel=.02)] + [caja((s * .955, .02, .215), (.075, 1.98, .13), ng, bisel=.02) for s in (-1, 1)] + [caja((s * (.30 + q * .001), 2.33, .25), (.012, .16, .15), ng) for s in (-1, 1) for q in (0,)]
+    X += [caja((0, 2.10, 1.215), (1.70, .30, .032), ng, (-.10, 0, 0), .010)] + [caja((s * .855, 2.10, 1.225), (.018, .36, .15), ng, bisel=.006) for s in (-1, 1)] + [caja((s * .46, 2.06, 1.09), (.026, .16, .26), ng, (.18, 0, 0), .006) for s in (-1, 1)]
+    for s in (-1, 1): X += [caja((s * .985, -.60, .985), (.20, .11, .115), pt, bisel=.035), caja((s * .865, -.62, .935), (.16, .04, .03), ng, bisel=.008), caja((s * .33, 2.30, .33), (.11, .14, .08), mt['llanta'], bisel=.03)]
+    X += [caja((0, .30, 1.330), (1.12, .24, .035), ng, bisel=.012)] + [cil((s * .42, .30, 1.31), .02, .06, ng) for s in (-1, 1)] + [tubo((0, 1.35, 1.17), (0, 1.52, 1.42), .006, ng, 6)]
+    for o in X:
+        if o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
+        l = o.data.uv_layers.new(name='UVMap'); u = ((Q['arriba'][0] + 3.9) / TOT, 1 - (Q['arriba'][1] + .12) / TOT); [setattr(q, 'uv', u) for q in l.data]
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(o.modifiers)]
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in X + [c]]; bpy.context.view_layer.objects.active = c; bpy.ops.object.join(); c.name = 'cuerpo'
+    for nm, x, z in (('wheel_FL', .862, EJ[0]), ('wheel_FR', -.862, EJ[0]), ('wheel_RL', .862, EJ[1]), ('wheel_RR', -.862, EJ[1])): rueda(nm, x, z, mt)
+    am = mat('sc_beacon', (.5, .16, .01), .25, emit=(1, .38, .02, .6)); 
+    for q in range(6): o = caja(((q - 2.5) * .178, .30, 1.375), (.165, .20, .062), am, bisel=.014); o.name = 'luz_%d' % q
+    ta = mat('sc_tail', (.4, .01, .01), .3, emit=(1, .02, .015, 1.4)); o = caja((0, 2.262, .775), (1.46, .035, .028), ta); [None]; o.name = 'tail'; he = mat('sc_head', (.9, .92, 1), .2, emit=(.92, .96, 1, 6)); H = []
+    for s in (-1, 1): H += [caja((s * .640, -2.150 + 0, .572), (.30, .10, .020), he, (0, -s * .05, s * .42)), caja((s * .70, -2.105, .548), (.07, .10, .030), he, (0, 0, s * .42))]
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in H]; bpy.context.view_layer.objects.active = H[0]; bpy.ops.object.join(); H[0].name = 'head'
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.modifiers: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(o.modifiers)]
+    print('tris', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH'})
+    bpy.ops.export_scene.gltf(filepath=os.path.join(d, 'sc_crudo.glb'), export_format='GLB', export_yup=True, export_image_format='WEBP', export_image_quality=88, export_apply=True); control(d)
+def control(d, w=900, spp=24):
+    from autos import luces, ajustes, piso_estudio; from f1scene import camera; from mathutils import Vector
+    luces(False); bpy.ops.mesh.primitive_plane_add(size=60); from taller import epoxi; bpy.context.object.data.materials.append(epoxi((.10, .10, .105), 'piso_sc')); sc = bpy.context.scene; F = []
+    for i, (p, t, l) in enumerate((((4.6, -5.2, 1.5), (0, 0, .55), 50), ((7.6, 0, 1.0), (0, 0, .62), 52), ((-3.9, 5.0, 1.7), (0, .1, .6), 50), ((0, -6.8, 1.0), (0, 0, .6), 60))):
+        camera(p, t, l); ajustes(sc, w, int(w * .5), spp, False); sc.view_settings.exposure = .1; f = os.path.join(d, 'sc_%d.png' % i); sc.render.filepath = f; bpy.ops.render.render(write_still=True); F.append(Image.open(f).convert('RGB'))
+    S = Image.new('RGB', (w * 2, int(w * .5) * 2)); [S.paste(f, ((i % 2) * w, (i // 2) * f.height)) for i, f in enumerate(F)]; S.save(os.path.join(d, 'sc_hoja.jpg'), quality=88)
+if __name__ == '__main__': main(sys.argv[1])

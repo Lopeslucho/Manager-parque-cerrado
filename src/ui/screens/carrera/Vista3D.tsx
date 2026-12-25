@@ -5,7 +5,7 @@ import { raceView } from '@app/audio';
 import { useGame } from '@app/store';
 import { usePrefs } from '@app/prefs';
 import { tiempo } from '@core/util/format';
-import { cx, Icono, IconButton, Select, toast, TyreBadge } from '@ui/kit';
+import { cx, Icono, IconButton, Select, toast, TyreBadge, useMobile } from '@ui/kit';
 import { A_BORDO, ajustesDe, calidadDe, CAMARAS, elegir, es3d, useCamara, type ABordo, type ModoCam } from './camara';
 import { usePulso, useUi, useVivo, type Pintor, type Vivo } from './sesion';
 import { colorDe } from './Torre';
@@ -98,7 +98,7 @@ export function Camaras() {
 const TOMA: Record<string, string> = { abordo: 'A bordo', cabina: 'Ojos del piloto', helicoptero: 'Helicóptero', boxes: 'Boxes', largada: 'Largada' };
 /** Rótulo de transmisión: quién está en pantalla, contra quién corre y, a bordo, lo que hace con los pedales */
 export function Rotulo() {
-  const v = useVivo(), f = usePulso(250), t = useCamara((c) => c.target), toma = useCamara((c) => c.toma), modo = useCamara((c) => c.modo), rep = v.rep((r) => !!r.m), c = f.cars[t], e = v.entries[t], salta = useUi((u) => !!u.jumping);
+  const v = useVivo(), f = usePulso(250), t = useCamara((c) => c.target), toma = useCamara((c) => c.toma), modo = useCamara((c) => c.modo), rep = v.rep((r) => !!r.m), movil = useMobile(), c = f.cars[t], e = v.entries[t], salta = useUi((u) => !!u.jumping);
   if (!c || !e || salta || toma === 'largada' || (f.phase !== 'running' && v.esCarrera && modo === 'tv')) return null;
   const o = v.orden, pos = v.puesto(t), va = (d: number): void => { const n = o[(o.indexOf(t) + d + o.length) % o.length]; if (n !== undefined) seguir(v, n); }, eq = v.equipo(t), corre = c.status === 'track' && v.esCarrera, ap = v.apellido(t), nom = e.name.replace(ap, '').trim();
   const dato = c.status === 'retired' || c.status === 'stopped' ? 'Abandonó' : c.status === 'pitBox' ? (f.phase === 'running' && v.cajon.has(t) ? `Parado: ${n1(Math.max(0, f.t - v.cajon.get(t)!))} s` : 'En su cajón') : c.pitS >= 0 ? 'En la calle de boxes' : c.status === 'garage' ? 'En el garaje' : corre && pos > 1 && c.gapAhead > 0 ? `A ${n1(c.gapAhead, c.gapAhead < 10 ? 2 : 1)} s de ${v.codigo(o[pos - 2]!)}` : corre && pos === 1 ? 'Primero' : v.esCarrera ? '' : c.status === 'inLap' ? 'Vuelve a boxes' : c.status === 'outLap' ? 'Vuelta de salida' : c.curLapTime > 0 ? tiempo(c.curLapTime, 1) : 'Sin tiempo';
@@ -108,7 +108,7 @@ export function Rotulo() {
       <div className="car3-rot-q"><small>{nom}</small><strong>{ap}</strong></div>
       <div className="car3-rot-d"><span>{eq.name}</span><span className="u-dato">{dato || (TOMA[toma] ?? '')}</span></div>
       {!rep && <span className="car3-rot-g"><TyreBadge kind={c.tyre.kind} size={20} /><small className="u-dato">{c.tyre.age} v.</small></span>}
-      {(toma === 'abordo' || toma === 'cabina' || toma === 'persecucion') && <Pedales />}
+      {!movil && (toma === 'abordo' || toma === 'cabina' || toma === 'persecucion') && <Pedales />}{/* en el celular ahí va el mapa */}
       <span className="car3-rot-m"><IconButton size="s" icon="chevIzq" label="El auto de adelante" onClick={() => va(-1)} /><IconButton size="s" icon="chevDer" label="El auto de atrás" onClick={() => va(1)} /></span>
     </div>
   );

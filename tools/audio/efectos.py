@@ -71,7 +71,7 @@ def carrera():
     # el auto cae: golpe sordo, carbono, y la goma que muerde
     y=np.zeros(int(SR*1.3)); pon(y,modos(.6,[52,88,146,330,710],[.12,.09,.06,.035,.02],[1.2,1,.6,.35,.2],.002)+.5*lp(ruido(.6),900)*np.exp(-T(.6)/.03),0); t=T(.9); f=np.interp(t,[0,.2,.9],[820,1010,700]); ph=2*np.pi*np.cumsum(f*(1+.03*lp(ruido(.9),30)*8))/SR; chi=(np.sin(ph)+.5*np.sin(2.02*ph)+.3*np.sin(3.05*ph))*.25+bp(ruido(.9),600,3500)*.4; pon(y,chi*np.interp(t,[0,.05,.35,.9],[0,1,.7,0]),.09,.35); guarda('baja',sala(y,.5,.15),.9)
     t=T(.5); y=modos(.5,[880,1760,2640],[.09,.04,.02],[1,.18,.06],.003); guarda('luz',sala(y,.5,.15),.6)
-    t=T(2.2); y=np.sin(2*np.pi*np.cumsum(np.interp(t,[0,.25,2.2],[92,44,30]))/SR)*env(t,.004,.55)+.35*lp(ruido(2.2),260)*env(t,.01,.7); guarda('largada',sala(np.tanh(1.6*y),1.2,.2,2500),.9)
+    t=T(2.2); y=np.sin(2*np.pi*np.cumsum(np.interp(t,[0,.25,2.2],[92,44,30]))/SR)*env(t,.004,.55)+.35*lp(ruido(2.2),260)*env(t,.01,.7); y=y*np.minimum(1,(2.2-t)/.6); guarda('largada',sala(np.tanh(1.6*y),1.2,.2,2500),.9)
     # alarma de dirección de carrera: dos tonos de tablero, redondeados
     y=np.zeros(int(SR*1.4)); 
     for i,f in enumerate((659.3,880,659.3,880)): tt=T(.19); pon(y,(np.sin(2*np.pi*f*tt)+.25*np.sin(4*np.pi*f*tt)+.1*np.sin(6*np.pi*f*tt))*np.interp(tt,[0,.008,.16,.19],[0,1,.8,0]),i*.2,.8)

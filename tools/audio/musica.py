@@ -47,7 +47,7 @@ def colchon(f,d,fc=1400,vel=1.,a=.9,r=1.4): L=[sierra(f,d+r,lambda t:fc*(.55+.45
 def bajo(f,d,fc=520,ata=.004): n=int((d+.08)*SR); t=np.arange(n)/SR; y=sierra(f,d+.08,lambda t:fc*(.35+1.4*np.exp(-t/.11)),(-4,4))+.8*np.sin(2*np.pi*f*t); return np.tanh(1.3*y)*ar(n,ata,.08)*.5
 def sub(f,d): n=int(d*SR); t=np.arange(n)/SR; return (np.sin(2*np.pi*f*t)+.18*np.sin(4*np.pi*f*t))*ar(n,.02,.12)*.7
 def pianoe(f,d,v=.7): # piano eléctrico por FM, con golpe de diapasón
-    n=int((d+.7)*SR); t=np.arange(n)/SR; I=1.6*v*np.exp(-t/.35)+.25; y=np.sin(2*np.pi*f*t+I*np.sin(2*np.pi*f*t))*np.exp(-t/(1.6*(220/f)**.35))+.16*v*np.sin(2*np.pi*f*14.02*t)*np.exp(-t/.05)+.25*np.sin(2*np.pi*2*f*t)*np.exp(-t/.6); w=.5+.5*np.sin(2*np.pi*4.3*t); y=y*ar(n,.002,.6)*v; return np.stack([y*(.78+.22*w),y*(1-.22*w)],1)*.5
+    n=int((d+.7)*SR); t=np.arange(n)/SR; I=2.5*v*np.exp(-t/.45)+.45; y=np.sin(2*np.pi*f*t+I*np.sin(2*np.pi*f*t))*np.exp(-t/(1.6*(220/f)**.35))+.16*v*np.sin(2*np.pi*f*14.02*t)*np.exp(-t/.05)+.25*np.sin(2*np.pi*2*f*t)*np.exp(-t/.6); w=.5+.5*np.sin(2*np.pi*4.3*t); y=y*ar(n,.002,.6)*v; return np.stack([y*(.78+.22*w),y*(1-.22*w)],1)*.5
 def cuerda(f,d,v=.7,pos=.18,caida=.9965,mudo=False): # guitarra criolla: cuerda pulsada (Karplus-Strong afinada) y caja
     n=int((d+1.2)*SR); P=SR/f; k=int(P-.5); fr=P-.5-k; R=np.random.default_rng(int(f*31+v*100)); ex=np.zeros(n); b=R.uniform(-1,1,k); b=filt(b,900+4200*v); b-=b.mean(); q=max(1,int(pos*k)); b=b-np.roll(b,q)*.8; ex[:k]=b; g=(.985 if mudo else caida)**(220/f)**.35
     A=np.zeros(k+3); A[0]=1; c0,c1=.5*(1-fr),.5; A[k]-=g*c0; A[k+1]-=g*(c1); A[k+2]-=g*.5*fr; y=lfilter([1.],A,ex)
@@ -114,7 +114,7 @@ if quiere('fabrica1'): # oficina de mañana: piano eléctrico, contrabajo sinté
         for t,v in((0,.55),(1.75,.36),(2.5,.42)) if c%2==0 else ((0,.5),(2.25,.4)): 
             for j,k in enumerate(a): p.add('pe',pianoe(hz(k),1.1*p.b,v*(.92+.1*R.random())),T+t+.012*j,.5)
         p.add('sub',sub(hz(raiz(x,1)),1.6*p.b),T,.8); p.add('sub',sub(hz(raiz(x,1)+(7 if c%2 else 12)),.9*p.b),T+2.5,.55)
-        for k in a[:3]: p.add('col',colchon(hz(k),4*p.b,620,.8),T,.35)
+        for k in a[:3]: p.add('col',colchon(hz(k+12),4*p.b,1500,.8),T,.3)
         if c>=8 and not 24<=c<28:
             p.add('bat',bombo(.55,.35),T); p.add('bat',bombo(.4,.35),T+2.5); p.add('bat',aro(.26),T+1); p.add('bat',aro(.3),T+3)
             for j in range(8): p.add('perc',plato(.13+.07*(j%2)),T+j*.5+(.06 if j%2 else 0),.7,-.3)
@@ -122,7 +122,7 @@ if quiere('fabrica1'): # oficina de mañana: piano eléctrico, contrabajo sinté
             esc=[m(z) for z in 'c5 d5 e5 g5 a5 c6'.split()]; 
             if c%2==0: i=int(R.integers(0,4)); 
             for t,st in(((.5,0),(1.25,1),(2,2)) if c%2==0 else ((.5,1),(2,-1))): p.add('mel',campana(hz(esc[max(0,min(5,i+st))]),.8*p.b,.5),T+t,.6,.25)
-    p.sala('pe',1.8,.22); p.eco('mel',.75,.42,5); p.sala('mel',3,.5); p.sala('col',3,.4); p.sala('bat',.7,.12); p.guarda('fabrica1',dict(pe=.8,sub=.55,col=.5,bat=.5,perc=.4,mel=.42),-19)
+    p.sala('pe',1.8,.22); p.eco('mel',.75,.42,5); p.sala('mel',3,.5); p.sala('col',3,.4); p.sala('bat',.7,.12); p.guarda('fabrica1',dict(pe=.8,sub=.26,col=.62,bat=.62,perc=.95,mel=.7),-19)
 
 if quiere('fabrica2'): # mate en el muelle de carga: guitarra criolla en milonga lenta y un bandoneón que asoma
     p=Pista(76,36,3); prog=['dm','gm7','a7','dm','bbmaj7','fmaj7','em7b5','a7','dm','c','bbmaj7','a7']; R=p.R
@@ -145,15 +145,15 @@ if quiere('fabrica3'): # turno noche en el túnel de viento: arpegios lentos y m
     for c in range(48):
         x=prog[c%8]; T=c*4; a=ac(x,4); 
         if c%2==0: 
-            for k in ac(x,3): p.add('col',colchon(hz(k),8*p.b,700+380*np.sin(c/48*2*np.pi),.9,2.2,2.2),T,.42)
+            for k in ac(x,3): p.add('col',colchon(hz(k),8*p.b,1500+700*np.sin(c/48*2*np.pi),.9,2.2,2.2),T,.42)
             p.add('sub',sub(hz(raiz(x,1)),7.4*p.b),T,.6)
         for j in range(8): 
-            if (j*5+c*3)%8<(4 if c<16 else 6): p.add('arp',pulsada(hz(a[(j*3+c)%len(a)]+12*((j+c)%5==0)),.2,1100+700*np.sin(c*.4),.3+.1*(j%4==0)),T+j*.5,.5,.6*np.sin(j*2.2+c))
+            if (j*5+c*3)%8<(4 if c<16 else 6): p.add('arp',pulsada(hz(a[(j*3+c)%len(a)]+12*((j+c)%5==0)),.2,2300+1300*np.sin(c*.4),.3+.1*(j%4==0)),T+j*.5,.5,.6*np.sin(j*2.2+c))
         if c>=8 and c%8<7: p.add('bat',bombo(.42,.34),T); p.add('bat',bombo(.32,.34),T+2); p.add('bat',plato(.1),T+1); p.add('bat',plato(.12),T+3); 
         if c>=16 and c%4==0: 
             L=['a5','g5','f5','c5'] if c%8==0 else ['d5','f5','g5','a5']
             for j,n in enumerate(L): p.add('mel',campana(hz(m(n)),2*p.b,.42),T+j*3+(j==3)*0,.6,.3*(-1)**j)
-    p.eco('arp',.75,.46,6); p.sala('arp',3,.4); p.eco('mel',1.5,.4,4); p.sala('mel',4,.6); p.sala('col',4,.5); p.bombeo('col',.18,2); p.guarda('fabrica3',dict(col=.7,sub=.52,arp=.5,bat=.42,mel=.45),-19)
+    p.eco('arp',.75,.46,6); p.sala('arp',3,.4); p.eco('mel',1.5,.4,4); p.sala('mel',4,.6); p.sala('col',4,.5); p.bombeo('col',.18,2); p.guarda('fabrica3',dict(col=.66,sub=.24,arp=1.,bat=.6,mel=.95),-19)
 
 if quiere('previa'): # viernes a domingo: el paddock se despierta
     p=Pista(112,48,5); prog=['dm','dm','bb','c','gm7','gm7','a7','a7']; R=p.R

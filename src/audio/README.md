@@ -23,6 +23,7 @@ python tools/audio/voces.py <ZONOS3> <parakeet> <referencias> <trabajo>/voz    #
 python tools/audio/empacar.py <trabajo>                          # → public/audio
 ```
 ## Probar
+- `node tools/audio/prueba.mjs`: prueba automática (nivel, armónicos, Doppler, paneo, archivos). Página con todos los sonidos: `/tools/audio/demo.html` en el servidor de desarrollo.
 - `npx tsx tools/audio/frases-prueba.mts -v`: qué se dice para cada texto de la radio; avisa si algo queda mudo.
 - `node tools/audio/probar.mjs salida.wav 40 '/?muestra#carrera/simulacro' '<js>'`: graba lo que suena en el juego.
 - En desarrollo, `window.audioDirector` (por ejemplo `audioDirector.say({ papel: 'ing', claves: ['ad.8', 'ahora'] })`).

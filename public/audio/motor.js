@@ -48,7 +48,7 @@ export class Auto {
   reset(id) {
     this.id = id; this.fase = 0; this.k = 1; this.prox = ENC[1]; this.blip = 0; this.salto = 0; this.sg = 1; this.dist2 = undefined; this.edad = [1e6, 1e6]; this.amp = [0, 0]; this.dur = [48, 48]; this.rpm = 4500; this.rpmT = 4500; this.acel = 0; this.acelT = 0; this.ers = 0; this.ersT = 0; this.v = 0; this.vT = 0;
     this.marcha = 1; this.corte = 0; this.pasoRpm = 0; this.turbo = 0.1; this.fT = 0; this.fK = azar(); this.fG = azar(); this.fG2 = azar(); this.lpC = [0, 0]; this.lpT = [0, 0]; this.dc = 0; this.dcx = 0; this.pops = 0; this.golpe = 0;
-    this.dist = this.distT = 60; this.velD = 0; this.panA = this.panT = 0; this.atr = this.atrT = 0; this.ob = this.obT = 0; this.pat = this.patT = 0; this.lim = 0; this.aire1 = this.aire2 = this.sue = 0; this.ruiLP = 0; this.fw = 0; this.fl = azar() * 9; this.som1 = this.som2 = 0; this.recien = true; this.timbre(0);
+    this.dist = this.distT = 60; this.velD = 0; this.panA = this.panT = 0; this.atr = this.atrT = 0; this.ob = this.obT = 0; this.pat = this.patT = 0; this.lim = 0; this.aire1 = this.aire2 = this.sue = 0; this.ruiLP = 0; this.fw = 0; this.fl = azar() * 9; this.som1 = this.som2 = 0; this.gra = 0; this.recien = true; this.timbre(0);
   }
   timbre(i) { const t = (this.tb = TIMBRES[((i % TIMBRES.length) + TIMBRES.length) % TIMBRES.length]); const s = this.sr; this.D1 = Math.min(500, Math.round((2 * t.l1 * s) / 610)); this.D2 = Math.min(250, Math.round((2 * t.l2 * s) / 640)); t.f.forEach((f, k) => this.res[k].set(f, f * [0.42, 0.36, 0.4][k])); this.adm[0].set(430, 190); this.adm[1].set(1080, 420); this.nz.set(2300, 2600); this.sop.set(7200, 3400); this.goma.set(560, 900); this.chill.set(1450, 260); this.tbi = i; }
   /** datos nuevos del cuadro; dt en segundos hasta el próximo */
@@ -75,7 +75,7 @@ export class Auto {
     if (this.pops > 0) this.pops = Math.max(0, this.pops - (n / sr) * 1.6);
     this.fl += n / sr; const viento = 0.85 + 0.15 * Math.sin(this.fl * 2.1) * Math.sin(this.fl * 0.83 + 1);
     const dist = this.dist, cort = 19000 / (1 + dist / 70) * (0.55 + 0.45 * (0.5 + 0.5 * this.atr)) + 900, kA = 1 - Math.exp((-TAU * Math.min(cort, 17000)) / sr);
-    const vK = Math.min(1.2, this.v / 85), aire = vK * vK * (0.55 + 0.45 * vK), kTurb = 1 - Math.exp((-TAU * (1050 + 1250 * this.acel + 4300 * ob)) / sr), D1 = this.D1, D2 = this.D2;
+    const kG = 1 - Math.exp((-TAU * 230) / sr), vK = Math.min(1.2, this.v / 85), aire = vK * vK * (0.55 + 0.45 * vK), kTurb = 1 - Math.exp((-TAU * (1050 + 1250 * this.acel + 4300 * ob)) / sr), D1 = this.D1, D2 = this.D2;
     const gl1 = Math.sqrt(0.5 * (1 - this.panA * 0.92)), gr1 = Math.sqrt(0.5 * (1 + this.panA * 0.92)); let gl = this.gl ?? gl1, gr = this.gr ?? gr1; const dgl = (gl1 - gl) / n, dgr = (gr1 - gr) / n; this.gl = gl1; this.gr = gr1;
     for (let i = 0; i < n; i++) {
       // régimen: durante el cambio va en rampa corta; el resto, un filtro que tapa los escalones de los cuadros
@@ -85,7 +85,7 @@ export class Auto {
       const fc = (this.rpm * (1 + this.fw * 0.035)) / 120; this.fase += fc / sr;
       if (this.corte > 0) this.corte--;
       if (this.fase >= this.prox) {
-        const b = BANCO[this.k], irregular = 0.05 + 0.2 * (1 - this.acel); let a = carga * (1 + ruido() * irregular) * (b ? tb.b : 1) * (1 + 0.05 * Math.sin(this.k * 2.4 + this.tbi));
+        const b = BANCO[this.k], irregular = 0.11 + 0.16 * (1 - this.acel); let a = carga * (1 + ruido() * irregular) * (b ? tb.b : 1) * (1 + 0.05 * Math.sin(this.k * 2.4 + this.tbi));
         if (this.corte > 0) a *= 0.06; else if (this.golpe) { a *= 1.55; this.golpe = 0; }
         if (this.lim > 0.5 && Math.sin(this.fl * TAU * 13 + this.k) > 0.1) a *= 0.12; // limitador de boxes: saltea combustiones
         if (this.pops > 0.02 && this.acel < 0.3 && azar() < 0.075 * this.pops) a += 1.1 + azar() * 0.9; // nafta que prende en el escape
@@ -104,7 +104,7 @@ export class Auto {
       this.p = p + 1;
       // las ondas de presión se empinan con la carga: más brillo cuanto más fuerte
       const dr = 0.75 + 1.5 * this.acel; let s = esc * dr; s = s / (1 + Math.abs(s) * 0.55) + 0.12 * s * Math.abs(s) / (1 + s * s);
-      const form = this.res[0].paso(s) * tb.g[0] * 1.7 + this.res[1].paso(s) * tb.g[1] * (0.8 + 1.1 * ob) + this.res[2].paso(s) * tb.g[2] * (0.9 + 1.2 * ob);
+      const form = this.res[0].paso(s) * tb.g[0] * (0.85 + 0.6 * ob) + this.res[1].paso(s) * tb.g[1] * (1.25 + 0.65 * ob) + this.res[2].paso(s) * tb.g[2] * (0.9 + 1.2 * ob);
       const gas = this.nz.paso(nn) * env * (0.10 + 0.24 * this.acel) * tb.aspero;
       // mecánica: turbo, motor eléctrico, engranajes
       const om = this.rpm / 60, tur = this.turbo; this.fw += (nn - this.fw) * 0.004; this.fT += ((700 + 2350 * tur) * tb.sil * (1 + this.fw * 0.09)) / sr; if (this.fT > 1) this.fT -= 1; this.fK += (om * 24) / sr; if (this.fK > 4) this.fK -= 4; this.fG += (om * 13.4) / sr; if (this.fG > 1) this.fG -= 1; this.fG2 += (this.v * 21.3) / sr; if (this.fG2 > 1) this.fG2 -= 1;
@@ -113,8 +113,10 @@ export class Auto {
       const adm = (this.adm[0].paso(esc + nn * env * 0.3) * 1.6 + this.adm[1].paso(esc) * 1.3) * carga;
       this.ruiLP += (nn - this.ruiLP) * 0.5; const gom = this.goma.paso(this.ruiLP) * aire * viento, ch = this.pat > 0.02 ? this.chill.paso(nn * 0.6 + sen(7.3 * this.fG2) * 0.12) * this.pat : 0;
       let y = ext * (s * 0.42 + form * 0.62 + gas * 0.42 + (tT + so) * 0.7 + tK * 0.9 + tG * 0.25 + gom * 1.1 + ch * 0.55) + ob * (s * 0.30 + form * 0.36 + adm * 0.75 + gas * 0.7 + (tT + so) * 1.6 + tK * 2.0 + tG * 1.8 + gom * 1.05 + ch * 0.5);
+      // cuerpo: al aire libre lo que más llega es la fundamental (200-400 Hz en la grabación de Imola)
+      this.gra += (y - this.gra) * kG; y += this.gra * 1.5 * ext;
       // sin continua
-      const hp = y - this.dcx + 0.988 * this.dc; this.dcx = y; this.dc = hp; y = hp;
+      const hp = y - this.dcx + 0.9935 * this.dc; this.dcx = y; this.dc = hp; y = hp;
       // propagación: la distancia manda el retardo; al moverse aparece el Doppler
       const w = this.w; lin[w] = y; this.w = (w + 1) & MASK; let lee;
       if (this.salto > 0) { this.salto--; const m = this.salto / (sr * 0.012); if (this.salto === Math.round(sr * 0.006)) { this.dist = this.dist2 = this.distT; this.panA = this.panT; this.atr = this.atrT; } this.sg = Math.abs(m * 2 - 1); } else this.sg = 1;

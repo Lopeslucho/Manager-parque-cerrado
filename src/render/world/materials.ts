@@ -96,7 +96,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         vec4 M = vMix; M += vec4(jag, -jag, jag * .7, 0.) * .34 * step(.02, min(1., M.x * M.y + M.y * M.z + M.x * M.z)); float mx = max(max(M.x, M.y), max(M.z, M.w)); wa = smoothstep(.06, 0., mx - M.x); wg = smoothstep(.06, 0., mx - M.y); wv = smoothstep(.06, 0., mx - M.z); ws = smoothstep(.06, 0., mx - M.w);
         float kb = vG.w; float strip = smoothstep(.12, -.12, e - 1.9 - jag * .35); wg = mix(wg, max(wg, wv), strip); wv *= 1. - strip; // franja de pasto antes de la grava
         float skirt = smoothstep(.05, -.05, e - (.28 + jag * .12) - kb * .0); wa = max(wa, skirt); wg *= 1. - skirt; wv *= 1. - skirt; ws *= 1. - skirt;
-        float back = smoothstep(.35, -.35, bd + jag * .3); float aBack = wa * back; wa -= aBack * step(uBare, 1.5); wg += aBack * step(uBare, 1.5); float gb = wv * back; wv -= gb; wg += gb; mow = sin(e * 6.2832 / 5.2) ;
+        float back = smoothstep(.35, -.35, bd + jag * .3); float aBack = wa * back; wa -= aBack; wg += aBack * step(uBare, 1.5); wc += aBack * step(1.5, uBare); float gb = wv * back; wv -= gb; wg += gb; mow = sin(e * 6.2832 / 5.2) ;
       #else
         wg = 1.;
       #endif
@@ -122,7 +122,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
       if (wa > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(0., wp / 2.3, far, dx / 2.3, dy / 2.3, c, k, 1.); vec3 b = vec3(1., .985, .96) * .135 * (.85 + .25 * N1.r + .1 * N2.g);
         #ifndef TERRENO
         if (uPaintN > .5 && kbPaint(e) ) { float bw = 1.15; float i = floor((e - 2.1) / bw); if (i >= 0. && i < uPaintN) { vec3 pc = i < .5 ? uPaint[0] : i < 1.5 ? uPaint[1] : uPaint[2]; float w = smoothstep(.2, .5, N3.g + N2.r * .35) * .88 * vMix.x; b = mix(b, pc * .8, w); } }
-        { float sk = nz(vec2(s * .013, e * .31)).r; b *= 1. - .35 * smoothstep(.6, .85, sk) * smoothstep(14., 2., e); }
+        { float sk = nz(vec2(s * .013, e * .31)).r; b *= 1. - .35 * smoothstep(.6, .85, sk) * smoothstep(14., 2., e) * step(0., bd); }
         #endif
         col += wa * b * mix(vec3(1.), c, .8); n += wa * k * .55; ro += wa * .9; }
       if (wg > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(1., wp / 1.55, far, dx / 1.55, dy / 1.55, c, k, 1.); vec3 b = mix(uGrass, vec3(.33, .27, .11), clamp(uDryG * (.35 + 1.1 * N1.g) + smoothstep(.45, 1., N2.r * .5 + N3.g * .5) * .14, 0., 1.)); b *= .72 + .34 * N1.r + .22 * N2.g; b *= 1. + mow * .055; 

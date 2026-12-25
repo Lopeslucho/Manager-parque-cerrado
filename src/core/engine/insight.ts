@@ -28,7 +28,7 @@ export function insightOf(b: Brain, c: CarState): Insight {
   const loss = w.lossNow() + 0.6 * err(b, c, 'caja'), rj = w.rejoin(c, loss), u = target(b, c);
   const v: Insight = {
     pitWindow: same ? old.v.pitWindow : pitWindow(b, c), undercut: u, rejoinPos: rj.pos, rejoinGapAhead: Number.isFinite(rj.ahead) ? rj.ahead : 0, rejoinGapBehind: Number.isFinite(rj.behind) ? rj.behind : 0,
-    tyreCliffLap: Math.round(clamp(b.cliffLap(c) + 2.2 * err(b, c, 'goma'), c.lap, N + 1)), expectedFinish: same ? old.v.expectedFinish : c.lap < 1 ? c.pos : Math.round(clamp(expected(b, c, 6).mean + 0.7 * err(b, c, 'final'), 1, 22)),
+    tyreCliffLap: Math.round(clamp(b.cliffLap(c) + 2.2 * err(b, c, 'goma'), c.lap, N + 1)), expectedFinish: same ? old.v.expectedFinish : c.lap < 1 ? c.pos : Math.round(clamp(expected(b, c).likely + 0.7 * err(b, c, 'final'), 1, w.racing().length)),
   };
   map.set(c.idx, { lap: c.lap, stops: c.stops, t: b.ctx.t, v }); return v;
 }
@@ -49,7 +49,7 @@ export function pitWindow(b: Brain, c: CarState): [number, number] | null {
 }
 function photo(b: Brain, c: CarState): SimIn { return snapshot(b.wall, c.team, (o) => (o.team === c.team ? b.ownStops(o) : null)); }
 const seedOf = (b: Brain, c: CarState): number => hashSeed('foto', b.ctx.cfg.seed, c.idx, Math.floor(b.ctx.t / 20));
-export function expected(b: Brain, c: CarState, runs = 8, edit?: (s: SimIn) => void): Spread { const s = photo(b, c); edit?.(s); return spread(s, c.idx, seedOf(b, c), runs); }
+export function expected(b: Brain, c: CarState, runs = 24, edit?: (s: SimIn) => void): Spread { const s = photo(b, c); edit?.(s); return spread(s, c.idx, seedOf(b, c), runs); }
 
 /** paradas del auto si entra en `lap` con ese juego: después sigue el mejor plan que quede */
 export function stopsFrom(b: Brain, c: CarState, lap: number, setId: string): SimStop[] {
@@ -58,13 +58,13 @@ export function stopsFrom(b: Brain, c: CarState, lap: number, setId: string): Si
   const p = optimise(b.wall.m, b.inputFor(c, { lap: lap + 1, cur: tyreOf(cfg, s), sets: c.tyreSets.filter((x) => x.id !== setId && x.id !== c.tyre.set), usedCompounds: used, stopsDone: c.stops + 1, maxStops: b.wall.m.N - lap > b.wall.m.N * 0.4 ? 2 : 1 }))[0];
   return [first, ...(p ? p.sets.slice(1).flatMap((id, i) => { const x = c.tyreSets.find((y) => y.id === id); return x ? [{ lap: p.ends[i]!, tyre: tyreOf(cfg, x) }] : []; }) : [])];
 }
-/** abre el rango según el error del muro */
-export function widen(b: Brain, c: CarState, s: Spread): [number, number] { const e = Math.round(1.6 * wallError(b, c)), n = b.wall.racing().length; return [clamp(s.pos[0] - (e > 1 ? 1 : 0), 1, n), clamp(s.pos[1] + (e > 0 ? 1 : 0), 1, n)]; }
+/** el simulador ya trae la incertidumbre de la carrera (8 de cada 10); un muro flojo lee peor la foto y tiene que abrir más el rango para cumplir lo mismo */
+export function widen(b: Brain, c: CarState, s: Spread): [number, number] { const e = wallError(b, c), n = b.wall.racing().length; return [clamp(s.pos[0] - (e > 0.6 ? 1 : 0), 1, n), clamp(s.pos[1] + (e > 0.4 ? 1 : 0), 1, n)]; }
 
 export function whatIf(b: Brain, c: CarState, q: WhatIfQ): WhatIf {
   if (!b.ctx.isRace || c.retired || c.finished || c.lap < 1) return { pos: [c.pos, c.pos], likely: c.pos, risk: 0, noteKey: 'whatif.notNow' };
-  const w = b.wall, base = expected(b, c, 12); let note: string | undefined, risk = 0;
-  const s = expected(b, c, 12, (x) => {
+  const w = b.wall, base = expected(b, c); let note: string | undefined, risk = 0;
+  const s = expected(b, c, 24, (x) => {
     const me = x.cars.find((y) => y.idx === c.idx)!;
     if (q.type === 'pace') { me.mode = q.mode as PaceMode; const left = (me.stops[0]?.lap ?? w.m.N) - c.lap, life = lapsToCliff(w.m, c.entry, w.tyre(c, c.team), w.cond(), c.lap, isSlick(c.tyre.kind) ? w.bel[c.team] : undefined, q.mode as PaceMode); if (life < left) { note = 'whatif.tyresDie'; risk += 0.35; } }
     else if (q.type === 'letPass') { const o = x.cars.filter((y) => y.T > me.T).sort((a, z) => a.T - z.T)[0]; if (o) { const t = me.T; me.T = Math.max(o.T, t + 0.8) + 0.3; o.T = t; } note = 'whatif.letPass'; }

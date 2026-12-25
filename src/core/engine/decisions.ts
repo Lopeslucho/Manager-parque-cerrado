@@ -87,7 +87,7 @@ export class Decisions {
   /** puesto esperado y riesgo de cada camino, con las mismas semillas para que la comparación sea limpia */
   private score(c: CarState, q: { box: string } | { stay: number }): { expectedPos: [number, number]; risk: number; mean: number } {
     const edit = (s: SimIn): void => { const me = s.cars.find((x) => x.idx === c.idx)!; if ('box' in q) me.stops = stopsFrom(this.b, c, c.lap, q.box); else me.stops = me.stops.map((x) => ({ ...x, lap: Math.max(x.lap, c.lap + q.stay) })); };
-    const s = expected(this.b, c, 10, edit); return { expectedPos: widen(this.b, c, s), risk: clamp((s.pos[1] - s.pos[0]) / 9 + s.all.filter((p) => p > c.pos + 2).length / s.all.length * 0.5, 0.03, 1), mean: s.mean };
+    const s = expected(this.b, c, 24, edit); return { expectedPos: widen(this.b, c, s), risk: clamp((s.pos[1] - s.pos[0]) / 9 + s.all.filter((p) => p > c.pos + 2).length / s.all.length * 0.5, 0.03, 1), mean: s.mean };
   }
   private box(c: CarState, id: string, set: string, vars: Record<string, string | number> = {}): Option & { mean: number } {
     const s = c.tyreSets.find((x) => x.id === set)!, r = this.score(c, { box: set }); return { id, labelKey: `opt.${id}`, command: { type: 'pit', car: c.idx, set, repairWing: c.damage.frontWing > 0.1 && c.frontWingSpares > 0 }, vars: { kind: s.kind, set, age: s.ageLaps, ...vars }, expectedPos: r.expectedPos, risk: r.risk, mean: r.mean };

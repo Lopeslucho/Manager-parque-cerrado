@@ -35,8 +35,8 @@ export class Mapa {
   tamano(w: number, h: number): void {
     if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.dpr = Math.min(2, devicePixelRatio || 1);
     for (const c of [this.fondo, this.canvas]) { c.width = Math.round(w * this.dpr); c.height = Math.round(h * this.dpr); }
-    const m = this.miniatura ? 14 : Math.min(64, w * 0.09); /* arriba va la franja del duelo: el dibujo baja un poco */ const q = this.v.esCarrera && !this.miniatura ? 26 : 0;
-    this.base = this.geo.encuadre(Math.max(40, w - m * 2), Math.max(40, h - m * 2 - q)); if (q) { const [x, y] = aMundo(this.base, w, h, w / 2, h / 2 - q / 2); this.base.cx = x; this.base.cy = y; } if (!this.libre) this.vista = { ...this.base }; this.tocar();
+    const m = this.miniatura ? 14 : Math.min(64, w * 0.09); /* arriba va la franja del duelo: el dibujo baja un poco */ const cel = !this.miniatura && w < 500, q = cel ? 40 : this.v.esCarrera && !this.miniatura ? 26 : 0, pie = cel ? 36 : 0; /* en el celular, abajo van los botones del mapa */
+    this.base = this.geo.encuadre(Math.max(40, w - m * 2), Math.max(40, h - m * 2 - q - pie)); if (q) { const [x, y] = aMundo(this.base, w, h, w / 2, h / 2 - (q - pie) / 2); this.base.cx = x; this.base.cy = y; } if (!this.libre) this.vista = { ...this.base }; this.tocar();
   }
   tocar(): void { this.sucio = true; }
   encuadrar(): void { this.libre = false; this.seguir = false; this.vista = { ...this.base }; this.tocar(); }

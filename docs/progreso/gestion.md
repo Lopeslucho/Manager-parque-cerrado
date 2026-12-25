@@ -17,21 +17,23 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 - **Partidas largas:** 18 partidas de 3 años y 3 de 7 (azar con clics y jefe de prueba; McLaren, Haas, Alpine, equipo nuevo) y 7 fechas con el motor real y órdenes al azar, guardando en el medio: sin trabas, excepciones ni valores imposibles. `tools/balance/fuzz.ts` y `engine-fuzz.ts` (`--team nuevo` prueba 24 autos y las tres prácticas); `tests/mgmt/partida-larga.test.ts`. Una partida y una carrera a medio correr guardadas con el código anterior abren y terminan.
 - **Corregido:** novatos en FP1 (salían dos por auto, ajenos o en las primeras fechas; ahora como en 2025-26: ninguno en las dos primeras, muchos en México y Abu Dhabi), carta de voto sin contestar, simulacros que pedían parar, −0 que no sobrevivía al guardado (`round`), Palou como reserva, asuntos repetidos del correo.
 - **Último en cero puntos: no hay que corregir nada.** Con el puntaje actual pasó en 9 de los 17 campeonatos 2010-26 (Jolpica): 6 de 7 con 11 o 12 equipos y 3 de 10 con diez. En el juego, 14 de 36, y 29, 33 y 30 de 60 contando desde 2026.
+- **Saltos de 5 puestos o más: sin resolver.** Real 1,2 % (2 de 166, 2010-26). Causa probable: con reglas estables la parrilla se aprieta (P5 a 0,85-1,0 % en 2027-29 y 0,7 en 2033-34) y casi la mitad de los saltos cae en 2034-35. Probé que el atrasado tenga menos para encontrar y que la buena gente encuentre más (`ceiling` en nextcar.ts): 6,7 → 2,8 % con las semillas 31-36, pero 5,8 → 5,8 % con las 51-56. No se confirmó y lo saqué. El 4.º y el 5.º siguen a 0,14-0,16 % (real 2017-26: 0,27 de media, entre 0,02 y 0,87).
+- **Jefe prolijo en Haas: no sube, y ahora es firme.** Con los rivales medianos queda parejo: misma calidad técnica (1,03 y 1,03), parte del tope (87 y 89 %) e ingenieros. La mitad de las partidas llega a 6.º o mejor algún año, y ninguna se sostiene. No toqué nada: falta decidir si se busca que rinda más.
 ## `motor-2`, 25-12-2026
 - **Salida para el equipo hundido:** faltaba plata, no técnica (Haas gastaba 57-62 % del tope con la caja en cero, dueño familiar y siete años sin comprador). Ahora un equipo que gastó menos del 75 % del tope dos de los últimos tres años consigue un **socio minoritario** (`investorSeason` en sale.ts: 18-30 % del equipo, parte entra a la caja y sube el aporte anual; modelo Otro Capital y Alpine, 2023). Vale también para el jugador, con correo y noticia. Además, al vender un equipo la IA seguía gastando como el dueño anterior (`spendProfile`). Medido con las mismas 6 semillas (21-26, 10 años): Haas último desde 2030, 19 de 36 años antes y 12 ahora; en variantes intermedias con otras semillas dio 15 a 21, así que la mejora es modesta. **No resuelto:** el último sigue terminando en cero puntos igual de seguido (15 y 14 de 36), y ahora el que más queda último es Williams (19), que maneja el bot y no invierte en el auto siguiente.
-- **Saltos de 5 puestos o más: bajaron, siguen altos.** Achiqué las sorpresas del auto nuevo (`CONCEPTS`, `FLOP_POINTS`, `wildness`). Mismas 6 semillas (21-26, 10 años), antes y ahora: 7,9 ±2,0 % → 4,9 ±0,5 % (real 1,7); salto medio 1,77 → 1,70 (1,41); siguen entre los cuatro 2,85 → 2,93 (3,16). Probé seis variantes, todas entre 4,5 y 6,2 %: no se distinguen entre sí con esta cantidad de partidas. El ritmo sí se parece a lo real: correlación de un año a otro 0,75 (0,80 en las clasificaciones 2017-26 de Jolpica), cambio 0,58 puntos porcentuales (0,59). Lo que difiere es el orden: el 4.º y el 5.º quedan a 0,16 % (real 2023-25: 0,37), y cualquier cambio mueve varios puestos. Sin efecto: copiar menos en el invierno (`COPY` 0,3) y que pese más la calidad técnica.
-- **Un jefe prolijo en Haas quizá sube menos que antes, sin causa encontrada:** puesto medio 2029-31, 8 semillas: 6,6 ±0,6 antes, 7,8 ±0,5 ahora; la diferencia es apenas mayor que el error. Sacando de a uno: auto nuevo 7,4, socio 8,2, niveles viejos de `teams.json` 8,5; ninguno lo explica. Repetir con 20 semillas o más antes de tocar nada (`boss-table.ts --kinds prolijo`).
+- **Saltos:** achiqué las sorpresas del auto nuevo (`CONCEPTS`, `FLOP_POINTS`, `wildness`); seis variantes entre 4,5 y 6,2 % no se distinguen con 6 partidas. El ritmo sí se parece: correlación de un año a otro 0,75 (0,80), cambio 0,58 puntos porcentuales (0,59).
 - `archive`: `posRound` en cada fila y `date` en cada carrera; las canceladas ya no corren los índices. `consultame` retirado (las partidas viejas pasan a «resuelven» en motor y «yo» en el resto). `augment.ts` borrado.
-## Tabla de jefes, puesto 2026-2031 (`boss-table.ts`, código de `gestion-2`, anterior a `motor-2`: falta repetirla)
-| Equipo y jefe | Promedio por año | Notas |
+## Tabla de jefes, puesto 2026-2031 (`boss-table.ts`, semillas desde 101)
+Medida con el cambio de `ceiling` que después saqué; sin él, Haas prolijo dio 8,4 ±0,3 en 2029-31 (14 semillas) contra 8,7 ±0,3.
+| Equipo y jefe | Promedio por año | 2029-31 |
 |---|---|---|
-| Haas prolijo (6 semillas) | 8,7 8,5 8,0 6,2 6,3 6,3 | tope 75 → 93 %; ritmo contra la mediana −0,5 s → 0 |
-| Haas dejado (6) | 8,3 9,8 10,8 10,5 10,5 10,7 | 4 despidos |
-| Haas manirroto (3) | 9,0 10,0 10,7 10,3 11 11 | caja cerca de cero desde 2028 |
-| Racing Bulls prolijo (3) | 5,7 7,0 7,7 4,3 8,3 6,3 | tope 82 → 98 %; no mejora parejo |
-| Racing Bulls dejado (3) | 6,0 8,3 10,0 8,7 10,7 10,0 | 1 despido |
-| Racing Bulls manirroto (3) | 5,3 8,3 9,0 7,3 10,7 10,7 | en rojo desde 2028 |
-| Equipo nuevo prolijo (6) | 11,7 12 11,8 11,3 10,0 9,2 | ninguna administración ni despido |
+| Haas prolijo (22 semillas) | 8,3 8,3 8,4 8,9 8,9 8,2 | 8,7 ±0,3 |
+| Haas dejado (6) | 8,5 9,3 10,8 10,3 11 10,8 | 10,7 ±0,1 |
+| Haas manirroto (6) | 8,3 9,8 10,8 11 11 11 | 11,0 |
+| Racing Bulls prolijo (10) | 6,8 6,5 6,7 5,8 7,0 6,3 | 6,4 ±0,4 |
+| Equipo nuevo prolijo (10) | 12 12 12 11,5 10,3 10,2 | 10,7 ±0,2 |
+| Racing Bulls dejado (5) | 6,6 9,0 9,6 8,2 9,8 9,2 | 9,1 ±0,4 |
+| Racing Bulls manirroto (3, código de `gestion-2`) | 5,3 8,3 9,0 7,3 10,7 10,7 | sin repetir |
 
 Parrilla: grandes 98-100 % del tope, medianos 79-90 % en 2026 y 91-97 % en 2031; caja de los grandes 150-205 M; 9 corridas de 6 años con 6 campeones distintos.
 ## Bots tramposos (`tools/balance/bots.ts`, Alpine, 5 años × 3 semillas; puesto medio)
@@ -42,6 +44,6 @@ Ninguna receta le gana al equilibrado. Con el bot final: equilibrado 5,5 · siem
 - Nueve recetas de `bots.ts` son del bot anterior (están marcadas arriba).
 - Haas en manos de la IA a 10 años: 4 semillas, dos siguen últimas; tabla de jefes: Racing Bulls prolijo con 3 semillas no muestra mejora.
 ## Falta, en orden
-(a) repetir la tabla de jefes con más semillas y ver si la buena gestión de un equipo chico rinde menos; (b) edad media de la F1: sube de 28 a 29,8 en diez años (mirar cuántos debutan); (c) saltos de 5 o más puestos en un año: 4,9 % contra 1,7 % real (separar al 4.º del 5.º, no bajar el azar); (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias.
+(a) decidir si la buena gestión de un equipo chico tiene que rendir más (Haas prolijo no sube); (b) edad media de la F1: sube de 28 a 29,8 en diez años (mirar cuántos debutan); (c) saltos de 5 o más puestos en un año, 5-6 % contra 1-2 %: la parrilla se aprieta con reglas estables; medir con 12 semillas o más; (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias.
 ## Trampas
 6 años ≈ 14 s por partida. Todo cambio que gaste azar mueve las semillas: comparar promedios de 3 a 6. `calib2026.json` nunca se importa en el juego. Cada invierno se copia ~35 % de la distancia al mejor: 0,1 s más de desarrollo por año valen ~0,3 s a los 3-4 años; la calidad técnica pesa más que la plata sola.

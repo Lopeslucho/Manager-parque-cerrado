@@ -1,24 +1,28 @@
 # prueba (integración y prueba con clics) — 25/12/2026
 
-## Jugado con clics (Alpine, PC)
-- Título → nueva partida → firma → simulacro → escritorio → guía (12 pasos) → correo → decisiones → tests → **Australia entero** (prácticas, clasificación y carrera en el mapa con sonido, informe) → **China**: práctica, clasificación sprint y sprint. Consola limpia.
-- Sonido en carrera: cada auto con su ingeniero (`ing1`, `ing3`), cada piloto con su voz (`pil4`, `pil1`), el muro (`ing2`) y dirección de carrera hablan.
-
-- **Japón** en vivo; después, avance rápido hasta diciembre, documental, invierno y **2027 hasta Hungría**; cerrar y volver a abrir en cada tramo. Consola limpia.
-- **Equipo propio** desde cero (Escudería Pampa): firma, simulacro, escritorio, cinco fechas; su decoración se ve en título y en partidas guardadas.
+## Jugado con clics
+- **Alpine, PC:** título → nueva partida → firma → simulacro → escritorio → guía → correo → decisiones → tests → Australia y Japón con clasificación y carrera en vivo (mapa) → China con sprint en vivo y carrera delegada → avance rápido hasta diciembre → documental → invierno → 2027 hasta Hungría. Se cerró y se volvió a abrir en cada tramo.
+- **Equipo propio:** Escudería Pampa desde cero, simulacro y cinco fechas delegadas. Su decoración se ve en título y en partidas guardadas.
+- **Celular (390 px):** de la partida nueva a la vuelta 32 de Australia. Pantallas sin desborde.
+- **Sonido (Alpine, mapa):** en las líneas que sonaron, cada auto usó su ingeniero (`ing1`, `ing3`) y hablaron el muro (`ing2`) y dirección de carrera. Los pilotos tienen voz propia asignada (`pil4`, `pil1`), pero no se registró ninguna frase suya sonando.
+- **3D:** grilla de China y sede. Sin placa de video no se llegó a ver una carrera en movimiento.
 
 ## Arreglado
-- **Clasificación: tus autos no salían nunca si no dabas la orden.** Ahora los mandan los ingenieros salvo que lo apagues; se acuerda de lo que elegiste (`ingenieroEnClasi` en `carrera/sesion.ts`).
-- **Grilla con lluvia en el pronóstico: después de elegir la goma había cuatro minutos de espera real.** `Vivo.largar()` contesta y sigue solo hasta la largada.
-- **3D: la primera imagen era una pared** (la cámara de largada arrancaba apuntando al origen): `camera/shots.ts`. **Sede 3D**: no abría (`world/forest.ts`); ya se ve en Fábrica › Instalaciones.
-- **Muro en ventanas de 1000 a 1330 px** (notebook, o el juego dentro de otra página): texto en vertical y números encimados. Reglas nuevas al final de `carrera.css`.
-- **El simulacro mandaba a boxes a los dos autos en la primera vuelta**; ahora corre hasta el final y el Safety Car te pregunta.
-- **Calendario trabado para siempre** si no contestabas una votación de la Comisión (`cerrarVotadas`, `noSePudo`).
-- Después de la carrera, el botón de arriba en el informe lleva a la fábrica. Tiempo del ganador con horas. «Quedó parado» en prácticas.
-- Cartel del duelo en celular, decoración del equipo propio en `SaveMeta`, campo `dice` en el audio, textos sueltos.
-- La guía se cierra sola después de la segunda carrera; escenas del documental en orden de fecha; dos ofertas de documental casi iguales en la misma semana.
-- De PENDIENTES: preguntas de la presentación del auto, `facts.ts`, «consultame», `posRound` y día de carrera, socio minoritario, noticia `fin.stake`, créditos.
+- **Clasificación:** tus autos no salían si no dabas la orden. Ahora los mandan los ingenieros salvo que lo apagues (`ingenieroEnClasi`, `carrera/sesion.ts`).
+- **Grilla con lluvia en el pronóstico:** después de elegir la goma había casi cuatro minutos de espera real. `Vivo.largar()` sigue solo hasta la largada.
+- **3D:** la primera imagen era una pared (`camera/shots.ts`). La sede no abría (`world/forest.ts`); ya se ve en Fábrica › Instalaciones.
+- **Muro en ventanas de 1000 a 1330 px:** texto en vertical y números encimados (final de `carrera.css`).
+- **Simulacro:** mandaba a boxes a los dos autos en la primera vuelta.
+- **Decisiones:** en el simulacro y hasta la primera carrera frenan el reloj en cualquier nivel, como pide el diseño.
+- **Calendario trabado** si no contestabas una votación de la Comisión (`cerrarVotadas`, `noSePudo`).
+- **Informe:** el botón de arriba lleva a la fábrica; tiempo del ganador con horas; en prácticas dice «quedó parado» o «chocó».
+- **Guía:** se cierra sola después de la segunda carrera; en el celular se achica fuera del escritorio. El resumen de avance no tapa otras pantallas. Documental en orden de fecha. Dos ofertas de documental ya no se repiten.
+- **Celular:** cartel del duelo, desborde en «Antes de la clasificación» y en Desarrollo, margen del mapa (este último, sin mirar en pantalla).
+- **De PENDIENTES:** campo `dice`, `SaveMeta.livery`, preguntas de la presentación, `facts.ts`, «consultame», `posRound` y día de carrera, socio minoritario, noticia `fin.stake`, créditos.
 
 ## Falta, en orden
-1. Celular (390 px) hasta la primera carrera.
-2. Versión publicable con `csp.cjs` y una carrera con sonido y 3D.
+1. Carrera entera en 3D en una PC con placa de video.
+2. Oír a los pilotos por radio en una carrera.
+3. Celular: final de la primera carrera, informe y semana siguiente; mirar el margen nuevo del mapa.
+4. Rehacer las muestras con `npx tsx src/app/muestra.mts`.
+5. Para el núcleo: asuntos repetidos del correo y caja de Alpine (en PENDIENTES).

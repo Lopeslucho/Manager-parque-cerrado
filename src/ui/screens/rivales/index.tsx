@@ -22,7 +22,7 @@ function Carriles({ s }: { s: GameState }) {
           <span className="riv-nom"><b>{i + 1}</b><TeamMark team={t} size={32} /><span><strong>{t.name}</strong><small>{own ? 'Tu equipo' : `${x.vs > 0.03 ? `Te saca ${seg(x.vs)}` : x.vs < -0.03 ? `Le sacás ${seg(-x.vs)}` : 'Igual que vos'}`}</small></span></span>
           <span className="riv-gap"><i style={{ width: `${(x.gap / max) * 100}%` }} /><b>{x.gap ? `+${seg(x.gap)}` : 'El mejor'}</b></span>
           <span className="riv-pista">{R.map((r) => { const l = up[x.id]?.[r.round] ?? []; return <span key={r.round} className={cx(r === next && 'es-prox')} title={l.length ? `${gpShort(r)}: ${lista(l.map((p) => PART[p].name.toLowerCase()))}` : undefined}>{l.slice(0, 4).map((_, k) => <i key={k} />)}</span>; })}</span>
-          <span className="riv-gasto">{a ? <>{own ? dinero(a.spendEstM[0], 0) : `${dinero(a.spendEstM[0], 0)} a ${Math.round(a.spendEstM[1])}`}<small>{own ? 'gasto real' : many === hot && hot > 1 ? 'El que más estrena' : trato(me.relTeams[x.id] ?? 0)}</small></> : null}</span>
+          <span className="riv-gasto">{a && a.spendEstM[1] < 3 ? <>Recién empieza<small>{own ? 'gasto real' : trato(me.relTeams[x.id] ?? 0)}</small></> : a ? <>{own ? dinero(a.spendEstM[0], 0) : `${dinero(a.spendEstM[0], 0)} a ${Math.round(a.spendEstM[1])}`}<small>{own ? 'gasto real' : many === hot && hot > 1 ? 'El que más estrena' : trato(me.relTeams[x.id] ?? 0)}</small></> : null}</span>
         </button>); })}
       <p className="u-3 u-chico">Cada cuadrado es una pieza que el equipo declaró nueva esa fecha. El ritmo es una estimación con un margen de {seg(margenS(s))}: se afina a medida que se corren carreras y cuando mejora tu simulador.</p>
     </section>

@@ -66,7 +66,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   if (tb > 6.5) return; c.atkCorner = co.i;
   if (S.isRace && S.t - S.phaseT < 12) return;
   if (!S.isRace || (a.team === c.team && (c.noMate || (S.teamOrder === 'hold' && c.entry.isPlayer)))) return;
-  const A = c.entry.attrs; const D = a.entry.attrs; const adv = Math.max(-3, Math.min(S.advMax, a.estPace - c.estPace));
+  const A = c.entry.attrs; const D = a.entry.attrs; /* la energía que cada uno gasta en esta vuelta es ritmo: atacar a uno que recarga es la jugada de 2026, y el que ataca se queda sin nada */ const adv = Math.max(-3, Math.min(S.advMax, a.estPace - c.estPace + TUNE.passMJ * S.cal.perMJ * (c.net - a.net)));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
   const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;

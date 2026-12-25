@@ -167,10 +167,10 @@ export class Sim implements EngineCtx {
     const r = this.streams.phys; this.lights = 0; this.phase = 'running'; this.phaseT = this.t; if (!this.raceStart) this.raceStart = this.t; this.emit('lightsOut', { weight: 5 });
     for (const c of this.cars) {
       if (c.retired || c.zone !== Z.grid) continue; const a = c.entry.attrs; const pu = c.entry.pu; const pl = c.entry.isPlayer;
-      c.react = Math.max(0.13, r.normal(0.245 - (a.starts - 78) * 0.0022, 0.035)); c.launchT = this.t + c.react;
+      c.react = Math.max(0.13, r.normal(0.245 - (a.starts - 78) * 0.0022, TUNE.launchReact)); c.launchT = this.t + c.react;
       // 2026: sin MGU-H el turbo tarda en cargar; la largada mala es más probable y más cara
-      let q = r.normal(1 + (a.starts - 78) * 0.0028 + (pu.driveability - 74) * 0.0022, 0.035); const bad = 0.045 + Math.max(0, 74 - pu.driveability) * 0.0035 + Math.max(0, 80 - a.starts) * 0.0015 + this.weather.wetness * 0.05;
-      if (this.order.indexOf(c.idx) % 2) q -= 0.012; // lado sucio de la grilla
+      let q = r.normal(1 + (a.starts - 78) * 0.0028 + (pu.driveability - 74) * 0.0022, TUNE.launchGrip); const bad = TUNE.launchBad + Math.max(0, 74 - pu.driveability) * 0.0035 + Math.max(0, 80 - a.starts) * 0.0015 + this.weather.wetness * 0.05;
+      if (this.order.indexOf(c.idx) % 2) q -= TUNE.dirtySide; // lado sucio de la grilla
       if (c.entry.traits.includes('slowStarter')) q -= 0.03; if (c.entry.traits.includes('rocketStart')) q += 0.03;
       if (r.chance(bad)) { q -= r.range(0.15, 0.42); this.emit('message', { car: c.idx, weight: pl ? 4 : 2, data: { textKey: 'start.turboLag' } }); }
       if (r.chance(0.0012)) { c.launchT = this.t - 0.1; this.control.onJumpStart(c.idx, r.range(0.2, 0.7)); this.emit('jumpStart', { car: c.idx, weight: 4 }); }

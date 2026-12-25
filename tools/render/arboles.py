@@ -41,18 +41,18 @@ def palmera():
         for j in range(18):
             q, _ = pts[j]; q2, _ = pts[j + 1]; add([q - s * .02, q + s * .02, q2 + s * .012, q2 - s * .012], [(0, 1, 2, 3)], 3)
     me = bpy.data.meshes.new('palma'); me.from_pydata([tuple(v) for v in V], [], F)
-    for nm, c in (('tronco', (.21, .165, .12)), ('hoja', (.085, .135, .035)), ('seca', (.24, .17, .08)), ('nervio', (.16, .19, .07))):
+    for nm, c in (('tronco', (.17, .14, .105)), ('hoja', (.085, .135, .035)), ('seca', (.24, .17, .08)), ('nervio', (.16, .19, .07))):
         m = bpy.data.materials.new(nm); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*c, 1); me.materials.append(m)
     me.polygons.foreach_set('material_index', C); ob = bpy.data.objects.new('palma', me); bpy.context.scene.collection.objects.link(ob)
 
 
 # forma de cada especie propia: alto, inicio de copa, radio(t) con t 0-1 dentro de la copa, puntos de atracción, tamaño y cantidad de hojas, colores (lineal)
 ESP = {
-    'roble': dict(h=15., base=.20, rad=lambda t: 7.4 * math.sqrt(max(0, 1 - (2 * t - .86) ** 2 / 1.32)), n=3600, leaf=.21, per=17, blobs=(46, 1.75), col=[(.075, .115, .022), (.095, .14, .028), (.06, .095, .02), (.13, .165, .04)], bark=(.13, .105, .08), seed=1),
-    'platano': dict(h=24., base=.24, rad=lambda t: 7.8 * max(0, math.sin(math.pi * (.10 + .86 * t))) ** .62, n=4200, leaf=.25, per=16, blobs=(62, 1.95), flat=.8, col=[(.085, .13, .03), (.11, .155, .038), (.07, .108, .026), (.145, .18, .05)], bark=(.24, .21, .16), seed=5),
-    'alamo': dict(h=23., base=.06, rad=lambda t: 2.7 * max(0, math.sin(math.pi * (.09 + .88 * t))) ** .7, n=3000, leaf=.19, per=18, blobs=(44, 1.0), flat=1.5, tr=.3, col=[(.07, .115, .025), (.09, .14, .032), (.058, .092, .022), (.12, .16, .045)], bark=(.17, .15, .12), seed=9),
-    'pinonero': dict(h=14., base=.66, rad=lambda t: 6.6 * max(0, 1 - t ** 2.4) ** .5 * (.55 + .45 * min(1, t * 6)), n=3000, leaf=.19, per=22, blobs=(40, 1.5), flat=.5, tr=.3, col=[(.045, .085, .025), (.06, .105, .03), (.036, .068, .02), (.08, .12, .036)], bark=(.17, .10, .065), seed=3, thin=.35),
-    'cipres': dict(h=13., base=.03, rad=lambda t: 1.25 * max(0, math.sin(math.pi * (.13 + .84 * t))) ** .75, n=2200, leaf=.15, per=30, blobs=(46, .5), flat=1.7, tr=.17, col=[(.03, .058, .02), (.04, .072, .024), (.024, .046, .017), (.05, .08, .03)], bark=(.12, .095, .07), seed=7, thin=.4),
+    'roble': dict(h=15., base=.20, rad=lambda t: 7.4 * math.sqrt(max(0, 1 - (2 * t - .86) ** 2 / 1.32)), n=3600, leaf=.21, per=32, blobs=(46, 1.75), col=[(.075, .115, .022), (.095, .14, .028), (.06, .095, .02), (.13, .165, .04)], bark=(.13, .105, .08), seed=1),
+    'platano': dict(h=24., base=.24, rad=lambda t: 7.8 * max(0, math.sin(math.pi * (.10 + .86 * t))) ** .62, n=4200, leaf=.25, per=40, blobs=(62, 1.95), flat=.8, col=[(.085, .13, .03), (.11, .155, .038), (.07, .108, .026), (.145, .18, .05)], bark=(.24, .21, .16), seed=5),
+    'alamo': dict(h=23., base=.06, rad=lambda t: 2.7 * max(0, math.sin(math.pi * (.09 + .88 * t))) ** .7, n=3000, leaf=.19, per=46, blobs=(44, 1.0), flat=1.5, tr=.3, col=[(.07, .115, .025), (.09, .14, .032), (.058, .092, .022), (.12, .16, .045)], bark=(.17, .15, .12), seed=9),
+    'pinonero': dict(h=14., base=.66, rad=lambda t: 6.6 * max(0, 1 - t ** 2.4) ** .5 * (.55 + .45 * min(1, t * 6)), n=3000, leaf=.19, per=38, blobs=(40, 1.5), flat=.5, tr=.3, col=[(.045, .085, .025), (.06, .105, .03), (.036, .068, .02), (.08, .12, .036)], bark=(.13, .085, .06), seed=3, thin=.35),
+    'cipres': dict(h=13., base=.03, rad=lambda t: 1.25 * max(0, math.sin(math.pi * (.13 + .84 * t))) ** .75, n=2200, leaf=.15, per=70, blobs=(46, .5), flat=1.7, tr=.17, col=[(.03, .058, .02), (.04, .072, .024), (.024, .046, .017), (.05, .08, .03)], bark=(.12, .095, .07), seed=7, thin=.4),
     'arbusto': dict(h=2.6, base=.05, rad=lambda t: 1.75 * math.sqrt(max(0, 1 - (1.55 * t - .5) ** 2)), n=800, leaf=.09, per=26, blobs=(16, .62), tr=.09, col=[(.07, .105, .028), (.09, .125, .035), (.055, .085, .022), (.12, .14, .05)], bark=(.13, .11, .08), seed=11),
 }
 
@@ -126,7 +126,7 @@ def mode_mats(kind):
             ge = N('ShaderNodeNewGeometry', 'ge'); vt = N('ShaderNodeVectorTransform', 'vt'); vt.vector_type = 'NORMAL'; vt.convert_from = 'WORLD'; vt.convert_to = 'CAMERA'; ma = N('ShaderNodeVectorMath', 'ma'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = (.5, .5, -.5); ma.inputs[2].default_value = (.5, .5, .5)
             nt.links.new(ge.outputs['Normal'], vt.inputs[0]); nt.links.new(vt.outputs[0], ma.inputs[0]); nt.links.new(ma.outputs[0], em.inputs[0])
         else:
-            ao = N('ShaderNodeAmbientOcclusion', 'ao'); ao.samples = 6; ao.inputs['Distance'].default_value = 2.6; nt.links.new(ao.outputs['AO'], em.inputs[0])
+            ao = N('ShaderNodeAmbientOcclusion', 'ao'); ao.samples = 6; ao.inputs['Distance'].default_value = 4.5; nt.links.new(ao.outputs['AO'], em.inputs[0])
         nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
 
 

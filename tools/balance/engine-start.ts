@@ -5,6 +5,8 @@
 import { circuitIds } from './common';
 import { raceConfig } from './strat-common';
 import { Session } from '../../src/core/engine/session';
+import { TUNE } from '../../src/core/engine/tune';
+Object.assign(TUNE, JSON.parse(process.env.TUNE ?? '{}')); // para probar perillas sin tocar el motor
 const avg = (x: number[]): number => x.reduce((a, b) => a + b, 0) / Math.max(1, x.length);
 /** por grupo de largada: [conserva el puesto, cambio medio en valor absoluto] */
 const REAL: [string, number, number, number, number][] = [['1', 1, 1, 0.72, 0.64], ['2', 2, 2, 0.52, 0.84], ['3-4', 3, 4, 0.48, 0.77], ['5-8', 5, 8, 0.33, 1.5], ['9-12', 9, 12, 0.28, 1.66], ['13-16', 13, 16, 0.16, 2.01], ['17-20', 17, 20, 0.19, 2.05]];

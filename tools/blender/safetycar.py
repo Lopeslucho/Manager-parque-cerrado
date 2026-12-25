@@ -81,7 +81,9 @@ def textura(d):
     ley('SAFETY CAR', 'cola', 1.05, .565, .085, (28, 29, 31))
     im.save(os.path.join(d, 'sc_c.png')); O = np.stack([np.full((n, n), 1.), Rg, M], -1); Image.fromarray((np.clip(O, 0, 1) * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(os.path.join(d, 'sc_orm.png'))
 def poner_uv(o):
-    me = o.data; l = me.uv_layers.new(name='UVMap'); me.calc_loop_triangles()
+    me = o.data
+    while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+    l = me.uv_layers.new(name='UVMap')
     for p in me.polygons:
         nn = p.normal; n = np.array((nn.x, nn.z, -nn.y)); ce = p.center; c0 = np.array((ce.x, ce.z, -ce.y))
         for li, vi in zip(p.loop_indices, p.vertices):
@@ -138,7 +140,7 @@ def main(d):
         if o.type == 'MESH' and o.modifiers: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(o.modifiers)]
     print('tris', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH'})
     bpy.ops.export_scene.gltf(filepath=os.path.join(d, 'sc_crudo.glb'), export_format='GLB', export_yup=True, export_image_format='WEBP', export_image_quality=88, export_apply=True); control(d)
-def control(d, w=900, spp=24):
+def control(d, w=640, spp=12):
     from autos import luces, ajustes, piso_estudio; from f1scene import camera; from mathutils import Vector
     luces(False); bpy.ops.mesh.primitive_plane_add(size=60); from taller import epoxi; bpy.context.object.data.materials.append(epoxi((.10, .10, .105), 'piso_sc')); sc = bpy.context.scene; F = []
     for i, (p, t, l) in enumerate((((4.6, -5.2, 1.5), (0, 0, .55), 50), ((7.6, 0, 1.0), (0, 0, .62), 52), ((-3.9, 5.0, 1.7), (0, .1, .6), 50), ((0, -6.8, 1.0), (0, 0, .6), 60))):

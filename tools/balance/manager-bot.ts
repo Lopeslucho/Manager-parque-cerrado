@@ -7,7 +7,7 @@
 import type { Driver, GameState, Negotiation } from '../../src/core/types';
 import { api } from '../../src/core/mgmt/api';
 import { onAgenda, salaryBudget, techBudget } from '../../src/core/mgmt/business';
-import { needs } from '../../src/core/mgmt/business/flows';
+import { crashLeftM, needs, techSpentM } from '../../src/core/mgmt/business/flows';
 import { player } from '../../src/core/mgmt/common';
 import { ageAt, diffDays } from '../../src/core/util/dates';
 
@@ -15,7 +15,7 @@ export type BossKind = 'prolijo' | 'dejado' | 'manirroto';
 const ROTA = ['sponsorHunt', 'sponsorEvent', 'boardMeeting', 'techMeeting', 'financeReview', 'sponsorHunt', 'sponsorEvent', 'ownerCall'] as const;
 const WORKS = ['designOffice', 'windTunnel', 'factory', 'cfd', 'simulator', 'hq'] as const;
 /** Perillas del jefe prolijo, para comparar decisiones con la misma semilla. */
-export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0 };
+export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, idleCut: 0.38, talentEvery: 4, wait: 0, /** M por año para desarrollo y piezas que tienen que entrar bajo el tope */ capTech: 58 };
 const month = (s: GameState): number => Number(s.date.slice(5, 7));
 const flag = (s: GameState, k: string): number => Number(s.flags[`bot:${k}`] ?? 0);
 
@@ -81,17 +81,19 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   const last = fc[fc.length - 1]!.cashM + renew, low = Math.min(...fc.slice(0, 13 - month(s)).map(x => x.cashM)), safe = fc.reduce((a, x) => a + x.outM, 0) * 0.06, yearly = last - t.finance.cashM, b = techBudget(s, t.id), p = t.finance.budgetPlan;
   if (month(s) <= 2 && !flag(s, `com${s.year}`)) { const n = needs(s, t.id); api.setBudget(s, { marketing: n.marketing * 1.3, hospitality: n.hospitality * 1.1 }); s.flags[`bot:com${s.year}`] = 1; }
   if (month(s) >= 2 && month(s) <= 10) {
-    const room = Math.min(b.capRoomM, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
+    const room = Math.min(b.capRoomM - crashLeftM(s, t.id) - 2, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
   }
   // primero un desarrollo digno, después gente (con su apoyo cuesta un tercio de millón por año cada uno) y, con la caja que sobra de la reserva, obras
   // (el plan técnico de este año puede venir inflado por la caja que sobraba: eso no se repite)
   const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), steady = yearly + Math.max(0, tech - TUNE.devFirst * k), after = t.finance.cashM + Math.min(0, steady), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
-  const w = full ? 'hq' : [...WORKS].filter(x => x !== 'hq').sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, w).next?.costM ?? 99;
+  // lugar para el auto bajo el tope en un año entero, con la gente y las obras de hoy: si queda chico, ni un sueldo ni un edificio más
+  const capTech = b.capRoomM + techSpentM(s, t.id) - crashLeftM(s, t.id), tight = capTech < TUNE.capTech * k;
+  const w = full ? 'hq' : [...WORKS].filter(x => x !== 'hq').sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, next = api.facilityInfo(s, w).next, c = next?.costM ?? 99;
   // gente sin proyecto es plata quieta: se contrata cuando falta mano de obra y se achica cuando sobran ingenieros y falta plata para darles trabajo
   const idle = s.flags['bot:idle'] = 0.75 * flag(s, 'idle') + 0.25 * api.workforce(s).free / t.engineers, busyMonths = month(s) >= 3 && month(s) <= 10;
-  if (idle < TUNE.idleMax && tech > 45 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
-  else if (t.engineers > 140 && ((busyMonths && idle > TUNE.idleCut && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
-  if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * TUNE.worksCash && low > c * 0.38 * TUNE.worksCash) api.upgradeFacility(s, w);
+  if (idle < TUNE.idleMax && tech > 45 * k && steady > 2 && low > 2 && !full && !tight) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
+  else if (t.engineers > 140 && (capTech < TUNE.capTech * k * 0.8 || (busyMonths && idle > TUNE.idleCut && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
+  if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * TUNE.worksCash && low > c * 0.38 * TUNE.worksCash && capTech - (next?.capYearM ?? 0) > TUNE.capTech * k) api.upgradeFacility(s, w);
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */
 const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1 } as const;

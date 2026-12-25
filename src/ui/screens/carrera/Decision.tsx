@@ -26,7 +26,7 @@ function Abierta({ v, d }: { v: ReturnType<typeof useVivo>; d: Decision }) {
           return <li key={o.id}><button type="button" className={cx(r && 'es-rec')} onClick={() => elegir(o.id)}>
             <span className="car-dec-t"><b>{x.texto}</b><KeyHint k={TECLAS[k]?.toUpperCase() ?? ''} /></span>{x.detalle && <span className="car-dec-d">{x.detalle}</span>}
             <span className="car-dec-n">{o.expectedPos && <em>Termina {rango(o.expectedPos)}</em>}{o.risk !== undefined && <em>{riesgo(o.risk)}</em>}</span>
-            {(r || mio) && <span className="car-dec-q">{r && <span><Icono n="microfono" size={14} />{`${v.gente.estratega} elige esto: ${segura >= 0.95 ? 'es lo mejor casi seguro' : segura < 0.6 && segura >= 0.45 ? 'es lo mejor la mitad de las veces' : `es lo mejor ${chance(segura)} veces`}`}</span>}{mio && <span><Icono n="lista" size={14} />Lo que dijiste en el plan</span>}</span>}
+            {(r || mio) && <span className="car-dec-q">{r && <span><Icono n="microfono" size={14} />{`${v.gente.estratega} elige esto: ${segura >= 0.95 ? 'es lo mejor casi seguro' : segura < 0.6 && segura >= 0.45 ? 'es lo mejor la mitad de las veces' : segura < 0.45 ? 'por poco, ninguna es segura' : `es lo mejor ${chance(segura)} veces`}`}</span>}{mio && <span><Icono n="lista" size={14} />Lo que dijiste en el plan</span>}</span>}
           </button></li>;
         })}
       </ul>

@@ -1,7 +1,7 @@
 /** Correos y noticias del negocio, ya redactados. Sintaxis de plantillas en src/content/text.ts. */
 import type { Choice, GameState, InboxItem, InboxKind, ISODate, TeamId } from '../../types';
 import { fill } from '../../../content/text';
-import { rnd } from '../../util/rng';
+import { hashSeed, rnd } from '../../util/rng';
 import { mondayOf } from '../../util/dates';
 import { addInbox, addNews, schedule } from '../common';
 import { content } from '../world/content';
@@ -86,7 +86,12 @@ const FROM: Partial<Record<InboxKind, [string, string]>> = {
   offer: ['Directorio', 'Propuesta laboral'], decision: ['Administración y finanzas', 'Finanzas'], info: ['Administración y finanzas', 'Finanzas'],
 };
 export const mailKeys = (): string[] => Object.keys(MAIL);
-export const mailText = (key: string, vars: Vars, missing?: Set<string>): { subject: string; body: string } => { const m = MAIL[key] ?? [key, key]; return { subject: fill(m[0], vars, missing), body: m[1].split('\n').map(x => (x ? fill(x, vars, missing) : x)).join('\n') }; };
+/** Otros asuntos para los correos que se repiten en el año; se elige por la carta (marca, lugar y plazo), así no gasta azar de la partida. */
+const SUBJECTS: Record<string, string[]> = {
+  sponsorOffer: ['{patrocinador} quiere estar en el auto', 'Oferta de {patrocinador}: {monto} por año', '{patrocinador} pregunta por el lugar «{lugar}»', 'Llegó una propuesta de {patrocinador}', '{patrocinador} se quiere sumar hasta {hasta}'],
+};
+const subjectOf = (key: string, vars: Vars, base: string): string => { const l = SUBJECTS[key]; return l ? l[(hashSeed(key, ...Object.values(vars)) >>> 0) % l.length]! : base; };
+export const mailText = (key: string, vars: Vars, missing?: Set<string>): { subject: string; body: string } => { const m = MAIL[key] ?? [key, key]; return { subject: fill(subjectOf(key, vars, m[0]), vars, missing), body: m[1].split('\n').map(x => (x ? fill(x, vars, missing) : x)).join('\n') }; };
 
 const WEEK_DECISIONS = 5;
 /** Correo para el jugador. Las decisiones sin urgencia esperan si la semana ya viene cargada. */

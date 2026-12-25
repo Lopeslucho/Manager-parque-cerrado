@@ -12,5 +12,4 @@
 
 
 ## De prueba (25/12/2026)
-- **motor-2 o núcleo (asuntos del correo):** en un año llegan unas 25 cartas tituladas «X quiere estar en el auto» y 15 «Miren a X», siempre con el mismo asunto. Convendría tener tres o cuatro asuntos distintos para cada una.
 - **motor-2 o núcleo (economía):** con Alpine, sin contratar ni construir, la caja pasa de US$ 45 M en marzo a unos US$ 130-140 M en diciembre. Revisar si es lo buscado.

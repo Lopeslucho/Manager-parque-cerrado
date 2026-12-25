@@ -1,21 +1,25 @@
 /** Instalaciones: en qué obra conviene poner la plata, cuándo rinde y qué cuesta sostenerla. */
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { FacilityKey, GameState } from '@core/types';
 import { addDays, diffDays, fechaCorta } from '@core/util/dates';
 import { dinero, num } from '@core/util/format';
+import { usePrefs } from '@app/prefs';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { Button, cx, FieldStrip, Notice, Panel, say, Seal, sfx, Slider, Tag, ayudaDe } from '@ui/kit';
 import { mine } from '../auto/comun';
+import { calidadDe } from '../carrera/camara';
 import { conObra, info, OBRA, OBRAS, puesto } from './taller';
 
+const Sede = lazy(() => import('@render/campus/Sede'));
 const Nivel = ({ n, to }: { n: number; to?: number }) => <span className="fab-nivel" role="img" aria-label={`Nivel ${n} de 10${to ? `, en obra hacia ${to}` : ''}`}>{Array.from({ length: 10 }, (_, i) => <i key={i} className={cx(i < n && 'es-on', to !== undefined && i >= n && i < to && 'es-obra')} />)}</span>;
 export function Obras({ s, sel, onPick }: { s: GameState; sel: FacilityKey; onPick: (k: FacilityKey) => void }) {
   const t = mine(s), f = t.facilities[sel], O = OBRA[sel], hoy = info(s, sel), des = f.level < 10 && !f.upgrading ? conObra(s, sel) : null, en = OBRAS.filter((k) => t.facilities[k].upgrading), need = OBRAS.reduce((a, k) => a + (info(s, k)?.upkeepM ?? 0), 0), plan0 = t.finance.budgetPlan.facilities ?? need, [plan, setPlan] = useState(plan0);
   const nx = hoy?.next, fin = nx ? addDays(s.date, nx.days) : null, last = s.season.rounds[s.season.rounds.length - 1]?.dates[1] ?? `${s.year}-12-06`, quedan = fin ? s.season.rounds.filter((r) => r.dates[0] >= fin && r.status === 'future').length : 0, up = f.upgrading, dur = up ? Math.max(1, Math.round(diffDays(s.date, up.doneOn))) : 0;
-  const cover = need > 0 ? plan / need : 1;
+  const cal = usePrefs((p) => p.quality), cover = need > 0 ? plan / need : 1;
   return (
     <div className="fab-obras">
+      <div className="fab-sede"><Suspense fallback={null}><Sede levels={Object.fromEntries(OBRAS.map((k) => [k, t.facilities[k].level])) as Record<FacilityKey, number>} works={Object.fromEntries(OBRAS.map((k) => [k, !!t.facilities[k].upgrading]))} colors={t.colors} selected={sel} nombres={Object.fromEntries(OBRAS.map((k) => [k, OBRA[k].n])) as Record<FacilityKey, string>} quality={calidadDe(cal)} onPick={(k) => { sfx('tap'); onPick(k); }} /></Suspense></div>
       <Panel strong title="Las ocho instalaciones" note="Del 1 al 10. La marca es tu lugar entre los once equipos.">
         <ul className="fab-inst">{OBRAS.map((k) => { const x = t.facilities[k], p = puesto(s, k); return (
           <li key={k} className={cx(k === sel && 'es-elegida')}><button type="button" aria-pressed={k === sel} onClick={() => { sfx('tap'); onPick(k); }}>

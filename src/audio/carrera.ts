@@ -13,7 +13,7 @@ export type VozLinea = 'direccion' | 'ingeniero' | 'piloto' | 'muro' | 'pista';
 /** lo que hace falta de la sesión en vivo (`Vivo` de la pantalla de carrera lo cumple tal cual) */
 export interface SesionSonora {
   readonly pintores: Set<(p: SessionFrame, n: SessionFrame, a: number, dt: number, v: number) => void>;
-  readonly lineas: readonly { id: number; voz: VozLinea; texto: string; car?: number; peso: number; tono?: string }[];
+  readonly lineas: readonly { id: number; voz: VozLinea; texto: string; car?: number; peso: number; tono?: string; /** frase grabada que significa lo mismo que el texto */ dice?: string }[];
   readonly mios: readonly number[]; readonly geom: TrackGeom; readonly esCarrera: boolean; readonly esClasi: boolean;
   readonly entries: readonly { idx: number; teamId: string; driverId: string; name: string }[];
   readonly foco: { getState(): { car: number } }; readonly loop: { ui: { getState(): { jumping?: unknown; playing?: boolean; frame: SessionFrame } } };
@@ -26,6 +26,7 @@ export interface VistaSonora { audioCars(): (Omit<AutoSonoro, 'timbre' | 'limita
 const mezcla32 = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** el nombre de pila alcanza para no ponerle voz de hombre a una ingeniera: sólo mira los nombres del juego */
 const esMujer = (n: string): boolean => { const p = n.split(' ')[0]!.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return /a$/.test(p) ? !/^(luca|andrea|nicola|mattia|elia|joshua|sasha|misha|nikita|kimia|ezra|noa)$/.test(p) : /^(carmen|ines|beatriz|isabel|raquel|ruth|susan|karen|helen|ellen|hannah|sarah|deborah|elizabeth|margaret|alice|claire|sophie|marie|julie|emilie|charlotte|kate|jane|anne|rachel|megan|lauren|chloe|zoe|yuki|naomi|ingrid|astrid|birgit|heidi|judith|nicole|michelle|joanne|louise|lucy|emily|amy|holly|penelope|rosie|leonie|simone|noemi|mercedes|pilar|rocio|luz|sol|belen|soledad)$/.test(p); };
+const PAPEL = { pista: 'rel', ingeniero: 'ing', piloto: 'pil', direccion: 'dir', muro: 'muro' } as const;
 const CADA = 300; // m entre micrófonos
 
 export class CarreraSonora {
@@ -108,7 +109,7 @@ export class CarreraSonora {
     const l = this.s.lineas; if (l.length < this.visto) this.visto = l.length; if (l.length === this.visto) return; const nuevas = l.slice(this.visto); this.visto = l.length;
     if (this.s.loop.ui.getState().jumping || nuevas.length > 12) return; // un salto de vueltas no se narra
     for (const x of nuevas) {
-      const mio = x.car !== undefined && this.s.mios.includes(x.car); this.efecto(x, mio); let y = dicho(x.voz, x.texto, this.exactas), car = x.car; if (!y) continue;
+      const mio = x.car !== undefined && this.s.mios.includes(x.car); this.efecto(x, mio); let y = dicho(x.voz, x.texto, this.exactas) ?? (x.dice ? { papel: PAPEL[x.voz], claves: [x.dice] } : null), car = x.car; if (!y) continue;
       if (y.papel === 'rel' && / pasa a /.test(x.texto)) { const o = this.superado(x.texto); if (o >= 0 && !mio) { y = { papel: 'ing', claves: ['puestoPerdido'] }; car = o; } else if (mio && o < 0 && Math.random() < 0.5) y = { papel: 'ing', claves: ['puestoGanado'] }; }
       if (/^puesto|^pasa$/.test(y.claves[0]!)) { const h = performance.now(); if (h - this.ultPuesto < 10_000) continue; if (mio || car !== x.car || x.peso >= 4) this.ultPuesto = h; } // en la primera vuelta hay un cambio por segundo
       const grave = /roja|Safety Car en pista|Safety Car virtual\.|Choque de/.test(x.texto), peso = grave ? 4 : /boxes, a boxes|Entrás en esta|salir ya|Gana/.test(x.texto) ? 3 : mio || car !== x.car ? 2 : 1;

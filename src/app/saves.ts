@@ -6,7 +6,7 @@ import { cloudDelete, cloudLoad, cloudSave } from './cloud';
 import { usePrefs } from './prefs';
 
 export interface SaveMeta {
-  id: string; gameId: string; kind: 'auto' | 'previo' | 'manual'; name: string; team: string; teamName: string; shortCode: string; colors: { primary: string; secondary: string; accent: string; text: string };
+  id: string; gameId: string; kind: 'auto' | 'previo' | 'manual'; name: string; team: string; teamName: string; shortCode: string; colors: { primary: string; secondary: string; accent: string; text: string }; /** decoración del equipo propio; falta en los guardados viejos */ livery?: string;
   manager: string; date: string; year: number; round: number; rounds: number; pos: number | null; nextGp?: string; savedAt: number; size: number; version: number; mode: GameState['mode']; cloud?: boolean;
 }
 interface Schema extends DBSchema { meta: { key: string; value: SaveMeta }; data: { key: string; value: Uint8Array } }
@@ -46,7 +46,7 @@ const revive = async (text: string): Promise<GameState> => {
 const describe = (s: GameState, id: string, kind: SaveMeta['kind'], name: string, size: number): SaveMeta => {
   const t = s.teams[s.playerTeam]!, r = s.season.rounds, row = s.season.teams.find((x) => x.id === s.playerTeam), done = r.filter((x) => x.status === 'done').length;
   return {
-    id, gameId: s.id, kind, name, team: t.id, teamName: t.name, shortCode: t.shortCode, colors: t.colors, manager: s.manager.name, date: s.date, year: s.year, round: done, rounds: r.length,
+    id, gameId: s.id, kind, name, team: t.id, teamName: t.name, shortCode: t.shortCode, colors: t.colors, livery: t.livery, manager: s.manager.name, date: s.date, year: s.year, round: done, rounds: r.length,
     pos: row && done ? row.pos : null, nextGp: r[s.season.current]?.gpName, savedAt: Date.now(), size, version: s.version, mode: s.mode,
   };
 };

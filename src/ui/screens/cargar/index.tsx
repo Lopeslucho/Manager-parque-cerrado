@@ -66,7 +66,7 @@ function Cargar() {
               <div className="crg-cab">
                 <TeamMark team={t} size={56} />
                 <div className="u-crece"><h2>{m.teamName}</h2><p>{m.manager}. {where(m)}</p><small>{MODE[m.mode]}, {here ? 'abierta ahora' : `guardada ${reloj(m.savedAt)}`}</small></div>
-                <div className="crg-auto" aria-hidden><CarImage team={t} custom={!real} livery={real ? undefined : 'flecha'} /></div>
+                <div className="crg-auto" aria-hidden><CarImage team={t} custom={!real} livery={real ? undefined : m.livery ?? 'flecha'} /></div>
                 <div className="crg-acc">{here ? <Button kind="primary" iconEnd="adelante" onClick={() => navigate('escritorio')}>Seguir jugando</Button> : <Button kind="primary" iconEnd="adelante" busy={busy === m.id} onClick={() => enter(m)}>Abrir</Button>}<IconButton icon="descargar" label="Exportar a un archivo" onClick={() => download(m)} />{!here && <IconButton icon="borrar" label={rest.length ? 'Borrar lo último' : 'Borrar'} onClick={() => remove(m, !rest.length)} />}</div>
               </div>
               {rest.length > 0 && <details open={here}><summary>{rest.length === 1 ? 'Una copia anterior' : `${rest.length} copias anteriores`}</summary><ul>{rest.map((x) => copy(x, all))}</ul></details>}

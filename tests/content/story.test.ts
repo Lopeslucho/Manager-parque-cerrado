@@ -33,9 +33,7 @@ function sources(): Src[] {
   return out;
 }
 const texts = (m: MessageDef): string[] => [m.from, m.fromRole, ...m.subject, ...m.body, ...(m.choices ?? []).flatMap(c => [c.label, c.hint ?? '', ...(c.reply ?? [])]), ...(m.news ? [...m.news.headline, ...m.news.body] : [])].filter(Boolean);
-/** acciones que el guion ya usa y mundo todavía no implementó: hoy no hacen nada al elegirlas */
-const PENDIENTES = new Set(['promise:seat']);
-const existe = (a: string): boolean => PENDIENTES.has(a) || knownAction(a);
+const existe = knownAction;
 const nexts = (n: ChoiceDef['next']): string[] => (!n ? [] : typeof n === 'string' ? [n] : n.map(x => x.stage));
 
 describe('historias', () => {
@@ -56,8 +54,7 @@ describe('historias', () => {
 });
 
 describe('sucesos', () => {
-  // meta del encargo: 130. Hay 54 (fábrica y pilotos); subir el mínimo a medida que se escriban los demás archivos de events/
-  it('hay al menos los ya escritos, con id único y peso numérico', () => { expect(EVENTS.length).toBeGreaterThanOrEqual(54); expect(new Set(EVENTS.map(e => e.id)).size).toBe(EVENTS.length); for (const e of EVENTS) { const w = e.weight(mid); expect(Number.isFinite(w) && w >= 0, e.id).toBe(true); } });
+  it('hay al menos los ya escritos, con id único y peso numérico', () => { expect(EVENTS.length).toBeGreaterThanOrEqual(175); expect(new Set(EVENTS.map(e => e.id)).size).toBe(EVENTS.length); for (const e of EVENTS) { const w = e.weight(mid); expect(Number.isFinite(w) && w >= 0, e.id).toBe(true); } });
 });
 
 describe('en una partida', () => {

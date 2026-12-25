@@ -14,7 +14,7 @@ export function Encargo({ s, r }: { s: GameState; r: Renglon }) {
   const t = mine(s), W = PART[r.type], opts = t.designs.filter((d) => d.type === r.type && d.year === s.year && !d.withdrawn), [did, setDid] = useState(r.vig?.id ?? opts[0]?.id ?? ''), falta = Math.max(1, r.meta - r.listos - r.camino.length), [n, setN] = useState(Math.min(4, falta)), [rush, setRush] = useState(false), c = cierre(s);
   const d = designOf(t, did), pv = ([false, true] as const).map((x) => query('manufacturePreview', (a) => a.manufacturePreview(s, did, n, x), null)), P = pv[rush ? 1 : 0], q = (k: number): string => (k === 1 ? W.un : `${num(k)} ${W.many}`);
   if (!d) return <Panel strong title={`Encargar ${W.many}`}><p className="u-2">Todavía no hay un diseño de este año.</p><Button onClick={() => navigate('desarrollo', `nuevo-${r.type}`)}>Empezar uno</Button></Panel>;
-  const llegan = (i: number): string => { const p = pv[i]; if (!p) return '–'; const l = p.readyOn.map((x) => llegaA(s, x)), a = l[0], z = l[l.length - 1]; return !a ? 'No llegan a correr este año' : z?.round === a.round ? `Llegan para ${gpShort(a)}` : `La primera, para ${gpShort(a)}; ${z ? `todas, para ${gpShort(z)}` : 'la última ya no corre'}`; };
+  const llegan = (i: number): string => { const p = pv[i]; if (!p) return '–'; const l = p.readyOn.map((x) => llegaA(s, x)), a = l[0], z = l[l.length - 1]; return !a ? 'No llega a correr este año' : z?.round === a.round ? `${n === 1 ? 'Llega' : 'Llegan'} para ${gpShort(a)}` : `La primera, para ${gpShort(a)}; ${z ? `todas, para ${gpShort(z)}` : 'la última ya no corre'}`; };
   const mismo = pv[0] && pv[1] && llegaA(s, pv[0].readyOn[0]!)?.round === llegaA(s, pv[1].readyOn[0]!)?.round;
   return (
     <Panel strong title={`Encargar ${W.many}`} note={r.frase + '.'} className="fab-encargo">
@@ -38,10 +38,10 @@ export function Unidades({ s, r }: { s: GameState; r: Renglon }) {
   // las iguales van juntas: mismo diseño, mismo lugar, sin uso
   const grupos = l.reduce<PartUnit[][]>((a, u) => { const p = a[a.length - 1]?.[0]; if (p && u.condition >= 99 && p.condition >= 99 && p.designId === u.designId && donde(p) === donde(u) && u.fittedTo === undefined) a[a.length - 1]!.push(u); else a.push([u]); return a; }, []);
   return (
-    <Panel title={`Las que existen (${l.length})`} actions={<Button size="s" kind={r.sinMontar ? 'primary' : 'ghost'} onClick={() => navigate('auto', r.type)}>Montar</Button>}>
+    <Panel title={`Las que existen (${l.length})`} actions={<Button size="s" kind={r.sinMontar || r.cambiar.length ? 'primary' : 'ghost'} onClick={() => navigate('auto', r.type)}>Montar</Button>}>
       <ul className="fab-unidades">{grupos.map((x) => { const u = x[0]!; const rep = query('repairPreview', (a) => a.repairPreview(s, u.id), null), e = estadoDe(s, u), util = rep && (u.broken || u.condition < 62); return (
         <li key={u.id}><div><b>{cap1(specName(designOf(t, u.designId)))}{x.length > 1 && ` × ${x.length}`}</b><small>{donde(u)}{u.km > 0 ? `. ${num(u.km)} km` : ''}</small></div><Meter size="s" value={u.condition} tone={condTone(u.condition)} label="Estado" right={num(u.condition)} />
-          {util ? <Button size="s" icon="llave" onClick={() => run((a, x) => a.repairUnit(x, u.id), { ok: `${W.name}, al taller por ${rep.days} días` })}>Reparar por {dinero(rep.costM)}</Button> : <span />}{util && <small className="fab-queda">{e === 'montada' ? `Sale del auto y entra lo que haya en el box. ` : ''}Queda en {rep.condition}, en {rep.days} días.</small>}</li>); })}</ul>
+          {util && <div className="fab-rep-u"><Button size="s" icon="llave" onClick={() => run((a, x) => a.repairUnit(x, u.id), { ok: `${W.name}, al taller por ${rep.days} días` })}>Reparar por {dinero(rep.costM)}</Button><small>{e === 'montada' ? `Sale del auto y entra lo que haya en el box. ` : ''}Queda en {rep.condition}, en {rep.days} días.</small></div>}</li>); })}</ul>
       {!l.length && <p className="u-2">No existe ninguna. Hay que encargarla.</p>}
     </Panel>
   );

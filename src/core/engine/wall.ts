@@ -75,6 +75,13 @@ export class Wall {
     const s = this.best(c.tyreSets, next, c.tyre.set), nw: TyreNow = s ? tyreOf(this.ctx.cfg, s) : { kind: next, ...(comp ? { compound: comp } : {}), wear: 0, age: 0 };
     return 1.35 * (this.m.pace(c.entry, old, k) - this.m.pace(c.entry, nw, k)) - 0.55 * this.m.warm(c.entry, next, comp, k);
   }
+  /**
+   * Parar antes que `o` (que viene `g` s adelante): margen con el que se le gana el puesto si contesta 1 a 3 vueltas después, y la chance de lograrlo.
+   * Ajustado con los undercuts del motor completo: cuenta la goma nueva, el ritmo propio de cada auto y todo lo que no se controla (tráfico al volver, la parada, la goma del rival): por eso el margen pesa con suavidad.
+   */
+  undercut(c: CarState, o: CarState, viewer: number, g = this.gap(o, c), kind?: Slick): { margin: number; chance: number } {
+    const k = this.ctx.cfg.circuit.refPole / 85, margin = this.undercutGain(c, viewer, kind) + 0.4 + 2 * clamp((this.form[o.idx]! - this.form[c.idx]!) / k, -1.5, 1.5) - g; return { margin, chance: 1 / (1 + Math.exp(-1.1 * margin)) };
+  }
 
   // ───────────── Huecos ─────────────
   /** posición en segundos de carrera: más alto = más adelante */

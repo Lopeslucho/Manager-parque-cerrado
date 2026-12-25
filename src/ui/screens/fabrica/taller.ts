@@ -21,7 +21,7 @@ export function cierre(s: GameState): { from: ISODate; to: ISODate; now: boolean
 /** la fecha de salida con el cierre obligatorio ya contado */
 export const sale = (s: GameState, d: ISODate): ISODate => { const c = cierre(s); return c && d >= c.from ? addDays(d, diffDays(c.from, c.to) + 1) : d; };
 
-export interface Renglon { type: PartType; vig?: PartDesign; autos: (PartUnit | undefined)[]; box: PartUnit[]; camino: PartUnit[]; viejas: PartUnit[]; malas: PartUnit[]; meta: number; listos: number; /** hay algo mejor en el box que lo que llevan los dos autos */ sinMontar: boolean; tono: 'bien' | 'justo' | 'corto' | 'nada'; frase: string }
+export interface Renglon { type: PartType; vig?: PartDesign; autos: (PartUnit | undefined)[]; box: PartUnit[]; camino: PartUnit[]; viejas: PartUnit[]; malas: PartUnit[]; meta: number; listos: number; /** hay algo mejor en el box que lo que llevan los dos autos */ sinMontar: boolean; /** autos que siguen con la pieza gastada */ cambiar: number[]; tono: 'bien' | 'justo' | 'corto' | 'nada'; frase: string }
 /** el mejor diseño del año, según lo que el equipo cree */
 export function vigente(s: GameState, t: Team, type: PartType): PartDesign | undefined {
   const l = t.designs.filter((d) => d.type === type && d.year === s.year && !d.withdrawn && !d.trackType); if (l.length < 2) return l[0];
@@ -36,8 +36,9 @@ export function stock(s: GameState): Renglon[] {
     const listos = box.length, llega = camino.find((u) => next && sale(s, u.readyOn!) <= next.dates[0]);
     const tono = listos >= meta ? 'bien' : listos > 0 ? 'justo' : llega || viejas.length ? 'corto' : 'nada';
     const sinMontar = box.length > 0 && autos.every((u) => u && u.designId !== base);
-    const frase = sinMontar ? `${listos === 1 ? 'Hay una nueva' : `Hay ${listos} nuevas`} sin montar` : listos >= meta ? (listos > meta ? `${listos} de repuesto` : meta === 1 ? 'Un repuesto, lo justo' : `${listos} de repuesto, lo justo`) : listos > 0 ? `Queda ${listos} de los ${meta} que conviene tener` : llega ? 'Sin repuesto hoy; el que viene llega a tiempo' : viejas.length ? 'De repuesto sólo hay una versión vieja' : 'Sin repuesto: un golpe y se arma algo de apuro';
-    return { type, vig, autos, box, camino, viejas, malas, meta, listos, sinMontar, tono, frase };
+    const cambiar = autos.flatMap((u, i) => (u && u.condition < GASTADA ? [i] : []));
+    const frase = cambiar.length && box.length ? `Hay repuesto: montalo en ${cambiar.length === 2 ? 'los dos autos' : 'ese auto'}` : cambiar.length ? 'Gastada y sin repuesto' : sinMontar ? `${listos === 1 ? 'Hay una nueva' : `Hay ${listos} nuevas`} sin montar` : listos >= meta ? (listos > meta ? `${listos} de repuesto` : meta === 1 ? 'Un repuesto, lo justo' : `${listos} de repuesto, lo justo`) : listos > 0 ? `Queda ${listos} de los ${meta} que conviene tener` : llega ? 'Sin repuesto hoy; el que viene llega a tiempo' : viejas.length ? 'De repuesto sólo hay una versión vieja' : 'Sin repuesto: un golpe y se arma algo de apuro';
+    return { type, vig, autos, box, camino, viejas, malas, meta, listos, sinMontar, cambiar, tono, frase };
   });
 }
 export const PESO: Record<Renglon['tono'], number> = { nada: 3, corto: 2, justo: 1, bien: 0 };

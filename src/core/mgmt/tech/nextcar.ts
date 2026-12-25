@@ -177,7 +177,7 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
   const saved = s.flags[`tech:prev.${t.id}`], prev = typeof saved === 'string' ? (JSON.parse(saved) as PartStats) : specLevel(s, t.id, 'real'); delete s.flags[`tech:prev.${t.id}`];
   const id: ConceptId = t.nextCar.concept?.id ?? 'balanced', c = CONCEPTS[id], reset = s.regs.reset, k = t.nextCar.knowledge, tech = t.tech!;
   // con reglamento nuevo nadie sabe nada: las sorpresas son más grandes
-  const wild = 1 + 2.2 * Math.max(0, 1 - (reset.aeroMid ?? 1)), flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id));
+  const wild = 1 + 1.4 * Math.max(0, 1 - (reset.aeroMid ?? 1)), flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id));
   const common = c.mean + normal(s, 0, c.sd * wild) - (bad ? FLOP_POINTS * (id === 'bold' ? 1 : 0.6) * wild : 0);
   const promised: PartStats = {}, real: PartStats = {}, surprise: PartStats = {}, ceiling: PartStats = {}, qa = quality(s, t, 'floor'), qm = quality(s, t, 'suspension');
   for (const a of AREAS) {

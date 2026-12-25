@@ -268,7 +268,7 @@ export class Sim implements EngineCtx {
     let vmax = lo + ((hi - lo) * c.fuelKg) / M_HI; const ao = c.off < 0 ? -c.off : c.off;
     if (ao > 0.7) { const w = ao > 3.4 ? 1 : (ao - 0.7) / 2.7; vmax *= 1 - (1 - (c.off > 0 ? T.sideL[j]! : T.sideR[j]!)) * w * (c.atk >= 0 && c.atkWin === 1 ? 0.2 : 0.8) - 0.006 * w; }
     let cap = 1; if (formation) cap = 0.6; else if (c.finished) cap = 0.62; else if (this.busy) cap = this.control.speedCap(c.idx, c.s); else if (c.blue) cap = 0.985;
-    if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
+    if (c.slow && c.slow < cap) cap = c.slow; if (!race && c.lapType !== 'push') cap = Math.min(cap, c.lapType === 'out' ? 0.84 : 0.72); c.cap = cap; vmax *= cap; /* con neutralización o amarilla rige un tiempo por sector: también se va más lento en las rectas */ if (race && this.busy && cap < 0.95) { const vn = cap * T.vRef(c.s); if (vn < vmax) vmax = vn; } if ((formation || c.finished || (!race && c.lapType === 'cool')) && vmax > 60) vmax = 60;
     // ── autos adelante ──
     let vf = 1e9; const noOv = this.busy && this.control.noOvertake(c.s) && !this.control.sc.mayUnlap.has(c.idx); const toSlot = formation && c.gridDist - c.dist < 160; const calm = !toSlot && (noOv || formation || c.finished); let first = -1; let gap1 = 1e9; const nr = this.nRing; const opening = race && this.t - this.phaseT < 18;
     for (let e = 1; e < nr; e++) {

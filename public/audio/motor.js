@@ -81,8 +81,8 @@ export class Auto {
       // régimen: durante el cambio va en rampa corta; el resto, un filtro que tapa los escalones de los cuadros
       if (this.pasoRpm > 0) { const e = this.rpmT - this.rpm; if (Math.abs(e) <= this.pasoRpm) { this.rpm = this.rpmT; this.pasoRpm = 0; } else this.rpm += Math.sign(e) * this.pasoRpm; } else this.rpm += (this.rpmT - this.rpm) * kF * 0.6;
       this.acel += (this.acelT - this.acel) * kF; this.ers += (this.ersT - this.ers) * kM * 0.5; this.v += (this.vT - this.v) * kM; this.nivel += (this.nivelT - this.nivel) * kM; this.pat += (this.patT - this.pat) * kM;
-      let carga = 0.16 + 0.84 * this.acel; if (this.blip > 0) { this.blip--; carga = Math.max(carga, 0.62); }
-      const fc = this.rpm / 120; this.fase += fc / sr;
+      let carga = 0.24 + 0.76 * this.acel; if (this.blip > 0) { this.blip--; carga = Math.max(carga, 0.62); }
+      const fc = (this.rpm * (1 + this.fw * 0.035)) / 120; this.fase += fc / sr;
       if (this.corte > 0) this.corte--;
       if (this.fase >= this.prox) {
         const b = BANCO[this.k], irregular = 0.05 + 0.2 * (1 - this.acel); let a = carga * (1 + ruido() * irregular) * (b ? tb.b : 1) * (1 + 0.05 * Math.sin(this.k * 2.4 + this.tbi));
@@ -108,7 +108,7 @@ export class Auto {
       const gas = this.nz.paso(nn) * env * (0.10 + 0.24 * this.acel) * tb.aspero;
       // mecánica: turbo, motor eléctrico, engranajes
       const om = this.rpm / 60, tur = this.turbo; this.fw += (nn - this.fw) * 0.004; this.fT += ((700 + 2350 * tur) * tb.sil * (1 + this.fw * 0.09)) / sr; if (this.fT > 1) this.fT -= 1; this.fK += (om * 24) / sr; if (this.fK > 4) this.fK -= 4; this.fG += (om * 13.4) / sr; if (this.fG > 1) this.fG -= 1; this.fG2 += (this.v * 21.3) / sr; if (this.fG2 > 1) this.fG2 -= 1;
-      const el = Math.abs(this.ers), tT = sen(this.fT) * tur * tur * 0.030, so = this.sop.paso(nn) * tur * tur * 0.10, elA = (this.ers < 0 ? 0.052 : 0.026) * el, tK = (sen(this.fK + 0.12 * sen(this.fG)) * 0.8 + 0.42 * sen(2 * this.fK + 0.11 * sen(this.fG)) + 0.34 * sen(this.fK * 1.25 + 0.2) + 0.15 * sen(3 * this.fK)) * elA;
+      const el = Math.abs(this.ers), tT = sen(this.fT) * tur * tur * 0.030, so = this.sop.paso(nn) * tur * tur * 0.10, elA = (this.ers < 0 ? 0.030 : 0.017) * el, tK = (sen(this.fK + 0.12 * sen(this.fG)) * 0.8 + 0.42 * sen(2 * this.fK + 0.11 * sen(this.fG)) + 0.34 * sen(this.fK * 1.25 + 0.2) + 0.15 * sen(3 * this.fK)) * elA;
       const tG = (sen(this.fG) * 0.018 + sen(this.fG2) * 0.026 * Math.min(1, this.v / 40)) * (0.4 + 0.6 * carga);
       const adm = (this.adm[0].paso(esc + nn * env * 0.3) * 1.6 + this.adm[1].paso(esc) * 1.3) * carga;
       this.ruiLP += (nn - this.ruiLP) * 0.5; const gom = this.goma.paso(this.ruiLP) * aire * viento, ch = this.pat > 0.02 ? this.chill.paso(nn * 0.6 + sen(7.3 * this.fG2) * 0.12) * this.pat : 0;

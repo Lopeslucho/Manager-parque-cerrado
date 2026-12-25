@@ -1,4 +1,5 @@
 /** La sesión en vivo: motor + bucle + memoria + repetición. Los paneles la leen con useVivo() y se redibujan con usePulso(). */
+import { Relato } from './relato';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { create } from 'zustand';
 import type { CarFrame, CarSetup, CommandResult, CreateSession, GameState, RestoreSession, SessionCommand, SessionConfig, SessionEntry, SessionFrame, SessionKey, SessionResult, SessionSim, SetupFeedback, SetupKnowledge, SimEvent, StrategyPlan, Team, TrackGeom, TyreSet, TyreSetState } from '@core/types';
@@ -95,7 +96,9 @@ export class Vivo {
   }
   private aprender(i: number, s: Record<number, Saber>): void { const c = this.sim.result().classification.find((x) => x.idx === i), p = c?.practice; if (c) s[i] = { setup: structuredClone(c.setupKnowledge), nivel: p?.setup ?? 0, gomas: p?.tyres ?? 0, aero: p?.aero ?? 0, ...(p?.racePaceEst ? { carrera: p.racePaceEst } : {}), ...(p?.qualiEst ? { clasi: p.qualiEst } : {}) }; }
   /** saca la próxima tanda del programa cuando el auto está listo en el garaje */
+  private relato = new Relato(this, (l) => this.lineas.push(l));
   private alPaso = (f: SessionFrame): void => {
+    if (this.esCarrera) { this.relato.paso(f); return; }
     if (this.esClasi) { this.ultimaSalida(f); return; }
     if (!this.esPractica || f.phase !== 'running' || f.flag === 'red') return; const g = this.garaje.getState();
     for (const i of this.mios) {

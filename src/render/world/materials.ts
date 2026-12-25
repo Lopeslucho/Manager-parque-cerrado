@@ -83,7 +83,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
     key: `suelo${T ? 't' : 'c'}${o.land ? 'l' : ''}${o.photo ? 'f' : ''}`, defines: { ...(T ? { TERRENO: 1 } : {}), ...(o.land ? { CLASES: 1 } : {}), ...(o.photo ? { FOTO: 1 } : {}) },
     uniforms: { ...S, uGrass: { value: grassCol(st.grass) }, uDryG: { value: st.dry }, uBare: { value: st.bare === 'arena' ? 1 : st.bare === 'ciudad' ? 2 : 0 }, uPaint: { value: paint }, uPaintN: { value: st.paint.length }, uLand: { value: o.land ?? null }, uPhoto: { value: o.photo ?? null }, uBox: { value: o.landBox ?? 2500 } },
     vPars: T ? VP : `${VP} attribute vec4 aG; attribute vec4 aMix; varying vec4 vG; varying vec4 vMix;`, vMain: T ? VM : `${VM} vG = aG; vMix = aMix;`,
-    fPars: `${GROUND_PARS} uniform vec3 uGrass; uniform float uDryG, uBare, uBox; uniform vec3 uPaint[3]; uniform float uPaintN; uniform sampler2D uLand, uPhoto; float gRough, gWater, gPud; vec3 gN;
+    fPars: `${GROUND_PARS} uniform vec3 uGrass; uniform float uDryG, uBare, uBox; uniform vec3 uPaint[3]; uniform float uPaintN; uniform sampler2D uLand, uPhoto; float gRough, gWater, gPud; vec3 gN, gE;
       #ifndef TERRENO
       varying vec4 vG; varying vec4 vMix;
       #endif`,
@@ -142,8 +142,8 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         col = mix(col, ph, q * .75); }
       #endif
       vec2 w2 = waterAt(wp, 0., wa > .5 ? .0 : -.03); gWater = w2.x * (wa + wc * .3); gPud = w2.y * max(wa + wc * .45, wv * .4) * (1. - .6 * wc * far); col *= mix(1., .55, w2.x * (1. - wg * .5)); ro = mix(ro, .34, gWater); ro = mix(ro, .06, gPud);
-      gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .3 * (1. - smoothstep(6., 28., dist)); gRough = ro; diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
-    rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR,
+      gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .3 * (1. - smoothstep(6., 28., dist)); gRough = ro; { float sl = smoothstep(.45, .85, nz(wp / 190.).g * .6 + nz(wp / 61.).r * .5); gE = col * vec3(1., .66, .36) * uNight * (wc * (.02 + .10 * sl) + .004) * (uBare > 1.5 ? 1.6 : 1.); } diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
+    rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR, emissive: 'totalEmissiveRadiance += gE;',
   });
 }
 

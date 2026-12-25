@@ -166,7 +166,13 @@ export class RaceLoop {
     const pit = cars.find((c) => c.status === 'pitEntry' || c.status === 'pitBox' || c.status === 'pitExit');
     if (race && pit) return at(1, 'pit', 'pit', pit.idx);
     if (race && f.lap <= 2 && f.flag !== 'sc' && f.flag !== 'red') return at(1, f.lap <= 1 ? 'start' : 'firstLaps', this.next.t < 25 ? 'onboard' : 'tv', lead?.idx);
-    if (race && f.totalLaps > 0 && f.lap >= f.totalLaps && f.phase === 'running') return at(1, 'lastLap', 'tv', lead?.idx);
+    // El final: con pelea tuya o por la punta se mira entero; si no hay nada en juego, la última vuelta pasa más rápido y frena para la bandera.
+    const faltan = f.totalLaps - f.lap, corre = race && f.totalLaps > 0 && f.phase === 'running' && f.flag === 'green', punta = [f.cars[f.order[0]!], f.cars[f.order[1]!]], junto = (c: CarFrame | undefined): boolean => !!c && c.status === 'track' && c.lapsDown === 0 && c.gapAhead >= 0 && c.gapAhead < 1.3;
+    if (corre && faltan < 4) {
+      const b = cars.find((c) => c.pos > 1 && junto(c)) ?? cars.find((c) => { const x = f.cars[f.order[c.pos] ?? -1]; return junto(x); }), p = junto(punta[1]) ? punta[1] : undefined;
+      if (b || p) return at(faltan <= 0 ? 1 : 2, faltan <= 0 ? 'lastLap' : 'battle', 'tv', (b ?? p)!.idx);
+    }
+    if (race && f.totalLaps > 0 && f.lap >= f.totalLaps && f.phase === 'running') { const c0 = lead ?? punta[0], cerca = !c0 || c0.status === 'finished' || (c0.dist % 1e9) / Math.max(1, this.vuelta(f)) % 1 > 0.7; return at(cerca ? 1 : 4, 'lastLap', 'tv', lead?.idx); }
     if (this.real < this.hot.until) return at(2, this.hot.why, this.hot.view, this.hot.car);
     if (race && f.flag === 'green') {
       // Una pelea merece cámara lenta un rato, no las diez vueltas que puede durar un tren de autos.

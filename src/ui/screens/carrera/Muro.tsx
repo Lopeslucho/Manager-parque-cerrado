@@ -15,6 +15,7 @@ import { Estrategia } from './Estrategia';
 import { Diferencias } from './Diferencias';
 import { Vueltas } from './Vueltas';
 import { Clima } from './Clima';
+import { Duelo } from './Duelo';
 import { MapaVivo, SelectorVista, type VistaPista } from './Mapa';
 import { usePulso, useUi, useVivo } from './sesion';
 import { linea, SESION, vueltas } from './textos';
@@ -41,7 +42,7 @@ export function Muro() {
       <main className="car-pista">
         <MapaVivo modo={vista === 'reloj' ? 'reloj' : 'circuito'} />
         {v.esCarrera && <div className="car-vista"><SelectorVista value={vista} onChange={setVista} con3d={false} /></div>}
-        <Repeticion /><Salto /><Antes />
+        {v.esCarrera && !rep && <Duelo />}<Repeticion /><Salto /><Antes />
       </main>
       <div className="car-autos">{v.mios.map((i) => (v.esCarrera ? <PanelAuto key={i} i={i} parar={setParar} /> : <PanelGaraje key={i} i={i} />))}</div>
       <aside className="car-lado">

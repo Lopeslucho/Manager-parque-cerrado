@@ -4,27 +4,9 @@
 ## De geodatos (24/12/2026)
 - **Usuario/main:** decidir si se acepta OpenF1 (CC BY-NC-SA, no comercial) y MultiViewer (sin licencia conocida) como base de `public/tracks/*/track.json` en un repo público.
 
-## De gestion-2 (25/12/2026)
-- **guion (de gestion-2), `content/press/temporada.ts`:** la rueda de la presentación del auto (`launch`) ya sale, y es antes de los ensayos: sacarle `launch` a `t-pretemporada` («En los ensayos nadie muestra todo») y sumar tres o cuatro preguntas propias de ese día.
-- **guion (de gestion-2), `content/press/facts.ts`:** `transferLog` tiene lo más nuevo adelante; el `.reverse()` de la línea 62 hace que `L.find` tome el pase más viejo de los últimos 45 días. Sacarlo.
-- **créditos (de gestion-2), `docs/creditos/negocio.md`:** sumar las fuentes de ingresos 2025 por equipo (BlackBook Motorsport, «F1 team financial performance»; Sportico) y la del tope de Williams (formula1.com, revisión del tope 2025).
-
 ## De guion-prensa (25/12/2026)
-- **audio (de `guion-2`), `src/audio/carrera.ts`:** cada línea de radio trae ahora `dice` (clave grabada que significa lo mismo). Usarla cuando `dicho(...)` da null hace sonar 152 frases más; el cambio exacto y las frases por grabar están en `audio-frases.md`.
 - **main:** las muestras de `node_modules/.cache/parque` son viejas y dicen «Marta Lindqvist» (la jefa de gabinete es Signe Halvorsen): rehacerlas con `npx tsx src/app/muestra.mts`.
-
-## De motor-2 (25/12/2026)
-- **pantallas (`clasificacion/comun.ts`, `documental/planos.ts`):** cada fila de la tabla trae ahora `posRound` (puesto después de cada fecha, con el desempate oficial) y `archive[].rounds[].date` el día de la carrera. Usarlos y dejar el recálculo con `perRound` sólo para los años archivados antes, que no los tienen.
-- **pantallas (`opciones/delegar.ts`) y contenido (`labels.ts`, `delegateMode`):** sacar «consultame»: ya no existe en ninguna partida. Después se borra del tipo `DelegateRule`.
-- **pantallas (`directorio`):** `biz.owners[equipo].partner` (nombre, % y año) existe cuando entró un socio minoritario; convendría mostrarlo al lado del dueño.
-- **contenido (`content/news`):** la noticia `fin.stake` (vars `equipo`, `socio`, `parte`, `monto`, `dueno`) usa el texto de reserva de `mgmt/business/texts.ts`; falta la propia.
-
-## De visual (25/12/2026)
-- **pantallas-carrera, `carrera/carrera.css` línea 80:** en el celular el cartel del duelo queda de 50 px de ancho y el texto se sale del fondo: `.car-pista .car-due { max-inline-size: calc(100% - 340px) }` le gana a la regla de `.es-movil`. Cambiar esa línea a `.car:not(.es-movil) .car-pista .car-due { … }`.
-- **mundo (`SaveMeta`) y pantallas `titulo` y `cargar`:** el auto de un equipo propio sale siempre con el diseño «flecha», porque la ficha de la partida no guarda la decoración elegida. Guardar `livery` en `SaveMeta` y usarlo en `titulo/index.tsx` y `cargar/index.tsx`.
-- **pantallas (fábrica), `fabrica/Obras.tsx`:** la sede en 3D ya está hecha y probada como componente (`src/render/campus/Sede.tsx`); falta ponerla en la solapa Instalaciones. Arriba del archivo: `import { lazy, Suspense, useState } from 'react'; import { usePrefs } from '@app/prefs'; import { calidadDe } from '../carrera/camara'; const Sede = lazy(() => import('@render/campus/Sede'));`. Dentro de `Obras`: `const cal = usePrefs((p) => p.quality);`. Y como primer hijo de `.fab-obras`: `<div className="fab-sede"><Suspense fallback={null}><Sede levels={Object.fromEntries(OBRAS.map((k) => [k, t.facilities[k].level])) as Record<FacilityKey, number>} works={Object.fromEntries(OBRAS.map((k) => [k, !!t.facilities[k].upgrading]))} colors={t.colors} selected={sel} nombres={Object.fromEntries(OBRAS.map((k) => [k, OBRA[k].n])) as Record<FacilityKey, string>} quality={calidadDe(cal)} onPick={(k) => { sfx('tap'); onPick(k); }} /></Suspense></div>`. En `fabrica.css`: `.fab-sede { grid-column: 1 / -1; block-size: clamp(280px, 46vh, 520px); }`.
 
 ## De nucleo (25/12/2026)
 - **prueba, `src/app/advance.ts` y `carrera/index.tsx`:** ya están en el núcleo el plan del simulacro (`buildDrill`, los dos primeros en seco), el cierre de la carta de voto (`resolveVote`) y `expires` = víspera de la votación. Con eso `mustDecide` pregunta dos días antes: el `votoDe(i) ? 1 : 0` ya puede ser 0. Lo de `cerrarVotadas` sigue haciendo falta sólo para partidas guardadas antes.
 
-## De prueba (25/12/2026)

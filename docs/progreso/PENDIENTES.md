@@ -19,7 +19,6 @@
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.
 - **voces y noticias (nucleo/mundo):** `SessionResult.orders` trae las órdenes de equipo de la carrera (`{lap, teamId, order, front, back, accepted, done, reason}`), propias y ajenas.
 - **datos (circuits.json):** `tyreWear` no da las paradas reales en varias pistas (Miami, Montreal, Hungaroring y Zandvoort altos; Suzuka, Silverstone, Barcelona y Lusail bajos). El motor usa `WEAR_FIT` de `engine/tyres.ts` en su lugar; las pantallas que muestren desgaste por circuito deberían leer `circuitWear()` para no contradecirlo.
-- **motor:** siguen a ojo dos límites de tests: velocidad con VSC (0,82) y vuelta con lluvia (1,03). Dato real ya buscado (2019-26): vuelta con VSC 1,345 veces la verde; mejor vuelta con intermedias 1,06 a 1,20 de la pole seca. Falta medir el motor igual y corregirlo.
 
 ## De gestion (24/12/2026)
 - **guion (de gestion):** falta texto de `led.tax` (impuesto a la ganancia); revisar el del correo `dividendInterim` (business/texts.ts).

@@ -25,7 +25,7 @@
   .btn-ic.es-activo { color: var(--acento); }
   .btn-ic-s { width: var(--alto-chico); height: var(--alto-chico); }
   .globo { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--equipo); color: var(--sobre-equipo); font-size: 11.5px; font-weight: 720; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-  .btn-ic > .globo { position: absolute; top: 1px; left: calc(50% + 1px); box-shadow: 0 0 0 2px var(--asf-0); }
+  .btn-ic > .globo { position: absolute; top: 1px; left: calc(50% + 1px); box-shadow: 0 0 0 2px var(--asf-0); } @media (max-width: 759px) { .btn-ic > .globo { top: -1px; left: auto; right: 0; transform: translateX(min(4px, 50% - 8px)); } }
   .enlace { color: var(--txt); font-weight: 600; text-decoration: underline; text-decoration-color: var(--linea-fuerte); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .enlace:hover { text-decoration-color: currentColor; }
 

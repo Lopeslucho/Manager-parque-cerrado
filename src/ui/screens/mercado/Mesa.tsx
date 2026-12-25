@@ -125,7 +125,7 @@ export const porRenovar = (s: GameState): { id: string; kind: 'driver' | 'staff'
 /** Se levantó de la mesa: por qué, y qué se puede hacer ahora. */
 function Caida({ s, n }: { s: GameState; n: Negotiation }) {
   const q = quien(s, n), f = n.log[n.log.length - 1], hold = cooling(s, n.target), dr = n.kind === 'driver';
-  return <section className="mer-caida"><h2>{q.corto} se levantó de la mesa</h2><p>{texto(f?.textKey ?? 'neg.expired', f?.vars)}</p>{hold && <p className="u-2">Por ahora no quiere volver a hablar. Con el tiempo se le pasa, y ayuda que lo trates bien si es de los tuyos.</p>}
+  return <section className="mer-caida"><h2>{n.status === 'expired' ? `La charla con ${q.corto} se enfrió` : `${q.corto} se levantó de la mesa`}</h2><p>{texto(f?.textKey ?? 'neg.expired', f?.vars)}</p>{hold && <p className="u-2">Por ahora no quiere volver a hablar. Con el tiempo se le pasa, y ayuda que lo trates bien si es de los tuyos.</p>}
     <div><Button kind="primary" icon="mercado" onClick={() => navigate('mercado', dr ? 'pilotos' : `personal:${s.staff[n.target]?.role ?? ''}`)}>{dr ? 'Buscar a otro piloto' : 'Buscar a otra persona'}</Button><Button onClick={() => navigate(dr ? 'pilotos' : 'personal', n.target)}>Ver su ficha</Button></div></section>;
 }
 export default function Mesa({ s, sel }: { s: GameState; sel?: string }) {

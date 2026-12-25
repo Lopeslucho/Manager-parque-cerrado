@@ -13,7 +13,7 @@ class Pista:
     def __init__(s,bpm,compases,semilla,tiempos=4,cola=0): s.b=60/bpm; s.ct=tiempos; s.L=int(round(compases*tiempos*s.b*SR)); s.cola=int(cola*SR); s.n=s.L+s.cola; s.bus={}; s.R=np.random.default_rng(semilla); s.cache={}
     def add(s,bus,x,t,g=1.,pan=0.): # t en tiempos
         y=s.bus.setdefault(bus,np.zeros((s.n,2),np.float32)); i=int(round(t*s.b*SR)); x2=x if x.ndim==2 else np.stack([x*np.sqrt(.5*(1-pan)),x*np.sqrt(.5*(1+pan))],1)*1.414
-        if s.cola: x2=x2[:max(0,s.n-i)]; y[i:i+len(x2)]+=g*x2
+        if s.cola: i=max(0,i); x2=x2[:max(0,s.n-i)]; y[i:i+len(x2)]+=g*x2
         else:
             i%=s.n; k=0
             while k<len(x2): q=min(len(x2)-k,s.n-i); y[i:i+q]+=g*x2[k:k+q]; k+=q; i=0

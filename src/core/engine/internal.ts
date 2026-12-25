@@ -44,7 +44,7 @@ export interface LapInfo {
   lap: number; type: 'out' | 'push' | 'cool' | 'in' | 'race' | 'formation';
   time: number; sectors: [number, number, number]; valid: boolean;
   /** s perdidos por tráfico/aire sucio estimados en la vuelta */
-  traffic: number; tyreAge: number; kind: TyreSet; compound?: Compound; fuelKg: number; wear: number;
+  /** s perdidos detrás de otros según el motor (cuenta de más en los trenes) */ traffic: number; /** ritmo medio de la vuelta: 1-5 */ mode: number; tyreAge: number; kind: TyreSet; compound?: Compound; fuelKg: number; wear: number;
 }
 
 /** Tanda pedida por el planificador (prácticas/clasificación). */

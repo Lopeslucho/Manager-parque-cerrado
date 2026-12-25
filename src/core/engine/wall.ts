@@ -33,11 +33,11 @@ export class Wall {
     return e.isPlayer ? raw : raw * (0.6 + 0.4 * clamp(this.ctx.cfg.difficulty, 0, 1));
   }
   init(): void {
-    const r = this.ctx.rng('strategy'), k = this.ctx.cfg.circuit.refPole / 85, es = this.ctx.cars.map((c) => c.entry), mid = es.slice().sort((a, b) => (a.gridPos ?? 12) - (b.gridPos ?? 12))[es.length >> 1] ?? es[0]!;
-    const c = this.cond(), base = this.m.clean(mid, { ...c, water: 0 }, this.m.N) - this.m.fuelSec * this.m.fuelAt(this.m.N);
+    const r = this.ctx.rng('strategy'), k = this.ctx.cfg.circuit.refPole / 85, c = this.cond();
     this.bel = this.q.map((q) => { const s = 0.13 - 0.09 * q; return { S: this.err(r.normal(0, s)), M: this.err(r.normal(0, s)), H: this.err(r.normal(0, s)) }; });
     this.bias = this.q.map((q) => clamp(r.normal(0.05, 0.55 * (1 - q)), -0.8, 0.8));
-    this.form = this.ctx.cars.map((x) => base + 0.05 * ((x.entry.gridPos ?? 12) - 11) * k); this.n = this.ctx.cars.map(() => 0); this.pitLap = this.ctx.cars.map(() => -99);
+    // punto de partida: el ritmo que cada auto mostró en el fin de semana; la forma del domingo (±0,3 s) no se sabe y se aprende vuelta a vuelta
+    this.form = this.ctx.cars.map((x) => this.m.clean(x.entry, { ...c, water: 0 }, this.m.N) - this.m.fuelSec * this.m.fuelAt(this.m.N) + 0.36 * k); this.n = this.ctx.cars.map(() => 0); this.pitLap = this.ctx.cars.map(() => -99);
   }
   private err(x: number): number { return clamp(1 + x, 0.75, 1.3); }
 
@@ -116,10 +116,12 @@ export class Wall {
   onLap(c: CarState, i: LapInfo): void {
     if (i.type !== 'race' || !i.valid && i.time <= 0) return;
     const ctl = this.ctx.control; if (ctl.flag !== 'green' || i.lap <= 1 || i.time > this.ctx.track.lapRef * 1.35) return;
-    const k = this.cond(), t: TyreNow = { kind: i.kind, ...(i.compound ? { compound: i.compound } : {}), wear: this.tyre(c, c.team === 0 ? 1 % this.nTeams : 0).wear, age: i.tyreAge };
-    const x = i.time - i.traffic - this.m.pace(c.entry, t, k) - this.m.fuelSec * this.m.fuelAt(i.lap), n = (this.n[c.idx] = (this.n[c.idx] ?? 0) + 1), cur = this.form[c.idx]!;
-    if (n > 1 && Math.abs(x - cur) > 2.5) return; // error, daño o tránsito: no dice nada del ritmo
-    this.form[c.idx] = cur + (x - cur) * (n < 4 ? 0.35 : 0.18);
+    const k = this.cond(), u = this.ctx.cfg.circuit.refPole / 85, t: TyreNow = { kind: i.kind, ...(i.compound ? { compound: i.compound } : {}), wear: this.tyre(c, c.team === 0 ? 1 % this.nTeams : 0).wear, age: i.tyreAge };
+    // el tráfico que cuenta el motor exagera en los trenes: medido en 22.000 vueltas, sólo un 12-24 % de esos segundos se pierde de verdad
+    const x = i.time - 0.12 * i.traffic + 0.65 * (i.mode - 3) * u - this.m.pace(c.entry, t, k) - this.m.fuelSec * this.m.fuelAt(i.lap), cur = this.form[c.idx]!, d = x - cur;
+    if (i.tyreAge < 1 || Math.abs(d) > 2.5 * u) return; // salida de boxes, error o daño: no dice nada del ritmo
+    // una vuelta lenta detrás de otro dice poco: puede estar frenado. Con cada vuelta limpia la estimación se afirma
+    const w = d > 0 && i.traffic > 0.6 * u ? 0.33 : 1, n = (this.n[c.idx] = (this.n[c.idx] ?? 0) + w); this.form[c.idx] = cur + d * Math.max(0.02, w / (5.4 + n));
     // desgaste propio: cada equipo corrige su creencia con lo que mide
     if (isSlick(i.kind) && c.tyre.stintLaps >= 4 && k.water < 0.02) {
       const per = this.m.wear(c.entry, { ...t, wear: 0 }, k, i.lap), seen = clamp(c.tyre.wear / Math.max(1e-3, per * c.tyre.age), 0.6, 1.7), b = this.bel[c.team]!, g = 0.1 + 0.12 * this.q[c.team]!, f = b[i.kind], d = (seen - f) * g;

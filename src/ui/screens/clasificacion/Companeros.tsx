@@ -4,7 +4,7 @@ import { num } from '@core/util/format';
 import { run } from '@app/store';
 import { navigate } from '@app/router';
 import { ask as preguntar, Button, cx, EntityLink, HelmetAvatar, Panel, Segmented, TeamMark } from '@ui/kit';
-import { gpShort, mio, plural, raced, teamColor } from './comun';
+import { gpShort, mio, plural, raced, teamColor, togo } from './comun';
 
 interface Duelo { a: string; b: string; q: [number, number]; r: [number, number]; pts: [number, number]; gap: number | null; marks: { gp: string; q: 0 | 1 | null; r: 0 | 1 | null }[] }
 const med = (l: number[]): number | null => { const x = [...l].sort((a, b) => a - b); return x.length ? x[x.length >> 1]! : null; };
@@ -37,7 +37,7 @@ function EnCasa({ s }: { s: GameState }) {
         {[a, b].map((id, k) => { const p = s.drivers[id]!; return <div key={id} className={cx('cla-lado', k > 0 && 'es-der')}><HelmetAvatar colors={p.helmet} size={56} seed={id} number={p.number} /><div><h3><EntityLink kind="driver" id={id} plain>{p.last}</EntityLink></h3><p className="u-2">{p.contract?.role === 'first' ? 'Primer piloto' : p.contract?.role === 'second' ? 'Segundo piloto' : 'En igualdad'}</p></div><strong className="u-dato">{num(d?.pts[k] ?? 0)}</strong></div>; })}
       </div>
       <div className="cla-balanza" role="img" aria-label={`Puntos: ${d?.pts.join(' a ')}`}><i style={{ width: `${w * 100}%` }} /></div>
-      {d && d.marks.length > 0 && <div className="cla-fichas">{([['Clasificación', 'q', d.q], ['Carrera', 'r', d.r]] as const).map(([n, k, t0]) => <div key={k}><b className="u-dato">{t0[0]}</b><ol aria-label={n}>{d.marks.map((m, i) => <li key={i} title={`${m.gp}: ${m[k] === null ? 'sin comparación' : quien(s, m[k] ? b : a)}`} className={cx(m[k] === 0 && 'es-a', m[k] === 1 && 'es-b')} />)}</ol><b className="u-dato">{t0[1]}</b><span>{n}</span></div>)}</div>}
+      {d && d.marks.length > 0 && <div className="cla-fichas">{([['Clasificación', 'q', d.q], ['Carrera', 'r', d.r]] as const).map(([n, k, t0]) => <div key={k}><b className="u-dato">{t0[0]}</b><ol aria-label={n}>{d.marks.map((m, i) => <li key={i} title={`${m.gp}: ${m[k] === null ? 'sin comparación' : quien(s, m[k] ? b : a)}`} className={cx(m[k] === 0 && 'es-a', m[k] === 1 && 'es-b')} />)}{Array.from({ length: togo(s).length }, (_, i) => <li key={`f${i}`} aria-hidden />)}</ol><b className="u-dato">{t0[1]}</b><span>{n}</span></div>)}</div>}
       <div className="cla-orden"><div><h3>¿A quién respaldás?</h3><p className="u-2">Manda en la estrategia y en quién deja pasar a quién. Cambiarlo a mitad de año se paga en ánimo.</p></div>
         <Segmented label="A quién respaldás" value={value} onChange={(v) => void set(v)} options={[{ value: 'a', label: quien(s, a) }, { value: 'eq', label: 'En igualdad' }, { value: 'b', label: quien(s, b) }]} /></div>
       {log.length > 0 && <p className="cla-eco">{log.map(({ id, e }) => `${quien(s, id)}: ánimo ${e!.delta > 0 ? '+' : ''}${num(e!.delta)}`).join('. ')}. <button type="button" className="enlace" onClick={() => navigate('pilotos')}>Hablar con ellos</button></p>}

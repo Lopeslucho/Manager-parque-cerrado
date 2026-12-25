@@ -18,7 +18,7 @@ export function Equipos({ s }: { s: GameState }) {
   const step = w ? (w - 36) / Math.max(1, cols - 1) : 0, every = Math.max(1, Math.ceil(17 / Math.max(1, step)));
   const near = mine ? [rows[mine.pos - 2]?.id, rows[mine.pos]?.id] : [], order = [...rows].sort((a, b) => Number(a.id === me.id) - Number(b.id === me.id) || Number(a.id === on) - Number(b.id === on));
   return (
-    <Panel strong title="De Australia hasta hoy, puesto por puesto" note={o ? `La última columna repite al azar tus últimas ${o.base} fechas hasta completar el año. No sabe de las mejoras que vienen: ahí está tu trabajo.` : 'Desde la tercera fecha se puede estimar dónde termina cada uno.'}>
+    <Panel strong title="De Australia hasta hoy, puesto por puesto" note={o ? `La última columna estima el final a partir de las últimas ${o.base} fechas. No sabe qué mejoras vienen: ahí está tu trabajo.` : 'Desde la tercera fecha se puede estimar dónde termina cada uno.'}>
       <div className="cla-todo" style={{ '--h': `${H}px` } as CSSProperties}>
         <div className="cla-hist">
           <div className="cla-fechas" aria-hidden><small style={{ left: X(0) }}>{s.year - 1}</small>{w > 0 && h.rounds.map((r, k) => (k + 1) % every === 0 && <Tip key={r.round} text={`${gpShort(r)}, ${fechaCorta(r.dates[1])}`}><button type="button" tabIndex={-1} style={{ left: X(k + 1) }} onClick={() => navigate('clasificacion', String(r.round))}><Flag c={r.nat} w={14} /></button></Tip>)}</div>
@@ -36,7 +36,7 @@ export function Equipos({ s }: { s: GameState }) {
             <div role="row" key={r.id} className={cx('cla-r', own && 'es-mia', r.id === on && 'es-viva')} onMouseEnter={() => setOn(r.id)} onMouseLeave={() => setOn(null)}>
               <span role="cell" className="cla-eq"><b className="u-dato">{i + 1}</b><TeamMark team={t} size={mob ? 18 : 22} /><EntityLink kind="team" id={r.id} plain>{t.name}</EntityLink></span>
               <span role="cell" className="cla-pts u-dato"><i style={{ width: `${top ? (r.points / top) * 100 : 0}%`, background: own ? 'var(--equipo-texto)' : undefined }} /><b>{num(r.points)}</b></span>
-              <span role="cell" className="u-dato u-2">{i ? `−${num(rows[i - 1]!.points - r.points)}` : 'lidera'}</span>
+              <span role="cell" className="u-dato u-2">{!i ? 'lidera' : rows[i - 1]!.points === r.points ? 'igual' : `−${num(rows[i - 1]!.points - r.points)}`}</span>
               <span role="cell" className="u-dato">{m ? dinero(m) : '–'}</span>
               <span role="cell" className="cla-prob">{prob ? <>{p > 0.004 && <i style={{ width: `${(p / big) * 58}%` }} />}<em className={cx('u-dato', p < 0.02 && 'u-3')}>{p < 0.004 ? '' : p < 0.02 ? 'casi nada' : `${Math.round(p * 100)} %`}</em></> : <em className="u-3">–</em>}</span>
             </div>); })}
@@ -54,7 +54,7 @@ function Vecino({ s, me, r, up }: { s: GameState; me: StandingRow; r: StandingRo
     <article className="cla-vec">
       <header><TeamMark team={t} size={30} /><div className="u-crece"><h3><EntityLink kind="team" id={r.id} plain>{t.name}</EntityLink></h3><p>{up ? `Adelante, a ${plural(gap, 'punto', 'puntos')}` : `Atrás, a ${plural(gap, 'punto', 'puntos')}`}</p></div></header>
       <dl className="cla-ritmo">{[[mio(s).name, a, true], [t.name, b, false]].map(([k, v, own]) => <div key={String(k)}><dt>{k}</dt><dd><i style={{ width: `${(Number(v) / max) * 100}%`, background: own ? 'var(--equipo-texto)' : teamColor(t) }} /></dd><dd className="u-dato">{nota(Number(v))}</dd></div>)}</dl>
-      <p className="u-2">{!left.length ? 'Ya no quedan fechas.' : at ? (up ? <>A este ritmo los pasás en <b>{gpShort(at)}</b>, dentro de {plural(n, 'fecha', 'fechas')}.</> : <>A este ritmo te pasan en <b>{gpShort(at)}</b>, dentro de {plural(n, 'fecha', 'fechas')}.</>) : up ? (d > 0.05 ? <>Les sacás {nota(d)} por fecha: no alcanza en las {left.length} que quedan.</> : <>No les estás descontando.</>) : d > 0.05 ? <>Te descuentan {nota(d)} por fecha: no les alcanza en las {left.length} que quedan.</> : <>No te están descontando.</>}</p>
+      <p className="u-2">{!left.length ? 'Ya no quedan fechas.' : at ? (up ? <>A este ritmo los pasás en <b>{gpShort(at)}</b>, dentro de {plural(n, 'fecha', 'fechas')}.</> : <>A este ritmo te pasan en <b>{gpShort(at)}</b>, dentro de {plural(n, 'fecha', 'fechas')}.</>) : up ? (d > 0.05 ? <>Les sacás {nota(d)} por fecha: no alcanza en las {left.length} que quedan.</> : d < -0.05 ? <>Te sacan {nota(-d)} más por fecha: hoy se alejan.</> : <>Suman lo mismo que vos: la distancia no se mueve.</>) : d > 0.05 ? <>Te descuentan {nota(d)} por fecha: no les alcanza en las {left.length} que quedan.</> : d < -0.05 ? <>Les sacás {nota(-d)} por fecha: hoy se quedan.</> : <>Suman lo mismo que vos: la distancia no se mueve.</>}</p>
       <Button size="s" onClick={() => navigate('rivales', r.id)}>Ver qué están haciendo</Button>
     </article>
   );

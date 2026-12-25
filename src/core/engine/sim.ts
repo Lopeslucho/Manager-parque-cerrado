@@ -216,7 +216,7 @@ export class Sim implements EngineCtx {
     }
     c.aeroLoss += (aero * (1 - (e.car.following - 62) * 0.008) - c.aeroLoss) * 0.5; c.slip += (Math.min(0.32, slip) - c.slip) * 0.6;
     // neumático
-    const water = w.wetness > 0.004 ? w.wetAt(c.s) : 0; const k = this.k; const ty = c.tyre; const eT = c.eT || 0.1; const quali = !race && c.lapType === 'push' && c.run?.program !== 'longRun' && c.run?.program !== 'tyreTest'; const pm = paceModeDelta[c.paceMode];
+    const water = w.wetness > 0.004 ? w.wetAt(c.s) : 0; const k = this.k; const ty = c.tyre; const eT = c.eT || 0.1; const quali = !race && c.lapType === 'push' && c.run?.program !== 'longRun' && c.run?.program !== 'tyreTest'; const pm = paceModeDelta[c.paceMode]; c.modeSum += c.paceMode; c.modeN++;
     k.eLat = c.eLat / eT / this.eRefLat; k.eLon = c.eLon / eT / this.eRefLon; k.side = c.eLat > 0 ? c.eSide / c.eLat : 0; k.v = c.v; k.trackTemp = now.track; k.airTemp = now.air; k.water = water; k.warmMul = 1 + (e.car.tyreWarm - 70) * 0.0022; k.dirty = c.aeroLoss / 0.08; k.balance = c.setupFx.balance; k.paceMul = quali ? QUALI_PACE : 1;
     k.wearLap = specOf(ty.kind, ty.compound).wear * this.wearC * carWear(e.car, e.attrs) * condWear(ty.kind, now.track, water, c.fuelKg) * (quali ? 1.9 : PACE_WEAR[c.paceMode]) * c.setupFx.wearMult * (1 + 1.5 * c.aeroLoss);
     stepTyre(ty, k); c.eLat = c.eLon = c.eSide = c.eT = 0;
@@ -382,8 +382,8 @@ export class Sim implements EngineCtx {
   /** cruce de meta (en pista o por boxes) */
   line(c: Car, tc: number): void {
     if (this.phase !== 'running' && this.phase !== 'suspended' && this.phase !== 'segmentBreak') return; const first = c.lapTimes.length === 0; const time = tc - c.lapStart; this.closeSector(c, 2, tc); if (c.finished) return;
-    const info: LapInfo = { lap: c.lap, type: c.lapType, time, sectors: [c.sectors[0], c.sectors[1], c.sectors[2]], valid: c.lapValid, traffic: c.lapTraffic, tyreAge: c.tyre.age, kind: c.tyre.kind, fuelKg: c.fuelKg, wear: c.tyre.wear }; if (c.tyre.compound) info.compound = c.tyre.compound;
-    c.lapStart = tc; c.tyre.age++; c.tyre.stintLaps++; c.lapTraffic = 0; c.harvLap = 0; c.lapForm = this.streams.phys.normal(0, TUNE.lapNoise * c.noise * (this.isRace ? 1 : 0.7)); c.lapValid = true; c.lapTimes.push(time); c.positions.push(c.pos);
+    const info: LapInfo = { lap: c.lap, type: c.lapType, time, sectors: [c.sectors[0], c.sectors[1], c.sectors[2]], valid: c.lapValid, traffic: c.lapTraffic, mode: c.modeN ? c.modeSum / c.modeN : c.paceMode, tyreAge: c.tyre.age, kind: c.tyre.kind, fuelKg: c.fuelKg, wear: c.tyre.wear }; if (c.tyre.compound) info.compound = c.tyre.compound;
+    c.lapStart = tc; c.tyre.age++; c.tyre.stintLaps++; c.lapTraffic = 0; c.modeSum = c.modeN = 0; c.harvLap = 0; c.lapForm = this.streams.phys.normal(0, TUNE.lapNoise * c.noise * (this.isRace ? 1 : 0.7)); c.lapValid = true; c.lapTimes.push(time); c.positions.push(c.pos);
     if (!this.isRace) {
       if (info.type === 'push') {
         c.lastLap = time; c.runLapsLeft--;

@@ -23,7 +23,7 @@ export const cuando = (hoy: string, d: string): string => { const n = diffDays(h
 /** Una chance dicha como la diría una persona (M4): «3 de cada 4». */
 export function chance(p: number): string {
   if (p <= 0) return 'imposible'; if (p < 0.02) return 'casi imposible'; if (p >= 1) return 'seguro'; if (p > 0.98) return 'casi seguro';
-  let best: [number, number] = [1, 20], err = 1; for (const n of [2, 3, 4, 5, 10, 20]) { const k = Math.round(p * n); if (k < 1 || k >= n) continue; const e = Math.abs(k / n - p) + n * 0.0009; if (e < err) { err = e; best = [k, n]; } }
+  let best: [number, number] = [1, 20], err = 1; for (const n of [2, 3, 4, 5, 10, 20]) { const k = Math.round(p * n); if (k < 1 || k >= n || (n === 20 && p > 0.08 && p < 0.92)) continue; const e = Math.abs(k / n - p) + n * 0.0009; if (e < err) { err = e; best = [k, n]; } }
   return `${best[0]} de cada ${best[1]}`;
 }
 export const teamColor = (t: Pick<Team, 'colors'>, on = '#17191b', min = 2.6): string => ensureContrast(t.colors.primary, on, min);
@@ -48,16 +48,18 @@ export function history(s: GameState, kind: 'teams' | 'drivers'): { rounds: Roun
   return { rounds: R.map((x) => x.r), pos, pts };
 }
 export interface Outlook { /** chance de terminar en cada puesto, por id */ p: Record<string, number[]>; /** cuántas fechas se usaron de base */ base: number }
+export const DRIFT = 0.65, LIFT = 0.4;
 /**
- * Cómo termina el campeonato si lo que falta se parece a las últimas fechas: se sortean fechas enteras ya corridas, con más peso a las recientes.
- * No sabe de mejoras, lesiones ni cambios de motor, y la pantalla lo dice.
+ * Cómo termina el campeonato: se sortean fechas enteras de las últimas ocho, con más peso a las recientes, y en cada vuelta de la cuenta
+ * todos mejoran o empeoran un poco, más cuanto más falta. `drift` y `lift` salen de repetir temporadas ya simuladas (docs/progreso/pantallas-mundo.md).
  */
-export function outlook(s: GameState, kind: 'teams' | 'drivers', runs = 1500): Outlook | null {
+export function outlook(s: GameState, kind: 'teams' | 'drivers', runs = 1500, drift = DRIFT, lift = LIFT): Outlook | null {
   const R = raced(s).slice(-8), left = togo(s).length, rows = s.season[kind]; if (R.length < 3 || !left) return null;
   const g = new Rng(hash(`${s.id}${kind}${R.length}`)), w = R.map((_, k) => 1 + k * 0.25), tot = w.reduce((a, b) => a + b, 0), gain = R.map(({ i }) => rows.map((x) => x.perRound[i] ?? 0)), n = rows.length, count = rows.map(() => new Array<number>(n).fill(0)), order = rows.map((_, k) => k);
+  const sd = drift * Math.sqrt(left / (left + raced(s).length)), avg = gain.reduce((a, l) => a + l.reduce((x, y) => x + y, 0), 0) / gain.length / n;
   for (let k = 0; k < runs; k++) {
-    const pts = rows.map((x) => x.points + x.wins * 0.001 + g.float() * 0.0005);
-    for (let j = 0; j < left; j++) { let r = g.float() * tot, q = 0; while (q < w.length - 1 && (r -= w[q]!) > 0) q++; const a = gain[q]!; for (let z = 0; z < n; z++) pts[z]! += a[z]!; }
+    const pts = rows.map((x) => x.points + x.wins * 0.001 + g.float() * 0.0005), f = rows.map(() => Math.exp(g.normal(0, sd))), up = rows.map(() => Math.abs(g.normal(0, sd)) * avg * lift);
+    for (let j = 0; j < left; j++) { let r = g.float() * tot, q = 0; while (q < w.length - 1 && (r -= w[q]!) > 0) q++; const a = gain[q]!; for (let z = 0; z < n; z++) pts[z]! += a[z]! * f[z]! + up[z]!; }
     order.sort((a, b) => pts[b]! - pts[a]!); order.forEach((z, at) => { count[z]![at]!++; });
   }
   return { p: Object.fromEntries(rows.map((x, z) => [x.id, count[z]!.map((c) => c / runs)])), base: R.length };

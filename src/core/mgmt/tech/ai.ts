@@ -74,9 +74,11 @@ function launchPackage(s: GameState, t: Team, plan: NonNullable<Team['tech']>['p
   const days = diffDays(s.date, r.dates[0]), ambition: Ambition = days > 58 ? 'major' : 'minor', opts = options(s, t, ambition), max = profile(t).patience > 0.6 ? 5 : 4;
   let spent = 0;
   for (const o of opts) {
-    if (plan.projects.length >= max || (plan.projects.length >= 1 && spent + o.cost > money) || money < 1) { if (process.env.DBG) console.log('BRK', t.id, s.date, ambition, plan.projects.length>=max?'max':'money', money.toFixed(1), spent.toFixed(1), freeEngineers(t)); break; }
-    const opt = PARTS[o.type].optEng[o.ambition], eng = Math.min(opt, Math.floor(freeEngineers(t))); if (eng < opt * 0.4) { if (process.env.DBG) console.log('BRK', t.id, s.date, ambition, 'eng', money.toFixed(1), spent.toFixed(1), freeEngineers(t)); break; }
-    const res = startFor(s, t.id, { type: o.type, forYear: s.year, focus: o.focus, ambition: o.ambition, atrPerWeek: Math.max(1, runsNeeded(o) / Math.max(3, days / 7 - 3)), engineers: eng, rush: false, legalityRisk: clamp(profile(t).risk * 0.45 + normal(s, 0, 0.08), 0, 0.8) }, { qty: 2, targetRound: plan.round });
+    if (plan.projects.length >= max || (plan.projects.length >= 1 && spent + o.cost > money) || money < 1) break;
+    const opt = PARTS[o.type].optEng[o.ambition], eng = Math.min(opt, Math.floor(freeEngineers(t))); if (eng < opt * 0.4) break;
+    // lo que falta en el que tiene plata son manos: paga horas extra y talleres de afuera para liberar gente antes
+    const rush = money > 2 * (spent + o.cost * 1.35);
+    const res = startFor(s, t.id, { type: o.type, forYear: s.year, focus: o.focus, ambition: o.ambition, atrPerWeek: Math.max(1, runsNeeded(o) / Math.max(3, days / 7 - 3)), engineers: eng, rush, legalityRisk: clamp(profile(t).risk * 0.45 + normal(s, 0, 0.08), 0, 0.8) }, { qty: 2, targetRound: plan.round });
     if (res.ok) { plan.projects.push(res.value); spent += o.cost; if (progress > 0) { const pr = t.projects.find(x => x.id === res.value)!; pr.workDone = pr.workTotal * progress; pr.progress = progress; pr.spentM = pr.costM * progress; } }
   }
 }
@@ -130,7 +132,7 @@ function fillers(s: GameState, t: Team): void {
   if (diffDays(s.date, last) < 80 || inDesign(t).length >= 7 || freeEngineers(t) < 18 || rnd(s) > 0.32 + 0.4 * (1 - p.patience)) return;
   const pending = t.tech!.plan.filter(x => !x.projects.length).length; if (devMoney(s, t) < 3 + pending * 5) return;
   const o = options(s, t, 'minor')[0]; if (!o) return;
-  startFor(s, t.id, { type: o.type, forYear: s.year, focus: o.focus, ambition: 'minor', atrPerWeek: Math.max(1, runsNeeded(o) / 5), engineers: Math.min(PARTS[o.type].optEng.minor, freeEngineers(t)), rush: false, legalityRisk: p.risk * 0.35 }, { qty: 2 });
+  startFor(s, t.id, { type: o.type, forYear: s.year, focus: o.focus, ambition: 'minor', atrPerWeek: Math.max(1, runsNeeded(o) / 5), engineers: Math.min(PARTS[o.type].optEng.minor, freeEngineers(t)), rush: devMoney(s, t) > 14 + pending * 14, legalityRisk: p.risk * 0.35 }, { qty: 2 });
 }
 /** Alerones de circuito: Monza casi todos; Mónaco, los que tienen margen. */
 function trackKits(s: GameState, t: Team): void {

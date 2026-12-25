@@ -46,7 +46,7 @@ export const CARRERA: Pregunta[] = [
     H('No. Si alguien de mi equipo te dice que sí, te está mintiendo.', '{jefe}, sobre el podio: «No lo esperábamos»', fans(2), rep(1), mor(3, D)),
   ], 'primerPodio'),
   p('post-remontada', 'post', 'd', 'tercera horquilla', 7, 'De {largo}.º a {carrera}.º. ¿Cuánto fue estrategia y cuánto fue {pilotoApellido}?', [
-    C('Mitad y mitad. Le dimos goma fresca en el momento justo y él hizo lo que hay que hacer con eso.', '{equipo} y {pilotoApellido}, una remontada a medias', mor(4, D), fab(2)),
+    C('Mitad y mitad. Le dimos goma fresca en el momento justo y {g:piloto|él|ella} hizo lo que hay que hacer con eso.', '{equipo} y {pilotoApellido}, una remontada a medias', mor(4, D), fab(2)),
     B('Todo suyo. Nosotros mirábamos la pantalla como ustedes.', '{jefe}: «Fue todo de {pilotoApellido}»', mor(7, D), fans(1.5), fab(-1)),
     H('Un par de puestos se los regalaron los que rompieron. El resto lo pasó en la pista, que no es poco.', '{jefe} hizo la cuenta fina de la remontada', rep(0.5), mor(1, D)),
   ], 'remonto'),
@@ -83,7 +83,7 @@ export const CARRERA: Pregunta[] = [
     E('Lo vamos a abrir en la fábrica y después hablamos.', '{equipo} abrirá el auto de {pilotoApellido} antes de hablar', pres(1)),
     A('Le vamos a mandar la pieza de vuelta al que la hizo, con una nota.', '{jefe} le devolverá la pieza a quien la hizo, «con una nota»', fans(1), fab(-3), pres(1)),
   ], 'rotura'),
-  p('post-despiste', 'post', 'd', 'chicana horquilla', 9, ['{pilotoApellido} se fue por su cuenta en la vuelta {vuelta}. ¿Está bien? ¿Y ustedes con él?', 'Abandono de {pilotoApellido} por un error propio. ¿Qué le dijo cuando volvió caminando?'], [
+  p('post-despiste', 'post', 'd', 'chicana horquilla', 9, ['{pilotoApellido} se fue por su cuenta en la vuelta {vuelta}. ¿Está bien? ¿Y ustedes con {g:piloto|él|ella}?', 'Abandono de {pilotoApellido} por un error propio. ¿Qué le dijo cuando volvió caminando?'], [
     C('Está bien, y eso es lo primero que le pregunté. El auto se arregla.', '{jefe}, tras el golpe de {pilotoApellido}: «El auto se arregla»', mor(5, D), rep(0.5), fab(-1)),
     H('Le dije que era una vuelta para no arriesgar, y me dijo que ya lo sabía.', '{jefe}: «Era una vuelta para no arriesgar»', mor(-3, D), rep(0.5), conf(1, D)),
     B('Que la próxima frene cinco metros antes.', 'El consejo de {jefe} a {pilotoApellido}: «Cinco metros antes»', mor(-5, D), fans(1)),

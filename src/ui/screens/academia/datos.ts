@@ -30,19 +30,22 @@ export const reserva = (s: GameState, d: Driver): { k: 'F2' | 'F3'; team: string
 /** en la primera mitad del campeonato la butaca es para este año; después, para el que viene */
 export const esYa = (s: GameState, k: 'F2' | 'F3'): boolean => { const r = serie(s, k)!.rounds, done = r.filter((x) => x.done).length; return done <= r.length / 2 && r.length - done > 2; };
 
-export interface Paso { year: number; t: string; sub: string; k: Escalon | 'fuera'; cierto: boolean; vence?: boolean }
+export interface Paso { year: number; t: string; sub: string; k: Escalon | 'fuera' | 'nada'; cierto: boolean; vence?: boolean }
 /** El camino año por año. Lo firmado va como hecho; lo demás es lo que hoy parece razonable. */
 export function camino(s: GameState, d: Driver, years = 4): Paso[] {
   const o: Paso[] = [{ year: s.year, t: d.series === 'F2' || d.series === 'F3' ? d.series : d.contract?.role === 'reserve' ? 'Reserva' : 'Regional', sub: d.series === 'F2' || d.series === 'F3' ? juniorTeam(d.seriesTeam) : donde(s, d).split(', ').pop()!, k: escalon(s, d) === 'listo' ? 'listo' : (d.series === 'F2' || d.series === 'F3' ? d.series : 'base'), cierto: true }];
   const c = campania(s, d); let now = d.series as string, pts = total(s, d), f2 = d.series === 'F2' ? 1 : 0, age = edad(s, d);
+  let listo = 0, fuera = false;
   for (let i = 1; i < years; i++) {
     const y = s.year + i, r = i === 1 ? reserva(s, d) : null, own = contractFor(d, y); age++;
     if (own && isRace(own)) { o.push({ year: y, t: 'Titular en F1', sub: s.teams[own.team]?.name ?? '', k: 'listo', cierto: true }); continue; }
     if (r) { o.push({ year: y, t: r.k, sub: juniorTeam(r.team), k: r.k, cierto: true }); now = r.k; if (r.k === 'F2') f2++; pts += r.k === 'F2' ? 20 : 9; continue; }
-    if (pts >= META && age >= 18) { o.push({ year: y, t: 'Puede subir a F1', sub: 'Si hay butaca; si no, reserva', k: 'listo', cierto: false }); now = 'F1'; continue; }
-    if (now === 'F1' || (now === 'F2' && (f2 >= 3 || age >= 25))) { o.push({ year: y, t: 'Sin camino claro', sub: 'Conviene decidir', k: 'fuera', cierto: false }); now = 'F1'; continue; }
+    if (fuera) { o.push({ year: y, t: '', sub: '', k: 'nada', cierto: false }); continue; }
+    if (listo) { o.push({ year: y, t: 'F1', sub: `Si subió en ${listo}`, k: 'nada', cierto: false }); continue; }
+    if (pts >= META && age >= 18) { listo = y; o.push({ year: y, t: 'Puede subir a F1', sub: 'Si hay butaca; si no, reserva', k: 'listo', cierto: false }); now = 'F1'; continue; }
+    if (now === 'F1' || (now === 'F2' && (f2 >= 3 || age >= 25))) { fuera = true; o.push({ year: y, t: 'Sin camino claro', sub: 'Conviene decidir', k: 'fuera', cierto: false }); now = 'F1'; continue; }
     if (now === 'F2' || (now === 'F3' && (i > 1 || (c?.pos ?? 99) <= 8))) { f2++; o.push({ year: y, t: 'F2', sub: f2 > 1 ? 'A pelear el título' : 'Primer año', k: 'F2', cierto: false }); now = 'F2'; pts += f2 > 1 ? 30 : 10; continue; }
-    if (age > 21 && now !== 'F3') { o.push({ year: y, t: 'Sin camino claro', sub: 'Tarde para F3', k: 'fuera', cierto: false }); continue; }
+    if (age > 21 && now !== 'F3') { fuera = true; o.push({ year: y, t: 'Sin camino claro', sub: 'Tarde para F3', k: 'fuera', cierto: false }); continue; }
     o.push({ year: y, t: 'F3', sub: now === 'F3' ? 'Otro año' : 'Primer año', k: 'F3', cierto: false }); now = 'F3'; pts += 7;
   }
   return o.map((x) => ({ ...x, vence: d.contract?.until === x.year }));

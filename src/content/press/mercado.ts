@@ -14,12 +14,12 @@ export const MERCADO: Pregunta[] = [
     H('Depende de alguien que todavía no me contestó.', '{jefe} espera una respuesta para cerrar la dupla', leak(3), mor(-4), rep(0.5)),
   ], 'hechas>=6'),
   p('m-representante', 'silly', 'd', 'chicana row', 6, 'El representante de {pilotoApellido} dijo que quiere «claridad». ¿La tiene?', [
-    C('Se la doy a él, en mi oficina, y no por los diarios.', '{jefe} le contestó al representante de {pilotoApellido}', mor(1, D), pres(-1)),
+    C('Se la doy a {g:piloto|él|ella}, en mi oficina, y no por los diarios.', '{jefe} le contestó al representante de {pilotoApellido}', mor(1, D), pres(-1)),
     H('Tiene razón en pedirla. Estamos tardando.', '{jefe} admite demoras con {pilotoApellido}', mor(4, D), rep(0.5), board(-1)),
     A('Claridad es una palabra cara cuando la usa un representante.', '{jefe}: «Claridad es una palabra cara»', fans(2), mor(-4, D)),
   ], 'contratoVence'),
   p('m-duelo-butaca', 'silly', 'd', 'tercera chicana', 6, '{pilotoApellido} tiene {pPuntos} puntos y {companeroApellido} {compPuntos}. ¿Con esos números se renueva?', [
-    C('Los números son una parte. Trabajo con él todos los días y ustedes ven dos horas cada quince días.', '{jefe} pide mirar más allá de los puntos de {pilotoApellido}', mor(5, D), pres(-1)),
+    C('Los números son una parte. Trabajo con {g:piloto|él|ella} todos los días y ustedes ven dos horas cada quince días.', '{jefe} pide mirar más allá de los puntos de {pilotoApellido}', mor(5, D), pres(-1)),
     H('Con esos números se discute. No te voy a mentir.', '{jefe}: con los números de {pilotoApellido} «se discute»', mor(-6, D), board(2), rep(0.5)),
     B('Se renueva con lo que va a hacer, no con lo que hizo.', '{jefe} apuesta por {pilotoApellido}', mor(4, D), flag('said.driverSafe', 1), pres(2)),
   ], 'menosPuntos contratoVence'),

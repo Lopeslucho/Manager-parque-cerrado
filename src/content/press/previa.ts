@@ -219,8 +219,8 @@ export const PREVIA: Pregunta[] = [
   ], 'pelea'),
   p('barrido-clasi', 'pre', 'd', 'tercera previa', 6, '{companeroApellido} le gana a {pilotoApellido} {dueloP} a {dueloG} en clasificación. ¿Es una cuestión de auto?', [
     C('Es una vuelta. El domingo gana puestos y eso también vale.', '{jefe} defiende a {pilotoApellido}: «El domingo gana puestos»', mor(5, D), pres(-1)),
-    H('No, el auto es el mismo. Le cuesta poner la goma en temperatura y estamos trabajando en eso con él.', '{jefe}: a {pilotoApellido} le cuesta la goma, no el auto', rep(0.5), mor(-2, D), conf(2, D)),
-    B('Lo sabe él, lo sé yo y lo sabe el cronómetro. Tiene que mejorar.', '{jefe} le marcó la cancha a {pilotoApellido}', mor(-6, D), mor(2, D2), pres(1)),
+    H('No, el auto es el mismo. Le cuesta poner la goma en temperatura y estamos trabajando en eso con {g:piloto|él|ella}.', '{jefe}: a {pilotoApellido} le cuesta la goma, no el auto', rep(0.5), mor(-2, D), conf(2, D)),
+    B('Lo sabe {g:piloto|él|ella}, lo sé yo y lo sabe el cronómetro. Tiene que mejorar.', '{jefe} le marcó la cancha a {pilotoApellido}', mor(-6, D), mor(2, D2), pres(1)),
   ], 'barrido'),
   p('barre-clasi', 'pre', 'd', 'vespertino cordolo', 4, '{pilotoApellido} le gana {dueloG} a {dueloP} los sábados a {companeroApellido}. ¿Ya hay un número uno?', [
     C('Hay uno que está en un gran momento. El otro ya estuvo en ese lugar.', '{equipo} no nombra número uno', mor(2, D), mor(2, D2), uni(1)),

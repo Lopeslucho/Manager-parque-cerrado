@@ -98,9 +98,9 @@ const KEY_ROLES = ['headAero', 'technicalDirector', 'chiefDesigner', 'headPerfor
 function hireTalent(s: GameState): void {
   const t = player(s), live = s.market.negotiations.filter(n => n.kind === 'staff' && n.team === s.playerTeam && (n.status === 'open' || n.status === 'agreed'));
   if (live.length || Object.values(s.staff).some(p => p.next?.team === t.id)) return; const pay = t.staff.reduce((a, id) => a + (s.staff[id]?.contract?.salaryM ?? 0), 0), room = salaryBudget(s, t.id).staffM * 1.15 - pay;
-  for (const role of [...KEY_ROLES].filter(r => s.year - flag(s, `hired:${r}`) >= 3).sort((a, b) => api.staffEffect(s, t.id, a) - api.staffEffect(s, t.id, b))) {
+  for (const role of [...KEY_ROLES].filter(r => s.year - flag(s, `hired:${r}`) >= 1).sort((a, b) => api.staffEffect(s, t.id, a) - api.staffEffect(s, t.id, b))) {
     const own = t.staff.map(id => s.staff[id]!).find(p => p?.role === role), now = own ? api.personEffect(s, own, role) : 40, saves = own?.contract?.salaryM ?? 0, bye = own ? api.staffReleaseCost(s, own) : 0;
-    const best = api.marketStaff(s, role).filter(x => x.staff.team !== t.id && !x.staff.next && x.interest > 42 && x.askSalaryM - saves < room && api.staffBuyout(s, x.staff) + bye < Math.max(3, t.finance.cashM * 0.35)).map(x => ({ x, v: api.personEffect(s, x.staff, role) })).sort((a, b) => b.v - a.v)[0];
-    if (best && best.v > now + 6) { if (api.openNegotiation(s, 'staff', best.x.staff.id, s.year, role).ok) { s.flags[`bot:hired:${role}`] = s.year; return; } }
+    const best = api.marketStaff(s, role).filter(x => x.staff.team !== t.id && !x.staff.next && ageAt(x.staff.birth, s.date) < 59 && x.interest > 42 && x.askSalaryM - saves < room && api.staffBuyout(s, x.staff) + bye < Math.max(3, t.finance.cashM * 0.35)).map(x => ({ x, v: api.personEffect(s, x.staff, role) })).sort((a, b) => b.v - a.v)[0];
+    if (best && best.v > now + 4) { if (api.openNegotiation(s, 'staff', best.x.staff.id, s.year, role).ok) { s.flags[`bot:hired:${role}`] = s.year; return; } }
   }
 }

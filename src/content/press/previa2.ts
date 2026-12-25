@@ -20,7 +20,7 @@ export const PREVIA2: Pregunta[] = [
     B('Si larga adelante, gana. Es así de simple.', '«Si larga adelante, gana»', mor(4, D), pres(3), fans(1)),
   ], 'remonto'),
   p('cayo', 'pre', 'd', 'tercera previa', 5, '{pilotoApellido} perdió {cayo|puesto|puestos} en {ultimoLugar} respecto de la largada. ¿Qué pasó en ese auto?', [
-    H('Nos quedamos sin goma quince vueltas antes de lo que habíamos calculado. Eso es del muro, no de él.', '{jefe} liberó a {pilotoApellido}: «Eso es del muro»', mor(4, D), rep(1), fab(-1)),
+    H('Nos quedamos sin goma quince vueltas antes de lo que habíamos calculado. Eso es del muro, no de {g:piloto|él|ella}.', '{jefe} liberó a {pilotoApellido}: «Eso es del muro»', mor(4, D), rep(1), fab(-1)),
     C('Hubo tráfico y una parada que no salió. Nada que se arregle gritando.', '{equipo} le quita dramatismo a la caída de {pilotoApellido}', pres(-1), mor(1, D)),
     B('Pasó que se defendió poco. Se lo dije.', '{jefe} le reprochó a {pilotoApellido} que se defendió poco', mor(-6, D), pres(1)),
   ], 'cayo'),
@@ -31,13 +31,13 @@ export const PREVIA2: Pregunta[] = [
     B('No va a volver a pasar.', '«No va a volver a pasar»', flag('said.reliability', 1), mor(3, D), pres(3)),
   ], 'rotura'),
   p('despiste', 'pre', 'd', 'chicana vespertino', 7, ['{pilotoApellido} terminó contra las defensas en la vuelta {vuelta} de {ultimoLugar}. ¿Fue error suyo?', 'Le pregunto por {pilotoApellido} y el golpe de {ultimoLugar}. ¿Hubo charla?'], [
-    C('Fue error suyo y me lo dijo él antes de sacarse los guantes. No hubo mucho más que hablar.', '{pilotoApellido} se hizo cargo «antes de sacarse los guantes»', mor(3, D), pres(-1)),
+    C('Fue error suyo y me lo dijo {g:piloto|él|ella} antes de sacarse los guantes. No hubo mucho más que hablar.', '{pilotoApellido} se hizo cargo «antes de sacarse los guantes»', mor(3, D), pres(-1)),
     H('Sí, y ya son demasiados. Los mecánicos no duermen desde el domingo.', '{jefe}: los golpes de {pilotoApellido} «son demasiados»', mor(-6, D), fab(3), rep(0.5)),
     B('El que no choca nunca es porque no está buscando el límite. Que siga buscando.', '{jefe} le dio vía libre a {pilotoApellido}', mor(6, D), fab(-3), fans(1)),
     E('El auto venía mal de atrás desde el viernes. Hay que mirar todo.', '{equipo} mira el auto después del golpe de {pilotoApellido}', mor(1, D), fab(-1)),
   ], 'despiste'),
   p('choques-varios', 'pre', 'd', 'balance chicana', 7, 'Van {choques} golpes fuertes de {pilotoApellido} en el año. ¿Cuándo deja de ser mala suerte?', [
-    C('Nunca lo llamamos mala suerte. Estamos trabajando con él y con su ingeniero en cómo encara los viernes.', '{equipo} cambia la rutina de {pilotoApellido}', conf(3, D), pres(-1)),
+    C('Nunca lo llamamos mala suerte. Estamos trabajando con {g:piloto|él|ella} y con su ingeniero en cómo encara los viernes.', '{equipo} cambia la rutina de {pilotoApellido}', conf(3, D), pres(-1)),
     H('Dejó de serlo hace dos golpes.', '{jefe}: lo de {pilotoApellido} «no es mala suerte»', mor(-7, D), board(1), rep(0.5)),
     B('Es rapidísimo. Es mucho más fácil enseñarle a no chocar que enseñarle eso a otro.', '«Es rapidísimo»: {jefe} respalda a {pilotoApellido}', mor(6, D), fans(1), board(-1)),
   ], 'choques>=3'),
@@ -68,23 +68,23 @@ export const PREVIA2: Pregunta[] = [
   ], 'hito'),
   p('en-casa', 'pre', 'd', 'vespertino horquilla', 6, '{pilotoApellido} corre en su país. Entradas, familia, entrevistas. ¿Le ponen un límite?', [
     C('Tiene libre hasta el jueves a la noche. Desde ahí, es un fin de semana más.', '{equipo} le puso horario a la fiesta de {pilotoApellido}', mor(2, D), fat(-2, '$driver')),
-    B('Que lo disfrute. La gente empuja y él lo siente.', '{jefe}: con su gente, {pilotoApellido} «empuja más»', mor(5, D), fans(2), pres(2), fat(3, '$driver')),
+    B('Que lo disfrute. La gente empuja y {g:piloto|él|ella} lo siente.', '{jefe}: con su gente, {pilotoApellido} «empuja más»', mor(5, D), fans(2), pres(2), fat(3, '$driver')),
     H('Se lo pusimos y no lo cumplió. Ayer firmó autógrafos hasta que apagaron las luces.', '{pilotoApellido} firmó hasta que apagaron las luces', fans(2), fat(3, '$driver'), mor(1, D)),
   ], 'enCasa'),
   p('sin-ganar', 'pre', 'd', 'vespertino row', 4, '{pilotoApellido} lleva {sinGanar} carreras sin una victoria y ya fue segundo. ¿Le pesa?', [
-    C('Le pesa a los que escriben la estadística. Él piensa en la salida de la última curva.', '{jefe}: a {pilotoApellido} no le pesa la estadística', mor(2, D)),
+    C('Le pesa a los que escriben la estadística. {g:piloto|Él|Ella} piensa en la salida de la última curva.', '{jefe}: a {pilotoApellido} no le pesa la estadística', mor(2, D)),
     B('Va a ganar este año.', '«Va a ganar este año»: la promesa de {jefe} para {pilotoApellido}', mor(4, D), fans(1), pres(4)),
     H('Sí. El día que gane una va a ganar tres.', '{jefe}: el día que {pilotoApellido} gane una, «va a ganar tres»', mor(1, D), rep(0.5)),
   ], 'sinGanar>=15'),
   p('sin-sumar', 'pre', 'd', 'previa chicana', 6, '{pilotoApellido} no suma hace cuatro carreras y {companeroApellido} sí. ¿Tiene plazo?', [
     C('No hay plazo. Hay trabajo y hay contrato.', '{jefe} descartó un plazo para {pilotoApellido}', mor(4, D), flag('said.driverSafe', 1)),
-    H('Tiene que reaccionar y él lo sabe mejor que yo.', '{jefe}: {pilotoApellido} «tiene que reaccionar»', mor(-4, D), rep(0.5), board(1)),
+    H('Tiene que reaccionar y {g:piloto|él|ella} lo sabe mejor que yo.', '{jefe}: {pilotoApellido} «tiene que reaccionar»', mor(-4, D), rep(0.5), board(1)),
     E('Eso lo hablamos a fin de año con los dos.', '{equipo} posterga la charla sobre {pilotoApellido}', mor(-2, D), pres(1)),
   ], 'sinSumar compPuntos'),
   p('bajon', 'pre', 'd', 'horquilla vespertino', 6, 'A {pilotoApellido} se lo ve apagado. ¿Está bien?', [
     C('Tuvo semanas difíciles, como cualquiera que viaja doscientos días al año. Lo estamos acompañando.', '{equipo} acompaña a {pilotoApellido}', mor(5, D), rep(0.5)),
     H('No del todo, y me parece bien que se note. Le saqué dos compromisos de la agenda.', '{jefe} le vació la agenda a {pilotoApellido}', mor(6, D), fat(-4, '$driver'), spon(-2)),
-    E('Eso se lo tienen que preguntar a él.', '{jefe} evitó hablar del ánimo de {pilotoApellido}', mor(-3, D)),
+    E('Eso se lo tienen que preguntar a {g:piloto|él|ella}.', '{jefe} evitó hablar del ánimo de {pilotoApellido}', mor(-3, D)),
   ], 'bajon'),
   p('lesion', 'pre', 'd', 'previa horquilla', 8, '¿{pilotoApellido} llega a {lugar}? ¿Quién decide si está para correr?', [
     C('Deciden los médicos de la FIA el jueves. Nosotros llevamos a {reserva} y esperamos.', '{equipo} espera a los médicos por {pilotoApellido}', fia(2), mor(1, D)),
@@ -115,13 +115,13 @@ export const PREVIA2: Pregunta[] = [
   p('contrato-vence', 'pre silly', 'd', 'chicana row', 8, 'A {pilotoApellido} se le termina el contrato a fin de {contratoVence}. ¿Hay oferta sobre la mesa?', [
     C('Estamos hablando. Cuando haya algo firmado, lo contamos nosotros y no el representante.', '{equipo} negocia con {pilotoApellido}', mor(3, D), leak(-2)),
     B('Se queda. Falta la lapicera.', '«Se queda, falta la lapicera»', mor(6, D), flag('said.driverSafe', 1), fans(1), pres(2)),
-    H('Estamos mirando todas las opciones, y él también. Los dos somos grandes.', '{jefe}: con {pilotoApellido} «miramos todas las opciones»', mor(-5, D), rep(0.5), flag('said.driverSafe', -1)),
+    H('Estamos mirando todas las opciones, y {g:piloto|él|ella} también. Los dos somos grandes.', '{jefe}: con {pilotoApellido} «miramos todas las opciones»', mor(-5, D), rep(0.5), flag('said.driverSafe', -1)),
     E('No es un tema para hoy.', '{jefe} no quiso hablar del contrato de {pilotoApellido}', mor(-2, D), pres(1)),
   ], 'contratoVence hechas>=3'),
   p('se-va', 'pre silly crisis', 'd', 'chicana cordolo', 8, '{pilotoApellido} ya firmó con {seVa} para el año que viene. ¿Va a seguir entrando a las reuniones técnicas?', [
     C('Entra a las de este auto. A las del próximo, no. Es lo que se hace en todos los equipos.', '{equipo} le cerró a {pilotoApellido} la puerta del auto nuevo', leak(-4), mor(-1, D)),
     B('Le quedan {faltan|carrera|carreras} con nosotros y las va a correr a fondo.', '{jefe} pide a {pilotoApellido} a fondo hasta el final', mor(4, D), uni(1)),
-    H('Duele. No me lo dijo él, me lo dijo mi teléfono.', '{jefe} se enteró de la salida de {pilotoApellido} por el teléfono', rep(0.5), mor(-4, D), fans(1)),
+    H('Duele. No me lo dijo {g:piloto|él|ella}, me lo dijo mi teléfono.', '{jefe} se enteró de la salida de {pilotoApellido} por el teléfono', rep(0.5), mor(-4, D), fans(1)),
   ], 'seVa faltan'),
   p('pretendiente', 'pre silly', 'd', 'chicana cordolo', 6, ['Se dice que {pretendiente} habló con {pilotoApellido}. ¿Le preguntaron?', 'El nombre de {pilotoApellido} aparece pegado al de {pretendiente}. ¿Qué hay de cierto?'], [
     C('No hay nada para contar. En esta época del año todos hablan con todos en la cola del café.', '{jefe}: «Todos hablan con todos en la cola del café»', pres(-1), mor(1, D)),
@@ -298,4 +298,30 @@ export const PREVIA2: Pregunta[] = [
     H('Me gustaban las estrategias que permitía. No me gustaba ver a la gente con trajes ignífugos.', '{jefe} y lo que se perdió con la carga de nafta', rep(0.5)),
     B('Que vuelva. Un poco de lío no le hace mal a nadie.', '{jefe} quiere más lío en los boxes', fans(1), fia(-1), fab(-1)),
   ]),
+  // ───────────── Lo que dijiste y lo que pasó después ─────────────
+  p('dijo-fiabilidad', 'pre crisis', 'd', 'carga chicana', 10, 'Dijiste de las roturas: «{dijo_reliability}». En {ultimoLugar}, a {pilotoApellido} lo dejó {rotura}. ¿Qué pasó en el medio?', [
+    C('Es otra pieza. Entiendo que desde afuera es la misma historia.', '{equipo} aclara que ahora rompió «otra pieza»', pres(-1), fab(1)),
+    H('Que hablé de más. Los autos no escuchan.', '{jefe}: «Hablé de más, los autos no escuchan»', rep(1), fans(1.5), mor(1, D)),
+    B('Lo repito: está resuelto. Lo de {ultimoLugar} fue un caso raro.', '{jefe} insiste en que las roturas están resueltas', pres(3), rep(-0.5)),
+  ], 'rotura'),
+  p('dijo-ganar', 'pre crisis', '', 'vespertino horquilla', 7, 'Hace un tiempo dijiste, sobre volver a ganar: «{dijo_win}». Pasaron las semanas. ¿Para cuándo?', [
+    C('Para cuando el auto lo permita. Estamos más cerca que ese día.', '{equipo} se siente «más cerca que ese día»', pres(-1)),
+    H('Lo dije para la fábrica más que para ustedes. Necesitaban oírlo.', '{jefe}: esa frase «era para la fábrica»', fab(4), rep(0.5)),
+    B('Lo sostengo, y le agrego fecha: antes de fin de año.', '{jefe} le puso fecha a la próxima victoria', flag('said.win', 1), pres(5), fans(1)),
+  ], '!ganamos'),
+  p('dijo-rival', 'pre', 't', 'chicana cordolo', 7, 'Prometiste pasar a un rival y dijiste: «{dijo_rival}». Hoy {rival} está {rivalArriba|punto|puntos} arriba. ¿Se arrepiente?', [
+    C('No. El que promete algo así se lo tiene que aguantar, y acá estoy.', '{jefe} se aguanta la promesa sobre {rival}', rep(1), pres(1)),
+    H('Un poco. Me ganó el entusiasmo.', '{jefe}, sobre su promesa: «Me ganó el entusiasmo»', rep(0.5), fans(0.5), relT(2)),
+    B('Quedan {faltan|carrera|carreras}. Hablamos en la última.', '{jefe} estira el plazo para pasar a {rival}', pres(3), fans(1)),
+  ], 'rivalArriba faltan'),
+  p('dijo-legal', 'pre crisis', '', 'carga corde', 11, 'Dijiste «{dijo_legal}» y ahora la FIA revisa {investigan}. ¿Hay algo que quiera corregir?', [
+    C('Nada. Que lo revisen es la manera de que se termine la discusión.', '{jefe} no corrige una palabra', fia(2), pres(-1), flag('said.legal', 0.5)),
+    E('Prefiero esperar el informe.', '{jefe} prefiere esperar el informe de la FIA', pres(3), rep(-0.5)),
+    H('Lo dije con la información que tenía. Si había otra, me voy a enterar junto con ustedes.', '{jefe}: lo dije «con la información que tenía»', rep(0.5), fab(-2), pres(1)),
+  ], 'dijoV_legal>0'),
+  p('dijo-tope', 'pre', '', 'balance', 7, 'Aseguraste, sobre el tope de gastos: «{dijo_costCap}». Ya van {topePct} de cada 100 dólares permitidos y quedan {faltan|carrera|carreras}. ¿Duerme bien?', [
+    C('Duermo bien. La que no duerme es la gente de finanzas, y por eso duermo yo.', '{jefe}: «No duerme la gente de finanzas, por eso duermo yo»', fans(1), pres(-1)),
+    H('Vamos a llegar con lo justo. Tuvimos que elegir entre dos piezas.', '{equipo} resignó una pieza para no pasarse del tope', rep(0.5), fab(-1), flag('said.costCap', 0.5)),
+    B('Vamos a cerrar por debajo.', '{jefe} promete cerrar por debajo del tope', flag('said.costCap', 1), board(1), pres(2)),
+  ], 'topePct>=75 faltan>=2 dijoV_costCap>0'),
 ];

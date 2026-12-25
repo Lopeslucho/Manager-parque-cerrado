@@ -11,7 +11,7 @@ export const TITULO: Pregunta[] = [
   p('ti-persigue', 'title', 'd', 'vespertino tercera', 9, '{pilotoApellido} está a {difLider|punto|puntos} con {faltan|carrera|carreras} por delante. ¿Cuántas tiene que ganar?', [
     C('La que viene. Después hacemos la cuenta de nuevo.', '{equipo} no saca cuentas: «La que viene»', pres(-2), mor(1, D)),
     B('Todas. Y puede.', '{jefe}: {pilotoApellido} «puede ganarlas todas»', flag('said.title', 1), mor(5, D), fans(2), pres(5)),
-    H('No depende sólo de él. Necesitamos que el otro tenga un domingo malo, y casi no los tuvo.', '{jefe}: el título «no depende sólo de nosotros»', rep(1), mor(-2, D)),
+    H('No depende sólo de {g:piloto|él|ella}. Necesitamos que el otro tenga un domingo malo, y casi no los tuvo.', '{jefe}: el título «no depende sólo de nosotros»', rep(1), mor(-2, D)),
   ], 'difLider<=60 pPos<=3'),
   p('ti-companero-ayuda', 'title', 'd', 'chicana row', 8, 'Si {pilotoApellido} necesita el puesto de {companeroApellido} en la última vuelta, ¿lo va a tener?', [
     C('Eso se habló en agosto, con los dos sentados. No hace falta decirlo por radio.', '{equipo} ya habló en agosto de la ayuda a {pilotoApellido}', uni(3), mates(1), pres(-2)),
@@ -52,11 +52,11 @@ export const TITULO: Pregunta[] = [
   p('ti-legado', 'title', 'd', 'vespertino corde', 5, '{pilotoApellido} ya sabe lo que es ser campeón. ¿Este título sería distinto?', [
     C('Todos son distintos. En éste, el auto no fue el mejor durante medio año.', '{jefe}: este título de {pilotoApellido} «sería distinto»', mor(3, D), fab(-1)),
     B('Sería el mejor de todos.', '«Sería el mejor de todos»', mor(4, D), fans(1.5), pres(2)),
-    H('Para él, no sé. Para mí, sí.', '{jefe}: «Para mí sería distinto»', rep(1), fans(0.5)),
+    H('Para {g:piloto|él|ella}, no sé. Para mí, sí.', '{jefe}: «Para mí sería distinto»', rep(1), fans(0.5)),
   ], 'titulos pPos<=3'),
   p('ti-nunca', 'title', 'd', 'vespertino escalon', 7, '{pilotoApellido} nunca fue campeón. ¿En qué se diferencia de uno que sí lo fue?', [
     C('En que duerme un poco menos. En el auto no encontré ninguna diferencia.', '{jefe}: la diferencia de {pilotoApellido} con un campeón es el sueño', mor(4, D), pres(-1)),
     B('En dos o tres domingos. Es lo que falta.', '{jefe}: a {pilotoApellido} le faltan «dos o tres domingos»', mor(4, D), pres(3), fans(1)),
-    H('El campeón sabe qué hacer cuando va perdiendo. Él lo está aprendiendo ahora, delante de todos.', '{pilotoApellido} aprende «delante de todos»', rep(0.5), mor(-1, D)),
+    H('El campeón sabe qué hacer cuando va perdiendo. {g:piloto|Él|Ella} lo está aprendiendo ahora, delante de todos.', '{pilotoApellido} aprende «delante de todos»', rep(0.5), mor(-1, D)),
   ], '!titulos pPos<=3'),
 ];

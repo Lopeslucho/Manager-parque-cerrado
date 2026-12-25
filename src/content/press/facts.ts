@@ -71,7 +71,7 @@ function delEquipo(s: GameState): Vars {
   if (last) { const c = CIRCUIT_BY_ID[last.circuit]; if (c?.street) v.ultimoCallejero = 1; }
   const y = t.board.history.length; if (y) v._ = 0; delete v._;
   const m = s.manager; if (m.contractUntil <= s.year) v.jefeVence = m.contractUntil; 
-  for (const k of ['title', 'equalStatus', 'legal', 'nextYear', 'staff', 'pu', 'promiseResult', 'sprints', 'costCap']) { Object.assign(v, dicho(s, k)); }
+  for (const k of ['title', 'equalStatus', 'legal', 'nextYear', 'staff', 'pu', 'promiseResult', 'sprints', 'costCap', 'win', 'rival', 'reliability']) { Object.assign(v, dicho(s, k)); }
   return v;
 }
 /** Lo que depende del piloto del que se habla. */

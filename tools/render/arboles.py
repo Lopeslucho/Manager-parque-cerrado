@@ -48,24 +48,28 @@ def palmera():
 
 # forma de cada especie propia: alto, inicio de copa, radio(t) con t 0-1 dentro de la copa, puntos de atracción, tamaño y cantidad de hojas, colores (lineal)
 ESP = {
-    'roble': dict(h=15., base=.20, rad=lambda t: 7.4 * math.sqrt(max(0, 1 - (2 * t - .86) ** 2 / 1.32)), n=2600, leaf=.17, per=17, col=[(.075, .115, .022), (.095, .14, .028), (.06, .095, .02), (.13, .165, .04)], bark=(.13, .105, .08), seed=1),
-    'platano': dict(h=24., base=.24, rad=lambda t: 7.8 * max(0, math.sin(math.pi * (.10 + .86 * t))) ** .62, n=3400, leaf=.21, per=15, col=[(.085, .13, .03), (.11, .155, .038), (.07, .108, .026), (.145, .18, .05)], bark=(.24, .21, .16), seed=5),
-    'alamo': dict(h=23., base=.06, rad=lambda t: 2.7 * max(0, math.sin(math.pi * (.09 + .88 * t))) ** .7, n=2200, leaf=.15, per=17, col=[(.07, .115, .025), (.09, .14, .032), (.058, .092, .022), (.12, .16, .045)], bark=(.17, .15, .12), seed=9),
-    'pinonero': dict(h=14., base=.66, rad=lambda t: 6.6 * max(0, 1 - t ** 2.4) ** .5 * (.55 + .45 * min(1, t * 6)), n=2300, leaf=.15, per=24, col=[(.045, .085, .025), (.06, .105, .03), (.036, .068, .02), (.08, .12, .036)], bark=(.17, .10, .065), seed=3, thin=.35),
-    'cipres': dict(h=13., base=.03, rad=lambda t: 1.25 * max(0, math.sin(math.pi * (.13 + .84 * t))) ** .75, n=1500, leaf=.13, per=34, col=[(.03, .058, .02), (.04, .072, .024), (.024, .046, .017), (.05, .08, .03)], bark=(.12, .095, .07), seed=7, thin=.4),
-    'arbusto': dict(h=2.6, base=.05, rad=lambda t: 1.75 * math.sqrt(max(0, 1 - (1.55 * t - .5) ** 2)), n=700, leaf=.085, per=26, col=[(.07, .105, .028), (.09, .125, .035), (.055, .085, .022), (.12, .14, .05)], bark=(.13, .11, .08), seed=11),
+    'roble': dict(h=15., base=.20, rad=lambda t: 7.4 * math.sqrt(max(0, 1 - (2 * t - .86) ** 2 / 1.32)), n=3600, leaf=.21, per=17, blobs=(46, 1.75), col=[(.075, .115, .022), (.095, .14, .028), (.06, .095, .02), (.13, .165, .04)], bark=(.13, .105, .08), seed=1),
+    'platano': dict(h=24., base=.24, rad=lambda t: 7.8 * max(0, math.sin(math.pi * (.10 + .86 * t))) ** .62, n=4200, leaf=.25, per=16, blobs=(62, 1.95), flat=.8, col=[(.085, .13, .03), (.11, .155, .038), (.07, .108, .026), (.145, .18, .05)], bark=(.24, .21, .16), seed=5),
+    'alamo': dict(h=23., base=.06, rad=lambda t: 2.7 * max(0, math.sin(math.pi * (.09 + .88 * t))) ** .7, n=3000, leaf=.19, per=18, blobs=(44, 1.0), flat=1.5, tr=.3, col=[(.07, .115, .025), (.09, .14, .032), (.058, .092, .022), (.12, .16, .045)], bark=(.17, .15, .12), seed=9),
+    'pinonero': dict(h=14., base=.66, rad=lambda t: 6.6 * max(0, 1 - t ** 2.4) ** .5 * (.55 + .45 * min(1, t * 6)), n=3000, leaf=.19, per=22, blobs=(40, 1.5), flat=.5, tr=.3, col=[(.045, .085, .025), (.06, .105, .03), (.036, .068, .02), (.08, .12, .036)], bark=(.17, .10, .065), seed=3, thin=.35),
+    'cipres': dict(h=13., base=.03, rad=lambda t: 1.25 * max(0, math.sin(math.pi * (.13 + .84 * t))) ** .75, n=2200, leaf=.15, per=30, blobs=(46, .5), flat=1.7, tr=.17, col=[(.03, .058, .02), (.04, .072, .024), (.024, .046, .017), (.05, .08, .03)], bark=(.12, .095, .07), seed=7, thin=.4),
+    'arbusto': dict(h=2.6, base=.05, rad=lambda t: 1.75 * math.sqrt(max(0, 1 - (1.55 * t - .5) ** 2)), n=800, leaf=.09, per=26, blobs=(16, .62), tr=.09, col=[(.07, .105, .028), (.09, .125, .035), (.055, .085, .022), (.12, .14, .05)], bark=(.13, .11, .08), seed=11),
 }
 
 
 def propio(sp):
     """colonización del espacio: las ramas crecen hacia puntos repartidos en la copa; hojas sueltas en las puntas"""
     from scipy.spatial import cKDTree
-    E = ESP[sp]; R = np.random.default_rng(E['seed']); H, b = E['h'], E['base'] * E['h']; pts = []
-    lob = [(R.random() * 6.283, R.random(), .16 + .16 * R.random()) for _ in range(9)]
-    while len(pts) < E['n']:
-        t = R.random(); r = E['rad'](t); a = R.random() * 6.283; q = math.sqrt(R.random()); m = 1 + sum(k * math.cos(a - la) ** 5 * math.exp(-((t - lt) / .16) ** 2) for la, lt, k in lob) - .12
-        if q < .45 and R.random() < .55: continue
-        pts.append((math.cos(a) * r * q * m, math.sin(a) * r * q * m, b + (H - b) * t))
+    E = ESP[sp]; R = np.random.default_rng(E['seed']); H, b = E['h'], E['base'] * E['h']; pts = []; blo = []
+    # la copa es un racimo de bochas: entre bocha y bocha queda aire, como en un árbol de verdad
+    nb, rb = E.get('blobs', (52, 1.75)); tries = 0
+    while len(blo) < nb and tries < 6000:
+        tries += 1; t = R.random(); r = E['rad'](t); a = R.random() * 6.283; q = R.random() ** .42; c = np.array([math.cos(a) * r * q * .88, math.sin(a) * r * q * .88, b + (H - b) * (t * .94 + .02)]); s0 = rb * (.7 + .6 * R.random())
+        if all(np.linalg.norm(c - o) > (s0 + u) * .62 for o, u in blo): blo.append((c, s0))
+    vol = np.array([u ** 2.6 for _, u in blo]); vol /= vol.sum(); K = R.choice(len(blo), E['n'], p=vol)
+    for k in K:
+        c, u = blo[k]; v = R.normal(size=3); v /= np.linalg.norm(v); pts.append(c + v * u * R.random() ** .4 * [1, 1, E.get('flat', .72)])
+    BC = np.array([c for c, _ in blo])
     A = np.array(pts); stp = H * .018 if H > 5 else .07; kill, inf = stp * 2.1, H * .24 if H > 5 else 1.2
     P = [np.zeros(3)]; par = [-1]; dr = np.array([.02, .01, 1.]); z = 0
     while z < b * .92 + stp: dr = dr + R.normal(0, .06, 3) * [1, 1, 0]; dr /= np.linalg.norm(dr); P.append(P[-1] + dr * stp); par.append(len(P) - 2); z = P[-1][2]
@@ -85,16 +89,17 @@ def propio(sp):
     for j in range(n - 1, -1, -1):
         rad[j] = max(th, rad[j]) if ch[j] == 0 else rad[j] ** (1 / 2.35)
         if par[j] >= 0: rad[par[j]] += rad[j] ** 2.35; ch[par[j]] += 1
+    tgt = E.get('tr', H * .021); rad = th + (rad - th) * (tgt / rad[0])
     V, F, C = [], [], []
     for j in range(1, n):
         i = par[j]; a, c = P[i], P[j]; ax = c - a; ln = np.linalg.norm(ax); ax = ax / ln; u = np.cross(ax, [.3, .9, .1]); u /= np.linalg.norm(u); w = np.cross(ax, u); k = 9 if rad[j] > .06 else 5 if rad[j] > .02 else 3; o = len(V); r0 = min(rad[i], rad[j] * 1.6) * (1.7 if i == 0 else 1); r1 = rad[j]
         for e in range(k): t = 6.2832 * e / k; V.append(a + (u * math.cos(t) + w * math.sin(t)) * r0); V.append(c + (u * math.cos(t) + w * math.sin(t)) * r1)
         for e in range(k): f = (e + 1) % k; F.append((o + 2 * e, o + 2 * f, o + 2 * f + 1, o + 2 * e + 1)); C.append(0)
-    tips = np.nonzero(rad < th * 2.6)[0]; per, sz = E['per'], E['leaf']; cen = np.array([0, 0, b + (H - b) * .45])
+    tips = np.nonzero(rad < th * 2.6)[0]; per, sz = E['per'], E['leaf']; TB = cKDTree(BC)
     for j in tips:
-        shade = R.random()
+        ib = TB.query(P[j])[1]; cen = BC[ib]; shade = ((ib * 7919) % 97) / 97
         for _ in range(per):
-            c = P[j] + R.normal(0, stp * .85, 3); out = c - cen; out /= np.linalg.norm(out) + 1e-6; nn = R.normal(0, .75, 3) + out * .7 + [0, 0, .55]; nn /= np.linalg.norm(nn); u = np.cross(nn, R.normal(size=3)); u /= np.linalg.norm(u) + 1e-9; w = np.cross(nn, u); s = sz * (.7 + .6 * R.random()); o = len(V); V.extend([c - u * s * .5, c + w * s * .3, c + u * s * .55, c - w * s * .3]); F.append((o, o + 1, o + 2, o + 3)); C.append(1 + int(min(3, abs(R.normal(0, .55) + shade * 2.6))))
+            c = P[j] + R.normal(0, stp * .85, 3); out = c - cen; out /= np.linalg.norm(out) + 1e-6; nn = R.normal(0, .5, 3) + out * 1.15 + [0, 0, .5]; nn /= np.linalg.norm(nn); u = np.cross(nn, R.normal(size=3)); u /= np.linalg.norm(u) + 1e-9; w = np.cross(nn, u); s = sz * (.7 + .6 * R.random()); o = len(V); V.extend([c - u * s * .5, c + w * s * .3, c + u * s * .55, c - w * s * .3]); F.append((o, o + 1, o + 2, o + 3)); C.append(1 + int(min(3, abs(R.normal(0, .55) + shade * 2.6))))
     print(sp, 'ramas', n, 'hojas', len(tips) * per, flush=True); me = bpy.data.meshes.new(sp); me.from_pydata([tuple(map(float, v)) for v in V], [], F)
     for nm, c in [('corteza', E['bark'])] + [(f'hoja{i}', c) for i, c in enumerate(E['col'])]:
         m = bpy.data.materials.new(nm); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*c, 1); me.materials.append(m)

@@ -13,8 +13,8 @@ const SRC = files('src/core').map(p => ({ p, t: readFileSync(p, 'utf8') }));
 /** familias que se leen con explain.ts */
 const FAM = 'res|mor|board|spo|dev|led|fac|warn|concept|upd|hz|doc|dec|com|commit|neg|mkt|src|rum|sco|people|pen|cap|sale|job|goal|fan|tech';
 const claves = (fam: string): Map<string, string> => { const out = new Map<string, string>(), re = new RegExp(`['"\`]((?:${fam})\\.[A-Za-z0-9_.+]*[A-Za-z0-9])['"\`]`, 'g'); for (const { p, t } of SRC) for (const m of t.matchAll(re)) out.set(m[1]!, p); return out; };
-/** cosas que se parecen a una clave y no lo son: ids de eventos del reloj, banderas internas, claves del motor de carrera */
-const NO = /^(dec\.(outcome|gone)|sale\.(next|done|by)|cap\.(rumor|offer)|board\.(confidence|ultimatum\.)|tech\.(ownPu)|led\.$)/;
+/** no son claves completas o no se leen acá: prefijos que llevan .good/.bad, ids de propuestas, sucesos de reloj y noticias (`tech.*`, ver press.test.ts) */
+const NO = /^(dec\.(outcome|gone)$|cap\.(up|down)$|tech\.(?!partGain|launchS)|res\.(pace|quali|start|pit|strategy|sc|tyres|setup|rain|power|driver)$|mkt\.(winning|money|project|loyalty)$)/;
 const muerta = (k: string, v = {}): boolean => { const r = explainKey(k, v); return r === k || /[{}]|undefined|NaN/.test(r); };
 
 describe('claves del motor', () => {

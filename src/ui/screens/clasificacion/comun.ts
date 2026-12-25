@@ -72,3 +72,13 @@ export function reach(s: GameState, kind: 'teams' | 'drivers', id: string): [num
 /** puntos por fecha en las últimas n */
 export const pace = (s: GameState, kind: 'teams' | 'drivers', id: string, n = 5): number => { const row = s.season[kind].find((r) => r.id === id), l = raced(s).slice(-n).map(({ i }) => row?.perRound[i] ?? 0); return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; };
 export const lastPos = (s: GameState, t: TeamId): number | null => s.teams[t]?.history.find((h) => h.year === s.year - 1)?.pos ?? s.biz?.lastPos[t] ?? null;
+
+// ───────────── Pruebas en seco ─────────────
+/** Copia de trabajo de la partida para preguntarle al motor «¿y si…?» sin tocar la real. Sólo se copia lo que mueven las acciones de negocio y de mundo. */
+export function sandbox(s: GameState, seed = s.rng): GameState {
+  const t = mio(s), f = t.finance;
+  return { ...s, rng: seed, flags: { ...s.flags }, inbox: [...s.inbox], news: [...s.news], decisions: [...s.decisions], moments: [...s.moments], commitments: structuredClone(s.commitments), climate: { ...s.climate }, agenda: structuredClone(s.agenda), biz: structuredClone(s.biz), politics: structuredClone(s.politics), events: [...s.events],
+    teams: { ...s.teams, [t.id]: { ...t, relTeams: { ...t.relTeams }, board: { ...t.board, history: [...t.board.history] }, finance: { ...f, ledger: [...f.ledger], budgetPlan: { ...f.budgetPlan }, offers: structuredClone(f.offers), deals: structuredClone(f.deals), ...(f.loan ? { loan: { ...f.loan } } : {}) } } } };
+}
+/** Qué tan seguido sale bien algo que depende del azar: se prueba en copias. */
+export const odds = (s: GameState, fn: (x: GameState) => boolean, n = 60): number => { let ok = 0; for (let k = 0; k < n; k++) if (fn(sandbox(s, (k + 1) * 7919))) ok++; return ok / n; };

@@ -35,8 +35,9 @@
 - **pantallas-equipo:** lo que falta de las nueve pantallas del equipo está en `pantallas-equipo.md`.
 
 ## De guion-prensa (25/12/2026)
+- **audio (de `guion-2`), `src/audio/carrera.ts`:** cada línea de radio trae ahora `dice` (clave grabada que significa lo mismo). Usarla cuando `dicho(...)` da null hace sonar 152 frases más; el cambio exacto y las frases por grabar están en `audio-frases.md`.
+- **motor (de `guion-2`):** con Safety Car hay autos que intercambian puestos en pista varias veces (Silverstone, semilla 1, clima 7, vueltas 50-51: 15 pases con bandera `sc`, los mismos dos autos ida y vuelta). La radio ya no los cuenta, pero la torre sí se mueve.
 - **guion (sigue):** faltan `content/race`, `content/help`, 76 o más sucesos y los arreglos de historias. Orden y formatos en `guion-prensa.md`.
-- **pantallas-carrera:** `ui/screens/carrera/textos.ts` dice que usa `src/content/race` si existe, pero no lo importa. Cuando exista, conectarlo con `import.meta.glob`, como hace `ui/kit/text.ts` con `help`.
 - **mundo:** el contexto de prensa `launch` (presentación del auto) no tiene disparador, así que esas preguntas no salen.
 - **interfaz (`app/devState.ts`):** la partida de muestra usa «Marta Iriarte»; revisar que coincida con el nombre de `content/cast.ts` cuando se resuelva lo de las dos Martas.
 

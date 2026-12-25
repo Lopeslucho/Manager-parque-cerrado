@@ -8,7 +8,7 @@ Dueño de `src/content` y `tests/content`; en nada más se escribe (salvo esta n
 | 1 | Claves sin texto | Hecho. `labels.ts`, `explain.ts` (unas 400 claves), `documentary.ts` |
 | 2 | Ruedas de prensa | Hecho. 190 preguntas, 3 o 4 respuestas cada una, en `press/` |
 | 3 | Noticias y comentarios | Hecho. 187 claves, 969 variantes, 273 comentarios, en `news/` |
-| 4 | Radio y relato (`race/`) | **Sin empezar** (carpeta vacía) |
+| 4 | Radio y relato (`race/`) | Hecho y conectado. Unas 800 frases, 15 decisiones, campeonato en vivo. Sin voz: `audio-frases.md` |
 | 5 | Ayuda, glosario, guía (`help/`) | **Sin empezar** (carpeta vacía) |
 | 6 | Historias y sucesos | **Sin empezar** lo encargado: faltan 76 o más sucesos y cuatro arreglos (abajo) |
 

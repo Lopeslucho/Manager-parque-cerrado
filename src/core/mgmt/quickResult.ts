@@ -129,7 +129,7 @@ interface Stint { kind: TyreSet; end: number; set?: string }
 interface RCar extends Car { out: SessionCarResult; T: number; pos: number; alive: boolean; plan: Stint[]; stint: number; from: number; kind: TyreSet; age: number; used: Set<TyreSet>; degK: number; mech: number; crash: number; pen: number; slowFix: number; dead: number; box: boolean }
 
 /** Ventaja del que va solo adelante, en % de vuelta: aire limpio y goma más fría. */
-const CLEAN_AIR = 0.16;
+const CLEAN_AIR = 0.26;
 const PACE_K = 0.055; // el ritmo de carrera corre ~5-6 % por encima de la pole
 function race(cfg: SessionConfig): SessionResult {
   const g = new Rng(cfg.seed), c = cfg.circuit, wx = weather(cfg), ev = new Events(), sprint = cfg.kind === 'SPRINT', N = cfg.laps ?? c.laps, km = c.lengthM / 1000, L = c.refPole, wearF = 0.55 + (c.tyreWear * 0.6 + c.tyreThermal * 0.4) / 111, loss = c.pitLossGreen;

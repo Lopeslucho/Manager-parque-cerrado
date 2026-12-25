@@ -142,7 +142,7 @@ function race(cfg: SessionConfig): SessionResult {
     const have = (k: TyreSet): number => e.tyreSets.filter(t => t.kind === k && !t.returned).length || (e.tyreSets.length ? 0 : 3);
     if (sprint) { const k: TyreSet = have('M') ? 'M' : 'S'; return [{ kind: k, end: N }]; }
     const mix: ('S' | 'M' | 'H')[][] = [['M', 'H'], ['H', 'M'], ['S', 'H'], ['M', 'H', 'M'], ['M', 'M', 'H'], ['S', 'M', 'H'], ['M', 'H', 'S'], ['S', 'H', 'M'], ['M', 'H', 'H'], ['S', 'H', 'S', 'M']];
-    let best: Stint[] = [{ kind: 'M', end: Math.round(N * 0.45) }, { kind: 'H', end: N }], bt = 1e9; const noise = 3 + (100 - e.strategist) * 0.16;
+    let best: Stint[] = [{ kind: 'M', end: Math.round(N * 0.45) }, { kind: 'H', end: N }], bt = 1e9; const noise = 6 + (100 - e.strategist) * 0.22;
     for (const p of mix) {
       if (p.length - 1 < cfg.rules.minStops) continue; if (new Set(p).size < cfg.rules.mandatoryCompounds) continue; if ((['S', 'M', 'H'] as const).some(k => p.filter(x => x === k).length > have(k))) continue;
       const w = p.map(k => COMP[k].life), sum = w.reduce((a, b) => a + b, 0); let acc = 0; const ends = w.map((x, i) => (i === w.length - 1 ? N : Math.round((acc += (x / sum) * N))));

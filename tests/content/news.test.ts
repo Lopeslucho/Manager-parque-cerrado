@@ -16,7 +16,7 @@ const azar = (n: number) => (): number => { n = (n + 0x6d2b79f5) | 0; let t = Ma
 /** Todo lo que puede llegar, con la forma que tiene en el motor. */
 export const MUESTRA = {
   gp: 'Gran Premio de Bélgica', lugar: 'Spa', piloto: 'Franco Colapinto', pilotoApellido: 'Colapinto', piloto_g: 'm', companero: 'Gasly', rivalPiloto: 'Albon', segundo: 'Norris', tercero: 'Leclerc', equipo: 'Alpine', rival: 'Williams', jefe: 'Greta Funes',
-  pos: 7, parrilla: 14, antes: 9, margen: '3,4 s', tiempo: '1:44.321', n: 6, puntos: 12, anio: 2026, monto: 'US$ 12 M', causa: 'gearbox', reemplazo: 'Paul Aron', chasis: 'A526', pieza: 'el piso', instalacion: 'el túnel de viento', motorista: 'Mercedes', escuderia: 'MP Motorsport',
+  pos: 7, parrilla: 14, antes: 9, margen: '3,4 s', tiempo: '1:44.321', n: 6, puntos: 12, anio: 2026, monto: 'US$ 12 M', socio: 'Meridian Partners', parte: 24, dueno: 'Grupo Renault', causa: 'gearbox', reemplazo: 'Paul Aron', chasis: 'A526', pieza: 'el piso', instalacion: 'el túnel de viento', motorista: 'Mercedes', escuderia: 'MP Motorsport',
   serie: 'F2', saliente: 'Doohan', staff: 'Elsa Brandt', rol: 'jefe de aerodinámica', propuesta: 'más fines de semana sprint', patrocinador: 'Nórdica', frase: 'Vamos a terminar en los puntos', logro: 'ganar una carrera', tema: '3 victorias en 9 fechas', premio: 'Debutante del año',
 };
 const src = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? src(p) : p.endsWith('.ts') ? [p] : []; });

@@ -12,7 +12,7 @@ import { passDay } from '../../src/core/mgmt/advance';
 import { simulateWeekend } from '../../src/core/mgmt/weekend';
 import { knowledgeAvg, REF_LAP_S, techApi, teamPace } from '../../src/core/mgmt/tech';
 
-const [mode = 'temporadas', nRaw, team = 'haas'] = process.argv.slice(2);
+const [mode = 'temporadas', nRaw, team = 'haas', seed0 = '500'] = process.argv.slice(2);
 const mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length), sd = (l: number[]): number => Math.sqrt(mean(l.map(x => (x - mean(l)) ** 2)));
 const f = (v: number, d = 2): string => v.toFixed(d);
 function start(seed: number): GameState {
@@ -55,7 +55,7 @@ function parrilla(n: number): void {
 function concepto(n: number): void {
   const out: Record<string, { ini: number[]; fin: number[] }> = {};
   for (let i = 0; i < n; i++) {
-    const base = start(500 + i); base.teams[team]!.nextCar.focusPct = 30; run(base, '2026-08-03'); base.teams[team]!.finance.cashM = Math.max(40, base.teams[team]!.finance.cashM);
+    const base = start(Number(seed0) + i); base.teams[team]!.nextCar.focusPct = 30; run(base, '2026-08-03'); base.teams[team]!.finance.cashM = Math.max(40, base.teams[team]!.finance.cashM);
     for (const id of ['bold', 'balanced', 'safe'] as const) {
       const s = structuredClone(base), r = techApi.chooseConcept(s, id); if (!r.ok) { console.log(r.reason); continue; }
       const rel = (): number => teamPace(s, team) - mean(s.teamOrder.filter(t => t !== team).map(t => teamPace(s, t))), o = (out[id] ??= { ini: [], fin: [] });

@@ -7,37 +7,40 @@ Uso y cómo se rehace cada archivo: `src/audio/README.md`. Elección de herramie
 - **Interfaz, efectos y ambientes:** 14 sonidos de interfaz, efectos de carrera y cuatro bucles (público, rumor, lluvia, viento).
 - **Motores** (`public/audio/motor.js`): hasta 8 autos en PC. Calibrados contra una grabación real de F1 (Imola 2022, dominio público, sólo para medir).
 - **Música:** ocho piezas propias, 12,3 MB. En carrera suena sólo en la grilla y con el resultado.
-- **Radio:** cola con prioridades, cadena de radio, `frases.ts` pasa el texto de pantalla a frases del guion (332 frases en `tools/audio/guion.json`). Al ganar o perder un puesto también habla el ingeniero.
+- **Radio:** cola con prioridades, cadena de radio, `frases.ts` pasa el texto de pantalla a frases del guion (339 frases en `tools/audio/guion.json`). Al ganar o perder un puesto también habla el ingeniero.
 
 ## Voces
 Generadas por computadora; ninguna imita a una persona real. Timbre inventado con VoxCPM2 y frases dichas con ZONOS3-Mini, los dos Apache-2.0.
-VOCES_ESTADO
+- **Grabadas enteras y en el juego (2,4 MB):** `ing1` (ingeniero, 186 frases), `pil1` (piloto, 55), `dir` (dirección de carrera, 46), `rel` (relator, 42). Cada frase se transcribió: sólo 2 de 329 difieren en más del 12 % de las letras, y las dos por ortografía («Voy» → «Boy», «ciento siete» → «107»).
+- **Sin grabar, con la referencia lista en `tools/audio/refs/`:** `ing2`, `ing3`, `pil2`, `pil3`, `pil4`. Por eso hoy los dos autos tienen el mismo ingeniero y el mismo piloto, y **el muro (estratega) está mudo**: sus 10 frases se graban con `ing2` e `ing3`.
 Si falta una persona, habla otra del mismo papel. `empacar.py` sólo incluye las que se le dan en `trabajo/voz/`.
 
 ## Medido
 - Doppler 0,628 contra 0,629 de la cuenta. Un auto cuesta de 2 a 4 % de un núcleo en Node.
 - Armónicos 1.º a 5.º del motor: real 2 0 −4 −15 −12 dB, síntesis 3 0 −1 −22 −14 (con 98° de encendido; quedó en 101° y no se volvió a medir).
 - Carrera real de Baréin con clics, desde la grilla: consola limpia, −13 LUFS, pico 0,76. La pausa baja a −40 dB y la pestaña oculta corta el sonido.
-- Radio del ingeniero grabada en el juego y transcripta: se entiende entera, con frases unidas.
+- Radio en carrera, con motores de fondo: de 10 frases, la transcripción recuperó 8 bien y 2 con una palabra cambiada («Largaron las luces» y «¿Qué pasó?» por «Te pasó»). Con la radio hablando casi sin parar, −13,8 LUFS y pico 0,72.
+- Final de carrera: suena `derrota` al terminar 13.º y 16.º. Silencio: baja a −120 dB y vuelve.
+- `public/audio` pesa 15,6 MB. `npx tsc --noEmit` y `tools/audio/prueba.mjs` pasan.
 - 124 textos de radio probados: los 3 «sin voz» son restos de plantilla o un pinchazo de otro equipo, no textos propios de pantalla.
 
 ## Sin comprobar
 - Nadie lo escuchó: todo está medido o transcripto, no oído.
-- El nivel de la radio: medía −9,4 LUFS, muy alto; se bajó unos 5 dB y no se volvió a medir.
-- Silencio (`mute`) en el juego: la prueba falló por un error del guion de prueba, no se repitió.
+- La radio medida sola, sin motores, después de bajarla unos 5 dB (antes −9,4 LUFS).
+- `demo.html`: carga y sirve para la prueba automática; no se apretó cada botón.
 - Sonido con la vista 3D: suena sin errores, pero acá el 3D va por software y cae al mapa; falta probarlo con placa.
-- Música de podio y derrota al final de la carrera: conectada, sin verificar.
+- Música de podio: usa el mismo camino que `derrota`, pero no se vio sonar.
 - Celular y Safari (Ogg Opus desde 18.4).
 
 ## Falta, en orden
-1. Grabar las voces que faltan (abajo) y empacar.
-2. Volver a medir radio contra motores y corregir en `cadena()` de `radio.ts`.
-3. Comprobar podio, derrota y silencio.
-4. Escuchar todo con oídos de verdad: niveles, voces y mezcla.
+1. Grabar `ing3` (trae la voz del muro), `pil2`, `ing2`, `pil3`, `pil4` y empacar: unos 50 minutos de máquina.
+2. Escuchar todo con oídos de verdad: niveles, voces y mezcla.
+3. Probar con placa la vista 3D, a bordo incluido.
+4. Más variantes en `guion.py`, siempre al final, en `MAS`.
 
 ## Seguir con las voces
 Todo está en `/tmp/claude-0/s/446207330628/scratchpad/audio/` (`<s>`, temporal: puede borrarse). Modelos en `<s>/hf` y `<s>/dl`; entornos `<s>/venv` (medir, empacar, música), `<s>/venvt` (ZONOS3), `<s>/venvv` (VoxCPM2).
-- `bash <s>/guiones/lanza.sh pil2,ing3,ing2,pil3,pil4` sigue donde quedó (unas 12 frases por minuto con 2 hilos); después `<s>/venv/bin/python tools/audio/empacar.py <s>/trabajo`.
+- `bash <s>/guiones/lanza.sh ing3,pil2,ing2,pil3,pil4` sigue donde quedó (unas 12 frases por minuto con 2 hilos); después `<s>/venv/bin/python tools/audio/empacar.py <s>/trabajo`.
 - Si se borró el temporal: bajar los modelos, usar las referencias de `tools/audio/refs/` y correr `tools/audio/voces.py`. Para inventar voces nuevas, `tools/audio/referencias.py`.
 
 ## Trampas

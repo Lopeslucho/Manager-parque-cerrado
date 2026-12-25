@@ -37,6 +37,8 @@ export default function Carrera({ param }: { param?: string }) {
       const g = game(), sim = clave === 'simulacro', ronda = sim && !g.weekend ? api.nextRound(g) : g.season.rounds.find((r) => r.round === g.weekend?.round);
       const [geom, motor] = await Promise.all([loadTrack(ronda?.circuit ?? 'bahrain'), cargarMotor()]); if (!vive) return;
       const cfg = sim ? api.buildDrill(g, geom) : api.buildSession(g, clave, geom), tr = g.weekend?.practiceGain.tyres ?? [0, 0];
+      // sin plan propio, el motor arma uno de carrera entera y para a los dos autos en la primera vuelta del simulacro
+      if (sim) for (const e of cfg.entries) { const j = e.isPlayer && !e.plan ? e.tyreSets.find((x) => x.id === e.startSet) : undefined; if (j) e.plan = { id: 'simulacro', label: 'Hasta el final', stints: [{ set: j.id, kind: j.kind, endLap: (cfg.drill?.startLap ?? 1) - 1 + (cfg.laps ?? 12) }] }; }
       if (!vive) return;
       v = new Vivo(cfg, motor, g.teams, {
         clave, programa: clave.startsWith('FP') ? leerPrograma(claveDe(clave as SessionKey, !!ronda?.sprint), cfg.circuit.refPole * 1.07) : undefined, gp: ronda?.gpName ?? cfg.circuit.name, gente: gente(g), sabeGomas: [Math.min(1, tr[0] / 1.3), Math.min(1, tr[1] / 1.3)], pausaDecisiones: g.settings.difficulty === 'accesible' || g.settings.difficulty === 'realista', saved: sim ? undefined : leerVivo(g, clave),

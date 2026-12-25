@@ -58,7 +58,7 @@ def copa(loc, h, tipo=0, m=None):
 
 def muro(v=''):
     """muro de boxes de noche, desde atras de los puestos"""
-    world((.05, .08, .16), .10); neg = liso('chapa', (.020, .021, .023), .32, .2, .4); al = liso('alu_m', (.34, .35, .36), .34, 1.); gr = tex('concrete_wall_008', 2.5, (.55, .55, .55))
+    cielo('qwantani_dusk_2_puresky', .30); neg = liso('chapa', (.020, .021, .023), .32, .2, .4); al = liso('alu_m', (.34, .35, .36), .34, 1.); gr = tex('concrete_wall_008', 2.5, (.55, .55, .55))
     caja((0, 0, -.05), (70, 9, .1), tex('asphalt_pit_lane', 3.2, (.50, .51, .53), (.12, .75), 1.6)); caja((0, 14, -.06), (160, 20, .1), tex('asphalt_pit_lane', 4, (.42, .43, .45), (.16, .8), 1.4, nm='pista'))
     caja((0, 2.55, .52), (70, .35, 1.04), gr); caja((0, 2.55, 1.07), (70, .42, .06), al)
     # estructura: base, mesada, pantallas, techo
@@ -90,8 +90,11 @@ def muro(v=''):
 _G = {}
 def gente(loc, m):
     """espectador lejano: solo un bulto de color (se ve desenfocado)"""
-    if m.name not in _G: o = esf(loc, .20, m, (1.0, .7, 1.75)); _G[m.name] = o; return o
-    c = _G[m.name].copy(); c.location = loc; bpy.context.scene.collection.objects.link(c); return c
+    k = len(_G) and int(abs(loc[0] * 37 + loc[1] * 11)) % 4; piel = liso('piel%d' % k, ((.30, .17, .11), (.17, .09, .055), (.05, .045, .04), (.38, .24, .17))[k], .7)
+    for n, d, r, e, mm in (('t' + m.name, 0, .20, (1.05, .65, 1.35), m), ('c%d' % k, .36, .105, (.9, 1., 1.2), piel)):
+        q = (loc[0] + d * .1 * (k - 1.5), loc[1], loc[2] + d)
+        if n not in _G: _G[n] = esf(q, r, mm, e)
+        else: c = _G[n].copy(); c.location = q; bpy.context.scene.collection.objects.link(c)
 def taburete():
     n = liso('plastico_neg', (.012, .012, .013), .42); a = liso('alu', (.32, .33, .34), .32, 1.); t = liso('cuero', (.022, .022, .024), .46); cil((0, 0, .015), .24, .03, a, bisel=.008); cil((0, 0, .35), .035, .66, a); curva([(.19 * math.cos(q), .19 * math.sin(q), .27) for q in [i * math.pi / 4 for i in range(8)]], .012, a, True); caja((0, 0, .72), (.45, .43, .09), t, bisel=.04); caja((0, .20, .98), (.44, .07, .40), t, (rad(-8), 0, 0), .035); caja((0, .245, 1.0), (.36, .012, .26), n, (rad(-8), 0, 0), .006)
 

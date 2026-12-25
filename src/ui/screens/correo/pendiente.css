@@ -1,0 +1,3 @@
+@layer screens {
+  .pide { background: var(--asf-2); border-left: 4px solid var(--amarillo); padding: 20px 24px; display: grid; gap: 12px; } .pide h2 { font-size: var(--t-4); color: var(--amarillo); } .pide h3 { font-size: var(--t-7); }
+}

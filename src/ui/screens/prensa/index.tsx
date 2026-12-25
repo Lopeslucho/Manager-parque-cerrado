@@ -17,7 +17,7 @@ export default function Prensa({ param = '' }: { param?: string }) {
   const outlets = Object.entries(s.flags).filter(([q, v]) => q.startsWith('world:media.') && typeof v === 'number').map(([q, v]) => [q.slice(12), v as number] as const).sort((a, b) => b[1] - a[1]);
   const go = (n: number): void => { setK(n); if (param) navigate('prensa', undefined, { replace: true }); };
   return (
-    <Screen className="pre" title="Prensa" lead={live ? 'Hay una conferencia abierta. Lo que digas queda escrito y te lo pueden recordar.' : `La prensa ${rel > 62 ? 'está de tu lado' : rel > 53 ? 'te trata bien' : rel > 46 ? 'te mira sin cariño y sin bronca' : rel > 36 ? 'anda seca con vos' : 'te está buscando'}.${viva.length ? ` Hay ${viva.length === 1 ? 'una frase tuya' : `${viva.length} frases tuyas`} que todavía te pueden recordar.` : ''}`}>
+    <Screen className="pre" title={live ? 'Te esperan los micrófonos' : `La prensa ${rel > 62 ? 'está de tu lado' : rel > 53 ? 'te trata bien' : rel > 46 ? 'te mira sin cariño y sin bronca' : rel > 36 ? 'anda seca con vos' : 'te está buscando'}`} lead={live ? 'Lo que digas queda escrito y te lo pueden recordar.' : `${viva.length ? `Hay ${viva.length === 1 ? 'una frase tuya' : `${viva.length} frases tuyas`} que todavía te pueden recordar.` : 'No tenés ninguna frase dando vueltas que te puedan recordar.'}`}>
       {live && <Sala s={s} pc={pc} />}
       {eds.length ? <Diario s={s} eds={eds} k={i} open={param} go={go} /> : <EmptyState icon="prensa" title="Todavía no se imprimió nada">Las primeras tapas llegan con las presentaciones de los autos.</EmptyState>}
       {pc?.done && <Sala s={s} pc={pc} />}

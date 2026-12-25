@@ -74,7 +74,7 @@ export default function Patrocinadores({ param }: { param?: string }) {
   const pend = now.flatMap((x) => x.objectives.map((o) => ({ x, o, m: objetivo(s, o) }))), bad = pend.filter((p) => p.m.p === 'no');
   const pick = (n: number): void => { setSel(n); document.querySelector('.pat-detalle')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   return (
-    <Screen className="pat" title="Patrocinadores" lead={<>{plural(now.length, 'marca paga', 'marcas pagan')} {M(sum)} por año.{end.length ? ` ${end.length === 1 ? 'Una se va' : `${end.length} se van`} en diciembre si no renuevan, y con ellas ${M(end.reduce((a, x) => a + x.annualM, 0))}.` : ' Ninguna vence este año.'}</>}>
+    <Screen className="pat" title={now.length ? `${now.length === 1 ? 'Una marca paga' : `${now.length} marcas pagan`} ${M(sum)} por año` : 'Ninguna marca paga por tu auto'} lead={<>{end.length ? `${end.length === 1 ? 'Una se va' : `${end.length} se van`} en diciembre si no renuevan, y con ellas ${M(end.reduce((a, x) => a + x.annualM, 0))}.` : 'Ninguna vence este año.'}</>}>
       <Auto s={s} sel={sel} onPick={pick} />
       {others.length > 0 && <Notice action={<Button size="s" onClick={() => pick(others[0]!.slot)}>Verla</Button>}>{others.length === 1 ? `${marca(others[0]!.sponsorId)} ofrece ${M(others[0]!.annualM)} por ${SLOTS[others[0]!.slot]!.name.toLowerCase()}.` : `Hay ${others.length} ofertas más sobre la mesa, la primera de ${marca(others[0]!.sponsorId)}.`}</Notice>}
       <div className="pat-cuerpo">

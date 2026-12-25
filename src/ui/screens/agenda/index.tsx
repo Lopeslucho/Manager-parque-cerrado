@@ -71,9 +71,9 @@ function Hechas({ s }: { s: GameState }) {
 export default function Agenda({ param }: { param?: string }) {
   const s = useGame(), [open, setOpen] = useState<AgendaActivity | null>((param as AgendaActivity) || null), opts = query('agendaOptions', (a) => a.agendaOptions(s), []), sug = suggest(s), free = freeSlots(s), next = semanas(s);
   if (s.manager.unemployed) return <Screen title="Agenda"><EmptyState icon="agenda" title="Tenés la agenda vacía">Cuando vuelvas a dirigir un equipo, cada semana vas a repartir pocas horas entre mucha gente.</EmptyState></Screen>;
-  const lead = s.weekend ? 'El fin de semana tenés cuatro huecos en la pista. El resto espera al lunes.' : free ? `${plural(free, 'ranura', 'ranuras')} para gastar esta semana${s.agenda.energy < 25 ? ', y llegás sin energía: todo sale peor' : ''}.` : 'La semana está completa. Podés cambiar lo que todavía no pasó.';
+  const lead = s.weekend ? 'El fin de semana tenés cuatro huecos en la pista. El resto espera al lunes.' : s.agenda.energy < 25 ? 'Llegás sin energía: todo sale peor. Una semana de descanso rinde más que otra reunión.' : free ? 'Cada cosa te cuesta horas y energía. Lo que no hagas, alguien lo va a notar.' : 'Podés cambiar lo que todavía no pasó.';
   return (
-    <Screen className="age" title="Agenda" lead={lead}>
+    <Screen className="age" title={s.weekend ? 'Esta semana se corre' : free ? `Te ${free === 1 ? 'queda' : 'quedan'} ${plural(free, 'hueco', 'huecos')} esta semana` : 'Tu semana está completa'} lead={lead}>
       <Semana s={s} />
       {s.weekend && <Notice action={<Button size="s" onClick={() => navigate('finde')}>Ir al fin de semana</Button>}>Hay carrera: lo que hagas entre jueves y domingo se decide en la pista.</Notice>}
       <div className="age-cuerpo">

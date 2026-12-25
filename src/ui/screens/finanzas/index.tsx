@@ -18,8 +18,9 @@ export default function Finanzas({ param = '' }: { param?: string }) {
   const m = t.finance.months, last = m[m.length - 1], avg = m.slice(-3).reduce((a, x) => a + x.inM - x.outM, 0) / Math.max(1, Math.min(3, m.length)), f = flujo(s), x = tope(s);
   const lead = f.low && f.low.cashM < 0 ? `En ${plural(Math.max(1, f.meses.findIndex((y) => y.ym === f.low!.ym) - f.hoy + 1), 'mes', 'meses')} te quedás sin plata si no cambia nada.` : x.free < 0 ? `La plata alcanza, pero el gasto se pasa del tope por ${dinero(-x.free)}.`
     : `Hay ${dinero(t.finance.cashM)} en la caja.${last ? ` En los últimos meses ${avg >= 0 ? 'entraron' : 'se fueron'} ${dinero(Math.abs(avg))} ${avg >= 0 ? 'más de lo que salió' : 'más de lo que entró'}, por mes.` : ''}`;
+  const titulo = tab === 'presupuesto' ? 'En qué se va el año' : tab === 'plata' ? 'De dónde puede salir más plata' : tab === 'libro' ? 'Todo lo que entró y salió' : f.low && f.low.cashM < 0 ? 'Así no llegás a fin de año' : x.free < 0 ? 'Te pasás del tope de gastos' : 'Las cuentas cierran';
   return (
-    <Screen className="fin" title="Finanzas" lead={lead} tabs={<Tabs<Tab> label="Qué mirar" value={tab} onChange={(k) => navigate('finanzas', k === 'caja' ? undefined : k, { replace: true })} options={[{ value: 'caja', label: 'Caja y tope' }, { value: 'presupuesto', label: 'Presupuesto' }, { value: 'plata', label: 'Conseguir plata' }, { value: 'libro', label: 'Libro' }]} />}>
+    <Screen className="fin" title={titulo} lead={lead} tabs={<Tabs<Tab> label="Qué mirar" value={tab} onChange={(k) => navigate('finanzas', k === 'caja' ? undefined : k, { replace: true })} options={[{ value: 'caja', label: 'Caja y tope' }, { value: 'presupuesto', label: 'Presupuesto' }, { value: 'plata', label: 'Conseguir plata' }, { value: 'libro', label: 'Libro' }]} />}>
       {tab === 'caja' && <Caja s={s} />}{tab === 'presupuesto' && <Presupuesto s={s} />}{tab === 'plata' && <Plata s={s} />}{tab === 'libro' && <Libro s={s} cat={cat} />}
     </Screen>
   );

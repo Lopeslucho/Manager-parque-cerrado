@@ -11,10 +11,12 @@ import { dinero, num } from '@core/util/format';
 import { mesLargo, monthOf } from '@core/util/dates';
 import { ask as preguntar, Button, ChoiceList, cx, DocPaper, EmptyState, mailChoices, Panel, Prose, say, Screen } from '@ui/kit';
 import './directorio.css';
-import { cuando, lista, mio, plural } from '../clasificacion/comun';
+import { lista, mio, plural } from '../clasificacion/comun';
+import { Pendiente } from '../correo/Pendiente';
 import { DICHO, ESTADO, neto, PEDIDO, quien } from './trato';
 import { Cierre, Escalera, Pulso } from './Trato';
 
+const TITULO: Record<string, string> = { 'Muy conformes con tu trabajo.': 'Los dueños están muy conformes', 'Conformes.': 'Los dueños están conformes', 'Atentos, sin alarma.': 'Los dueños te miran de cerca', 'Impacientes.': 'Los dueños se impacientan' };
 const M = (v: number): string => dinero(v);
 function Carta({ s }: { s: GameState }) {
   const t = mio(s), b = t.board, q = quien(s), v = query('boardView', (a) => a.boardView(s), null), pos = s.season.teams.find((x) => x.id === s.playerTeam)?.pos, done = s.season.rounds.some((r) => r.results.RACE), c = b.confidence, u = s.biz?.ultimatums[s.playerTeam], w = s.biz?.warnings[s.playerTeam], net = neto(v?.reasons ?? []), tl = (up: boolean): string[] => [...new Set(net.filter((r) => r.w > 0 === up).map((r) => DICHO[r.key]).filter((x): x is string => !!x))].slice(0, 2);
@@ -24,9 +26,6 @@ function Carta({ s }: { s: GameState }) {
   const why = [good.length ? `Valoramos ${lista(good)}.` : '', bad.length ? `Nos preocupa${bad.length > 1 ? 'n' : ''} ${lista(bad)}.` : ''].filter(Boolean).join(' '), plazo = u ? `Necesitamos ${plural(u.needPoints, 'punto', 'puntos')} en las próximas ${u.rounds} carreras. Si no llegan, vamos a buscar a otra persona.` : '';
   const text = [open, race, why, plazo, own >= 1 ? `Este año ponemos ${M(own)}. Cuidalos.` : 'Este año no ponemos plata: el equipo se paga solo.', long.length ? `Más adelante esperamos ${lista(long)}.` : ''].filter(Boolean);
   return <DocPaper kind="carta" from={q.from} to={s.manager.name} className="dir-carta" foot={<p className="dir-firma">{q.name}</p>}><p className="dir-hola">{first}:</p>{text.map((x, i) => <p key={i}>{x}</p>)}<p className="dir-lugar">{mesLargo(monthOf(s.date))} de {s.year}</p></DocPaper>;
-}
-function Pendiente({ s, m }: { s: GameState; m: InboxItem }) {
-  return <section className="dir-pide" aria-label="Los dueños esperan una respuesta"><h2>Te piden algo y esperan respuesta</h2><h3>{m.subject}</h3><Prose text={m.body} /><ChoiceList choices={mailChoices(s, m)} onChoose={(c) => run((k, g) => k.chooseInbox(g, m.id, c), { ok: 'Respuesta enviada' })} action="Responder" extra={m.expires ? <small>Si no contestás, vence {cuando(s.date, m.expires)}.</small> : undefined} /></section>;
 }
 function Promesas({ s, list }: { s: GameState; list: Commitment[] }) {
   if (!list.length) return null;
@@ -39,8 +38,8 @@ export default function Directorio() {
   const plan = (k: 'boardMeeting' | 'ownerCall'): void => { run((a, g) => a.planAgenda(g, k), { ok: k === 'boardMeeting' ? 'Reunión anotada para esta semana' : 'Llamado anotado para esta semana' }); bump((n) => n + 1); };
   const renuncia = async (): Promise<void> => { if (await preguntar({ title: `¿Renunciar a ${t.name}?`, body: <p>Te vas hoy, sin indemnización. El equipo sigue sin vos, y vas a tener que esperar a que otro te llame.</p>, options: [{ id: 'no', label: 'Quedarme' }, { id: 'si', label: 'Renunciar', kind: 'danger' }] }) === 'si') { if (run((a, g) => a.resign(g), { ok: `Renunciaste a ${t.name}` }).ok) navigate('escritorio'); } };
   return (
-    <Screen className="dir" title="Directorio" lead={v ? `${v.mood} Este año te piden ${goalText(s, s.playerTeam)}.` : undefined}>
-      {mail.map((m) => <Pendiente key={m.id} s={s} m={m} />)}
+    <Screen className="dir" title={v ? TITULO[v.mood] ?? (s.biz.ultimatums[t.id] ? 'Te pusieron un plazo' : 'Te lo advirtieron: esperan una reacción') : 'Directorio'} lead={v ? `${s.biz.ultimatums[t.id] ? `${v.mood} ` : ''}Este año te piden ${goalText(s, s.playerTeam)}.` : undefined}>
+      {mail.map((m) => <Pendiente key={m.id} s={s} m={m} title="Te piden algo y esperan respuesta" />)}
       <div className="dir-frente"><Carta s={s} /><Escalera s={s} /></div>
       <Panel title="Si el año termina así" strong><Cierre s={s} /></Panel>
       <Panel title="Lo que les movió la confianza"><Pulso s={s} /></Panel>

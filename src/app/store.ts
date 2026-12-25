@@ -80,7 +80,7 @@ export function run<T = undefined>(fn: (a: GameApi, s: GameState) => ActionResul
   if (r.ok) {
     if (o.sound) sfx(o.sound);
     const m = typeof o.ok === 'function' ? o.ok(r.value) : (o.ok ?? (r.messageKey ? say(r.messageKey) : ''));
-    if (m) toast(m, { tone: 'ok', silent: !!o.sound });
+    if (m && (o.ok || !o.quiet)) toast(m, { tone: 'ok', silent: !!o.sound });
     saveSoon();
   } else {
     const reason = say(r.reason), f = useApp.getState().fail, at = Date.now();

@@ -21,7 +21,7 @@ def indice():
     [_indice(c) for c in ('car', 'ambientes', 'cascos', 'trofeos')]
 def _indice(c):
     d = os.path.join(IMG, c); f = sorted(x for x in os.listdir(d) if x.endswith('.webp')) if os.path.isdir(d) else []
-    if f: t = os.path.join(d, 'index.json'); open(t + '.tmp', 'w').write(json.dumps({'files': f})); os.replace(t + '.tmp', t)
+    if os.path.isdir(d): t = os.path.join(d, 'index.json'); open(t + '.tmp', 'w').write(json.dumps({'files': f})); os.replace(t + '.tmp', t)
 def main():
     A = sys.argv[1:]; solo = [a[7:] for a in A if a.startswith('--solo=')]; J = [j for j in trabajos() if not solo or any(s in j[0] for s in solo)]
     for r in (a[10:] for a in A if a.startswith('--rehacer=')):
@@ -33,7 +33,7 @@ def main():
     os.makedirs(TMP, exist_ok=True); L = open(os.path.join(TMP, 'cola.lock'), 'w')
     try: fcntl.flock(L, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError: print('ya hay una cola andando'); return
-    from PIL import Image
+    from PIL import Image; indice()
     for sal, guion, arg, q in J:
         f = os.path.join(IMG, sal)
         if os.path.exists(f): continue

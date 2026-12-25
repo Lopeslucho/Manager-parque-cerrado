@@ -7,6 +7,19 @@ Si `/tmp` se borró: venv con `bpy==5.3.1 numpy pillow scipy fonttools brotli` (
 - `librea.py`: libreas por posición 3D en UV0 (11 equipos en `equipo()`, los 8 patrones del juego en `patron()`), leyendas con patrocinadores ficticios, juntas y tornillos. `hornear.py`: AO, mapa normal y máscaras por equipo.
 - `autos.py`: render del auto (side, 34, studio, title, capa). `portada.py`: escena de la portada.
 - `taller.py`: caja de herramientas. `ambientes.py` y `ambientes2.py`: escenas (exposición automática, ajuste fino en `EXPO`). `pistaviva.py`: vista de pista para pantallas. Prueba: `/tmp/claude-0/s/446207330628/scratchpad/arte/amb.sh <hoja> 760 28 oficina:dia muro` → `t/hoja_<hoja>.jpg`.
-- `cascos.py` (base + 8 patrones por capas), `trofeos.py` (8 piezas): escritos, sin mirar.
-## Conectado en la interfaz (src/ui/kit)
-`ambiente.tsx` (foto detrás del título de cada pantalla, tabla `LUGAR`), `tenido.ts` (tiñe renders por capas: auto propio y cascos), `f1.tsx` (`CarImage` y `HelmetAvatar` los usan; sin archivo, sigue el dibujo).
+- `cascos.py` (base + 8 patrones por capas, mirados: bien), `trofeos.py` (11 piezas, miradas: bien; al de podio se le cambiaron las piezas flotantes por aros, sin volver a mirar).
+- `librea.py --control`: avisa qué leyenda cae sobre dos colores. Correlo cada vez que toques una decoración. Lo único que queda es el alerón trasero de Cadillac, partido al medio a propósito (blanco y negro). Si cambia el guion, las texturas se repintan solas.
+- `safetycar.py` + `pack_sc.mjs` → `public/models/safetycar.glb` (200 KB). Falta la línea en `src/render/world/safetycar.ts`: está en PENDIENTES.
+## Conectado en la interfaz
+- `src/ui/kit/ambiente.tsx`: foto detrás del título de cada pantalla (tabla `LUGAR`; `ALTO` es la altura del recorte). `indice.ts` (`useImagenes`): lee el `index.json` de cada carpeta, así no se pide nada que falte.
+- `tenido.ts`: tiñe renders por capas. `f1.tsx`: `CarImage` y `HelmetAvatar` los usan; sin archivo, sigue el dibujo. `logros/Trofeo.tsx`: usa los renders de `img/trofeos`.
+## Falta, en orden
+1. Mirar los finales a medida que salen de la cola y repetir los flojos con `--rehacer=`. Sin mirar todavía: los 11 perfiles con las leyendas corregidas, portada y título, oficina de tarde y noche, cfd, AO/normal/máscaras, vista 34 y estudio.
+2. Conectar `ambientes/titulo.webp` (lugar vacío, el auto 3D va encima) en `src/ui/screens/titulo`: hoy no se usa.
+3. Capturas con las imágenes finales en 1440, 1920 y 390, y consola limpia. Hasta ahora sólo escritorio, fábrica, directorio y desarrollo a 1440 con pruebas en baja.
+4. Mirar el auto propio y los cascos teñidos dentro del juego; `safetycar.glb` en three.js.
+5. Comparar contra fotos reales (no se hizo) y medir el peso de `public/img` (tope 25 MB).
+6. Campus en 3D (punto 5 del pedido): sin empezar.
+## Trampas
+- Al cambiar una escena, la imagen vieja queda: hay que pedirla con `--rehacer=`. La cola lee cada guion al arrancar cada imagen, pero su lista de trabajos sólo al arrancar ella.
+- Las pruebas que corren junto con la cola le sacan procesador: cada perfil pasa de unos 2,5 a 12 minutos.

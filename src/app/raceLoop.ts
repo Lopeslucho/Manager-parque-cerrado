@@ -172,7 +172,9 @@ export class RaceLoop {
       const b = cars.find((c) => c.pos > 1 && junto(c)) ?? cars.find((c) => { const x = f.cars[f.order[c.pos] ?? -1]; return junto(x); }), p = junto(punta[1]) ? punta[1] : undefined;
       if (b || p) return at(faltan <= 0 ? 1 : 2, faltan <= 0 ? 'lastLap' : 'battle', 'tv', (b ?? p)!.idx);
     }
-    if (race && f.totalLaps > 0 && f.lap >= f.totalLaps && f.phase === 'running') { const c0 = lead ?? punta[0], cerca = !c0 || c0.status === 'finished' || c0.curLapTime > 0.7 * (c0.lastLap || 80); return at(cerca ? 1 : 4, 'lastLap', 'tv', lead?.idx); }
+    if (race && f.totalLaps > 0 && f.lap >= f.totalLaps && f.phase === 'running') { const vivos = cars.filter((c) => c.status === 'track'), c0 = vivos.sort((a, b) => a.pos - b.pos)[0] ?? (punta[0]?.status === 'finished' ? undefined : punta[0]);
+      if (!c0) return { v: Math.max(base, 8), why: 'base', view: 'map', car: lead?.idx }; // ya llegaron los tuyos: que terminen los demás
+      return at(c0.curLapTime > 0.7 * (c0.lastLap || 80) ? 1 : 4, 'lastLap', 'tv', c0.idx); }
     if (this.real < this.hot.until) return at(2, this.hot.why, this.hot.view, this.hot.car);
     if (race && f.flag === 'green') {
       // Una pelea merece cámara lenta un rato, no las diez vueltas que puede durar un tren de autos.

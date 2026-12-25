@@ -20,7 +20,7 @@ export class Relato {
       const c = f.cars[i]!; let m = this.m.get(i); if (!m) this.m.set(i, (m = { lap: c.lap, dicho: {}, hablo: 0, boxAd: -1, boxAt: -1 }));
       if (c.status !== 'track') { m.lap = c.lap; continue; } if (c.lap === m.lap) continue; m.lap = c.lap; if (f.flag !== 'green' || c.lap < 3) continue;
       const x = this.elige(f, i, m); if (!x) continue; m.dicho[x.k] = c.lap; m.hablo = c.lap; this.n++;
-      this.decir({ id: 7e6 + this.n, t: f.t, lap: c.lap, voz: x.voz ?? 'ingeniero', texto: x.t, car: i, peso: 2, ...(x.tono ? { tono: x.tono } : {}) });
+      this.decir({ id: 7e6 + this.n, t: f.t, lap: f.lap, voz: x.voz ?? 'ingeniero', texto: x.t, car: i, peso: 2, ...(x.tono ? { tono: x.tono } : {}) });
     }
   }
   private elige(f: SessionFrame, i: number, m: Memoria): { k: string; t: string; voz?: Linea['voz']; tono?: Linea['tono'] } | null {
@@ -51,7 +51,7 @@ export class Relato {
     const cae = v.muro.get(i)?.tyreCliffLap ?? 0; if (cae && cae - c.lap <= 4 && c.tyre.age > 6 && hace('goma') > 12) return { k: 'goma', voz: 'piloto', tono: 'ojo', t: cae - c.lap <= 1 ? this.una(['Las gomas están al límite. Así no puedo seguir mucho más.', 'No me queda goma. Paremos ya.']) : this.una(['Se me empiezan a ir las de atrás.', 'Pierdo agarre a la salida de las curvas. ¿Cuánto falta para parar?', 'La delantera izquierda ya no responde igual.']) };
     if (A && !propio && A.gap <= 1.6 && A.ritmo !== null && Math.abs(A.ritmo) < 0.12 && A.historia.length > 4 && A.historia.slice(-5).every((x) => x < 2) && hace('sucio') > 14) return { k: 'sucio', voz: 'piloto', t: this.una([`No puedo seguir a ${na} tan de cerca. Se me calientan las gomas.`, `Soy más rápido, pero no tengo por dónde pasar.`, `Me estoy comiendo todo el aire de ${na}. Hagan algo con la estrategia.`]) };
     if (hace('info') > 9 && c.lap - m.hablo > 5) {
-      const plan = v.proxima(i), base = `${c.pos}.º.${A ? ` ${na} a ${gA}` : ad === undefined ? ' Adelante no hay nadie' : ''}${D ? `${A || ad === undefined ? ',' : ''} ${nd} a ${gD} atrás` : ''}.`;
+      const plan = v.proxima(i), base = `${c.pos}.º.${A ? ` ${na} a ${gA}` : ad === undefined ? ' Adelante no hay nadie' : ''}${D ? `${A || ad === undefined ? ',' : ''} ${nd} a ${gD} atrás` : ''}${A || D || ad === undefined ? '.' : ' Estás solo.'}`;
       return { k: 'info', t: `${base} ${plan ? (plan.lap - c.lap <= 6 && plan.lap > c.lap ? `Pensamos parar en ${vueltas(plan.lap - c.lap)}, por ${gomas(plan.kind)}.` : 'Seguimos con el plan.') : 'Con esta goma, hasta el final.'}` };
     }
     return null;

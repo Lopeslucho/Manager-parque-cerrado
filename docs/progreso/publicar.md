@@ -6,3 +6,4 @@ El usuario dio el ok el 25/12: publicar cuando el límite llegue al 95 %, con lo
 4. Declarar las capacidades: `ui {claims:"all"}`, `downloads true`, `db {}` y `user {}` (guardado en la nube y exportar partida: `src/app/cloud.ts`).
 5. Al actualizar, mandar sólo los archivos que cambiaron.
 No se sabe todavía si aceptan `.pak` y `.bin`; si no, cambiar la extensión.
+**25/12, 17:40 ART o después: no retomar.** El usuario lo pidió. Cerrar agentes y publicar antes de esa hora; seguir sólo cuando lo diga.

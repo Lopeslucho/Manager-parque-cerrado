@@ -12,6 +12,7 @@ import { applyPlan, planOptions } from '../../src/core/mgmt/business/crisis';
 import { depreciationM, techSpentM } from '../../src/core/mgmt/business/flows';
 import { bills } from '../../src/core/mgmt/business/money';
 import { answerSpare, dividends, profitTax, spareMail, spareTechM, yearResultM } from '../../src/core/mgmt/business/plan';
+import { driversMonth } from '../../src/core/mgmt/people/drivers';
 import { crewFor, pitForecast, pitWeek } from '../../src/core/mgmt/people/pit';
 import { marketSalary } from '../../src/core/mgmt/people/model';
 import { usedRuns } from '../../src/core/mgmt/tech/develop';
@@ -120,6 +121,19 @@ describe('agenda y propuestas', () => {
   it('al aceptar un puesto, las otras propuestas quedan contestadas', () => {
     const s = fresh(), offer = (team: string) => ({ id: `o${team}`, date: s.date, kind: 'board', from: 'x', fromRole: 'x', subject: 'x', body: 'x', read: false, choices: [{ id: 'yes', label: 'Sí', action: `biz:job:accept:${team}` }, { id: 'no', label: 'No', action: `biz:job:reject:${team}` }] }) as unknown as (typeof s.inbox)[number];
     const a = offer('audi'), b = offer('alpine'); s.inbox.unshift(a, b); takeJob(s, 'audi'); expect(b.chosen).toBe('no'); expect(a.chosen).toBeUndefined();
+  });
+});
+
+describe('suplentes', () => {
+  it('si el titular y el suplente están lesionados, el tercero corre pero la butaca sigue siendo del titular', () => {
+    const s = fresh(), t = s.teams.williams!, own = t.drivers[0]!, hurt = { until: addDays(s.date, 200), desc: 'prueba', severity: 2 };
+    s.drivers[own]!.injury = { ...hurt }; if (t.reserve) s.drivers[t.reserve]!.injury = { ...hurt }; t.cars[0].driverId = t.reserve ?? own;
+    let g = 0, ran = false; while (g++ < 150 && !ran) { const x = api.advance(s, 1); if (x.reason === 'weekend') { simulateWeekend(s); ran = true; } } expect(ran).toBe(true);
+    expect(t.drivers[0]).toBe(own); expect(t.cars[0].driverId).not.toBe(own); expect(s.drivers[own]!.contract?.team).toBe('williams');
+  });
+  it('una partida vieja con un titular sin contrato no se corta al cerrar el mes', () => {
+    const s = fresh(), id = s.teams.williams!.drivers.find(x => s.drivers[x!]!.birth < '1994-12-31')!; expect(id).toBeTruthy(); delete s.drivers[id]!.contract;
+    expect(() => driversMonth(s)).not.toThrow();
   });
 });
 

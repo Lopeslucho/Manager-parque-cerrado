@@ -2,7 +2,7 @@
  * Lo que el núcleo lee de los otros subsistemas para armar sesiones. Si la función del vecino todavía no existe, usa un respaldo simple y válido:
  * así la partida anda con los stubs y mejora sola cuando llega el módulo real.
  */
-import type { CarRatings, CarSlot, Driver, DriverAttrs, DriverId, GameState, PuRatings, Regulations, SessionKey, StaffRole, TeamId } from '../types';
+import type { CarRatings, CarSlot, Driver, DriverAttrs, DriverId, GameState, PuRatings, Regulations, SessionKey, StaffRole, Team, TeamId } from '../types';
 import { avg, clamp } from '../util/math';
 import { PU_BY_ID, TEAM_BY_ID } from '../data';
 import { staffOf } from './common';
@@ -58,6 +58,10 @@ export function substituteFor(s: GameState, team: TeamId, car: 0 | 1): DriverId 
   if (can(t.reserve)) return t.reserve;
   const pool = Object.values(s.drivers).filter(d => can(d.id) && d.series !== 'RETIRED' && (d.series === 'FREE' || d.series === 'OTHER' || d.academy === team || d.contract?.role === 'reserve'));
   return pool.sort((a, b) => b.attrs.racePace - a.attrs.racePace)[0]?.id ?? null;
+}
+/** Presta el auto a un suplente sin tocar la butaca del titular. */
+export function lendCar(s: GameState, team: TeamId, car: 0 | 1, id: DriverId): void {
+  const f = get<(s: GameState, t: Team, c: 0 | 1, d: DriverId) => unknown>(people, 'setCarDriver'); if (f && s.teams[team]!.drivers[car]) { f(s, s.teams[team]!, car, id); return; } setSeat(s, team, car, id);
 }
 export function setSeat(s: GameState, team: TeamId, car: 0 | 1, id: DriverId): void {
   const f = get<(s: GameState, t: TeamId, c: 0 | 1, d: DriverId) => unknown>(people, 'setSeat'); if (f) { f(s, team, car, id); return; }

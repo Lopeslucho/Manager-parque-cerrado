@@ -8,7 +8,7 @@ import { addDays, diffDays, monthOf } from '../util/dates';
 import { clamp, clamp01 } from '../util/math';
 import { hashSeed, Rng } from '../util/rng';
 import { addInbox, addMoment, aiQuality, allTeams, consults, delegated, driverName, explain, fail, flag, log, numFlag, ok, player, reportDelegated, requestStop, unflag, upcomingRound } from './common';
-import { carRatings, climateMods, crewFor, engineerRating, frontWingSpares, puRatings, raceBoosts, rookieEligible, sessionDriver, setSeat, staffEffect, substituteFor } from './bridge';
+import { carRatings, climateMods, crewFor, engineerRating, frontWingSpares, puRatings, raceBoosts, rookieEligible, sessionDriver, lendCar, staffEffect, substituteFor } from './bridge';
 import { PU_TYPES, SETUP_KEYS } from './defaults';
 import { initialKnowledge, suggestSetup } from '../engine/setup';
 import { debriefRound, expectedOrder } from './debrief';
@@ -88,12 +88,12 @@ function objectiveFor(s: GameState, exp: number): WeekendState['objective'] {
   if (exp <= 2 && t.board.targetPos <= 3) return { key: 'win', target: 1 }; if (exp <= 5) return { key: 'podium', target: 3 };
   const p = clamp(exp - hard, 1, 22); return p <= 10 ? { key: 'points', target: p } : { key: 'finishTop', target: p };
 }
-/** Antes de cada sesión: si el que figura no puede correr, entra el sustituto. */
+/** Antes de cada sesión: si el que figura no puede correr, el sustituto usa el auto. La butaca sigue siendo del titular, que vuelve cuando se cura. */
 function ensureDriver(s: GameState, t: Team, c: 0 | 1): void {
   const id = t.cars[c].driverId ?? t.drivers[c], d = id ? s.drivers[id] : undefined;
   if (d && !d.injury && !d.banned) { if (!t.cars[c].driverId) t.cars[c].driverId = d.id; return; }
   const sub = substituteFor(s, t.id, c); if (!sub) { if (d) t.cars[c].driverId = d.id; return; }
-  setSeat(s, t.id, c, sub); if (t.cars[c].driverId !== sub) t.cars[c].driverId = sub; log(s, 'asientos', `${sub} reemplaza a ${id ?? 'nadie'} en ${t.id}`);
+  lendCar(s, t.id, c, sub); if (t.cars[c].driverId !== sub) t.cars[c].driverId = sub; log(s, 'asientos', `${sub} reemplaza a ${id ?? 'nadie'} en ${t.id}`);
 }
 function reportPu(s: GameState, t: Team, c: 0 | 1, ch: ReturnType<typeof managePu>): void {
   if (!t.isPlayer) return; const pen = ch.reduce((a, x) => a + x.penalty, 0), l = ch.filter(x => x.fresh).map(x => PU_NAMES[x.type]); if (!l.length) return; const who = driverName(s, t.cars[c].driverId);

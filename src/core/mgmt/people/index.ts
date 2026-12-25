@@ -89,7 +89,7 @@ export { crewFor, replaceTeamPrincipal, contractIn, fail, player, upcomingRound 
 export { sampleStop, pitPractice } from './pit';
 export { staffEffect, engineerRating, chemistry, poachStaff, hireStaff, promoteInternal, staffInterest, staffAsk, staffReleaseCost } from './staff';
 export { sessionDriver, duelHeat, evalOf, expectedPos } from './drivers';
-export { substituteFor, releaseCost, fullName } from './seats';
+export { substituteFor, setCarDriver, releaseCost, fullName } from './seats';
 export { rookieEligible, rookieFP1Pending, tpcTest, academyVisit, simSession, academySlots, academyCost, seatPrice } from './academy';
 export { recruitTalk, judge, activeNeg } from './negotiation';
 export { makePromise, promiseStaff, keepPromise, breakPromise, renegotiateCommitment, promiseText } from './commitments';

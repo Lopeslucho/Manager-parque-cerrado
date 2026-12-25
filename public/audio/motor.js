@@ -142,7 +142,7 @@ export class Mezcla {
 
 if (typeof registerProcessor === 'function') {
   registerProcessor('pc-motor', class extends AudioWorkletProcessor {
-    constructor(o) { super(); this.m = new Mezcla(sampleRate, o.processorOptions?.voces ?? 8); this.port.onmessage = (e) => { const x = e.data; if (x.t === 'autos') this.m.datos(x); else if (x.t === 'callar') this.m.callar(); else if (x.t === 'fin') this.fin = true; }; this.cuadro = 0; }
-    process(_i, out) { const a = out[0], n = a[0].length; const L = a[0], R = a[1] ?? a[0], V = out[1]?.[0] ?? new Float32Array(n); this.m.procesar(L, R, V, n); return !this.fin; }
+    constructor(o) { super(); this.m = new Mezcla(sampleRate, o.processorOptions?.voces ?? 8); /** cuadros con hora fija, para la prueba fuera de línea */ this.g = o.processorOptions?.guion ?? []; this.port.onmessage = (e) => { const x = e.data; if (x.t === 'autos') this.m.datos(x); else if (x.t === 'callar') this.m.callar(); else if (x.t === 'fin') this.fin = true; }; this.cuadro = 0; }
+    process(_i, out) { while (this.g.length && this.g[0].en <= currentTime) this.m.datos(this.g.shift()); const a = out[0], n = a[0].length; const L = a[0], R = a[1] ?? a[0], V = out[1]?.[0] ?? new Float32Array(n); this.m.procesar(L, R, V, n); return !this.fin; }
   });
 }

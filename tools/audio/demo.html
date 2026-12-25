@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Prueba de audio</title>
+<style>body{font:14px/1.5 system-ui;background:#14161a;color:#e8e6e1;margin:24px;max-width:1100px}h2{font-size:15px;margin:22px 0 8px;color:#ffb547}button{font:inherit;background:#242830;color:inherit;border:1px solid #3a4049;border-radius:4px;padding:5px 10px;margin:0 6px 6px 0;cursor:pointer}button:hover{background:#303641}label{display:inline-block;margin-right:18px}input[type=range]{width:180px;vertical-align:middle}select,input{font:inherit;background:#242830;color:inherit;border:1px solid #3a4049;border-radius:4px;padding:4px}#dice{min-height:22px;color:#9fd3a8}</style>
+<h1 style="font-size:20px">Prueba de audio</h1><p>Abrir desde el servidor de desarrollo: <code>/tools/audio/demo.html</code>. El primer clic enciende el sonido.</p>
+<h2>Motor</h2><div id="motor"></div><h2>Radio</h2><div id="radio"></div><div id="dice"></div><h2>Interfaz</h2><div id="ui"></div><h2>Efectos</h2><div id="fx"></div><h2>Ambientes</h2><div id="lazos"></div><h2>Música</h2><div id="musica"></div><h2>Volúmenes</h2><div id="vol"></div>
+<script type="module">
+const $ = (id) => document.getElementById(id), boton = (en, t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = async () => { await despertar(); f(); }; $(en).append(b); };
+let d = null; const despertar = async () => { if (!d) { d = (await import('/src/audio/index.ts')).audio; await d.init(); await d.motores.cargar(); armar(); } return d; };
+const rango = (en, t, a, b, v, f, p = 1) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'range'; Object.assign(r, { min: a, max: b, step: p }); r.value = v; l.append(t + ' ', r); r.oninput = () => f(+r.value); $(en).append(l); };
+const e = { rpm: 11000, dist: 12, acel: 1, ers: 200, timbre: 0, aBordo: false, anda: false, pasa: -1 };
+rango('motor', 'Régimen', 4000, 12800, 11000, (v) => (e.rpm = v)); rango('motor', 'Distancia', 2, 400, 12, (v) => (e.dist = v)); rango('motor', 'Acelerador', 0, 1, 1, (v) => (e.acel = v), 0.01); rango('motor', 'Batería (kW)', -350, 350, 200, (v) => (e.ers = v)); rango('motor', 'Motorista', 0, 5, 0, (v) => (e.timbre = v)); $('motor').append(document.createElement('br'));
+const GEAR = [0, 126, 92, 72, 59, 49.5, 43, 38.2, 34.2];
+const cuadro = () => {
+  requestAnimationFrame(cuadro); if (!d) return; const base = { idx: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, throttle: e.acel, brake: 0, ers: e.ers, slip: 0, timbre: e.timbre, visible: true, limitador: false }; const o = { x: 0, y: 1.6, z: 0, dx: 0, dy: 0, dz: -1, aBordo: e.aBordo ? 0 : -1 };
+  if (e.pasa >= 0) { const t = (performance.now() - e.pasa) / 1000 - 3.5; if (t > 6) e.pasa = -1; else return d.raceFrame(o, Array.from({ length: e.n }, (_, i) => ({ ...base, idx: i, timbre: (e.timbre + i) % 6, gear: 7, rpm: 11200, x: (t - i * 0.45) * 82, z: -13, vx: 82 }))); }
+  if (!e.anda) return d.motores.callar(); let g = 5; const v = e.rpm / GEAR[g] / 3.6; d.raceFrame(o, [{ ...base, gear: g, rpm: e.rpm, x: 0, z: -e.dist, vx: v }]);
+}; cuadro();
+boton('motor', 'Encender o apagar', () => (e.anda = !e.anda)); boton('motor', 'A bordo', () => { e.aBordo = !e.aBordo; e.anda = true; }); boton('motor', 'Pasa un auto', () => { e.n = 1; e.pasa = performance.now(); }); boton('motor', 'Pasan ocho', () => { e.n = 8; e.pasa = performance.now(); }); boton('motor', 'Parada en boxes', () => d.parada(1));
+for (const v of ['master', 'music', 'sfx', 'engines', 'radio', 'voice', 'ambience']) rango('vol', v, 0, 1, 0.8, (x) => d?.setVolumes({ [v]: x }), 0.01);
+for (const n of ['tap', 'tab', 'toggle', 'back', 'confirm', 'cash', 'notify', 'alert', 'error', 'paper', 'signature', 'sealTick', 'sealLock', 'sealRelease', 'advanceDay']) boton('ui', n, () => d.ui(n));
+boton('radio', 'Encender el sonido para ver las frases', () => {});
+function armar() {
+  const I = d.m.indice; if (!I) return; $('radio').innerHTML = '';
+  for (const k of Object.keys(I.fx ?? I.efectos ?? {}).filter((x) => !x.startsWith('ui.')).map((x) => x.split('#')[0]).filter((x, i, a) => a.indexOf(x) === i)) boton('fx', k, () => d.sfx(k));
+  for (const k of ['publico', 'rumor', 'lluvia', 'viento']) boton('lazos', k, () => { e[k] = e[k] ? 0 : 0.8; d.efectos.lazo(k, e[k]); });
+  for (const k of ['titulo', 'fabrica1', 'fabrica2', 'fabrica3', 'previa', 'tension', 'podio', 'derrota']) boton('musica', k, () => d.playMusic(k)); boton('musica', 'Cortar', () => d.playMusic(null));
+  const P = document.createElement('select'), K = document.createElement('select'); for (const p of Object.keys(I.voces ?? {})) P.add(new Option(p)); const llena = () => { K.innerHTML = ''; for (const k of [...new Set(Object.keys(I.voces?.[P.value] ?? {}).map((x) => x.split('#')[0]))]) K.add(new Option(k)); }; P.onchange = llena; llena();
+  $('radio').append(P, ' ', K, ' '); boton('radio', 'Decir', () => d.say({ papel: P.value.replace(/\d$/, ''), persona: P.value, claves: [K.value], peso: 3 })); d.radio.alHablar = (x) => ($('dice').textContent = x ? `${x.persona}: ${x.claves.join(' + ')}` : '');
+}
+/** Prueba fuera de línea: barrido, pasada con Doppler y pelotón, por el mismo AudioWorklet del juego. La corre tools/audio/prueba.mjs. */
+window.dibujar = async (cual) => {
+  const SR = 48000, seg = { barrido: 6, pasada: 7, peloton: 7 }[cual], c = new OfflineAudioContext(2, SR * seg, SR); await c.audioWorklet.addModule('/public/audio/motor.js'.replace('/public', '')); const guion = [];
+  const auto = (id, rpm, v, dist, pan, atr) => [id, rpm, 1, 0.5, 7, v, dist, pan, atr, 0, id % 6, 0, 1, 0];
+  for (let t = 0; t < seg; t += 1 / 60) { let L; if (cual === 'barrido') L = [auto(0, 5000 + 7500 * Math.min(1, t / 5.5), 60, 8, 0, 1)]; else L = Array.from({ length: cual === 'pasada' ? 1 : 8 }, (_, i) => { const x = (t - 3 - i * 0.35) * 78, D = Math.hypot(x, 14); return auto(i, 10800, 78, D, x / D, x / D); }); guion.push({ en: t, n: L.length, d: Float32Array.from(L.flat()) }); }
+  const n = new AudioWorkletNode(c, 'pc-motor', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 1], processorOptions: { voces: 8, guion } }); n.connect(c.destination, 0); const t0 = performance.now(), b = await c.startRendering(); return { sr: SR, ms: performance.now() - t0, seg, L: Array.from(b.getChannelData(0)), R: Array.from(b.getChannelData(1)) };
+};
+</script></html>

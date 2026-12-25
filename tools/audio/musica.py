@@ -138,7 +138,7 @@ if quiere('fabrica2'): # mate en el muelle de carga: guitarra criolla en milonga
         for t,d,n in fr: p.add('ban',bandoneon(hz(m(n)-(12 if ini<20 else 0)),d*p.b*.95,.5,.7),ini*4+t+R.normal(0,.012),.8,.15)
     for c,L in((8,'a4 bb4 a4 f4'),(20,'d5 c5 a4 g4'),(32,'f4 e4 d4 a3')):
         for j,n in enumerate(L.split()): p.add('gui2',cuerda(hz(m(n)),2*p.b,.66),c*4+j*1.5+(j>1)*.5,.8,.3)
-    p.sala('gui',1.6,.2,5200); p.sala('gui2',2.2,.35,5200); p.sala('ban',2.6,.38); p.sala('col',3,.4); p.sala('perc',1.2,.2); p.guarda('fabrica2',dict(gui=.8,gui2=.62,sub=.5,col=.42,perc=.4,ban=.5),-19)
+    p.sala('gui',1.6,.2,5200); p.sala('gui2',2.2,.35,5200); p.sala('ban',2.6,.38); p.sala('col',3,.4); p.sala('perc',1.2,.2); p.guarda('fabrica2',dict(gui=.8,gui2=.62,sub=.38,col=.42,perc=.4,ban=.5),-19)
 
 if quiere('fabrica3'): # turno noche en el túnel de viento: arpegios lentos y mucho aire
     p=Pista(100,48,4); prog=['bbmaj7','bbmaj7','fmaj7','fmaj7','gm9','gm9','dm9','cadd9']; R=p.R

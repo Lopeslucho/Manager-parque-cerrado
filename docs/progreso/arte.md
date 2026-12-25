@@ -14,8 +14,8 @@ Si `/tmp` se borró: venv con `bpy==5.3.1 numpy pillow scipy fonttools brotli` (
 - `src/ui/kit/ambiente.tsx`: foto detrás del título de cada pantalla (tabla `LUGAR`; `ALTO` es la altura del recorte). `indice.ts` (`useImagenes`): lee el `index.json` de cada carpeta, así no se pide nada que falte.
 - `tenido.ts`: tiñe renders por capas. `f1.tsx`: `CarImage` y `HelmetAvatar` los usan; sin archivo, sigue el dibujo. `logros/Trofeo.tsx`: usa los renders de `img/trofeos`.
 ## Falta, en orden
-1. Mirar los finales a medida que salen de la cola y repetir los flojos con `--rehacer=`. Sin mirar todavía: los 11 perfiles con las leyendas corregidas, portada y título, oficina de tarde y noche, cfd, AO/normal/máscaras, vista 34 y estudio.
-2. Conectar `ambientes/titulo.webp` (lugar vacío, el auto 3D va encima) en `src/ui/screens/titulo`: hoy no se usa.
+1. Mirar los finales a medida que salen de la cola y repetir los flojos con `--rehacer=`. Sin mirar todavía: los 11 perfiles con las leyendas corregidas, oficina de tarde y noche, cfd, AO/normal/máscaras, vista 34 y estudio.
+2. `titulo.webp` ya está conectado en `src/ui/screens/titulo` (con la prueba en baja se ve bien): aparece solo cuando la cola lo saque. Falta verlo con el auto 3D encima en un navegador con WebGL.
 3. Capturas con las imágenes finales en 1440, 1920 y 390, y consola limpia. Hasta ahora sólo escritorio, fábrica, directorio y desarrollo a 1440 con pruebas en baja.
 4. Mirar el auto propio y los cascos teñidos dentro del juego; `safetycar.glb` en three.js.
 5. Comparar contra fotos reales (no se hizo) y medir el peso de `public/img` (tope 25 MB).

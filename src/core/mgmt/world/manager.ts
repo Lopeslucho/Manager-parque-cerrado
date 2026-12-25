@@ -25,7 +25,7 @@ export const PERKS: readonly Perk[] = [
   { id: 'resistente', skill: 'motivation', at: 86, title: 'Resistente', desc: 'Recuperás más energía cada semana.' },
   { id: 'numeros', skill: 'strategy', at: 58, title: 'Números en la mano', desc: 'El repaso de estrategia deja mejor preparado al muro.' },
   { id: 'rivalesLeidos', skill: 'strategy', at: 72, title: 'Rivales leídos', desc: 'La inteligencia sobre rivales es más precisa.' },
-  { id: 'ajedrez', skill: 'strategy', at: 86, title: 'Ajedrecista', desc: 'Tenés una ranura más en las semanas sin carrera.' },
+  { id: 'ajedrez', skill: 'strategy', at: 86, title: 'Ajedrecista', desc: 'Tenés un hueco más en las semanas sin carrera.' },
 ];
 
 /** Suma práctica a una habilidad. `pts` 1 = una actividad común. Cuesta cada vez más. */

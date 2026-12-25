@@ -1,5 +1,5 @@
 /**
- * Agenda del jefe: pocas ranuras por semana, energía que se gasta y se recupera. Cada actividad vale según lo que haga falta hoy (ánimo bajo, votación
+ * Agenda del jefe: pocos huecos por semana, energía que se gasta y se recupera. Cada actividad vale según lo que haga falta hoy (ánimo bajo, votación
  * cerca, carrera cerca) y rinde menos si se repite: ninguna es siempre la mejor. El resultado se cuenta en `vars.text`.
  */
 import type { Actors } from '../../../content/types';
@@ -88,7 +88,7 @@ export const ACTIVITIES: Record<AgendaActivity, Def> = {
     hint: s => { const d = player(s).finance.deals.slice().sort((a, b) => a.satisfaction - b.satisfaction)[0]; return d ? `El menos contento es ${dealName(s, d.id)}, con ${Math.round(d.satisfaction)}.` : 'No tenés patrocinadores.'; },
     run: (s, k, _tier, t) => ({ ...business(s, k, 'sponsorEvent', [fx('sponsorSat', 8, t)], t), vars: { patrocinador: t ? dealName(s, t) : 'el patrocinador' } }), texts: { good: ['Fuiste, diste la mano a todos y no miraste el reloj. {patrocinador} lo agradeció.'], ok: ['Evento de {patrocinador}: foto, brindis y vuelta a casa.'], bad: ['Llegaste tarde al evento de {patrocinador} y te fuiste temprano. Contaron los minutos.'] },
   },
-  sponsorHunt: { cost: 2, energy: 9, period: 20, skill: 'negotiation', need: s => clamp(0.2 + low(player(s).finance.cashM, 40, 0) * 0.5 + Math.max(0, 8 - player(s).finance.deals.length) / 10, 0, 1), sit: s => (hasPerk(s, 'cierre') ? 16 : 0), hint: s => `Caja: ${dinero(player(s).finance.cashM)}. ${player(s).finance.deals.length} contratos vigentes. Dos ranuras de reuniones y aviones.`, run: (s, k) => business(s, k, 'sponsorHunt', [fx('reputation', 0.4)]), texts: { good: ['Cuatro reuniones, una en serio.'], ok: ['Muchas tarjetas, ninguna firma.'], bad: ['Te hicieron esperar una hora y mandaron a un gerente.'] } },
+  sponsorHunt: { cost: 2, energy: 9, period: 20, skill: 'negotiation', need: s => clamp(0.2 + low(player(s).finance.cashM, 40, 0) * 0.5 + Math.max(0, 8 - player(s).finance.deals.length) / 10, 0, 1), sit: s => (hasPerk(s, 'cierre') ? 16 : 0), hint: s => `Caja: ${dinero(player(s).finance.cashM)}. ${player(s).finance.deals.length} contratos vigentes. Dos huecos de reuniones y aviones.`, run: (s, k) => business(s, k, 'sponsorHunt', [fx('reputation', 0.4)]), texts: { good: ['Cuatro reuniones, una en serio.'], ok: ['Muchas tarjetas, ninguna firma.'], bad: ['Te hicieron esperar una hora y mandaron a un gerente.'] } },
   mediaDay: {
     cost: 1, energy: 7, period: 18, skill: 'media', need: s => Math.max(low(mediaRel(s), 72, 25), low(player(s).fanbase, 80, 20) * 0.75), hint: s => `Relación con la prensa: ${Math.round(mediaRel(s))} de 100. Los pilotos también ponen horas.`,
     run: (s, k, tier) => { addMedia(s, tier === 'bad' ? -2 : 4 * k); return { fx: [fx('fanbase', 1.3 * k), fl('climate.pressure', -2 * k), fx('fatigue', 2, 'both')], extra: tier === 'great' ? 'Los fotógrafos se fueron con la tapa hecha.' : '' }; }, texts: { good: ['Ocho entrevistas seguidas y ninguna frase para arrepentirse.'], ok: ['Día largo de micrófonos. Salió lo de siempre.'], bad: ['En la sexta entrevista contestaste mal a una pregunta buena. Es la única que van a usar.'] },
@@ -138,7 +138,7 @@ export const ACTIVITIES: Record<AgendaActivity, Def> = {
     run: (s, k, tier) => { if (tier !== 'bad') { bump(s, 'strategy', (near(s, 11) ? 5 : 1.5) * k); const t = player(s); t.wall.authority = clamp(t.wall.authority + 0.8 * k, 0, 100); } return {}; }, texts: { good: ['Armaron tres planes para {circuito} y uno para cuando los tres fallen.'], ok: ['Repaso de {circuito}: ventanas, pérdida en boxes y un poco de fe.'], bad: ['{estratega} y vos defendieron planes distintos para {circuito}. No se cerró ninguno.'] },
   },
   fanEvent: { cost: 1, energy: 6, period: 35, skill: 'media', need: s => 0.08 + low(player(s).fanbase, 82, 20) * 0.75, costM: 0.03, hint: s => `Afición: ${Math.round(player(s).fanbase)} de 100. Los hinchas no votan, pero llenan tribunas y convencen patrocinadores.`, run: (_s, k, tier) => ({ fx: [fx('fanbase', 2 * k), fl('climate.unity', 1 * k), ...(tier === 'great' ? [fx('sponsorSat', 1.5)] : [])] }), texts: { good: ['Firmaste gorras hasta quedarte sin fibra. Una nena te explicó la estrategia de la última carrera mejor que el muro.'], ok: ['Encuentro con hinchas: fotos, preguntas y una bandera enorme.'], bad: ['Faltó organización y sobró sol. Se fueron a la hora.'] } },
-  rest: { cost: 1, energy: -20, period: 1, skill: 'motivation', need: s => low(s.agenda.energy, 75, 15), hint: s => `Tu energía: ${Math.round(s.agenda.energy)} de 100. Con menos de 25 perdés una ranura y decidís peor.`, run: () => ({}), texts: { good: ['Una tarde sin teléfono. El equipo siguió andando igual.'], ok: ['Descansaste, más o menos: contestaste cuatro mensajes.'], bad: ['Te acostaste temprano y pensaste en la tuerca trasera hasta las tres.'] } },
+  rest: { cost: 1, energy: -20, period: 1, skill: 'motivation', need: s => low(s.agenda.energy, 75, 15), hint: s => `Tu energía: ${Math.round(s.agenda.energy)} de 100. Con menos de 25 perdés un hueco y decidís peor.`, run: () => ({}), texts: { good: ['Una tarde sin teléfono. El equipo siguió andando igual.'], ok: ['Descansaste, más o menos: contestaste cuatro mensajes.'], bad: ['Te acostaste temprano y pensaste en la tuerca trasera hasta las tres.'] } },
 };
 function lobbyTargets(s: GameState): Target[] {
   return openProposals(s).filter(p => p.playerVote && p.playerVote !== 'abstain').flatMap(p => { const want = p.playerVote === 'yes' ? 1 : -1; return aiTeams(s).map(t => ({ t, v: ((p.stances[t.id] ?? 0) + (p.lobby[t.id] ?? 0)) * want })).filter(x => x.v < 30).sort((a, b) => b.v - a.v).slice(0, 5).map(x => ({ id: `${p.id}@${x.t.id}`, label: `${x.t.name} · ${p.title}` })); });
@@ -151,13 +151,13 @@ export function weekSlots(s: GameState, monday = mondayOf(s.date)): number {
   return Math.max(1, base + (hasPerk(s, 'ajedrez') && k !== 'race' && k !== 'tour' ? 1 : 0) - (s.agenda.energy < 25 ? 1 : 0));
 }
 const closeWeek = (s: GameState): void => { for (const p of s.agenda.planned) if (!p.done) perform(s, p); };
-/** Lunes: cierra la semana anterior, recupera energía según lo que no usaste y abre ranuras. */
+/** Lunes: cierra la semana anterior, recupera energía según lo que no usaste y abre huecos. */
 export function weeklyAgenda(s: GameState): void {
   const a = s.agenda; closeWeek(s); const free = Math.max(0, a.slots - a.planned.reduce((n, p) => n + ACTIVITIES[p.activity].cost, 0)), k = weekKind(s, addDays(mondayOf(s.date), -7));
   a.energy = clamp(a.energy + 11 + (hasPerk(s, 'resistente') ? 6 : 0) + free * 3 + { race: -7, tour: -12, normal: 0, quiet: 4, shutdown: 16 }[k], 0, 100);
   a.log.unshift(...a.planned.filter(p => p.done).reverse()); if (a.log.length > 60) a.log.length = 60; a.planned = []; a.week = mondayOf(s.date);
   const debt = numFlag(s, 'world:slotDebt'), n = weekSlots(s); a.slots = Math.max(0, n - debt); s.flags['world:slotDebt'] = Math.max(0, debt - n);
-  if (a.energy < 25 && daysSince(s, s.flags['world:tired']) > 60) { s.flags['world:tired'] = s.date; addInbox(s, { kind: 'info', from: 'Pilar Quiroga', fromRole: 'Médica del equipo', subject: `Tu energía está en ${Math.round(a.energy)}`, body: 'Los análisis están bien. La agenda, no. Esta semana tenés una ranura menos, porque te la saqué yo. Si seguís así, las reuniones que tengas van a salir peor de lo que creés.', link: { screen: 'agenda' } }); }
+  if (a.energy < 25 && daysSince(s, s.flags['world:tired']) > 60) { s.flags['world:tired'] = s.date; addInbox(s, { kind: 'info', from: 'Pilar Quiroga', fromRole: 'Médica del equipo', subject: `Tu energía está en ${Math.round(a.energy)}`, body: 'Los análisis están bien. La agenda, no. Esta semana tenés un hueco menos, porque te lo saqué yo. Si seguís así, las reuniones que tengas van a salir peor de lo que creés.', link: { screen: 'agenda' } }); }
 }
 const usedSlots = (s: GameState): number => s.agenda.planned.reduce((n, p) => n + ACTIVITIES[p.activity].cost, 0);
 export const freeSlots = (s: GameState): number => Math.max(0, s.agenda.slots - usedSlots(s));
@@ -169,7 +169,7 @@ function nextDay(s: GameState): ISODate {
 export function agendaOptions(s: GameState): { activity: AgendaActivity; cost: number; available: boolean; reason?: string; targets?: Target[]; hint: string }[] {
   const free = freeSlots(s);
   return (Object.keys(ACTIVITIES) as AgendaActivity[]).map(a => {
-    const d = ACTIVITIES[a], targets = d.targets?.(s), why = s.manager.unemployed ? 'Hoy no tenés equipo.' : d.no?.(s) ?? (d.cost > free ? `Necesita ${d.cost} ranuras y te quedan ${free}.` : targets && !targets.length ? 'No hay con quién.' : s.agenda.planned.some(p => p.activity === a && !p.done && !targets) && a !== 'rest' ? 'Ya está en la agenda de esta semana.' : d.costM && player(s).finance.cashM < d.costM ? 'No hay caja para eso.' : null);
+    const d = ACTIVITIES[a], targets = d.targets?.(s), why = s.manager.unemployed ? 'Hoy no tenés equipo.' : d.no?.(s) ?? (d.cost > free ? `Necesita ${d.cost} ${d.cost === 1 ? 'hueco' : 'huecos'} y ${free > 1 ? `te quedan ${free}` : free ? 'te queda uno' : 'no te queda ninguno'}.` : targets && !targets.length ? 'No hay con quién.' : s.agenda.planned.some(p => p.activity === a && !p.done && !targets) && a !== 'rest' ? 'Ya está en la agenda de esta semana.' : d.costM && player(s).finance.cashM < d.costM ? 'No hay caja para eso.' : null);
     const ago = daysSince(s, s.flags[`world:ag.${a}`]), stale = !targets && a !== 'rest' && ago < d.period * 0.6 ? ` Lo hiciste hace ${ago} días: ahora rinde menos.` : ''; let hint = ''; try { hint = d.hint(s); } catch { hint = content().agenda[a]?.hint ?? ''; }
     return { activity: a, cost: d.cost, available: !why, ...(why ? { reason: why } : {}), ...(targets ? { targets } : {}), hint: hint + stale };
   });
@@ -205,7 +205,7 @@ function narrate(s: GameState, a: AgendaActivity, tier: Tier, r: Run): string {
 /** Cada día se cumple lo que estaba anotado para hoy. */
 export function dailyAgenda(s: GameState): void {
   if (s.agenda.week !== mondayOf(s.date)) return; for (const p of s.agenda.planned) if (!p.done && String(p.vars?.on ?? '') <= s.date) perform(s, p);
-  if (weekday(s.date) === 3 && freeSlots(s) >= 3 && s.settings.rookieHelp && teamPos(s, s.playerTeam) && daysSince(s, s.flags['world:agHelp']) > 40 && chance(s, 0.6)) { s.flags['world:agHelp'] = s.date; const b = suggest(s); if (b) addInbox(s, { kind: 'info', from: s.voices.find(v => v.role === 'cabinet' && !v.gone)?.name ?? 'Secretaría', fromRole: 'Jefa de gabinete', subject: `Te quedan ${freeSlots(s)} ranuras esta semana`, body: `Si me preguntás a mí: ${b.name.toLowerCase()}. ${b.hint}`, link: { screen: 'agenda' } }); }
+  if (weekday(s.date) === 3 && freeSlots(s) >= 3 && s.settings.rookieHelp && teamPos(s, s.playerTeam) && daysSince(s, s.flags['world:agHelp']) > 40 && chance(s, 0.6)) { s.flags['world:agHelp'] = s.date; const b = suggest(s); if (b) addInbox(s, { kind: 'info', from: s.voices.find(v => v.role === 'cabinet' && !v.gone)?.name ?? 'Secretaría', fromRole: 'Jefa de gabinete', subject: `Te quedan ${freeSlots(s)} huecos esta semana`, body: `Si me preguntás a mí: ${b.name.toLowerCase()}. ${b.hint}`, link: { screen: 'agenda' } }); }
 }
 /** Lo que más falta hace hoy, a criterio de la jefa de gabinete. */
 export function suggest(s: GameState): { activity: AgendaActivity; name: string; hint: string } | null {

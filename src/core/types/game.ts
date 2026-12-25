@@ -251,7 +251,7 @@ export type AgendaActivity =
   | 'mediaDay' | 'exclusiveInterview' | 'fiaMeeting' | 'teamPrincipalsLunch' | 'lobby' | 'recruit' | 'academyVisit' | 'pitStopPractice' | 'simulatorSession'
   | 'financeReview' | 'puSupplierVisit' | 'strategyReview' | 'fanEvent' | 'rest';
 export interface AgendaSlot { id: Id; activity: AgendaActivity; target?: string; week: ISODate; done: boolean; outcomeKey?: string; vars?: Record<string, string | number> }
-/** Las horas del jefe de equipo son el recurso más escaso: pocas ranuras por semana (menos en semana de carrera) */
+/** Las horas del jefe de equipo son el recurso más escaso: pocos huecos por semana (menos en semana de carrera) */
 export interface Agenda { week: ISODate; slots: number; planned: AgendaSlot[]; energy: number; log: AgendaSlot[] }
 
 /** Historia encadenada (pelea de pilotos, fuga del director técnico, crisis de resultados, venta del equipo…) */

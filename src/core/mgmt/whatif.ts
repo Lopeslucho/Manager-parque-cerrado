@@ -18,8 +18,12 @@ export function buildDrill(s: GameState, geom: TrackGeom): SessionConfig {
     // un juego usado en el auto y tres para elegir
     e.tyreSets = allocateTyres(r).filter(x => ['S2', 'S3', 'M2', 'H2', 'I1', 'W1'].includes(x.id)).map(x => { const y: TyreSetState = { ...x }; delete y.reservedFor; if (y.id === 'S3' || y.id === 'M2') Object.assign(y, { ageLaps: 4, wear: 0.12, used: true }); return y; });
     const on: TyreSetState = { id: 'EN1', kind, compound: cfg.compounds[kind === 'H' ? 0 : 1], ageLaps: age, wear, used: true }; e.tyreSets.push(on); e.startSet = on.id;
+    // tus autos van hasta el final salvo que decidas otra cosa: sin plan, el motor arma uno de carrera entera y para en la primera vuelta
+    if (e.isPlayer) e.plan = { id: 'simulacro', label: 'Hasta el final', stints: [{ set: on.id, kind, endLap: full, pace: 3 }] };
   });
-  return { ...cfg, laps: DRILL_LAPS, rubber: 0.95, seed: hashSeed(s.seed, 'drill', n, s.date), startWetness: 0, rules: { ...cfg.rules, mandatoryCompounds: 1, minStops: 0 }, drill: { forceScLap: g.int(4, 6), startLap: full - DRILL_LAPS + 1 } };
+  // los dos primeros, en seco: hay que aprender el muro antes que la lluvia
+  const circuit = n < 2 ? { ...cfg.circuit, climate: cfg.circuit.climate.map(m => ({ ...m, rainProb: 0 })) } : cfg.circuit;
+  return { ...cfg, circuit, laps: DRILL_LAPS, rubber: 0.95, seed: hashSeed(s.seed, 'drill', n, s.date), startWetness: 0, rules: { ...cfg.rules, mandatoryCompounds: 1, minStops: 0 }, drill: { forceScLap: g.int(4, 6), startLap: full - DRILL_LAPS + 1 } };
 }
 const numDrills = (s: GameState): number => { const v = s.flags['core:drills']; return typeof v === 'number' ? v : 0; };
 

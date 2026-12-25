@@ -107,8 +107,13 @@ const rookieKey = (t: TeamId, c: 0 | 1): string => `core:rk:${t}:${c}`, SOLD = (
 export const rookiePending = (s: GameState, t: TeamId, c: 0 | 1): number => Math.max(0, rookiePerCar(s.regs) - numFlag(s, rookieKey(t, c)));
 function rookieFor(s: GameState, t: Team): DriverId | null {
   const cand = [t.reserve, ...t.academy, ...Object.values(s.drivers).filter(d => d.series === 'F2' || d.series === 'FREE').map(d => d.id)].filter((x): x is DriverId => !!x);
-  const racing = new Set(s.teamOrder.flatMap(x => s.teams[x]!.cars.map(c => c.driverId))); return cand.find(x => !racing.has(x) && !s.drivers[x]!.injury && rookieEligible(s, x).ok) ?? null;
+  // ni los que corren, ni los que ya eligió otro equipo esta fecha, ni los juveniles de otra academia
+  const busy = new Set<unknown>([...s.teamOrder.flatMap(x => s.teams[x]!.cars.map(c => c.driverId)), ...Object.keys(s.flags).filter(k => k.startsWith('core:fp1:')).map(k => s.flags[k])]);
+  return cand.find(x => { const d = s.drivers[x]; return !!d && !busy.has(x) && !d.injury && (!d.academy || d.academy === t.id || !s.teams[d.academy]) && (!d.contract || d.contract.team === t.id || !s.teams[d.contract.team]) && rookieEligible(s, x).ok; }) ?? null;
 }
+/** Chance de que un equipo use esta fecha: ninguna en las dos primeras ni en pistas urbanas, casi todos en México y en la última (2025 y 2026, The Race y RacingNews365). */
+const rookieRound = (s: GameState, r: RoundState): boolean => !r.sprint && !CIRCUIT_BY_ID[r.circuit]?.street && s.season.rounds.indexOf(r) > 1;
+const rookieChance = (s: GameState, r: RoundState): number => (!rookieRound(s, r) ? 0 : r.circuit === 'mexico' || r === s.season.rounds[s.season.rounds.length - 1] ? 85 : 24);
 function planRookies(s: GameState, r: RoundState): void {
   for (const k of Object.keys(s.flags)) if (k.startsWith('core:fp1:')) delete s.flags[k];
   const left = s.season.rounds.length - s.season.current, mine = player(s), need = [rookiePending(s, mine.id, 0), rookiePending(s, mine.id, 1)] as const, tot = need[0] + need[1];
@@ -120,11 +125,12 @@ function planRookies(s: GameState, r: RoundState): void {
   }
   // prácticas vendidas (salida de crisis de negocio): el que pagó corre, un auto por fecha y alternando; con sprint sólo si no queda otra
   for (const t of allTeams(s)) { const due = numFlag(s, SOLD(t.id)), d = due > 0 && !(r.sprint && left > due) ? rookieFor(s, t) : null; if (d) flag(s, `core:fp1:${t.id}:${rookiePending(s, t.id, 0) !== rookiePending(s, t.id, 1) ? (rookiePending(s, t.id, 0) > rookiePending(s, t.id, 1) ? 0 : 1) : due % 2}`, d); }
-  for (const t of allTeams(s)) for (const c of [0, 1] as const) {
-    const p = rookiePending(s, t.id, c); if (!p || (r.sprint && left > p + 1)) continue; const human = t.isPlayer && !s.manager.unemployed; if (human && left > tot) continue;
-    // la IA las reparte y no las deja para el final
-    const want = left <= p + 1 || human || hashSeed(s.seed, s.year, t.id, c, r.round) % 100 < 14 + (s.season.current / s.season.rounds.length) * 16, d = want ? rookieFor(s, t) : null;
-    if (d && ![0, 1].some(o => s.flags[`core:fp1:${t.id}:${o}`] !== undefined)) flag(s, `core:fp1:${t.id}:${c}`, d);
+  const ahead = s.season.rounds.filter(x => x.status !== 'done' && x.status !== 'cancelled'), good = ahead.filter(x => rookieRound(s, x)).length, odds = rookieChance(s, r);
+  for (const t of allTeams(s)) {
+    if ([0, 1].some(o => s.flags[`core:fp1:${t.id}:${o}`] !== undefined)) continue; const p = [rookiePending(s, t.id, 0), rookiePending(s, t.id, 1)] as const, owed = p[0] + p[1]; if (!owed) continue;
+    // la IA las reparte en pistas permanentes sin sprint y no se queda corta; al jugador se le elige sólo cuando ya no hay margen
+    const want = t.isPlayer && !s.manager.unemployed ? left <= owed : odds ? good <= owed || (hashSeed(s.seed, s.year, t.id, r.round) >>> 0) % 100 < odds : ahead.length <= owed || good === 0;
+    const d = want ? rookieFor(s, t) : null; if (d) flag(s, `core:fp1:${t.id}:${p[0] >= p[1] ? 0 : 1}`, d);
   }
 }
 export function setRookieFP1(s: GameState, id: DriverId | null, car: 0 | 1): ActionResult {
@@ -201,6 +207,7 @@ export function applySession(s: GameState, r: SessionResult): void {
   nightWork(s, rd, r); if (r.kind === 'Q') makeGrid(s, rd, 'RACE'); if (r.kind === 'SQ') makeGrid(s, rd, 'SPRINT');
   if (r.kind === 'FP1') for (const t of allTeams(s)) if (numFlag(s, SOLD(t.id)) > 0 && [0, 1].some(k => s.flags[`core:fp1:${t.id}:${k}`] !== undefined)) { const n = numFlag(s, SOLD(t.id)) - 1; if (n) flag(s, SOLD(t.id), n); else unflag(s, SOLD(t.id)); }
   if (r.kind === 'FP1') for (const t of allTeams(s)) for (const k of [0, 1] as const) if (s.flags[`core:fp1:${t.id}:${k}`] !== undefined) { flag(s, rookieKey(t.id, k), numFlag(s, rookieKey(t.id, k)) + 1); unflag(s, `core:fp1:${t.id}:${k}`); }
+    else { const d = s.drivers[t.cars[k].driverId ?? '']; if (d && d.career.starts <= 2) flag(s, rookieKey(t.id, k), numFlag(s, rookieKey(t.id, k)) + 1); } // un titular novato cumple con la regla
   if (r.kind === 'RACE') { explain(s, roundRef(s, rd.round), debriefRound(s, rd)); for (const k of [0, 1] as const) explain(s, `${roundRef(s, rd.round)}:${k}`, debriefRound(s, rd, k)); afterFlag(s, rd, r); }
   for (const [, x] of subsystems()) x.onSessionDone?.(s, r);
   w.stage = nx ? 'garage' : 'debrief';

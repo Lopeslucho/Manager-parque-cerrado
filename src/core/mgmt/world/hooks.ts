@@ -94,7 +94,7 @@ export const HOOKS: Record<string, Hook> = {
   jobOffer: (s, c) => { const t = c.actors.team ? s.teams[c.actors.team] : undefined; if (!t || t.isPlayer || s.manager.jobOffers.some(o => o.team === t.id)) return ''; s.manager.jobOffers.push({ team: t.id, salaryM: Math.round((1 + t.reputation / 14 + s.manager.reputation / 25) * 10) / 10, until: s.year + 3, expires: addDays(s.date, 14) }); return `La oferta de ${t.name} queda abierta dos semanas.`; },
   resign: s => { schedule(s, 0, 'core:resign'); return 'Presentaste la renuncia.'; },
   // ── tiempo, prensa, historias
-  spendHours: (s, c) => { const n = clamp(num(c, 1), 1, 4); s.agenda.slots >= n + s.agenda.planned.length ? s.agenda.slots -= n : s.flags['world:slotDebt'] = Number(s.flags['world:slotDebt'] ?? 0) + n; s.agenda.energy = clamp(s.agenda.energy - n * 3, 0, 100); return `Te consumió ${n === 1 ? 'una ranura' : `${n} ranuras`} de agenda.`; },
+  spendHours: (s, c) => { const n = clamp(num(c, 1), 1, 4); s.agenda.slots >= n + s.agenda.planned.length ? s.agenda.slots -= n : s.flags['world:slotDebt'] = Number(s.flags['world:slotDebt'] ?? 0) + n; s.agenda.energy = clamp(s.agenda.energy - n * 3, 0, 100); return `Te consumió ${n === 1 ? 'un hueco' : `${n} huecos`} de agenda.`; },
   crisisPress: s => (late.openPress?.(s, 'crisis') ? 'La sala de prensa ya está llena.' : ''),
   startStory: (s, c) => { late.startStory?.(s, c.arg, c.actors); return ''; },
   endStory: (s, c) => { late.endStory?.(s, c.arg); return ''; },

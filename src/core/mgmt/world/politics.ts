@@ -16,6 +16,8 @@ import { bossName } from './vars';
 /** Fechas de reunión, con el ritmo real de 2026. */
 const MEETINGS = ['02-18', '04-24', '06-02', '07-22', '09-09', '11-14'];
 const OPEN_DAYS = 24, MAIL_DAYS = 4;
+/** Título en medio de una frase: baja sólo la primera letra («US$ 10 M» queda igual). */
+const lower = (x: string): string => (/^[A-ZÁÉÍÓÚÑ]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1));
 /** Desde esta fecha los cambios para el año siguiente piden supermayoría y las sedes ya no entran. */
 const LATE = '09-15';
 export const NORMAL_VOTES = 4, SUPER_VOTES = 6;
@@ -96,7 +98,7 @@ function openAgenda(s: GameState, votesOn: ISODate): void {
     kind: 'fia', from: 'Secretaría de la Comisión de F1', fromRole: 'FIA', subject: `Orden del día: reunión del ${fechaCorta(votesOn)}`, link: { screen: 'politics' },
     body: `Se vota el ${fechaLarga(votesOn)}.\n\n${all.map(p => `• ${p.title}. Propone ${label(s, p.proposer)}, para ${p.effectiveYear}. ${p.body} Hacen falta ${p.threshold} equipos, más la FIA y la FOM.`).join('\n\n')}`,
   });
-  for (const p of fresh) emitNews(s, 'pol.proposal', { propuesta: p.title.charAt(0).toLowerCase() + p.title.slice(1), equipo: label(s, p.proposer) }, [p.proposer]);
+  for (const p of fresh) emitNews(s, 'pol.proposal', { propuesta: lower(p.title), equipo: label(s, p.proposer) }, [p.proposer]);
   offerFavor(s, all);
 }
 /** Otro jefe de equipo te pide el voto a cambio de deberte una. */
@@ -105,7 +107,7 @@ function offerFavor(s: GameState, list: RuleProposal[]): void {
   if (!opts.length || !chance(s, 0.55)) return;
   const { p, t } = pick(s, opts), yes = p.stances[t.id]! > 0, v = yes ? 'yes' : 'no';
   addInbox(s, {
-    kind: 'fia', from: bossName(s, t.id), fromRole: `Jefe de equipo, ${t.name}`, subject: `Un favor por la votación: ${p.title.toLowerCase()}`, link: { screen: 'politics', id: p.id },
+    kind: 'fia', from: bossName(s, t.id), fromRole: `Jefe de equipo, ${t.name}`, subject: `Un favor por la votación: ${lower(p.title)}`, link: { screen: 'politics', id: p.id },
     body: `${s.manager.name}, te lo digo sin vueltas: ${yes ? 'necesitamos que salga' : 'necesitamos que se caiga'} lo de «${p.title}». Si votás ${yes ? 'a favor' : 'en contra'}, te debo una y sabés que pago. Si me decís que sí y después levantás la mano al revés, también me voy a acordar.`,
     expires: addDays(p.votesOn, -MAIL_DAYS), defaultChoice: 'no',
     choices: [
@@ -128,7 +130,7 @@ export function favorChoice(s: GameState, args: string[], trade: boolean): strin
 function askVote(s: GameState, p: RuleProposal): void {
   const me = p.stances[s.playerTeam] ?? 0, seen = readings(s, p), prom = String(s.flags[`world:prom.${p.id}`] ?? '');
   addInbox(s, {
-    kind: 'fia', from: 'Secretaría de la Comisión de F1', fromRole: 'FIA', subject: `Tu voto: ${p.title.toLowerCase()}`, link: { screen: 'politics', id: p.id }, expires: p.votesOn, defaultChoice: 'abstain',
+    kind: 'fia', from: 'Secretaría de la Comisión de F1', fromRole: 'FIA', subject: `Tu voto: ${lower(p.title)}`, link: { screen: 'politics', id: p.id }, expires: addDays(p.votesOn, -1), defaultChoice: 'abstain',
     body: `${p.body}\n\nSe vota el ${fechaLarga(p.votesOn)}, para ${p.effectiveYear}. Según tu gente hay ${seen.yes} equipos a favor, ${seen.no} en contra y ${seen.unsure} sin definir; hacen falta ${p.threshold}. La FIA ${mood(p.stances.fia)} y la FOM ${mood(p.stances.fom)}.\n\nPara nosotros ${me > 25 ? 'conviene que salga' : me < -25 ? 'conviene que no salga' : 'el efecto es parejo'}.${prom ? ` Ojo: le diste tu palabra a ${label(s, prom.split(':')[0]!)}.` : ''}`,
     choices: [{ id: 'yes', label: 'A favor', action: `w:vote:${p.id}:yes` }, { id: 'no', label: 'En contra', action: `w:vote:${p.id}:no` }, { id: 'abstain', label: 'Abstenerme', hint: 'No suma votos y nadie te agradece.', action: `w:vote:${p.id}:abstain` }],
   });
@@ -149,6 +151,8 @@ export function vote(s: GameState, id: Id, v: 'yes' | 'no' | 'abstain'): ActionR
   return ok();
 }
 function resolveVote(s: GameState, p: RuleProposal): void {
+  // la carta que nadie contestó queda como abstención: si siguiera abierta, trabaría el calendario
+  for (const m of s.inbox) if (!m.chosen && m.choices?.some(c => c.action?.startsWith(`w:vote:${p.id}:`))) { m.chosen = p.playerVote ?? m.defaultChoice ?? 'abstain'; m.read = true; m.vars = { ...(m.vars ?? {}), _auto: 1 }; }
   const votes: Record<string, 'yes' | 'no' | 'abstain'> = {};
   for (const t of allTeams(s)) {
     if (t.isPlayer) { votes[t.id] = p.playerVote ?? 'abstain'; continue; }
@@ -170,10 +174,10 @@ function resolveVote(s: GameState, p: RuleProposal): void {
   if (p.proposer === me.id) { practice(s, 'politics', passed ? 2 : 0.7); if (passed) { s.manager.reputation = clamp(s.manager.reputation + 1.5, 0, 100); boardEvent(s, me.id, 1.5, 'world.proposalPassed'); s.flags['world:n.lawsPassed'] = numFlag(s, 'world:n.lawsPassed') + 1; } }
   const names = (v: string): string => Object.entries(votes).filter(([, x]) => x === v).map(([t]) => label(s, t)).join(', ') || 'nadie';
   addInbox(s, {
-    kind: 'fia', from: 'Secretaría de la Comisión de F1', fromRole: 'FIA', subject: `${passed ? 'Aprobado' : 'Rechazado'}: ${p.title.toLowerCase()}`, link: { screen: 'politics', id: p.id },
+    kind: 'fia', from: 'Secretaría de la Comisión de F1', fromRole: 'FIA', subject: `${passed ? 'Aprobado' : 'Rechazado'}: ${lower(p.title)}`, link: { screen: 'politics', id: p.id },
     body: `${yes} votos a favor, ${no} en contra; hacían falta ${p.threshold}. La FIA votó ${fia ? 'a favor' : 'en contra'} y la FOM ${fom ? 'a favor' : 'en contra'}.\n\nA favor: ${names('yes')}.\nEn contra: ${names('no')}.\nAbstenciones: ${names('abstain')}.\n\n${passed ? `Rige desde ${p.effectiveYear}.` : !fia || !fom ? 'Sin el voto de la FIA y de la FOM no alcanza con los equipos.' : 'No llegó al mínimo de equipos. Puede volver a tratarse el año que viene.'}`,
   });
-  emitNews(s, passed ? 'pol.passed' : 'pol.rejected', { propuesta: p.title.charAt(0).toLowerCase() + p.title.slice(1), anio: p.effectiveYear }, [p.proposer], true);
+  emitNews(s, passed ? 'pol.passed' : 'pol.rejected', { propuesta: lower(p.title), anio: p.effectiveYear }, [p.proposer], true);
   if (p.key === 'venue.buenos-aires' && passed) emitNews(s, 'season.buenosAires', { anio: p.effectiveYear }, [], true);
   log(s, 'world', `voto ${p.key}: ${passed ? 'APROBADA' : 'rechazada'} ${yes}-${no} fia=${fia} fom=${fom}`);
 }
@@ -212,7 +216,7 @@ export function propose(s: GameState, key: string): ActionResult {
   if (me.politicalCapital < PROPOSE_COST) return fail(`Te falta capital político: cuesta ${PROPOSE_COST} y tenés ${Math.floor(me.politicalCapital)}.`);
   me.politicalCapital -= PROPOSE_COST; const p = openProposal(s, def, me.id, on); p.playerVote = 'yes'; practice(s, 'politics', 1);
   if (hasPerk(s, 'reglamentista')) for (const t of aiTeams(s)) p.lobby[t.id] = 8;
-  emitNews(s, 'pol.proposal', { propuesta: p.title.charAt(0).toLowerCase() + p.title.slice(1), equipo: me.name }, [me.id]);
+  emitNews(s, 'pol.proposal', { propuesta: lower(p.title), equipo: me.name }, [me.id]);
   return ok(undefined, `Entra en la reunión del ${fechaCorta(on)}. Tenés hasta entonces para juntar votos.`);
 }
 

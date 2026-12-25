@@ -132,6 +132,13 @@ export function solveTheta(t: TrackTables, p: CarPhys, tab: SpeedTable, g: numbe
   return (lo + hi) / 2;
 }
 
+/** vaivén de la batería en una vuelta (MJ respecto de la meta): mínimo, máximo y dónde; si se pide, lo deja nodo por nodo */
+function swing(t: TrackTables, o: LapOut, p: CarPhys, out?: Float32Array): [number, number, number, number] {
+  let e = 0; let lo = 0; let hi = 0; let a = 0; let b = 0;
+  for (let i = 0; i < t.n; i++) { if (out) out[i] = e; const k = o.ers![i]!; const dt = (t.ds * t.stretch[i]!) / Math.max(5, o.v![i]!); e -= (k > 0 ? (k * dt) / p.kEff : k * dt * p.hEff) / 1e6; if (e < lo) { lo = e; a = i; } if (e > hi) { hi = e; b = i; } }
+  return [lo, hi, a, b];
+}
+
 /** ganancia marginal de tiempo por energía entregada en cada nodo: ∑ ds/v³ hasta la próxima frenada, con amortiguación */
 export function computePriority(t: TrackTables, v: Float64Array, p: CarPhys, lim: (i: number) => number): void {
   const n = t.n; const m = p.m0 + 40; let acc = 0; let dist = 0; const pr = t.prio;
@@ -176,14 +183,20 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   let g = 1; let lapQ: LapOut = { time: 0, vmax: 0, vmin: 0, deployed: 0, harvested: 0, fullShare: 0, iceJ: 0 };
   t.prio.fill(1);
   let theta = 0.5;
+  // agarre por bisección contra la pole
+  const fitGrip = (): void => { let lo = 0.55; let hi = 1.30; for (let it = 0; it < 16; it++) { const mid = (lo + hi) / 2; const o = forwardLap(t, p, tab, mid, QUALI_FUEL, theta, er); if (o.time > circuit.refPole) lo = mid; else hi = mid; } g = (lo + hi) / 2; };
+  const refit = (): void => { theta = solveTheta(t, p, tab, g, QUALI_FUEL, er, er.capJ * QUALI_NET); fitGrip(); };
   for (let round = 0; round < 3; round++) {
     lapQ = forwardLap(t, p, tab, g, QUALI_FUEL, round === 0 ? 2 : theta, round === 0 ? { ...er, superclipW: 0 } : er, true, v);
     computePriority(t, v, p, (i) => tableAt(tab, n, i, g, QUALI_FUEL));
     theta = solveTheta(t, p, tab, g, QUALI_FUEL, er, er.capJ * QUALI_NET);
-    // agarre por bisección contra la pole
-    let lo = 0.55; let hi = 1.30;
-    for (let it = 0; it < 16; it++) { const mid = (lo + hi) / 2; const o = forwardLap(t, p, tab, mid, QUALI_FUEL, theta, er); if (o.time > circuit.refPole) lo = mid; else hi = mid; }
-    g = (lo + hi) / 2;
+    fitGrip();
+  }
+  // si en una vuelta la batería tendría que bajar más de lo que le entra (Spa, Melbourne), se reparte menos en el tramo que la vacía y más en el resto
+  for (let it = 0; it < 14; it++) {
+    const o = forwardLap(t, p, tab, g * RACE_G, 50, solveTheta(t, p, tab, g * RACE_G, 50, er, 0), er, true); const [lo, hi, iLo, iHi] = swing(t, o, p);
+    if (hi - lo <= er.capJ * 0.84e-6) { if (it) refit(); break; }
+    for (let i = iHi; i !== iLo; i = i + 1 === n ? 0 : i + 1) t.prio[i] = t.prio[i]! * 0.93;
   }
   lapQ = forwardLap(t, p, tab, g, QUALI_FUEL, theta, er);
   const residual = lapQ.time - circuit.refPole;
@@ -193,8 +206,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   const gr = g * RACE_G; const th0 = solveTheta(t, p, tab, gr, 50, er, 0);
   const race = forwardLap(t, p, tab, gr, 50, th0, er, true, t.vref);
   const heavy = forwardLap(t, p, tab, gr, 100, th0, er).time; const light = forwardLap(t, p, tab, gr, 0, th0, er).time;
-  const eRel = new Float32Array(n); let eA = 0; let eLo = 0; let eHi = 0;
-  for (let i = 0; i < n; i++) { eRel[i] = eA; const k = race.ers![i]!; const dt = (t.ds * t.stretch[i]!) / t.vref[i]!; eA -= (k > 0 ? (k * dt) / p.kEff : k * dt * p.hEff) / 1e6; if (eA < eLo) eLo = eA; if (eA > eHi) eHi = eA; }
+  const eRel = new Float32Array(n); const [eLo, eHi] = swing(t, race, p, eRel);
   t.tref[0] = 0; for (let i = 0; i < n; i++) { const vv = (t.vref[i]! + t.vref[(i + 1) % n]!) / 2; t.tref[i + 1] = t.tref[i]! + (t.ds * t.stretch[i]!) / vv; }
   t.setLapRef(t.tref[n]!);
   const thetas: CircuitCal['thetas'] = [];

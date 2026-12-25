@@ -68,7 +68,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   if (!S.isRace || (a.team === c.team && (c.noMate || (S.teamOrder === 'hold' && c.entry.isPlayer)))) return;
   const A = c.entry.attrs; const D = a.entry.attrs; /* la energía que cada uno gasta en esta vuelta es ritmo: atacar a uno que recarga es la jugada de 2026, y el que ataca se queda sin nada */ const adv = Math.max(-3, Math.min(S.advMax, a.estPace - c.estPace + TUNE.passMJ * S.cal.perMJ * (c.net - a.net)));
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
-  const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
+  const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1) * (a.ersMode === 'defend' && a.charge > 0.08 ? 0.75 : 1);
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
   const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 1 ? TUNE.lap1Pass : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? S.repass : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
   const x = r.float();

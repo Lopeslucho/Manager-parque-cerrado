@@ -27,7 +27,12 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 Parrilla: grandes 98-100 % del tope, medianos 79-90 % en 2026 y 91-97 % en 2031; caja de los grandes 150-205 M; 9 corridas de 6 años con 6 campeones distintos.
 ## Bots tramposos (`tools/balance/bots.ts`, Alpine, 5 años × 3 semillas; puesto medio)
 Ninguna receta le gana al equilibrado. Con el bot final: equilibrado 5,5 · siempre audaz 5,5 (con 10 semillas del bot anterior, 5,7 los dos) · obras al máximo 6,1 · firma todo patrocinio 6,1 · siempre seguro 6,1 · dos paradas siempre 6,2 · ingenieros al máximo 6,5 · nada al auto próximo 8,7. Con el bot anterior (equilibrado también 5,5): nunca repara 6,3 (2 despidos) · sólo piso 8,1 · alternado 8,2 · todo al año próximo 8,6 · sólo alerones 8,6 · tacaño 8,7 (3 despidos) · comprador compulsivo 8,7 (en rojo) · sólo peso 8,7 · dejado 8,7.
+## Sin comprobar
+- El concepto audaz no se volvió a medir en segundos después de bajarlo (sólo en puesto: iguala al equilibrado).
+- Los 10 años y Haas en manos de la IA se midieron antes del arreglo de la butaca (`lendCar`); no se repitieron.
+- Nueve recetas de `bots.ts` son del bot anterior (están marcadas arriba).
+- Haas en manos de la IA a 10 años: 4 semillas, dos siguen últimas; tabla de jefes: Racing Bulls prolijo con 3 semillas no muestra mejora.
 ## Falta, en orden
-(a) edad media de la F1: sube de 28 a 29,8 en diez años (mirar cuántos debutan); (b) pasos de 5 o más puestos en un año: 5 % contra 1,7 % real; (c) autopsia con `Session.fork`, `SessionResult.orders` en noticias; (d) puesto por fecha en `archive` (PENDIENTES).
+(a) repetir los 10 años con el código final: `npx tsx tools/balance/season-report.ts --years 10 --seeds 3 > /tmp/sr.txt; python3 tools/balance/year-jump.py /tmp/sr.txt`; (b) edad media de la F1: sube de 28 a 29,8 en diez años (mirar cuántos debutan); (c) saltos de 5 o más puestos en un año: 5 % contra 1,7 % real; (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias; (e) puesto por fecha en `archive` (PENDIENTES).
 ## Trampas
 6 años ≈ 14 s por partida. Todo cambio que gaste azar mueve las semillas: comparar promedios de 3 a 6. `calib2026.json` nunca se importa en el juego. Cada invierno se copia ~35 % de la distancia al mejor: 0,1 s más de desarrollo por año valen ~0,3 s a los 3-4 años; la calidad técnica pesa más que la plata sola.

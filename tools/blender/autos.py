@@ -4,7 +4,8 @@ import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file_
 import bpy, numpy as np, f1car, librea
 from f1scene import *
 from atlas import atlas, assign
-HILOS = int(os.environ.get('HILOS', '2'))
+_h = os.path.join(os.environ.get('ARTE_TMP', '/tmp/claude-0/s/446207330628/scratchpad/arte'), 'hilos')   # si existe, manda: cambia los hilos sin frenar la cola
+HILOS = int(open(_h).read()) if os.path.exists(_h) else int(os.environ.get('HILOS', '2'))
 
 def armar(lod=0, filtro=None):
     """el auto con UV de atlas; devuelve {material: objeto}. filtro(parte) -> mascara de triangulos que quedan (o None = todos)"""

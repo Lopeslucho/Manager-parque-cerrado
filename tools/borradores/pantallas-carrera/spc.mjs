@@ -1,0 +1,5 @@
+import { hasta } from './lib.mjs';
+export default async (x) => {
+  const { p, log, abrir } = x; await abrir();
+  for (let n = 0; n < 4; n++) { log(await hasta(p, { sprint: true, ses: 'SPRINT' })); log(await p.evaluate(async () => { const A = await import('/src/app/api.ts'), api = A.api, g = pc.useApp.getState().game, { createSession } = await import('/src/core/engine/index.ts'), r = g.season.rounds.find((x) => x.round === g.weekend.round), geom = await (await import('/src/app/assets.ts')).loadTrack(r.circuit), k = {}; for (let z = 0; z < 6; z++) { r.weatherSeed += 1000; const cfg = api.buildSession(structuredClone(g), 'SPRINT', geom); cfg.seed += z * 77; const s = createSession(cfg), f = s.frame(); for (const c of f.cars) k[c.tyre.kind] = (k[c.tyre.kind] ?? 0) + 1; } const { quickSession } = await import('/src/core/mgmt/api.ts'); while (g.weekend.stage !== 'debrief') api.applySession(g, quickSession(api.buildSession(g, g.weekend.nextSession, null))); api.finishWeekend(g); return JSON.stringify(k); })); }
+};

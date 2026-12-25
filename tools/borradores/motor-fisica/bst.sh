@@ -1,0 +1,1 @@
+cd /home/user/manager-parque-cerrado; npx esbuild tools/balance/engine-start.ts --bundle --platform=node --format=esm --outfile=/tmp/claude-0/s/446207330628/scratchpad/motor/b/tools/x/start.mjs --log-level=error

@@ -35,7 +35,7 @@ goma ~ Le mandan saludos los {parrilla} puestos ~ {pilotoApellido} los fue conoc
 vespertino ~ La primera de {piloto} ~ Hay victorias que se recuerdan por la carrera y otras por la cara del que gana. La de {lugar} fue de las segundas: {pilotoApellido} se quedó un minuto largo sentado en el auto antes de bajar.
 horquilla ~ ¡{pilotoApellido} ya sabe lo que se siente! ~ Primera victoria en la Fórmula 1 y qué manera de conseguirla. Lloraba el ingeniero, lloraba el que lleva las gomas y acá, bueno, alguno también.
 previa ~ Primera victoria de {piloto} en la Fórmula 1 ~ {piloto} ({equipo}) ganó por primera vez, en el {gp}. {^segundo} terminó a {margen}.
-escalon ~ Los que lo vimos en las categorías chicas nos estamos abrazando ~ {pilotoApellido} ganó en {lugar}. En la F3 frenaba tarde y salía mal; ahora frena tarde y sale bien. El resto es trabajo, y hubo mucho.
+escalon ~ Los que lo vimos en las categorías chicas nos estamos abrazando ~ {pilotoApellido} ganó en {lugar}. El camino hasta acá tiene muchas más carreras perdidas que ganadas, y por eso esta vale lo que vale.
 corde ~ {pilotoApellido} entra en la lista ~ La lista de ganadores es corta y no admite recomendados. En {lugar} se agregó un nombre, con {segundo} y {tercero} de testigos.
 cordolo ~ El bautismo de {pilotoApellido} ~ Champán, trofeo y una vuelta de honor que duró el doble de lo reglamentario. {equipo} ya no tiene un piloto que promete: tiene uno que ganó.`, true),
   'race.win.teamFirst': N(0.9, 'gana', `
@@ -57,7 +57,7 @@ previa ~ {n}.ª victoria consecutiva de {piloto} ~ {piloto} ({equipo}) ganó el 
 row ~ ¿Alguien más quiere ganar? Último aviso ~ {pilotoApellido} lleva {n} seguidas y en {lugar} ni siquiera se despeinó. Las casas de apuestas ofrecen mejores premios por acertar quién sale segundo.
 goma ~ Reportan que el podio ya lo saluda por el nombre ~ {n} al hilo para {pilotoApellido}. En {lugar} le guardaron el escalón con una servilleta.`, true),
   'race.win.wet': N(0.6, 'gana', `
-horquilla ~ Con agua y todo: ganó {pilotoApellido} ~ Llovía, paraba, volvía a llover. {pilotoApellido} fue el que menos veces se fue afuera, y en una carrera así con eso casi alcanza.
+horquilla ~ Con agua y todo: ganó {pilotoApellido} ~ Con el piso así, manejar es adivinar. {pilotoApellido} fue el que menos veces se fue afuera, y en una carrera así con eso casi alcanza.
 vespertino ~ {piloto} se impuso bajo la lluvia de {lugar} ~ El asfalto cambió varias veces y {equipo} acertó en las que contaban. {^segundo} y {tercero} completaron un podio empapado.
 tercera ~ La vuelta en que {equipo} ganó en {lugar} ~ Entrar por intermedios un giro antes que el resto valió más que cualquier mejora del año. {pilotoApellido} cuidó esa ventaja hasta la meta.
 corde ~ Bajo el agua, {pilotoApellido} ~ La lluvia ordena de otra manera. En {lugar} puso primero a quien tuvo más paciencia con el acelerador.
@@ -84,11 +84,11 @@ row ~ {equipo} se pelea con {equipo} por la victoria ~ {pilotoApellido} le ganó
 horquilla ~ ¿Quién tenía a {pilotoApellido} en el podio? ¡Mentira! ~ {pos}.º en {lugar} con el auto de {equipo}. Hoy cobra el que lo apostó y no lo conocemos.
 vespertino ~ {equipo} se metió en el podio de {lugar} ~ {piloto} terminó {pos}.º en una carrera en la que no se equivocó nunca. Para un equipo de mitad de tabla, es un domingo de los que se enmarcan.
 previa ~ {piloto}, {pos}.º en el {gp} ~ Es un resultado muy por encima de lo que {equipo} venía consiguiendo en el campeonato.
-tercera ~ El podio de {equipo}, puesto por puesto ~ Dos los ganó en la largada, uno en los boxes y el resto se lo cuidó la goma. {pilotoApellido} llegó {pos}.º a {lugar} sin deberle nada a nadie.
+tercera ~ El podio de {equipo} no fue un regalo ~ {pilotoApellido} tuvo ritmo para sostener el lugar cuando lo tuvo. {pos}.º en {lugar} con un auto de mitad de tabla: alguien hizo muy bien la cuenta.
 row ~ Hubo que buscar cómo se escribe {pilotoApellido} ~ La gente que graba los trofeos no lo esperaba. {equipo}, tampoco, aunque ahora digan lo contrario.
 cordolo ~ La fiesta de los que nunca van a fiestas ~ {equipo} subió al podio en {lugar} y el box se llenó de vecinos que venían a felicitar. Eso, en esta calle, no se ve seguido.`),
   'race.podium.first': N(0.7, 'podio', `
-escalon ~ Primer podio de {piloto} ~ {pos}.º en {lugar}. Lo buscamos en las fotos viejas de la F3 y tiene la misma sonrisa.
+escalon ~ Primer podio de {piloto} ~ {pos}.º en {lugar}. Los que seguimos las categorías chicas sabemos cuánta gente rápida se queda a un puesto de esto.
 vespertino ~ {pilotoApellido} se subió por primera vez ~ Terminó {pos}.º en el {gp} con {equipo}. Bajó del podio con el trofeo agarrado con las dos manos.
 previa ~ {piloto} logró su primer podio en la Fórmula 1 ~ {piloto} ({equipo}) terminó {pos}.º en {lugar}.
 horquilla ~ Aplaudan, que es la primera vez ~ {pilotoApellido}, {pos}.º en {lugar}. Mojó con champán hasta al que sostenía la bandera.
@@ -107,7 +107,7 @@ balance ~ {puntos|punto|puntos} que pagan una pieza ~ La diferencia entre un pue
 row ~ {equipo} hizo lo que dijo que iba a hacer ~ En este ambiente es casi una noticia de tapa. {pilotoApellido} y {companero} sumaron los dos en {lugar}.`),
   'race.comeback': N(0.5, 'puntos', `
 horquilla ~ De {parrilla}.º a {pos}.º: la carrera que casi no mostraron ~ La cámara estaba con los de adelante, pero {pilotoApellido} venía pasando gente en {lugar} vuelta tras vuelta.
-tercera ~ La remontada de {pilotoApellido}, vuelta a vuelta ~ Largó {parrilla}.º y terminó {pos}.º en {lugar}. Más de la mitad de los puestos los ganó en la pista.
+tercera ~ La remontada de {pilotoApellido}, vuelta a vuelta ~ Largó {parrilla}.º y terminó {pos}.º en {lugar}. Para recuperar tanto hace falta pasar gente y también que el muro no te devuelva al tráfico.
 previa ~ {piloto} terminó {pos}.º tras largar {parrilla}.º ~ El piloto de {equipo} fue uno de los que más avanzó en el {gp}.
 vespertino ~ {piloto}, desde el fondo ~ No alcanzó para el podio, pero su {pos}.º puesto en {lugar} fue de lo más comentado al terminar.
 goma ~ {pilotoApellido} coleccionó calcomanías ajenas ~ Vio de cerca la parte de atrás de media grilla. Empezó {parrilla}.º, terminó {pos}.º y ya las sabe de memoria.`),

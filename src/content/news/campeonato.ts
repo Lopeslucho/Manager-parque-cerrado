@@ -6,21 +6,21 @@ export const CAMPEONATO: Banco = {
 vespertino ~ {piloto}, campeón del mundo {anio} ~ La definición llegó en {lugar}. {equipo} festejó en la pista, en el box y en una fábrica donde esa noche nadie apagó las luces.
 previa ~ {piloto} es campeón mundial de Fórmula 1 ~ El piloto de {equipo} aseguró el título de {anio} en {lugar}.
 horquilla ~ ¡{pilotoApellido} campeón! ¡Campeón del mundo! ~ Nos quedamos sin voz en {lugar}. Hizo trompos hasta que se terminaron las gomas y después siguió a pie.
-tercera ~ Por qué {pilotoApellido} fue campeón ~ No ganó más que nadie todos los domingos: perdió menos que nadie los domingos malos. En {anio}, eso fue la diferencia.
+tercera ~ Por qué {pilotoApellido} fue campeón ~ Los títulos se ganan los domingos buenos y se pierden los malos. En {anio}, los domingos malos de {pilotoApellido} dieron puntos.
 corde ~ {pilotoApellido}, otra vez arriba de todos ~ En {lugar} terminó un año largo. La copa lleva su nombre y el de {equipo}, en ese orden y por una letra.
 row ~ Confirmado: {pilotoApellido} era el mejor de {anio} ~ Lo sospechábamos desde el verano. En {lugar} lo hizo oficial, para tranquilidad de las matemáticas.`, true),
   'title.drivers.first': N(0.9, 'titulo', `
-vespertino ~ {piloto} es campeón del mundo por primera vez ~ De chico corría con un casco prestado. En {lugar} terminó de escribir la frase que todos los pilotos ensayan en el espejo.
+vespertino ~ {piloto} es campeón del mundo por primera vez ~ En {lugar} terminó de escribir la frase que todos los pilotos ensayan en el espejo, y {equipo} se quedó escuchándola.
 horquilla ~ ¡Tenemos campeón nuevo! ~ {pilotoApellido}, amigos, {pilotoApellido}. En {lugar}, con {equipo}, y con un país entero despierto a cualquier hora.
 previa ~ Primer título mundial de {piloto} ~ El piloto de {equipo} se consagró en {lugar} y es el campeón de {anio}.
-escalon ~ Del último camión del paddock de F3 a campeón del mundo ~ Hay gente que lo vio dormir en una silla plegable entre dos tandas. Hoy {pilotoApellido} ganó el campeonato de {anio}.
+escalon ~ De las categorías chicas a campeón del mundo ~ De cada camada llegan dos o tres, y campeón sale uno cada muchos años. El de {anio} es {pilotoApellido}.
 cordolo ~ {pilotoApellido} lloró, y nosotros con él ~ El título de {anio} se decidió en {lugar}. Hay fotos que no necesitan texto, y esta noche hay varias.
 corde ~ Un apellido más en la copa ~ Caben pocos por siglo. {pilotoApellido} se ganó el suyo en {lugar}.`, true),
   'title.constructors': N(0.8, 'titulo', `
 vespertino ~ {equipo} es campeón de constructores {anio} ~ Es el título de los que no salen en la foto: los de compuestos, los del túnel, los que manejan el camión. Se definió en {lugar}.
 previa ~ {equipo} ganó el campeonato de constructores ~ El equipo aseguró el título de {anio} en {lugar}.
 balance ~ Lo que gana {equipo} con el título ~ El cheque más grande del reparto, menos horas de túnel el año que viene y todos sus ingenieros recibiendo llamados. En {lugar} brindaron igual.
-tercera ~ La regularidad de {equipo} ~ Ganó el campeonato con los dos autos sumando casi siempre. El título de {anio} no salió de una carrera, salió de quince cuartos puestos bien hechos.
+tercera ~ La regularidad de {equipo} ~ Ganó el campeonato con los dos autos sumando casi siempre. El título de {anio} no salió de una carrera: salió de no regalar ninguna.
 horquilla ~ ¡Campeones, muchachos! ~ En la fábrica de {equipo} pararon la producción para verlo. Después no la prendieron más hasta el martes.
 row ~ {equipo} gana el título que los pilotos dicen que también les importa ~ En {lugar} hubo champán para los mecánicos, que por una vez no tuvieron que limpiarlo.`, true),
   'title.leadChange': N(0.3, 'pelea', `
@@ -132,7 +132,7 @@ row ~ {pilotoApellido} colecciona cubiertas en miniatura ~ Es lo que dan por cad
 previa ~ {piloto} largó {n} carreras en la Fórmula 1 ~ Pocos pilotos en la historia llegaron a esa cifra.
 vespertino ~ {n} grandes premios de {pilotoApellido} ~ Cambió de casco, de equipo y de reglamento. Sigue llegando primero al desayuno.
 corde ~ Durar ~ {pilotoApellido} largó {n} veces. Es otra forma de ganar.
-goma ~ {n} carreras y todavía no aprendió a no contestar la radio enojado ~ Te queremos, {pilotoApellido}.
+goma ~ {n} carreras de {pilotoApellido} ~ Hay gente que no llega a {n} asados en toda la vida.
 tercera ~ {n} largadas: qué se aprende y qué se pierde ~ Se pierde una décima, dicen. {pilotoApellido} la recupera leyendo la carrera.`),
   'rec.youngest': N(0.6, 'joven', `
 previa ~ {piloto}, el más joven en {logro} ~ Lo consiguió con {n} años.
@@ -251,7 +251,7 @@ escalon ~ {pilotoApellido}, a puro rebufo ~ Ganó en la F3 después de cambiar l
 previa ~ {piloto} ganó en la Fórmula 3 en {lugar} ~ Es un triunfo importante para el piloto de {escuderia}.
 horquilla ~ Treinta autos y ganó {pilotoApellido} ~ Miren la largada de la F3 en {lugar}. Tres veces, porque la primera no se entiende nada.
 vespertino ~ {piloto} asoma en la F3 ~ Victoria con {escuderia} en {lugar}, en un pelotón donde nadie regala un metro.
-goma ~ {pilotoApellido} ganó y a la tarde tenía tarea de matemática ~ Fue en {lugar}, en la F3. Suponemos que le pusieron una buena nota.`),
+goma ~ {pilotoApellido} ganó antes de que yo encontrara las pantuflas ~ Fue en {lugar}, en la F3, a una hora en la que sólo están despiertos los pilotos y los panaderos.`),
   'f2.title': N(0.6, 'joven', `
 escalon ~ {piloto}, campeón de la F2 ~ El título de {anio} es suyo y de {escuderia}. Ahora viene lo difícil: que haya una butaca.
 previa ~ {piloto} se consagró en la Fórmula 2 ~ El piloto de {escuderia} es el campeón de {anio}.
@@ -263,7 +263,7 @@ escalon ~ {piloto} ganó la F3 ~ Campeón {anio} con {escuderia}. Se va de la ca
 previa ~ {piloto}, campeón de la Fórmula 3 ~ Lo consiguió con {escuderia} en la temporada {anio}.
 vespertino ~ La F3 ya tiene campeón ~ Es {piloto}. El próximo paso debería ser la F2.
 tercera ~ Por qué {pilotoApellido} ganó la F3 ~ No fue el más rápido en una vuelta. Fue el que menos veces terminó afuera de los puntos.
-goma ~ {pilotoApellido}, campeón de la categoría en que todos tienen acné ~ Felicitaciones a {escuderia} y a los padres, que manejaron el motorhome.`),
+goma ~ {pilotoApellido}, campeón de la categoría en la que nadie frena ~ Felicitaciones a {escuderia} y a los que arreglaron alerones todos los sábados a la noche.`),
   'junior.star': N(0.5, 'joven', `
 escalon ~ Miren a {pilotoApellido} ~ {n|victoria|victorias} en la {serie} y una calma que no se corresponde con la edad.
 tercera ~ {pilotoApellido}, {n|victoria|victorias} y un patrón ~ Las gana en la segunda mitad de carrera, cuando a los demás se les termina la goma. Eso, en la F1, vale oro.
@@ -271,7 +271,7 @@ chicana ~ Hay fila para saludar a {pilotoApellido} ~ {n|victoria|victorias} en l
 vespertino ~ {piloto} pide pista ~ Ya ganó {n|carrera|carreras} en la {serie} este año.
 previa ~ {piloto} suma {n|victoria|victorias} en la {serie} ~ Es una de las figuras de la temporada de las categorías formativas.`),
   'junior.signing': N(0.4, 'joven', `
-escalon ~ {equipo} suma a {piloto} a su academia ~ Viene de la {serie} y llega con un plan de tres años. Hoy firmó con su familia al lado.
+escalon ~ {equipo} suma a {piloto} a su academia ~ Viene de la {serie}. Entrar a una academia es la parte linda; lo que sigue son madrugones, simulador y resultados que tienen que llegar.
 previa ~ {piloto} se incorporó al programa de jóvenes de {equipo} ~ El piloto compite actualmente en la {serie}.
 vespertino ~ {equipo} apuesta al futuro ~ {pilotoApellido} entra en la academia. La mitad de los que empiezan no llegan; por eso se firma temprano.
 tercera ~ Qué vio {equipo} en {pilotoApellido} ~ En la {serie} pierde poco cuando va atrás. Es un dato que los ojeadores buscan y casi nunca cuentan.
@@ -280,7 +280,7 @@ horquilla ~ Anoten el apellido: {pilotoApellido} ~ {equipo} le dio un lugar en l
 escalon ~ {equipo} y {pilotoApellido} separan caminos ~ Es la parte del oficio que no sale en los folletos. {pilotoApellido} busca quien lo acompañe.
 previa ~ {piloto} dejó la academia de {equipo} ~ El equipo confirmó el final del vínculo.
 vespertino ~ {piloto} se queda sin respaldo ~ {equipo} no renovó su lugar en el programa. No es el final de una carrera, aunque lo parezca.
-chicana ~ {equipo} hizo limpieza en la academia ~ A {pilotoApellido} le avisaron por correo. Bueno, por videollamada.
+chicana ~ {equipo} hizo lugar en la academia ~ El lugar era el de {pilotoApellido}. Ya hay otro nombre en la planilla, escrito en lápiz.
 tercera ~ ¿Se apuró {equipo} con {pilotoApellido}? ~ Los tiempos eran mejores que los resultados. Algún otro equipo va a hacer esa cuenta.`),
   'junior.promotion': N(0.4, 'joven', `
 escalon ~ {pilotoApellido} da el salto a la F2 ~ Correrá con {escuderia} en {anio}. Cambia todo: el auto, las paradas y la cantidad de cosas que hay que pensar por curva.

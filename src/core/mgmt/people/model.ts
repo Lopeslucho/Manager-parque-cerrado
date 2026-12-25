@@ -1,6 +1,6 @@
 /** Modelo de personas: medias, valor, salario, competitividad de equipos, superlicencia e interés. Sólo lee el estado. */
 import type { Contract, Driver, DriverAttrs, DriverId, GameState, RawDriver, Team, TeamId } from '../../types';
-import { ageAt, diffDays, yearOf } from '../../util/dates';
+import { ageAt, diffDays, monthOf, yearOf } from '../../util/dates';
 import { avg, clamp } from '../../util/math';
 import { allTeams, numFlag, teamStanding } from '../common';
 import { JUNIOR_SERIES } from '../../data';
@@ -77,11 +77,16 @@ export const lastF1Year = (d: Driver): number => { let y = 0; for (const x of d.
 export const priceIndex = (year: number): number => 1 + 0.015 * clamp(year - 2026, 0, 60);
 /** Salario de mercado por nivel puro (M USD, 2026), ajustado a los sueldos publicados: 80 ≈ 5; 86 ≈ 14; 90 ≈ 28; 96 ≈ 77. */
 export const salaryCurve = (o: number): number => clamp(28 * Math.exp(0.17 * (o - 90)), 0.5, 82);
+/** Se cierran las puertas: sin nada firmado para el año que viene, desde octubre se pide menos; el que ya quedó a pie, bastante menos. Es la época de las gangas, igual para todos. */
+const lateMarket = (s: GameState, d: Driver): number => {
+  if (d.nextContract || d.career.starts < 22 || d.series === 'RETIRED') return 1; if (!d.contract) return 0.62;
+  return d.contract.until > s.year ? 1 : [1, 1, 1, 1, 1, 1, 1, 1, 1, 0.92, 0.82, 0.7][monthOf(s.date) - 1] ?? 1;
+};
 export function marketSalary(s: GameState, d: Driver): number {
   const o = overall(d), age = ageOf(s, d), up = age <= 24 ? clamp((d.potential - o) * 0.12, 0, 1.2) : 0;
   const exp = d.career.starts < 22 ? 0.42 : d.career.starts < 48 ? 0.7 : 1;
   const k = (0.85 + d.marketability / 330) * (1 + 0.06 * Math.min(d.career.titles, 4)) * exp * (age >= 38 ? 0.8 : age >= 35 ? 0.92 : 1);
-  return clamp(salaryCurve(o + up - clamp(numFlag(s, 'people:levelShift'), -4, 4)) * k * priceIndex(s.year), 0.5, 90 * priceIndex(s.year));
+  return clamp(salaryCurve(o + up - clamp(numFlag(s, 'people:levelShift'), -4, 4)) * k * lateMarket(s, d) * priceIndex(s.year), 0.5, 90 * priceIndex(s.year));
 }
 export const roundSalary = (v: number): number => (v >= 10 ? Math.round(v * 2) / 2 : v >= 2 ? Math.round(v * 10) / 10 : Math.round(v * 20) / 20);
 

@@ -41,7 +41,7 @@ tercera ~ Lo que hereda {pilotoApellido} ~ Un auto puesto a punto para {saliente
 chicana ~ Le cambiaron el nombre a la puerta ~ En {equipo} ya no dice {saliente}: dice {pilotoApellido}. El cartel estaba impreso desde hacía días.
 horquilla ~ Cambio en {equipo} ~ Sale {saliente}, entra {pilotoApellido}. A uno le deseamos suerte y al otro también, que la va a necesitar más.`),
   'market.rookie': N(0.5, 'joven', `
-escalon ~ {pilotoApellido} llega a la Fórmula 1 ~ {equipo} le dio la butaca para {anio}. Son años de camionetas, hoteles baratos y domingos a las ocho de la mañana.
+escalon ~ {pilotoApellido} llega a la Fórmula 1 ~ {equipo} le dio la butaca para {anio}. Es la última puerta de un camino que empieza en el karting y que casi todos dejan antes.
 previa ~ {piloto} debutará con {equipo} en {anio} ~ El equipo confirmó que ascenderá a la Fórmula 1.
 vespertino ~ {equipo} apuesta por {piloto} ~ Podía elegir a alguien con experiencia y prefirió a alguien con futuro. En {anio} se verá cuánto tarda en llegar.
 tercera ~ Qué se le puede pedir a {pilotoApellido} en su primer año ~ Que termine carreras, que no pierda más de tres décimas con su compañero y que en la segunda mitad pierda menos. {equipo} debería firmar eso.
@@ -230,7 +230,7 @@ vespertino ~ {jefe} deja {equipo} ~ Presentó la renuncia y pidió que no se le 
 previa ~ {jefe} renunció a la conducción de {equipo} ~ El equipo aceptó la decisión e inicia la búsqueda de reemplazo.
 horquilla ~ Se fue {jefe} ~ Nadie lo empujó, dicen. {equipo} se queda con el cargo vacío y con media temporada para explicar.
 balance ~ Lo que deja {jefe} en {equipo} ~ Contratos firmados, obras empezadas y un sillón que hay que ocupar rápido para que los patrocinadores no pregunten.
-row ~ {jefe} se va de {equipo} para pasar más tiempo con su familia ~ La familia, consultada, preguntó cuándo vuelve a trabajar.`),
+row ~ {jefe} deja {equipo} por decisión propia, repiten en {equipo} ~ Lo repitieron tres veces, que son dos más de las necesarias.`),
   'boss.left': N(-0.1, 'jefe', `
 vespertino ~ {jefe} y {equipo} terminan su vínculo ~ Fue de común acuerdo, una expresión que a veces hasta es cierta. El equipo busca reemplazo.
 previa ~ {jefe} deja la jefatura de {equipo} ~ El equipo informó que la salida se acordó entre las partes.

@@ -13,16 +13,12 @@ aa = lambda d, w=W_MM: sst(-w, w, d)
 band = lambda d, h: aa(h - np.abs(d))
 
 # ---------------------------------------------------------------- mapa de posiciones
-def posmap(size=4096):
-    f = os.path.join(TMP, 'cache', 'pos_%d.npz' % size)
-    if os.path.exists(f): d = np.load(f); return d['P'], d['N'], d['no'], d['ok'], float(d['pxm'])
-    import f1car; from atlas import atlas, assign
+def raster(parts, size, clave='uv0'):
+    """posicion, normal y nodo de cada texel (coordenadas de car.glb), con margen de 14 px"""
     from scipy.ndimage import distance_transform_edt
-    m = f1car.build(0); A0, A1, s0, s1 = atlas(m.parts); assign(m.parts, A0, A1)
     P = np.zeros((size, size, 3), np.float32); N = np.zeros_like(P); no = np.zeros((size, size), np.uint8); ok = np.zeros((size, size), bool)
-    for p in m.parts:
-        if p['mat'] != 'livery': continue
-        U = p['uv0'] * size; U = np.stack([U[:, 0], size - U[:, 1]], 1); V = p['V'][:, [1, 2, 0]]; Nn = p['N'][:, [1, 2, 0]]; k = NO.get(p['node'], 0)
+    for p in parts:
+        U = p[clave] * size; U = np.stack([U[:, 0], size - U[:, 1]], 1); V = p['V'][:, [1, 2, 0]]; Nn = p['N'][:, [1, 2, 0]]; k = NO.get(p['node'], 0)
         for t in p['F']:
             a, b, c = U[t]; x0, y0 = np.floor(np.minimum(np.minimum(a, b), c) - .5).astype(int); x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c) + .5).astype(int)
             x0 = max(x0, 0); y0 = max(y0, 0); x1 = min(x1, size); y1 = min(y1, size)
@@ -35,10 +31,13 @@ def posmap(size=4096):
             W = np.stack([w0[q], w1[q], w2[q]], 1); iy, ix = np.nonzero(q); iy += y0; ix += x0
             P[iy, ix] = W @ V[t]; N[iy, ix] = W @ Nn[t]; no[iy, ix] = k; ok[iy, ix] = True
     d, ij = distance_transform_edt(~ok, return_indices=True); near = d < 14
-    P = P[ij[0], ij[1]]; N = N[ij[0], ij[1]]; no = no[ij[0], ij[1]]; P[~near] = 0
-    N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-6); pxm = s0 * size / 2048
-    os.makedirs(os.path.dirname(f), exist_ok=True); np.savez(f, P=P, N=N, no=no, ok=near, pxm=pxm)
-    return P, N, no, near, pxm
+    P = P[ij[0], ij[1]]; N = N[ij[0], ij[1]]; no = no[ij[0], ij[1]]; P[~near] = 0; N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-6); return P, N, no, near
+def posmap(size=4096):
+    f = os.path.join(TMP, 'cache', 'pos_%d.npz' % size)
+    if os.path.exists(f): d = np.load(f); return d['P'], d['N'], d['no'], d['ok'], float(d['pxm'])
+    import f1car; from atlas import atlas, assign
+    m = f1car.build(0); A0, A1, s0, s1 = atlas(m.parts); assign(m.parts, A0, A1); P, N, no, near = raster([p for p in m.parts if p['mat'] == 'livery'], size); pxm = s0 * size / 2048
+    os.makedirs(os.path.dirname(f), exist_ok=True); np.savez(f + '.t.npz', P=P, N=N, no=no, ok=near, pxm=pxm); os.replace(f + '.t.npz', f); return P, N, no, near, pxm
 
 # ---------------------------------------------------------------- patrones del juego (iguales a src/render/cars/livery.ts)
 def patron(i, P, N, no):

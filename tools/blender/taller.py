@@ -24,6 +24,12 @@ def tex(a, esc=1., tinte=None, rug=None, rel=1., rot=0., nm=None, coat=0.):
     if rug: q = nodo(nt, 'ShaderNodeMapRange'); q.inputs[3].default_value, q.inputs[4].default_value = rug; nt.links.new(r.outputs[0], q.inputs[0]); nt.links.new(q.outputs[0], b.inputs['Roughness'])
     else: nt.links.new(r.outputs[0], b.inputs['Roughness'])
     n = im('n', True); bw = nodo(nt, 'ShaderNodeRGBToBW'); nt.links.new(c.outputs[0], bw.inputs[0]); bu = nodo(nt, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = .25 * rel; bu.inputs['Distance'].default_value = .004; nt.links.new(bw.outputs[0], bu.inputs['Height']); nt.links.new(bu.outputs[0], b.inputs['Normal']); return m
+def epoxi(col=(.36, .37, .38), nm='epoxi_c', r=(.10, .26)):
+    """piso industrial pintado: brillo desparejo y manchas muy leves"""
+    m = bpy.data.materials.get(nm)
+    if m: return m
+    m = mat(nm, col, .2, 0, .25, coatr=.08); nt = m.node_tree; b = nt.nodes['Principled BSDF']; g = nodo(nt, 'ShaderNodeNewGeometry'); n = nodo(nt, 'ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .9; n.inputs['Detail'].default_value = 8; n.inputs['Roughness'].default_value = .65; nt.links.new(g.outputs['Position'], n.inputs['Vector']); q = nodo(nt, 'ShaderNodeMapRange'); q.inputs[1].default_value = .35; q.inputs[2].default_value = .65; q.inputs[3].default_value, q.inputs[4].default_value = r; nt.links.new(n.outputs[0], q.inputs[0]); nt.links.new(q.outputs[0], b.inputs['Roughness'])
+    c = nodo(nt, 'ShaderNodeMix', data_type='RGBA'); c.inputs[6].default_value = (*[v * .86 for v in col], 1); c.inputs[7].default_value = (*[v * 1.06 for v in col], 1); nt.links.new(n.outputs[0], c.inputs[0]); nt.links.new(c.outputs[2], b.inputs['Base Color']); return m
 def vidrio(nm='vidrio', tinte=(.93, .97, .96)):
     """vidrio fino que deja pasar la luz sin ruido"""
     m = bpy.data.materials.get(nm)

@@ -6,7 +6,7 @@ from taller import *
 
 def nave_abajo(z=-1.7, luzf=1., auto=True):
     """la nave que se ve desde la oficina: piso z, detras del vidrio (y > 0)"""
-    caja((0, 14, z - .05), (44, 27, .1), tex('concrete_floor_painted', 5, (.72, .74, .76), (.10, .42))); w = liso('pared_n', (.46, .47, .47), .7); caja((0, 27, z + 4.5), (44, .2, 9), w); caja((-19, 14, z + 4.5), (.2, 27, 9), w); caja((19, 14, z + 4.5), (.2, 27, 9), w); caja((0, 14, z + 9), (44, 27, .1), liso('techo_n', (.10, .105, .11), .8))
+    caja((0, 14, z - .05), (44, 27, .1), epoxi()); w = liso('pared_n', (.46, .47, .47), .7); caja((0, 27, z + 4.5), (44, .2, 9), w); caja((-19, 14, z + 4.5), (.2, 27, 9), w); caja((19, 14, z + 4.5), (.2, 27, 9), w); caja((0, 14, z + 9), (44, 27, .1), liso('techo_n', (.10, .105, .11), .8))
     v = liso('viga', (.16, .17, .18), .5, .4)
     for y in range(3, 27, 5):
         for x in range(-18, 19, 3): tubo((x, y, z + 7.6), (x + 1.5, y, z + 8.6), .035, v, 8); tubo((x + 1.5, y, z + 8.6), (x + 3, y, z + 7.6), .035, v, 8)
@@ -92,7 +92,7 @@ def taburete():
 
 def tunel(v=''):
     """camara de ensayo con modelo al 60 % sobre cinta"""
-    world((.6, .7, .8), .02); W, H = 4.6, 3.3; pared = liso('panel_t', (.40, .42, .43), .30, .1, .3); jun = liso('junta_t', (.03, .032, .034), .6); piso = tex('brushed_concrete', 3, (.34, .35, .37), (.12, .32), .3)
+    world((.6, .7, .8), .02); W, H = 4.6, 3.3; pared = liso('panel_t', (.40, .42, .43), .30, .1, .3); jun = liso('junta_t', (.03, .032, .034), .6); piso = epoxi((.17, .175, .185), 'piso_t', (.10, .22))
     caja((0, 4, -.03), (W, 20, .06), piso); caja((-W / 2, 4, H / 2), (.1, 20, H), pared); caja((W / 2, 4, H / 2), (.1, 20, H), pared); caja((0, 4, H), (W, 20, .1), pared)
     for i in range(12):
         y = -5.6 + i * 1.6
@@ -102,31 +102,35 @@ def tunel(v=''):
         for z in (.75, 2.05): caja((x, 4, z), (.006, 20, .012), jun)
     # luminarias corridas
     for x in (-1.45, 1.45): caja((x, 4, H - .056), (.16, 19, .012), luz('tira_t', (.90, .96, 1), 10))
-    # tobera al fondo: contraccion y panal
-    caja((0, 14.2, H / 2), (W, .1, H), liso('fondo_t', (.01, .012, .014), .7)); P = liso('panal', (.22, .24, .25), .35, .8)
-    for i in range(24): caja((-W / 2 + (i + .5) * W / 24, 13.9, H / 2), (.012, .35, H), P)
-    for j in range(17): caja((0, 13.9, (j + .5) * H / 17), (W, .35, .012), P)
-    for s in (-1, 1): placa('boca%d' % s, (s * 1.2, 13.4, H / 2), (0, 0, .8), 1.6, 2.6, 1.2, (.55, .75, 1))
+    # fondo: difusor que se abre y los alabes que doblan el aire en la esquina
+    caja((0, 16.2, H / 2), (W + 3, .1, H + 2), liso('fondo_t', (.012, .014, .016), .7)); P = liso('alabe', (.26, .28, .29), .32, .8)
+    for i in range(15): caja((-W / 2 + (i + .5) * W / 15, 14.2, H / 2), (.02, .62, H), P, rad(-42))
+    for s in (-1, 1): placa('boca%d' % s, (s * 1.4, 15.6, H / 2), (0, 6, .8), 1.8, 2.8, 2.6, (.55, .75, 1))
     # cinta de acero con marco y ranuras de succion
     c = liso('cinta', (.36, .37, .38), .17, 1.); caja((0, .1, .004), (1.75, 4.7, .012), c); n = liso('marco_c', (.03, .032, .034), .4, .5)
     for x in (-.91, .91): caja((x, .1, .006), (.07, 4.9, .016), n); [caja((x, -2.2 + k * .092, .0155), (.045, .05, .003), jun) for k in range(50)]
     for y in (-2.32, 2.52): caja((0, y, .006), (1.9, .07, .016), n)
     f = lambda p: None if not p['node'].startswith(('driver', 'helmet', 'hands')) else np.zeros(len(p['F']), bool)
-    auto_en((0, 0, .018), rad(180) * 0, 'resina', f, True, .6)
-    # el auto mira a -Y: que reciba el aire de +Y no tendria sentido; se gira
+    auto_en((0, 0, .018), 0, 'resina', f, True, .6); bpy.data.materials['tyre_band'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.03, .03, .031, 1)
     # mastil central, brazos de rueda
     a = liso('acero_t', (.30, .31, .33), .28, 1.); caja((0, .12, 2.02), (.055, .34, 2.4), a, bisel=.025); caja((0, .12, 3.12), (.34, .9, .35), a, bisel=.05)
     for y in (-1.02, 1.02):
         for s in (-1, 1): caja((s * .86, y, .21), (.48, .05, .022), a, bisel=.008); caja((s * 1.14, y, .13), (.12, .24, .26), n, bisel=.012); caja((s * 1.14, y - .121, .19), (.05, .004, .012), luz('est', (.2, 1, .45), 8))
-    # peine de sondas y ventana de control
-    r = liso('sonda', (.55, .56, .58), .25, 1.); tubo((-1.25, -1.62, .02), (-1.25, -1.62, 1.35), .014, r); tubo((-1.25, -1.62, 1.30), (.75, -1.62, 1.30), .012, r); [tubo((-1.1 + k * .16, -1.62, 1.30), (-1.1 + k * .16, -1.50, 1.30), .004, r, 8) for k in range(12)] if False else None
-    caja((W / 2 - .05, 1.2, 1.62), (.03, 3.0, 1.05), luz('sala_c', (1, .80, .56), .9)); caja((W / 2 - .07, 1.2, 1.62), (.02, 3.1, 1.15), vidrio()); [caja((W / 2 - .075, 1.2 + q, 1.62), (.03, .05, 1.15), n) for q in (-1.55, -.5, .55, 1.55)]
+    # sala de control del otro lado del vidrio, con sus pantallas
+    x = W / 2; caja((x - .03, 1.2, 1.62), (.05, 3.1, 1.15), n); caja((x - .056, 1.2, 1.62), (.01, 2.94, .99), liso('hueco', (.020, .017, .014), .5)); caja((x - .063, 1.2, 1.98), (.004, 2.7, .03), luz('sala_c', (1, .78, .52), 7))
+    [monitor((x - .066, .15 + k * .52, 1.55), .46, ('cfd', 'telemetria', 'barras', 'telemetria', 'cfd')[k], 60 + k, rad(-90), 0, 1.1, False) for k in range(5)]
     placa('llave', (-1.6, -2.6, 3.1), (0, 0, .3), 1.2, 1.2, 4.2, (.95, .98, 1)); placa('contra', (1.3, 4.4, 2.9), (0, 0, .4), 1.6, .8, 13, (.72, .86, 1)); placa('techo', (0, .2, 3.15), (0, 0, 0), .5, 4.5, 4)
     camara((-1.72, -4.3, .98), (.42, .5, .62), 27, 3.9, 4)
 
 def nave(v=''):
     """fabricacion en fibra: autoclaves, mesas de laminado y moldes"""
-    world((.6, .66, .72), .05); caja((0, 6, -.05), (26, 30, .1), tex('concrete_floor_painted', 6, (.62, .64, .66), (.06, .26), .3)); w = liso('pared_f', (.50, .51, .51), .6); caja((0, 17, 4), (26, .2, 8), w); caja((-10, 6, 4), (.2, 30, 8), w); caja((10.5, 6, 4), (.2, 30, 8), w); caja((0, 6, 7.4), (26, 30, .1), liso('techo_f', (.06, .063, .067), .8))
+    world((.6, .66, .72), .05); caja((0, 6, -.05), (26, 30, .1), epoxi()); w = liso('pared_f', (.42, .43, .43), .6); zo = liso('zocalo_f', (.045, .048, .052), .45); caja((0, 16.88, .65), (26, .06, 1.3), zo); caja((10.38, 6, .65), (.06, 30, 1.3), zo); caja((-9.88, 6, .65), (.06, 30, 1.3), zo)
+    # sala limpia vidriada al fondo, puente grua, carteles y estanterias
+    caja((-5.4, 16.2, 2.0), (6.8, .02, 2.2), vidrio()); caja((-5.4, 16.6, 2.0), (6.6, .05, 2.1), luz('limpia', (.86, .94, 1), 1.5)); [caja((-8.8 + k * 1.36, 16.2, 1.6), (.07, .1, 3.2), zo) for k in range(6)]; caja((-5.4, 16.2, .5), (6.8, .08, 1.0), zo); caja((-5.4, 16.2, 3.2), (6.9, .14, .16), zo); [caja((-7.8 + k * 1.5, 16.45, 1.3), (1.1, .1, .5), liso('sil_l', (.10, .11, .12), .6), bisel=.05) for k in range(4)]
+    am = liso('grua', (.62, .36, .03), .4, 0, .3); caja((0, 9.6, 5.15), (20.5, .34, .46), am, bisel=.02); caja((5.2, 9.6, 4.82), (.7, .5, .30), zo, bisel=.03); tubo((5.2, 9.6, 4.7), (5.2, 9.6, 3.75), .012, zo, 8); [caja((x, 6, 5.30), (.20, 30, .30), liso('viga_f', (.20, .21, .22), .5, .5)) for x in (-9.7, 10.2)]
+    tn = liso('rotulo', (.62, .63, .62), .6); texto('AUTOCLAVES', (4.6, 16.86, 4.0), .62, tn); texto('LAMINADO', (-5.4, 16.86, 4.0), .62, tn)
+    for k in range(4): caja((10.0, -1.6 + k * 1.9, 1.05), (.6, 1.8, .04), zo); caja((10.0, -1.6 + k * 1.9, 1.75), (.6, 1.8, .04), zo); caja((10.0, -1.6 + k * 1.9, .45), (.6, 1.8, .04), zo); [caja((10.0, -2.3 + k * 1.9 + j * .5, 1.22 + (j % 2) * .70), (.4, .36, .26), liso('cajon%d' % (j % 3), ((.10, .16, .24), (.26, .27, .27), (.22, .10, .04))[j % 3], .5), bisel=.02) for j in range(3)]
+    caja((0, 17, 4), (26, .2, 8), w); caja((-10, 6, 4), (.2, 30, 8), w); caja((10.5, 6, 4), (.2, 30, 8), w); caja((0, 6, 7.4), (26, 30, .1), liso('techo_f', (.06, .063, .067), .8))
     tubos_techo(-9, 10, -4, 16, 5.6, 5, 5, 11, (1, .98, .95), .22, 2.4, 1.7); vg = liso('viga_f', (.20, .21, .22), .5, .5); [caja((0, y, 6.6), (26, .16, .34), vg) for y in range(-6, 17, 4)]
     for k in range(3): tubo((-9.4 + k * .5, -8, 5.9 - k * .1), (-9.4 + k * .5, 17, 5.9 - k * .1), .11, liso('cano%d' % k, ((.42, .43, .44), (.10, .20, .38), (.42, .43, .44))[k], .35, .7))
     # autoclaves: cilindro, brida con pernos, puerta abierta en una

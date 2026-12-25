@@ -72,7 +72,7 @@ void main(){
       t += seg; }
     float tc = td > 0. ? tw / td : ta; march(p, d, 0., tc, 10, s, L, tr); L *= E; vec3 L0 = L; vec3 trc = tr; vec3 L1 = vec3(0.); march(p, d, tc, tt, 14, s, L1, tr); L = L0 + trc * Lc + Tc * L1 * E; alpha = Tc; float fade = smoothstep(.012, .05, d.y); vec3 clear = L0 + L1 * E; vec3 far = mix(clear, L0 + trc * (sunC * .035 + amb * .5), uOver * .8); L = mix(far, L, fade); alpha = mix(mix(1., .0, uOver), alpha, fade);
   } else { march(p, d, 0., tt, 26, s, L, tr); L *= E; vec3 amb = E * MS(1.5, s.y) * 2.4; L = mix(L, amb * .55 + E * T(vec3(0., Rg + 1., 0.), s) * .012, uOver * .85); alpha = 1. - uOver; }
-  float gy = max(d0.y, 0.); L += uGlow * (exp(-gy * 5.) * .55 + exp(-gy * 18.) * .9) * (1. + uCov * .8); L += vec3(.00012, .00018, .0003) * uE * .12;
+  float gy = max(d0.y, 0.); L += uGlow * (exp(-gy * 5.) * .55 + exp(-gy * 18.) * .9) * (1. + uCov * .8); L += vec3(.00016, .00027, .00052) * uE * .4;
   if (d0.y < 0.) { vec3 irr = E * T(vec3(0., Rg + .2, 0.), s) * max(0., s.y) * (1. - uOver * .97) + E * PI * MS(.3, s.y) * (1.6 - uOver * .9) + uGlow * PI + uLamp; vec3 g = uGround * irr / PI; L = mix(L, g, smoothstep(0., -.16, d0.y)); alpha = 0.; }
   o = vec4(min(L, vec3(60.)), alpha); if (any(isnan(o)) || any(isinf(o))) o = vec4(0., 0., 0., 1.); }`;
 const SKYV = 'out vec3 vD; uniform mat3 uFace; void main(){ vD = uFace * vec3(position.xy, 1.); gl_Position = vec4(position.xy, 0., 1.); }';

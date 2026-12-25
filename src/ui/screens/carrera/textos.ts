@@ -5,7 +5,7 @@
 import type { CarFrame, ErsMode, Explanation, FightMode, Flag, PaceMode, RunProgram, SessionCarResult, SessionFrame, SessionKey, SetupKey, SimEvent, TyreSet } from '@core/types';
 import type { Decision, WhyKey } from '@app/raceLoop';
 import { useApp } from '@app/store';
-import { DEVOLUCION, DIRECCION, hechos, Memoria, MURO, PISTA, RADIO, tabla, type BancoCarrera, type Tabla } from '../../../content/race';
+import { DECISIONES, DEVOLUCION, DIRECCION, fija, hechos, Memoria, MURO, PISTA, RADIO, tabla, type BancoCarrera, type Tabla } from '../../../content/race';
 import type { Vivo } from './sesion';
 
 type Datos = Record<string, unknown>;
@@ -82,24 +82,11 @@ export interface TextoDecision { titulo: string; detalle: string; opciones: Text
 const num = (x: unknown, d = 0): number => (typeof x === 'number' && Number.isFinite(x) ? x : d);
 export function decision(v: Vivo, d: Decision): TextoDecision {
   const e = d.event, a = (e.data ?? {}) as Datos, k = String(a.kind ?? d.textKey.replace('dec.', '')), yo = e.car === undefined ? '' : v.apellido(e.car), rival = e.other === undefined ? 'el rival' : v.apellido(e.other), age = num(a.age), loss = num(a.loss);
-  const T: Record<string, [string, string]> = {
-    sc: [`Safety Car. ¿${yo} entra a boxes?`, `Parar ahora cuesta ${n1(loss)} s. ${age ? `Su goma tiene ${vueltas(age)}.` : ''}${a.mate ? ' El otro auto también entra: habría que esperar detrás.' : ''}`],
-    vsc: [`Safety Car virtual. ¿${yo} entra a boxes?`, `Parar ahora cuesta ${n1(loss)} s y se puede terminar en cualquier momento. ${age ? `Su goma tiene ${vueltas(age)}.` : ''}`],
-    rain: [`${v.cuadro.weather.rain > 0.05 || v.cuadro.wetness > 0.03 ? 'Llueve' : 'Viene agua'}. ¿Cambiás la goma de ${yo}?`, `${num(a.toCross) > 0 && num(a.toCross) < 30 ? `El muro calcula que en ${vueltas(Math.round(num(a.toCross)))} conviene goma de agua.` : 'La goma lisa ya pierde contra la de agua.'} La parada cuesta ${n1(loss)} s.`],
-    dry: [`Se está secando. ¿${yo} pasa a lisas?`, `${num(a.toCross) > 0 && num(a.toCross) < 30 ? `La pista queda para lisas en ${vueltas(Math.round(num(a.toCross)))}, según el muro.` : 'La línea seca ya da para lisas.'} La parada cuesta ${n1(loss)} s.`],
-    cover: [`${rival} te quiere ganar el puesto en boxes`, `Está a ${n1(num(a.gap))} s de ${yo}. Si para antes que vos, con goma nueva te pasa.`],
-    undercut: [`Le podés ganar el puesto a ${rival} en boxes`, `${yo} está a ${n1(num(a.gap))} s. Con goma nueva recupera unos ${n1(num(a.gain))} s antes de que ${rival} pueda contestar.`],
-    extend: [`Le toca parar a ${yo}, pero sale en tráfico`, `Si entra ahora, vuelve detrás de ${rival}. Esperar unas vueltas puede dejarlo con pista libre.`],
-    tyres: [`La goma de ${yo} no llega`, `El plan la llevaba hasta la vuelta ${num(a.end)}, pero el muro la ve caer en la ${num(a.cliff)}.`],
-    wing: [`${yo} tiene roto el alerón delantero`, `Pierde ${n1(num(a.perLap))} s por vuelta. Cambiarlo agrega unos 7 s a la parada.`],
-    heat: [`El motor de ${yo} está a ${Math.round(num(a.temp))} grados`, 'Si sigue así, se puede romper antes de la bandera.'],
-    swap: [`${yo} viene más rápido que ${rival}`, `Está a ${n1(num(a.gap))} s y gira ${n1(num(a.perLap))} s por vuelta mejor. ¿Le pedís a ${rival} que lo deje pasar?`],
-    swapBack: [`${yo} perdió el puesto con ${rival} por la parada`, `Fue culpa de los boxes, no del piloto. ¿Le devolvés el lugar?`],
-    penalty: [`${yo} tiene que cumplir la sanción`, 'Hay dos vueltas de plazo. Conviene elegir la que lo deje con menos tráfico.'],
-    red: [`Bandera roja. ¿Con qué goma relarga ${yo}?`, `Quedan ${vueltas(num(a.lapsLeft))}. El cambio es gratis para todos.`],
-    grid: [`Hay agua en el pronóstico. ¿Con qué larga ${yo}?`, 'Última oportunidad de cambiar la goma en la grilla.'],
-  };
-  const [titulo, detalle] = T[k] ?? [`El muro te consulta por ${yo}`, '']; const N = (o: Decision['options'][number]): Datos => (o.vars ?? {}) as Datos;
+  const cruce = Math.round(num(a.toCross)), pronto = num(a.toCross) > 0 && num(a.toCross) < 30, T = DECISIONES[k], caso = `${v.cfg.seed}|${d.id}|${k}`, h = limpio({
+    yo, rival, costo: n1(loss), edad: age ? vueltas(age) : undefined, mate: a.mate ? ' El otro auto también entra: habría que esperar detrás.' : ' ', dif: n1(num(a.gap)), gana: n1(num(a.gain)), pierde: n1(num(a.perLap)), fin: num(a.end), cae: num(a.cliff), grados: Math.round(num(a.temp)), quedan: vueltas(num(a.lapsLeft)),
+    estado: v.cuadro.weather.rain > 0.05 || v.cuadro.wetness > 0.03 ? 'Llueve' : 'Viene agua', cuando: k === 'dry' ? (pronto ? `La pista queda para lisas en ${vueltas(cruce)}, según el muro.` : 'La línea seca ya da para lisas.') : pronto ? `El muro calcula que en ${vueltas(cruce)} conviene goma de agua.` : 'La goma lisa ya pierde contra la de agua.',
+  });
+  const titulo = (T && fija(T.titulo, caso, h)) || `El muro te consulta por ${yo}`, detalle = T ? fija(T.detalle, `${caso}d`, h) : ''; const N = (o: Decision['options'][number]): Datos => (o.vars ?? {}) as Datos;
   const juego = (o: Decision['options'][number]): string => { const x = N(o); return `${gomas(x.kind)}${num(x.age) ? ` con ${vueltas(num(x.age))}` : ' nuevos'}`; };
   const O: Record<string, (o: Decision['options'][number]) => [string, string]> = {
     box: (o) => ['Entrar a boxes', `Pone ${juego(o)}.`], boxAlt: (o) => [`Entrar por ${gomas(N(o).kind)}`, `Pone ${juego(o)}.`], stay: (o) => (k === 'penalty' ? ['Cumplir en la próxima', `Volvería ${num(N(o).pos)}.º.`] : k === 'wing' ? ['Seguir así', 'Se cambia en la próxima parada.'] : ['Seguir en pista', k === 'sc' || k === 'vsc' ? 'Gana los puestos de los que paren.' : 'Se revisa en una vuelta.']), stay2: () => ['Esperar dos vueltas', 'Se decide con más información.'],

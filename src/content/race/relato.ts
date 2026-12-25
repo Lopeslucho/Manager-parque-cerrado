@@ -447,7 +447,7 @@ export const RELATO: BancoCarrera = {
   `),
   'fin.camp': I('', `
     lidera ~ Sos el nuevo líder del campeonato. {campPts} puntos. Disfrutalo.
-    campPos ~ {campPos}.º en el campeonato, {campPts} puntos. Buen viaje de vuelta.
+    campPos ~ Quedás {campPos}.º en la tabla, con {campPts} puntos. Descansá, que te lo ganaste.
     campPos ~ Con lo de hoy llegás a {campPts} puntos: {campPos}.º en el campeonato.
     sube ~ Ganaste un lugar en el campeonato: {campPos}.º, y {campRival} queda atrás.
     campeon ~ ¡Sos campeón del mundo! ¡Campeón del mundo!

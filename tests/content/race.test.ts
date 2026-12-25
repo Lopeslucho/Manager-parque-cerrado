@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dicho } from '../../src/audio/frases';
-import { BANCOS, nombreCurva, proyectar, type Tabla } from '../../src/content/race';
+import { BANCOS, DECISIONES, fija, nombreCurva, proyectar, type Tabla } from '../../src/content/race';
 import { fill } from '../../src/content/text';
 import { correr } from './_carrera';
 
@@ -32,6 +32,11 @@ describe('relato y radio', () => {
     const mal: string[] = [], mudas: string[] = [];
     for (const x of frases) { if (/\.(plan|planPara|planFin|info)#/.test(x.id)) continue; const d = dicho(x.g.voz, x.t); if (!d) { mudas.push(`${x.id} ${x.t}`); continue; } const fuera = d.claves.map((k) => k.split('#')[0]!).filter((k) => !x.g.dice.includes(k) && !x.g.dice.includes(base(k)) && !(x.g.voz === 'piloto' && k === x.k)); if (fuera.length) mal.push(`${x.id} «${x.t}» → ${fuera.join(' ')}`); }
     if (process.env.MUDAS) writeFileSync(process.env.MUDAS, mudas.join('\n')); expect(mal).toEqual([]);
+  });
+  it('las decisiones tienen título y detalle para todos los casos', () => {
+    const v = { yo: 'Colapinto', rival: 'Albon', costo: '11,2', edad: '14 vueltas', mate: ' ', dif: '1,4', gana: '1,9', pierde: '0,3', fin: 24, cae: 20, grados: 127, quedan: '18 vueltas', estado: 'Llueve', cuando: 'La goma lisa ya pierde contra la de agua.' };
+    expect(Object.keys(DECISIONES).sort()).toEqual(['cover', 'dry', 'extend', 'grid', 'heat', 'penalty', 'rain', 'red', 'sc', 'swap', 'swapBack', 'tyres', 'undercut', 'vsc', 'wing']);
+    for (const [k, d] of Object.entries(DECISIONES)) { for (const t of [...d.titulo, ...d.detalle]) expect(MAL.test(fill(t, v)), `${k}: ${fill(t, v)}`).toBe(false); expect(fija(d.titulo, 'x', v)).toBeTruthy(); expect(fija(d.detalle, 'x', v)).toBeTruthy(); for (const t of d.titulo) expect(fill(t, v).length).toBeLessThan(56); }
   });
   it('los nombres de curva llevan su artículo', () => { expect([nombreCurva(4), nombreCurva(1, 'S de Senna'), nombreCurva(9, 'Copse'), nombreCurva(2, 'Nigel Mansell'), nombreCurva(11, 'Alboreto (Parabolica)')]).toEqual(['la curva 4', 'la S de Senna', 'Copse', 'la curva 2', 'la Parabólica']); });
   it('el campeonato en vivo suma bien', () => {

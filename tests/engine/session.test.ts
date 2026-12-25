@@ -50,7 +50,7 @@ describe('banderas', () => {
   });
   it('VSC: todos más lento y sin pases', () => {
     const s = make('silverstone', { laps: 12, seed: 3 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 5) s.sim.step(); const S = s.sim; force(s, 'vsc', 80); for (let i = 0; i < 250; i++) S.step(); const n = events(s, 'overtake').length; let v = 0, vr = 0; for (let i = 0; i < 400 && S.control.flag === 'vsc'; i++) { S.step(); for (const c of S.cars) if (c.zone === 2 && !c.retired) { v += c.v; vr += S.track.vRef(c.s); } }
-    expect(v / vr).toBeLessThan(0.82); expect(v / vr).toBeGreaterThan(0.45); expect(events(s, 'overtake').length - n).toBeLessThan(4); auto(s); expect(events(s, 'vscEnd').length).toBeGreaterThan(0);
+    /* real 2019-26: la vuelta con VSC tarda 1,29 a 1,44 veces la verde */ expect(v / vr).toBeLessThan(0.78); expect(v / vr).toBeGreaterThan(0.6); expect(events(s, 'overtake').length - n).toBeLessThan(4); auto(s); expect(events(s, 'vscEnd').length).toBeGreaterThan(0);
   });
   it('bandera roja: todos a la calle de boxes, gomas nuevas y relargada', () => {
     const s = make('mexico', { laps: 16, seed: 3 }); for (const c of s.sim.cars) c.auto = true; s.sim.skipPre(); while (s.sim.lap < 6) s.sim.step(); force(s, 'red'); auto(s); const r = s.result(); expect(r.red).toBe(1); expect(events(s, 'restart').length).toBeGreaterThan(0);
@@ -75,7 +75,9 @@ describe('formatos', () => {
   });
   it('lluvia de punta a punta: gomas de agua, más lento y sin trabarse', () => {
     const wet = (c: { circuit: { climate: { rainProb: number }[] }; startWetness?: number }): void => { c.circuit.climate = c.circuit.climate.map((k) => ({ ...k, rainProb: 1 })); c.startWetness = 0.35; };
-    for (const seed of [1, 2]) { const s = auto(make('spa', { laps: 14, seed, dry: false }, wet)), r = s.result(), used = new Set(r.classification.flatMap((c) => c.stints.map((x) => x.kind))); expect(s.finished).toBe(true); expect(used.has('I') || used.has('W')).toBe(true); expect(r.classification.filter((c) => c.status === 'finished').length).toBeGreaterThan(9); expect(r.classification[0]!.bestLap).toBeGreaterThan(s.config.circuit.refPole * 1.03); expect(badNumbers(r)).toEqual([]); }
+    for (const seed of [1, 2]) { const s = auto(make('spa', { laps: 14, seed, dry: false }, wet)), r = s.result(), used = new Set(r.classification.flatMap((c) => c.stints.map((x) => x.kind))); expect(s.finished).toBe(true); expect(used.has('I') || used.has('W')).toBe(true); expect(r.classification.filter((c) => c.status === 'finished').length).toBeGreaterThan(9); expect(badNumbers(r)).toEqual([]);
+      // real 2019-26 (15 carreras): la mejor vuelta con goma de agua queda entre 1,06 y 1,28 de la pole seca
+      const agua = s.sim.cars.flatMap((c) => c.stints.flatMap((x) => (x.kind === 'I' || x.kind === 'W' ? c.lapTimes.slice(x.from + 1, x.to - 1) : []))), best = Math.min(...agua) / s.config.circuit.refPole; expect(agua.length).toBeGreaterThan(30); expect(best).toBeGreaterThan(1.05); expect(best).toBeLessThan(1.32); }
   });
   it('simulacro: 12 vueltas del final con el Safety Car prometido y nafta para llegar', () => {
     const s = auto(make('singapore', { laps: 12, seed: 5 }, (c) => { c.drill = { startLap: c.circuit.laps - 11, forceScLap: 5 }; })), r = s.result(), sc = events(s, 'scStart'); expect(sc.length).toBeGreaterThan(0); expect(sc[0]!.lap - (s.config.circuit.laps - 12)).toBeLessThanOrEqual(6); expect(r.classification[0]!.laps).toBe(s.config.circuit.laps); expect(r.classification.filter((c) => c.dnfCause === 'fuel')).toEqual([]); expect(r.classification.filter((c) => c.status === 'finished').length).toBeGreaterThan(16);

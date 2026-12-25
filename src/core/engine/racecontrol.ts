@@ -405,7 +405,7 @@ export class Control implements RaceControl {
     if (!this.busy) return 1;
     const st = this.st; let k = 1;
     if (st.red) k = 0.5;
-    else if (st.vsc) k = 0.7;
+    else if (st.vsc) k = 0.745; // vuelta con VSC: 1,345 veces la verde (real 2019-26)
     else if (st.sc) {
       const sc = st.sc;
       if (sc.phase === 'in' || sc.phase === 'out') { if (car === this.leader()) k = s > sc.goS || s < this.L * 0.3 && sc.phase === 'out' ? 1 : 0.58; }

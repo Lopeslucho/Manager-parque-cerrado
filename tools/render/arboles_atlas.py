@@ -9,7 +9,7 @@ ESP = [s for s in ('roble', 'platano', 'alamo', 'pinonero', 'cipres', 'arbusto',
 COLS = 12; C = np.zeros((len(ESP) * PX, COLS * PX, 4), np.uint8); N = np.zeros((len(ESP) * PX, COLS * PX, 3), np.uint8); info = []
 to = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 0) ** (1 / 2.4) - .055)
 # luz media de la hoja por especie (lineal): iguala fuentes distintas y evita verdes flúo
-LUZ = dict(roble=.062, platano=.075, alamo=.075, pinonero=.05, cipres=.036, arbusto=.06, palmera=.072, jaca=.066, abeto=.034, pino=.042)
+LUZ = dict(roble=.062, platano=.075, alamo=.075, pinonero=.05, cipres=.044, arbusto=.06, palmera=.072, jaca=.066, abeto=.05, pino=.042)
 li = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
 ld = lambda p: np.asarray(Image.open(p).convert('RGBA').resize((PX, PX), Image.LANCZOS)).astype(np.float32) / 255
 for r, s in enumerate(ESP):

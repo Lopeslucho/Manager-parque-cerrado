@@ -126,7 +126,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         #endif
         col += wg * b * mix(vec3(1.), c, .82 - .25 * far); n += wg * k * vec3(1.1, 1.1, 0.); ro += wg * .96; }
       if (wv > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(2., wp / 1.9, far, dx / 1.9, dy / 1.9, c, k, 1.); float rake = nz(vec2(e * .9, s * .03)).g; col += wv * vec3(.47, .405, .30) * (.8 + .2 * N2.r + .16 * rake) * mix(vec3(1.), c, .9); n += wv * k * 1.4; ro += wv * .97; }
-      if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(3., wp / 3.1, far, dx / 3.1, dy / 3.1, c, k, 1.); vec3 b = mix(vec3(.2, .195, .185), vec3(.12, .12, .122), smoothstep(.35, .6, nz(wp / 47.).a)); col += wc * b * (.8 + .4 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
+      if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(3., wp / 3.1, far, dx / 3.1, dy / 3.1, c, k, 1.); vec3 b = mix(vec3(.175, .17, .162), vec3(.125, .125, .126), smoothstep(.25, .75, N1.a * .6 + N2.b * .4)); col += wc * b * (.88 + .24 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
       if (wf > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(4., wp / 2.6, far, dx / 2.6, dy / 2.6, c, k, 1.); col += wf * mix(vec3(.095, .075, .042), uGrass * .42, smoothstep(.35, .7, N2.r)) * c; n += wf * k; ro += wf * .97; }
       if (ws > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(5., wp / 3.3, far, dx / 3.3, dy / 3.3, c, k, 1.); col += ws * mix(vec3(.45, .345, .215), vec3(.36, .29, .195), N1.g) * (.85 + .3 * N2.g) * mix(vec3(1.), c, .8); n += ws * k; ro += ws * .95; }
       { vec3 gn = normalize(cross(dFdx(vWp), dFdy(vWp))); float cu = smoothstep(.86, .72, abs(gn.y));

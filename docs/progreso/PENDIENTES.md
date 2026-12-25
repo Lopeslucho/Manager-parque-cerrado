@@ -14,8 +14,6 @@
 
 
 ## De interfaz (24/12/2026)
-- **pantallas-carrera / opciones:** la vista 3D ya acepta temblor, desenfoque y tope de cuadros: `view.setPrefs({ shake, blur, fpsCap })` con `prefs.cameraShake`, `motionBlur` y `fpsCap`. Siguen sin lector `showFps` y `subtitles`.
-- **carrera (de `pista3d`):** montar `RaceView` en el lugar previsto para el 3D. Está probado con el motor real; ejemplo completo en `docs/progreso/pista3d.md`, sección «Cómo lo monta `carrera`».
 - **opciones o créditos (de `pista3d`):** mostrar en el juego los créditos obligatorios: «© colaboradores de OpenStreetMap (ODbL)», Overture Maps, Copernicus DEM, ESA WorldCover (CC BY 4.0) y «Contains modified Copernicus Sentinel data». Textos en `docs/creditos/pista3d.md`.
 - **interfaz:** en `correo`, la solapa dice «Sin leer 29» y el contador del menú 22 (uno cuenta los partes semanales y el otro no): unificar.
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.

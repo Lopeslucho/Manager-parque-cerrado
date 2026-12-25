@@ -33,7 +33,7 @@ export class TvDirector {
     for (let k = 0; k < order.length; k++) {
       const i = order[k]!, s = c.states[i]; if (!alive(s) || s.mode === 2 || s.mode === 3) continue; const cf = c.frame.cars[i]; if (!cf) continue; let sc = 0.25 + Math.max(0, 1 - k / 12) * 0.35; let other = -1; let kind = 'ritmo';
       const nx = order[k + 1]; const gapBehind = nx !== undefined ? c.frame.cars[nx]?.gapAhead ?? 9 : 9; if (s.mode === 0 && nx !== undefined && gapBehind > 0 && gapBehind < 1.6 && alive(c.states[nx]) && c.states[nx]!.mode === 0) { sc += (1.7 - gapBehind) * 0.85 * (1.15 - k / 26); other = nx; kind = 'pelea'; if (cf.inBattle) sc += 0.35; }
-      if (i === this.hint) sc += 0.9; if (k === 0) sc += 0.3; if (pl.has(i) || (other >= 0 && pl.has(other))) sc += this.playerBias; if (s.mode === 1) sc += 0.15; if (cf.status === 'finished') sc *= k < 3 ? 1 : 0.4; if (cf.lapsDown > 0) sc *= 0.5;
+      if (i === this.hint) sc += 0.9; if (k === 0) sc += c.flag === 'sc' ? 1.1 : 0.3; /* con Safety Car, la punta detrás del auto de seguridad */ if (pl.has(i) || (other >= 0 && pl.has(other))) sc += this.playerBias; if (s.mode === 1) sc += 0.15; if (cf.status === 'finished') sc *= k < 3 ? 1 : 0.4; if (cf.lapsDown > 0) sc *= 0.5;
       // relevo: lo que ya se mostró mucho pierde interés
       if (this.cur && this.cur.car === i) sc += 0.35 - this.storyAge * 0.022; list.push({ car: i, other, score: sc, until: 0, kind });
     }

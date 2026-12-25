@@ -13,7 +13,8 @@ Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: doc
 - Vistas: Mapa, Diferencias, 3D, 3D y mapa (M). Cámaras: U transmisión, O a bordo, J persecución, H helicóptero, Y boxes; K agranda la imagen. Tocar un auto lo sigue; en transmisión queda fijo hasta soltarlo.
 - Sucesos: `v.oyentes` (en `sesion.ts`). `director.propose(auto)` lleva la cámara al auto por el que la dirección bajó la velocidad.
 - Vuelve al mapa si no carga, si se pierde WebGL más de 4 s o si va a menos de 8 cuadros/s durante 12 s («Seguir en 3D» lo fuerza).
-- Guion: `cd /tmp/claude-0/s/446207330628/scratchpad/carrera-3d && node j3.mjs ./a1.mjs` (1600×900, WebGL por software).
+- Mirado con el motor real en Baréin: grilla, largada, a bordo, Safety Car, choque de Colapinto, repetición, bandera roja y parada. Corregido: grilla vacía antes de arrancar (`history.ts`), la cámara repetía el mismo suceso 25 s, boxes y repetición con el auto corrido de carril, calle de boxes a oscuras de noche (`TrackWorld.torres`).
+- Guiones: `cd /tmp/claude-0/s/446207330628/scratchpad/carrera-3d && node j3.mjs ./b1.mjs` (largada y a bordo), `b2` (Safety Car, choque, repetición, roja), `b3` (parada), `b4` (`SES=Q|FP1`, imagen ancha y fugas al salir). 1600×900, WebGL por software: 1 cuadro por segundo, así que saltan con `loop.jump` y tapan el 3D mientras tanto.
 
 ## Qué hay en `carrera/`
 - `index.tsx`: carga pista y motor, crea `Vivo`, retoma `weekend.liveSave`, guarda cada 20 s y al ocultar la pestaña, aplica el resultado. En desarrollo queda `window.vivo`.

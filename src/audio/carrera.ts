@@ -16,7 +16,7 @@ export interface SesionSonora {
   readonly lineas: readonly { id: number; voz: VozLinea; texto: string; car?: number; peso: number; tono?: string }[];
   readonly mios: readonly number[]; readonly geom: TrackGeom; readonly esCarrera: boolean; readonly esClasi: boolean;
   readonly entries: readonly { idx: number; teamId: string; driverId: string; name: string }[];
-  readonly foco: { getState(): { car: number } }; readonly loop: { ui: { getState(): { jumping?: unknown; playing?: boolean } } };
+  readonly foco: { getState(): { car: number } }; readonly loop: { ui: { getState(): { jumping?: unknown; playing?: boolean; frame: SessionFrame } } };
   readonly gente?: { estratega: string; ingenieros: [string, string] };
   readonly rep?: { getState(): { m: unknown } };
 }
@@ -41,7 +41,14 @@ export class CarreraSonora {
   conVista(v: VistaSonora | null): void { this.vista = v; this.spot = -1e9; }
   private timbre = (i: number): number => mezcla32(this.s.entries[i]?.teamId ?? '') % 6;
   /** el bucle deja de dibujar en pausa y con la pestaña oculta: sin cuadros nuevos, los motores callan */
-  private reposo = (): void => { if (performance.now() - this.t > 260) { this.d.motores.callar(); this.d.efectos.lazo('rumor', 0, 0.8); } this.hablar(this.d.velocidad); };
+  private momento = '';
+  /** música sólo en los bordes: grilla de largada y resultado. En carrera mandan los motores. */
+  private musica(): void {
+    const f = this.s.loop.ui.getState().frame, m = f.phase === 'finished' ? 'fin' : this.s.esCarrera && (f.phase === 'pre' || f.phase === 'formation' || f.phase === 'grid') ? 'grilla' : 'pista'; if (m === this.momento) return; const primera = !this.momento; this.momento = m;
+    if (m === 'grilla') this.d.escenaCarrera('race'); else if (m === 'pista') this.d.escenaCarrera('none');
+    else if (this.s.esCarrera && !primera) { const p = Math.min(...this.s.mios.map((i) => (f.cars[i]!.status === 'retired' ? 99 : f.cars[i]!.pos))); window.setTimeout(() => { if (this.momento === 'fin') this.d.escenaCarrera(p <= 3 ? 'podium' : p > 10 ? 'defeat' : 'none'); }, 5200); }
+  }
+  private reposo = (): void => { this.musica(); if (performance.now() - this.t > 260) { this.d.motores.callar(); this.d.efectos.lazo('rumor', 0, 0.8); } this.hablar(this.d.velocidad); };
 
   private pintor = (p: SessionFrame, n: SessionFrame, a: number, dt: number, v: number): void => {
     this.t = performance.now(); this.d.velocidad = v; const f = n, repite = !!this.s.rep?.getState().m;
@@ -114,5 +121,5 @@ export class CarreraSonora {
     else if (/^¡Choque/.test(t)) { e.tocar('choque', { g: mio ? 0.95 : 0.6, sala: 0.4 }); this.d.susto(); } else if (/^Se tocan/.test(t)) e.tocar('toque', { g: mio ? 0.7 : 0.35, sala: 0.2 }); else if (/^¡Trompo/.test(t)) { e.tocar('chirrido', { g: 0.5, sala: 0.3 }); this.d.susto(0.5); } else if (/^Bloqueé/.test(t)) e.tocar('bloqueo', { g: 0.4 }); else if (/^¡Gana/.test(t)) this.ovacion(1); else if (mio && / pasa a /.test(t)) this.ovacion(0.45);
   }
   usarExactas(m: Record<string, string>): void { for (const k in m) this.exactas.set(m[k]!, k); }
-  fin(): void { this.s.pintores.delete(this.pintor); clearInterval(this.quieto); this.d.radio.callar(); this.d.motores.callar(); this.d.efectos.apagar(); }
+  fin(): void { this.s.pintores.delete(this.pintor); clearInterval(this.quieto); this.momento = ''; this.d.radio.callar(); this.d.motores.callar(); this.d.efectos.apagar(); }
 }

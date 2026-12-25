@@ -57,6 +57,7 @@ export class AudioDirector {
     this.pista.poner('none'); void this.motores.cargar(); void this.efectos.precargar(/^(?!ui\.)/); void this.m.paquete('voz/dir.pak');
     const c = (this.carrera = new CarreraSonora(this, s)); if (this.vista) c.conVista(this.vista); c.usarExactas(DEVOLUCION); for (const p of new Set([...c.voces.ing, ...c.voces.pil.values(), c.voces.muro])) void this.m.paquete(`voz/${p}.pak`); void this.m.paquete('voz/rel.pak');
   }
+  escenaCarrera(e: Escena): void { if (this.carrera) this.pista.poner(e); }
   /** la vista 3D pasa a mandar la posición del que escucha; null vuelve al micrófono del mapa 2D */
   view(v: VistaSonora | null): void { this.vista = v; this.carrera?.conVista(v); }
   stopRace(): void { this.session(null); }

@@ -14,7 +14,7 @@ export const VOICE_AREA: Record<VoiceRole, string> = {
 };
 /** Nombres posibles por voz: al cambiar de equipo se eligen otros. El primero es el de respaldo. */
 export const VOICE_NAMES: Record<VoiceRole, readonly string[]> = {
-  cabinet: ['Marta Lindqvist', 'Philippa Oakes', 'Renata Ferrarese'], pressChief: ['Bruna Salvatierra', 'Colette Marchand', 'Saoirse Devlin'],
+  cabinet: ['Signe Halvorsen', 'Philippa Oakes', 'Renata Ferrarese'], pressChief: ['Bruna Salvatierra', 'Colette Marchand', 'Saoirse Devlin'],
   chiefMechanic: ['Owen Talbot', 'Piero Galvani', 'Dietmar Rausch'], truckDriver: ['Ruud Hoekstra', 'Fausto Bellucci', 'Ged Larkin'],
   composites: ['Deirdre Pryce', 'Agnieszka Wrona', 'Lorella Benassi'], telemetry: ['Ike Nwosu', 'Yusuf Demirel', 'Theo Castellan'],
   cook: ['Amadeo Perea', 'Basile Fontaine', 'Nando Quaglia'], tunnel: ['Kaja Nyholm', 'Ottilie Brenner', 'Imogen Sayer'],

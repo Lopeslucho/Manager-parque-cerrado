@@ -16,7 +16,7 @@ export const GENTE: EventDef[] = [
   ev('planilla-escala', s => si(tras(s, 'planilla', 1, 120), 5), de('personal'), 'info', 'La escala de sueldos, medio año después',
     'Un número: en {sede} renunciaron cuatro personas desde que publicamos la escala. El año anterior, en los mismos meses, once.\n\nDe esas cuatro, dos eran muy buenas. Se fueron porque la escala tenía un techo y otro equipo no. Una me lo explicó dibujando la escala en una servilleta y saltando la última línea con el dedo.', { effects: [fab(4), dev(-1), cierra('planilla')] }),
   ev('planilla-goteo', s => si(tras(s, 'planilla', 2, 60), 5), de('personal'), 'decision', 'Vuelve la planilla, con otra letra',
-    'Los arreglos en silencio duraron lo que dura un almuerzo. Ahora hay una lista nueva, hecha a mano, con quiénes recibieron aumento y quiénes no. Está pegada en el baño de la nave 2 y tiene mejor ortografía que la nuestra.\n\nMe preguntan cuál fue el criterio. Fue quién vino a quejarse.',
+    'Los arreglos en silencio duraron lo que dura un almuerzo. Ahora hay en {sede} una lista nueva, hecha a mano, con quiénes recibieron aumento y quiénes no. Está pegada en el baño de la nave 2 y tiene mejor ortografía que la nuestra.\n\nMe preguntan cuál fue el criterio. Fue quién vino a quejarse.',
     { choices: [op('decirlo', 'Reconocerlo y armar una escala ahora', 'Tarde y más cara. Al menos es la misma para todos.', [cash(-0.7, 'salEngineers'), fab(3), rep(-0.5), cierra('planilla')]), op('aguantar', 'Sacar la lista del baño y seguir', 'Van a encontrar otro baño.', [fab(-5), uni(-4), cierra('planilla')])] }),
 
   ev('aprendices', s => si(entre(s, 4, 8), 0.9), de('produccion'), 'decision', ['Doce lugares para aprender el oficio', 'La escuela técnica de {sede} mandó una carta'],
@@ -60,7 +60,7 @@ export const GENTE: EventDef[] = [
       con(op('decide', 'Que decida Bastian, y respetar lo que diga', 'Suena bien. Le devolvés el peso.', [fab(1), uni(-1)]), 'Se quedó. Tardó un día entero en decidirlo y no durmió. La próxima decidilo vos y le ahorrás el día.')] }),
 
   ev('ultimo-que-sabe', s => si(proyectos(s) > 0, 0.8), voz('composites'), 'decision', ['Se jubila el único que sabe hacer el columnador', 'Lo que tiene Werner en las manos'],
-    'Werner lamina la columna de dirección desde hace 26 años. No hay instructivo. Hay uno, pero lo escribió él y al final dice «hasta que se sienta bien». Se va en sesenta días.\n\nIntentamos con dos personas buenísimas. Las piezas pasan la inspección y rompen al 80 por ciento de lo que rompen las suyas. Él no sabe explicar qué hace distinto. Lo mira, y le parece obvio.',
+    'Werner lamina la columna de dirección desde hace 26 años. No hay instructivo. Hay uno, pero lo escribió él y al final dice «hasta que se sienta bien». Se va en sesenta días, en plena preparación de {pieza}.\n\nIntentamos con dos personas buenísimas. Las piezas pasan la inspección y rompen al 80 por ciento de lo que rompen las suyas. Él no sabe explicar qué hace distinto. Lo mira, y le parece obvio.',
     { cd: 2200, vars: enCurso, actors: nadie, choices: [
       op('quedate', 'Pagarle muy bien un año más', 'Pide la mitad de los días y que nadie lo mire. El problema se corre un año.', [cash(-0.22, 'salStaff'), fab(1), deja('werner', 1)]),
       op('sombra', 'Dos aprendices pegados a él los sesenta días, sin producir nada más', 'Se atrasa todo lo demás de Compuestos.', [dev(-3), fab(2), deja('werner', 2)]),

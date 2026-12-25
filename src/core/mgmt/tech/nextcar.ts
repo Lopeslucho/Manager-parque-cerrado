@@ -116,7 +116,7 @@ export function conceptMonth(s: GameState): void {
 }
 /** Lo que rinde en promedio una filosofía (puntos por área, contando el margen de crecimiento) y cuánto puede desviarse. */
 export function conceptOdds(s: GameState, t: Team, id: ConceptId): { mean: number; sd: number } {
-  const c = CONCEPTS[id], p = flopRisk(s, t, id), w = wildness(s.nextRegs.reset.aeroMid), hit = FLOP_POINTS * (id === 'bold' ? 1 : 0.6) * w;
+  const c = CONCEPTS[id], p = flopRisk(s, t, id), w = wildness(s.nextRegs.reset.aeroMid), hit = FLOP_POINTS * (id === 'bold' ? 1 : 0.6);
   return { mean: c.mean - p * hit + 0.3 * c.ceiling * (1 - 0.45 * p), sd: Math.sqrt((c.sd * w) ** 2 + p * (1 - p) * hit ** 2) };
 }
 /** Sin un peso se hereda el concepto viejo. */
@@ -179,7 +179,8 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
   const saved = s.flags[`tech:prev.${t.id}`], prev = typeof saved === 'string' ? (JSON.parse(saved) as PartStats) : specLevel(s, t.id, 'real'); delete s.flags[`tech:prev.${t.id}`];
   const id: ConceptId = t.nextCar.concept?.id ?? 'balanced', c = CONCEPTS[id], reset = s.regs.reset, k = t.nextCar.knowledge, tech = t.tech!;
   const wild = wildness(reset.aeroMid), flop = normal(s, 0, 1), bad = flop < invNorm(flopRisk(s, t, id));
-  const common = c.mean + normal(s, 0, c.sd * wild) - (bad ? FLOP_POINTS * (id === 'bold' ? 1 : 0.6) * wild : 0);
+  // tope: ni el peor fracaso ni la mejor idea valen más de ~0,8 s por vuelta
+  const common = clamp(c.mean + normal(s, 0, c.sd * wild) - (bad ? FLOP_POINTS * (id === 'bold' ? 1 : 0.6) : 0), -6.5, 6.5);
   const promised: PartStats = {}, real: PartStats = {}, surprise: PartStats = {}, ceiling: PartStats = {}, qa = quality(s, t, 'floor'), qm = quality(s, t, 'suspension');
   for (const a of AREAS) {
     const p = prev[a] ?? 55;

@@ -41,3 +41,6 @@
 - **pantallas-carrera:** `ui/screens/carrera/textos.ts` dice que usa `src/content/race` si existe, pero no lo importa. Cuando exista, conectarlo con `import.meta.glob`, como hace `ui/kit/text.ts` con `help`.
 - **mundo:** el contexto de prensa `launch` (presentación del auto) no tiene disparador, así que esas preguntas no salen.
 - **interfaz (`app/devState.ts`):** la partida de muestra usa «Marta Iriarte»; revisar que coincida con el nombre de `content/cast.ts` cuando se resuelva lo de las dos Martas.
+
+## De audio (25/12/2026)
+- **créditos:** agregar a la pantalla «Voces generadas por computadora con VoxCPM2 y ZONOS3-Mini. No imitan a personas reales. Música y efectos originales.» (lo pide la ficha de VoxCPM2; detalle en `docs/creditos/audio.md`).

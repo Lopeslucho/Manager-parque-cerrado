@@ -37,14 +37,11 @@ def sierra(f,d,fc,det=(0,),q=4,fases=None): # sierra aditiva con filtro que se m
     n=int(d*SR); t=np.arange(n)/SR; c=fc(t) if callable(fc) else np.full(n,fc); y=np.zeros(n); R=np.random.default_rng(int(f*97)); H=int(min(9000/f,40))
     paso=64; tt=np.arange(0,n+paso,paso)/SR; cc=np.interp(tt,t,c)
     for dt in det:
-        g=f*2**(dt/1200); ph0=R.random()
-        for k in range(1,H+1): a=1/k/np.sqrt(1+(k*g/cc)**(2*q)) ; 
-            # apaga los armónicos que no llegan
-        ph=2*np.pi*(g*t+ph0)
+        g=f*2**(dt/1200); z=np.exp(2j*np.pi*(g*t+R.random())).astype(np.complex64); w=np.ones(n,np.complex64)
         for k in range(1,H+1):
-            a=1/k/np.sqrt(1+(k*g/cc)**q); 
+            w=w*z; a=1/k/np.sqrt(1+(k*g/cc)**q)
             if a.max()<2e-3: break
-            y+=np.interp(t,tt,a)*np.sin(k*ph+k*1.7*(len(det)>1)*R.random())
+            c=np.exp(1.7j*k*(len(det)>1)*R.random()); y+=np.interp(t,tt,a)*(w.imag*c.real+w.real*c.imag)
     return y/len(det)**.6
 def colchon(f,d,fc=1400,vel=1.,a=.9,r=1.4): L=[sierra(f,d+r,lambda t:fc*(.55+.45*np.sin(np.pi*np.minimum(1,t/(d+r)))),det) for det in((-9,4,13),(-13,-3,8))]; e=ar(len(L[0]),a,r); return np.stack(L,1)*e[:,None]*vel*.3
 def bajo(f,d,fc=520,ata=.004): n=int((d+.08)*SR); t=np.arange(n)/SR; y=sierra(f,d+.08,lambda t:fc*(.35+1.4*np.exp(-t/.11)),(-4,4))+.8*np.sin(2*np.pi*f*t); return np.tanh(1.3*y)*ar(n,ata,.08)*.5
@@ -54,7 +51,7 @@ def pianoe(f,d,v=.7): # piano eléctrico por FM, con golpe de diapasón
 def cuerda(f,d,v=.7,pos=.18,caida=.9965,mudo=False): # guitarra criolla: cuerda pulsada (Karplus-Strong afinada) y caja
     n=int((d+1.2)*SR); P=SR/f; k=int(P-.5); fr=P-.5-k; R=np.random.default_rng(int(f*31+v*100)); ex=np.zeros(n); b=R.uniform(-1,1,k); b=filt(b,900+4200*v); b-=b.mean(); q=max(1,int(pos*k)); b=b-np.roll(b,q)*.8; ex[:k]=b; g=(.985 if mudo else caida)**(220/f)**.35
     A=np.zeros(k+3); A[0]=1; c0,c1=.5*(1-fr),.5; A[k]-=g*c0; A[k+1]-=g*(c1); A[k+2]-=g*.5*fr; y=lfilter([1.],A,ex)
-    for ff,bw,a in((104,22,.5),(207,34,.42),(410,80,.25)): r=np.exp(-np.pi*bw/SR); y=y+a*lfilter([1-r],[1,-2*r*np.cos(2*np.pi*ff/SR),r*r],y)*6*.12
+    for ff,bw,a in((104,26,.9),(207,40,.8),(410,90,.5)): r=np.exp(-np.pi*bw/SR); q=2*np.pi*ff/SR; y=y+a*lfilter([(1-r)*2*np.sin(q)],[1,-2*r*np.cos(q),r*r],y) # caja: ganancia pareja en cada resonancia
     return y*ar(n,.0006,.9 if not mudo else .3)*v*1.1
 def bandoneon(f,d,v=.7,vib=0.): # dos lengüetas en octava con fuelle: pulsos angostos por la caja del instrumento
     n=int((d+.14)*SR); t=np.arange(n)/SR; R=np.random.default_rng(int(f*7)); vi=vib*np.sin(2*np.pi*5.2*t)*np.minimum(1,t/.5); fue=(np.minimum(1,t/.055)**.8)*(1+.05*np.sin(2*np.pi*2.3*t+R.random()*6)); y=0

@@ -103,12 +103,26 @@ Sin mirar: lluvia, spray, gotas en cámara, asfalto mojado, humo, público, terr
 - `realism-effects`: último commit 03-02-2024, npm de 2023. [leído]
 - `WebGPURenderer` como motor principal, por lo medido en 1.1.
 
-## 2. Sonido — sin investigar
-Sirve a: audio. No hay prueba ni recomendación. Sólo dos datos de npm [leído]: `tone` 15.1.22 (MIT, 27-04-2025) y `@elemaudio/web-renderer` 4.0.3 (MIT, 21-12-2024). El encargo de audio pide no sumar dependencias, así que AudioWorklet propio sigue siendo el plan de partida.
+## 2. Sonido → síntesis propia, sin dependencias [probado]
+- **Motores:** AudioWorklet propio (`public/audio/motor.js`), inspirado en la idea de Baldan y otros (2015): tren de pulsos de escape por caños. Miré `engine-sound-generator`/`SpudzzDev/en`, `DasEtwas/enginesound` (MIT, Rust, 2023) y `engine-sim`: sirven para leer; ninguno hace un V6 a 90° con tres muñequillas ni varios autos con distancia. No hizo falta ninguna dependencia.
+- **Referencia real para calibrar:** «Via Malsicura, Imola» (radio aporee en archive.org, `aporee_64942_75000`, dominio público): práctica de F1 de Imola 2022, 48 kHz. Sólo para medir, no va en el juego. Los armónicos van cada 1,5 órdenes, con los tres primeros a menos de 5 dB y 25-30 dB menos al llegar al orden 13.
+- **Efectos y música:** Python + numpy/scipy (`tools/audio/efectos.py`, `musica.py`). Freesound y Wikimedia limitan las búsquedas seguidas; las grabaciones de F1 con licencia libre que encontré son de V8 o anteriores.
+- **Formato:** Ogg Opus con ffmpeg. `decodeAudioData` respeta el largo exacto (los bucles cierran) y a 26 kb/s la voz queda limpia. Safari lo lee desde 18.4.
+- `tone` y `@elemaudio/web-renderer`: no hicieron falta.
 
-## 3. Voces en español — sin investigar
-Sirve a: audio. **Ninguna voz fue escuchada, medida ni tiene licencia verificada.** Las que nombra el encargo de audio (Piper `es_AR-daniela-high`, `es_MX-claude-high`, `es_MX-ald-medium`, `es_ES-davefx-medium`, `es_ES-sharvard-medium`, y Kokoro) son punto de partida, no elección. Antes de usar una, leer su licencia en `https://huggingface.co/rhasspy/piper-voices/raw/main/es/<región>/<voz>/<calidad>/MODEL_CARD`.
-Comprobé que se puede bajar: los archivos de `k2-fsa/sherpa-onnx` (tag `tts-models`) y Hugging Face.
+## 3. Voces en español → VoxCPM2 (diseño de voz) + ZONOS3-Mini (grabación) [probado]
+Misma frase con todas, en esta máquina sin placa, 2-3 hilos. «Entonación» es la variación del tono en semitonos: más alta, menos robot.
+| Voz | Licencia (ficha leída) | Entonación | Tardanza por segundo | Veredicto |
+|---|---|---|---|---|
+| `openbmb/VoxCPM2` | Apache-2.0 | 3 a 5 | 6 a 12 s | Inventa una voz desde una descripción y le cambia el ánimo. Lento: sólo referencias |
+| `Zyphra/ZONOS3-Mini` | Apache-2.0 | 2,6 a 3,9 | ~1 s | Sigue timbre y ánimo de la referencia. **Graba todo el guion** |
+| Supertonic 3 (sherpa-onnx) | código MIT, pesos OpenRAIL-M | 1,3 a 2,5 | <1 s | Limpia pero plana |
+| Kokoro multi-lang 1.0 | Apache-2.0 | 3,3 | <1 s | Tres voces en español, sin ánimo |
+| Piper `es_AR-daniela-high` | datos CC BY-SA 4.0 | 1,3 | <1 s | Plana, 22 kHz |
+| Piper `es_ES-davefx`, `es_MX-ald`, `es_MX-claude`, `es_ES-sharvard` | CC0, Unlicense, Apache-2.0, CC BY 3.0 | 1,8 a 3,5 | <1 s | Correctas, neutras, sin ánimo |
+| Piper `es_ES-miro-high`, OmniVoice | CC BY-NC(-SA) | — | — | **No usar** |
+- Trampas: VoxCPM2 ignora la descripción si va en español (todas las voces salían a ~155 Hz): escribirla en inglés. Ocupa 6,5 GB. Con `torch` 2.16 hay que reponer `torch.jit.script`. ZONOS3 necesita `soxr`.
+- Transcribir para controlar: `parakeet-tdt-0.6b-v3-int8` de sherpa-onnx. Escribe «cuida» aunque se diga «cuidá»: no sirve para controlar el voseo.
 
 ## 4 a 8 — sin empezar
 Modelado y arte, simulación de carrera, juegos de gestión, interfaz, pruebas y rendimiento. Poly Haven, ambientCG y Freesound responden desde acá.

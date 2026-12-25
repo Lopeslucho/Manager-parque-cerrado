@@ -78,11 +78,12 @@ export class Wall {
   /**
    * Parar antes que `o` (que viene `g` s adelante): margen en segundos y chance de quedarle adelante si contesta 1 a 4 vueltas después.
    * Ajustado con 625 intentos del motor completo (22 pistas, semillas 71-76 y 81-88, la mitad pedidos al azar para que no pese quién elige parar) y probado cruzado: dice 30 → sale 33, 51 → 49, 71 → 75, 88 → 90.
+   * Con el rebufo y el modo adelantamiento de 2026 bien puestos hay más ida y vuelta: 321 intentos nuevos (semillas 401-406) daban 86 → 81 y 70 → 67, así que la curva es más tendida (0,48 → 0,36).
    * Pesan el hueco, lo que da la goma nueva, el ritmo de cada auto, cuántas vueltas más tiene la goma del otro y qué fácil es pasar en esa pista. Cuánto tráfico hay al volver no mostró peso propio.
    */
   undercut(c: CarState, o: CarState, viewer: number, g = this.gap(o, c), kind?: Slick): { margin: number; chance: number } {
     const k = this.ctx.cfg.circuit.refPole / 85, margin = 2.15 * this.undercutGain(c, viewer, kind) + 3.6 * clamp((this.form[o.idx]! - this.form[c.idx]!) / k, -1.5, 1.5) + 0.3 * clamp(o.tyre.age - c.tyre.age, -12, 12) + 2.85 * (this.ctx.cfg.circuit.overtaking / 100 - 0.5) - 0.7 - g;
-    return { margin, chance: clamp(1 / (1 + Math.exp(-0.48 * margin)), 0.05, 0.92) };
+    return { margin, chance: clamp(1 / (1 + Math.exp(-0.36 * margin)), 0.05, 0.92) };
   }
 
   // ───────────── Huecos ─────────────

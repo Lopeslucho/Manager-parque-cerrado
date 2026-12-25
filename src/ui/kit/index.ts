@@ -12,6 +12,7 @@ export * from './meters';
 export { LineChart, type LineChartProps, type Series } from './chart';
 export * from './f1';
 export * from './text';
+export { ayudaDe, Que } from './ayudas';
 export { sides, mailChoices, fallbackChoice } from './efectos';
 export { Car3D, type Car3DProps } from './car3d';
 export { Causes, ChoiceList, LinkRow } from './story';

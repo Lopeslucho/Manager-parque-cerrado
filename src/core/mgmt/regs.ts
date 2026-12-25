@@ -25,8 +25,8 @@ export function buildRegs(s: GameState, year: number, prev?: Regulations): Regul
   if (data && prev) for (const [k, v] of Object.entries(prev.extra)) if (!(k in r.extra) && !['calendarAdd', 'calendarDrop', 'resetTitle'].includes(k)) r.extra[k] = v;
   if (Object.keys(r.reset).length === 0 && year > 2026) {
     if (isBigReset(year)) {
-      for (const a of ['aeroLow', 'aeroMid', 'aeroHigh', 'dragEff', 'following'] as (keyof CarRatings)[]) r.reset[a] = round(g.range(0.55, 0.7), 2);
-      for (const a of ['mech', 'brakes', 'tyreDeg', 'tyreWarm', 'cooling'] as (keyof CarRatings)[]) r.reset[a] = round(g.range(0.72, 0.85), 2);
+      for (const a of ['aeroLow', 'aeroMid', 'aeroHigh', 'dragEff', 'following'] as (keyof CarRatings)[]) r.reset[a] = round(g.range(0.66, 0.76), 2); // como el cambio de 2030, que sale de datos
+      for (const a of ['mech', 'brakes', 'tyreDeg', 'tyreWarm', 'cooling'] as (keyof CarRatings)[]) r.reset[a] = round(g.range(0.78, 0.87), 2);
       r.reset.reliability = 0.85; r.extra.resetTitle = 'Reglamento técnico nuevo: chasis y unidad de potencia';
     } else if (g.chance(0.45)) {
       // retoques anuales de la FIA: un área pierde parte de lo aprendido

@@ -102,7 +102,7 @@ function TipLayer() {
     el.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, at.left + at.width / 2 - w / 2))}px`;
     el.style.top = `${up ? at.top - h - 8 : Math.min(innerHeight - h - 8, at.bottom + 8)}px`;
   }, [at, body]);
-  useEffect(() => { const f = (): void => hideTip(); addEventListener('scroll', f, true); return () => removeEventListener('scroll', f, true); }, []);
+  useEffect(() => { const f = (): void => hideTip(); addEventListener('scroll', f, true); addEventListener('pointerdown', f, true); return () => { removeEventListener('scroll', f, true); removeEventListener('pointerdown', f, true); }; }, []);
   return <div ref={ref} popover="manual" role="tooltip" className={cx('flotante', 'ayudita', big && 'ayudita-grande')}>{at ? body : null}</div>;
 }
 
@@ -116,7 +116,7 @@ export function Ayuda({ termino, children }: { termino: string; children?: React
       <Tip text={mobile ? null : body} big>
         <button type="button" className={children ? 'termino' : 'btn-ayuda'} aria-label={children ? undefined : `Qué es ${g.title}`} onClick={() => { sfx('tap'); setOpen(true); }}>{children ?? <Icono n="ayuda" size={16} />}</button>
       </Tip>
-      <Modal open={open} onClose={() => setOpen(false)} title={g.title} size="s"><p className="u-medida">{g.long ?? g.text}</p></Modal>
+      {open && createPortal(<Modal open onClose={() => setOpen(false)} title={g.title} size="s"><p className="u-medida">{g.long ?? g.text}</p></Modal>, document.body)}
     </>
   );
 }

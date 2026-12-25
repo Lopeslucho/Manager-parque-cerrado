@@ -23,13 +23,13 @@ export function Persona({ s, p }: { s: GameState; p: Staff }) {
   const renovar = (): void => { const r = run((a, g) => a.openNegotiation(g, 'staff', p.id, g.year + 1, p.role)); if (r.ok) navigate('mercado', p.id); };
   return (
     <Panel className="per-ficha">
-      <header><PersonAvatar name={p.name} colors={t.colors} size={60} /><div><h2>{p.name}</h2><p>{ROL[p.role]}, {edad(s, p)} años</p></div></header>
+      <header><PersonAvatar name={p.name} colors={t.colors} size={60} /><div><h2>{p.name}</h2><p><Que de="role" k={p.role}>{ROL[p.role]}</Que>, {edad(s, p)} años</p></div></header>
       {m ? <Notice tone="bad" action={<Button size="s" kind="primary" onClick={() => navigate('correo', m.id)}>Contestarle</Button>}>{m.subject}. {m.expires ? `Decide el ${fechaCorta(m.expires)}.` : ''}</Notice>
         : p.next ? <Notice tone="warn">Ya firmó con {s.teams[p.next.team]?.name}. Se va el {fechaCorta(p.next.from)}.</Notice> : null}
       <section><h3>Qué sostiene</h3><p>{APORTE[p.role]}</p><Franja s={s} r={p.role} />
         <p className="per-sin">{libre ? 'Hoy no tiene piloto a cargo.' : sin > hoy ? <>Si se va mañana, un interino deja {EL[p.role]} en el puesto <b>{sin}</b>.</> : 'Un interino rendiría parecido: acá se puede mejorar.'}{since && since > `${s.year - 1}-12-31` ? ` Empezó el ${fechaCorta(since)}: todavía se está acomodando.` : ''}</p></section>
       {d && <section><h3>Su piloto</h3><Meter value={chem(s, d.id, p.id)} tone={chem(s, d.id, p.id) < 42 ? 'warn' : 'neutral'} label={<EntityLink kind="driver" id={d.id} />} right={quimica(chem(s, d.id, p.id))} /></section>}
-      <section><h3>Lo que más pesa en el puesto</h3><div>{PESA[p.role].map((k) => <RangeBar key={k} label={ATR_STAFF[k]} range={staffRange(p, k)} />)}</div>{rasgos.length > 0 && <p>{rasgos.map((x) => `${RASGO[x]![0]}. ${RASGO[x]![1]}`).join(' ')}</p>}</section>
+      <section><h3>Lo que más pesa en el puesto</h3><div>{PESA[p.role].map((k) => <RangeBar key={k} label={<Que de="attr" k={k}>{ATR_STAFF[k]}</Que>} range={staffRange(p, k)} />)}</div>{rasgos.length > 0 && <p>{rasgos.map((x) => `${RASGO[x]![0]}. ${RASGO[x]![1]}`).join(' ')}</p>}</section>
       <section><h3>Quién lo tiene en la mira</h3>
         {rum.length > 0 && <p className="u-ojo">Se comenta en el paddock que lo busca {lista(rum)}.</p>}
         <p>{sirve.length ? <>{rum.length ? 'También le' : 'Le'} mejoraría el área a {sirve.map((x, i) => <span key={x}>{i > 0 && (i === sirve.length - 1 ? ' y a ' : ', a ')}<EntityLink kind="team" id={x} /></span>)}, y {sirve.length === 1 ? 'podría convencerlo' : 'podrían convencerlo'}. Un contrato largo encarece llevárselo.</> : rum.length ? 'Fuera de eso, nadie más tiene un motivo claro para llamarlo.' : 'Nadie tiene hoy un motivo claro para llamarlo.'}</p></section>

@@ -59,7 +59,7 @@ export function Rasgos({ l }: { l: string[] }) { const t = l.filter((x) => RASGO
 /** Los trece rasgos agrupados por para qué sirven, con la marca del tuyo. */
 export function Trazos({ s, d, ref_, nameRef }: { s: GameState; d: Driver; ref_?: Driver | null; nameRef?: string }) {
   const a = visto(s, d.id).attrs, b = ref_ ? visto(s, ref_.id).attrs : null; if (!Object.keys(a).length) return null;
-  return <div className="mer-trazos">{ATR_GRUPOS.map(([g, ks]) => <div key={g}><h4>{g}</h4>{ks.map((k) => a[k] && <RangeBar key={k} label={ATR[k]} range={a[k]!} compare={b?.[k] ? mitad(b[k]!) : undefined} />)}</div>)}{ref_ && <p className="mer-leyenda"><i aria-hidden /> La marca es {nameRef ?? ref_.last}.</p>}</div>;
+  return <div className="mer-trazos">{ATR_GRUPOS.map(([g, ks]) => <div key={g}><h4>{g}</h4>{ks.map((k) => a[k] && <RangeBar key={k} label={<Que de="attr" k={k}>{ATR[k]}</Que>} range={a[k]!} compare={b?.[k] ? mitad(b[k]!) : undefined} />)}</div>)}{ref_ && <p className="mer-leyenda"><i aria-hidden /> La marca es {nameRef ?? ref_.last}.</p>}</div>;
 }
 const ordinal = (n: number, f?: string): string => `${n}.${f === 'f' ? 'ª' : 'º'}`;
 
@@ -118,7 +118,7 @@ export function FichaStaff({ s, p, onClose }: { s: GameState; p: Staff; onClose?
       <Cabeza art={<PersonAvatar name={p.name} colors={p.team ? s.teams[p.team]?.colors : undefined} size={60} />} name={p.name} nat={p.nat} sub={<>{edad(s, p)} años, {lower(ROL[p.role])}{p.team ? <> en <EntityLink kind="team" id={p.team} /></> : ', sin equipo'}</>} right={onClose && <Button size="s" icon="cerrar" onClick={onClose}>Cerrar</Button>} />
       <section><h3>Qué cambiaría</h3>
         <p>{hoy ? <>Ese puesto hoy lo tiene <EntityLink kind="staff" id={hoy.id} />. La marca es {hoy.name.split(' ')[0]}.</> : `Hoy ese puesto lo cubre un interino.`}</p>
-        <div className="mer-trazos mer-trazos-1"><div>{PESA[p.role].map((k) => <RangeBar key={k} label={ATR_STAFF[k]} range={staffRange(p, k)} compare={hoy ? mitad(staffRange(hoy, k)) : undefined} />)}</div></div>
+        <div className="mer-trazos mer-trazos-1"><div>{PESA[p.role].map((k) => <RangeBar key={k} label={<Que de="attr" k={k}>{ATR_STAFF[k]}</Que>} range={staffRange(p, k)} compare={hoy ? mitad(staffRange(hoy, k)) : undefined} />)}</div></div>
       </section>
       <section><h3>¿Vendría?</h3>{m && <Ganas v={m.interest} why={p.team ? RECESO : 'Está libre: arranca apenas firma'} />}
         <dl className="mer-cond">{m && <div><dt>Pediría</dt><dd>{dinero(m.askSalaryM)} al año</dd></div>}<div><dt>Contrato</dt><dd>{p.contract && p.team ? `Hasta ${p.contract.until}` : 'Libre'}</dd></div>{!!buy && <div><dt>Compra a su equipo</dt><dd>{dinero(buy)}</dd></div>}{p.gardeningUntil && p.gardeningUntil > s.date && <div><dt>Receso obligatorio</dt><dd>Hasta el {fechaCorta(p.gardeningUntil)}</dd></div>}</dl>

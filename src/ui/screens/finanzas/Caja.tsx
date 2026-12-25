@@ -56,7 +56,7 @@ export function Tope({ s }: { s: GameState }) {
 /** Lo que puede mover el año: cuánto suma, cuánto resta y a dónde ir para manejarlo. */
 function Dudas({ s }: { s: GameState }) {
   const D = dudas(s), big = Math.max(...D.flatMap((d) => [d.up, d.down]), 1), done = s.season.rounds.filter((r) => r.results.RACE).length, T: Record<string, { n: string; d: string; b: string; to: [string, string?] }> = {
-    auto: { n: 'Lo que no gastás en el auto', d: `Al ritmo de hoy te sobran ${M(ocioso(s))} del presupuesto técnico. Es plata, pero también décimas.`, b: 'Usarla en una pieza', to: ['desarrollo', 'nuevo'] },
+    auto: { n: 'Cuánto gastás en el auto', d: `Si seguís a este ritmo quedan ${M(ocioso(s))} del presupuesto técnico sin usar. Es plata en la caja, y décimas que no buscaste.`, b: 'Usarla en una pieza', to: ['desarrollo', 'nuevo'] },
     socios: { n: 'Objetivos de los patrocinadores', d: 'Primas si se cumplen, multas si no. Se liquidan al cerrar el campeonato.', b: 'Ver cómo vienen', to: ['patrocinadores'] },
     choques: { n: 'Choques y arreglos', d: done ? `Van ${M(chocado(s))} en ${plural(done, 'carrera', 'carreras')}. Cada golpe sale de la caja y también del tope.` : 'Un equipo rompe entre 4 y 10 millones por año.', b: 'Ver qué se rompió', to: ['finanzas', 'libro-crash'] },
     puesto: { n: `En qué puesto terminás`, d: `No mueve este año: cambia lo que cobrás durante ${s.year + 1}.`, b: 'Ver la pelea', to: ['clasificacion'] },
@@ -74,7 +74,7 @@ export function Caja({ s }: { s: GameState }) {
     <Pregunta q="¿Llego a diciembre?" tone={bad ? 'bad' : tight ? 'warn' : 'ok'} a={dic ? (bad ? 'No, así no' : tight ? 'Con lo justo' : 'Sí') : 'El año ya cerró'} note={dic && <>Terminás con <b>{M(dic.cashM)}</b>{dic.hi - dic.lo > 1 ? `, y puede ir de ${M(dic.lo)} a ${M(dic.hi)}` : ''}. {low && low.ym !== dic.ym ? `El mes más flaco es ${lower(mesNombre(low.ym))}, con ${M(low.cashM)}.` : ''}</>}>
       <Curva s={s} m={f.meses} dic={dic} hoy={f.hoy} />
     </Pregunta>
-    <Pregunta q="¿Entro en el tope?" tone={t.risk === 'ok' ? 'ok' : t.risk === 'minor' ? 'warn' : 'bad'} a={t.free >= 0 ? 'Sí' : `Te pasás por ${M(-t.free)}`} note={t.free >= 0 ? <>Sobran <b>{M(t.free)}</b>. {t.free > 6 ? `Lo que no uses se pierde: sólo ${s.year >= 2027 ? 'pasan hasta 2 M' : 'desde 2027 pasan hasta 2 M'} al año siguiente.` : 'Es poco margen: dos choques fuertes se lo comen.'} <Ayuda termino="costCap" /></> : <>La FIA revisa las cuentas en marzo y sanciona en octubre. <Ayuda termino="costCap" /></>}>
+    <Pregunta q="¿Entro en el tope?" tone={t.risk === 'ok' ? 'ok' : t.risk === 'minor' ? 'warn' : 'bad'} a={t.free >= 0 ? 'Sí' : `Te pasás por ${M(-t.free)}`} note={t.free >= 0 ? <>Sobran <b>{M(t.free)}</b>. {t.free > 6 ? (s.year >= 2027 ? 'Al año siguiente pasan 2 M como mucho; el resto se pierde.' : 'Lo que no uses este año se pierde.') : 'Es poco margen: dos choques fuertes se lo comen.'} <Ayuda termino="costCap" /></> : <>La FIA revisa las cuentas en marzo y sanciona en octubre. <Ayuda termino="costCap" /></>}>
       <Tope s={s} />
     </Pregunta>
     <Dudas s={s} />

@@ -6,13 +6,13 @@ import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { dinero, num } from '@core/util/format';
 import { Button, cx, Panel, Slider } from '@ui/kit';
-import { flagS, mio, plural } from '../clasificacion/comun';
+import { mio, plural } from '../clasificacion/comun';
 import { con, flujo, gastado, ocioso, pide, plan, RUBRO, tope } from './cuentas';
 
 const M = (v: number): string => dinero(v);
 interface Partida { c: PlanCat; n: string; min: number; max: number; que: string; efecto: (s: GameState, r: number) => [string, 'bien' | 'mal' | 'nada'] }
 const P: Partida[] = [
-  { c: 'development', n: 'Desarrollo del auto', min: 0, max: 2, que: 'Horas de túnel, cálculo y diseño de piezas nuevas.', efecto: (s) => { const o = ocioso(s); return o > 4 ? [`Hoy no la estás usando: a este ritmo quedan ${M(o)} sin gastar.`, 'nada'] : ['Es lo que hace más rápido al auto durante el año.', 'nada']; } },
+  { c: 'development', n: 'Desarrollo del auto', min: 0, max: 2, que: 'Horas de túnel, cálculo y diseño de piezas nuevas.', efecto: (s) => { const o = ocioso(s); return o > 4 ? [`La estás usando poco: a este ritmo, entre diseño y piezas quedan ${M(o)} sin gastar.`, 'nada'] : ['Es lo que hace más rápido al auto durante el año.', 'nada']; } },
   { c: 'manufacture', n: 'Fabricar piezas', min: 0, max: 2, que: 'Juegos de cada pieza y repuestos.', efecto: () => ['Con poco, las mejoras llegan a un solo auto y falta repuesto después de un golpe.', 'nada'] },
   { c: 'salStaff', n: 'Personal de apoyo', min: 0.6, max: 1.3, que: 'Taller, control, administración: todo el que no diseña.', efecto: (s, r) => (r < 0.94 ? [`Cada mes se van ${plural(Math.max(1, Math.round(mio(s).engineers * (1 - r) * 0.025)), 'ingeniero', 'ingenieros')}, cae el ánimo de la fábrica y la cuadrilla llega más cansada.`, 'mal'] : ['La fábrica trabaja normal.', 'bien']) },
   { c: 'facilities', n: 'Mantener la sede', min: 0.2, max: 1.3, que: 'Túnel, simulador, máquinas y edificio.', efecto: (_s, r) => (r < 0.72 ? ['Las instalaciones se gastan más rápido de lo que se arreglan. Si se vienen abajo, bajan de nivel.', 'mal'] : r < 0.98 ? ['Alcanza para sostener, no para recuperar lo que ya está gastado.', 'nada'] : ['Las instalaciones se mantienen o mejoran de a poco.', 'bien']) },
@@ -23,12 +23,12 @@ const P: Partida[] = [
 const step = (v: number): number => (v > 30 ? 0.5 : 0.1);
 export function Presupuesto({ s }: { s: GameState }) {
   const [d, setD] = useState<Partial<Record<PlanCat, number>>>({}), t = mio(s), base = useMemo(() => ({ f: flujo(s), t: tope(s) }), [s, s.date, t.finance.budgetPlan, t.finance.ledger.length]), x = useMemo(() => { const g = con(s, d); return { f: flujo(g), t: tope(g) }; }, [s, s.date, d, t.finance.budgetPlan, t.finance.ledger.length]);
-  const moved = Object.entries(d).filter(([c, v]) => Math.abs(v - plan(s, c as PlanCat)) > 0.04), a = base.f.dic?.cashM ?? 0, b = x.f.dic?.cashM ?? 0, was = s.biz?.month && flagS(s, 'ui'), out: string[] = []; void was;
+  const moved = Object.entries(d).filter(([c, v]) => Math.abs(v - plan(s, c as PlanCat)) > 0.04), a = base.f.dic?.cashM ?? 0, b = x.f.dic?.cashM ?? 0, out: string[] = [];
   const apply = (): void => { if (run((k, g) => k.setBudget(g, Object.fromEntries(moved)), { ok: 'Presupuesto cambiado' }).ok) setD({}); };
   for (const c of ['salDrivers', 'pu', 'academy', 'scouting', 'politics'] as LedgerCat[]) if (gastado(s, c) > 0.05) out.push(`${RUBRO[c]} ${M(gastado(s, c))}`);
   return (
     <div className="fin-ppto">
-      <Panel strong title={`Lo que decidís vos para ${s.year}`} note="Montos por año. La marca es lo que cada área pide para trabajar normal; lo lleno, lo que ya gastó.">
+      <Panel strong title={`Lo que decidís vos para ${s.year}`} note="Montos por año. La marca es lo que cada área necesita para trabajar normal.">
         <ul className="fin-partidas">{P.map((p) => {
           const now = plan(s, p.c), v = d[p.c] ?? now, need = pide(s, p.c), ref = need ?? Math.max(now, 20), max = Math.max(ref * p.max, now, 1), min = need ? Math.ceil(need * p.min * 10) / 10 : 0, r = need ? v / need : 1, [txt, k] = p.efecto(s, r), sp = gastado(s, p.c), ch = v - now;
           return <li key={p.c} className={cx(Math.abs(ch) > 0.04 && 'es-movida')}><div className="fin-p-n"><b>{p.n}</b><small>{p.que}</small></div>

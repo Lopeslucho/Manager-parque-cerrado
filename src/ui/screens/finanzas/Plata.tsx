@@ -4,6 +4,8 @@ import type { GameState } from '@core/types';
 import { loanCapacityM, loanRate } from '@core/mgmt/business/loans';
 import { askOwner } from '@core/mgmt/business/board';
 import { repayLoan } from '@core/mgmt/business';
+import { slotFree } from '@core/mgmt/business/sponsors';
+import { SLOTS } from '@core/mgmt/business/config';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { dinero, num } from '@core/util/format';
@@ -16,7 +18,7 @@ const M = (v: number): string => dinero(v);
 function Banco({ s }: { s: GameState }) {
   const id = s.playerTeam, f = mio(s).finance, max = Math.floor(loanCapacityM(s, id)), [m, setM] = useState(Math.max(1, Math.min(max, 20))), [y, setY] = useState(3), v = Math.min(m, max), l = f.loan, tot = v + (l?.principalM ?? 0), rate = loanRate(s, id, tot, y), i = rate / 1200, n = y * 12, cuota = (tot * i) / (1 - (1 + i) ** -n), [pay, setPay] = useState(5), top = l ? Math.floor(Math.min(l.principalM, Math.max(0, f.cashM)) * 10) / 10 : 0;
   return (
-    <Panel strong title="El banco" note={max >= 1 ? `Te presta hasta ${M(max)} por lo que ingresás y por el nombre del equipo.` : 'Hoy no te presta más: la deuda ya es alta para lo que ingresás.'}>
+    <Panel title="El banco" note={max >= 1 ? `Te presta hasta ${M(max)} por lo que ingresás y por el nombre del equipo.` : 'Hoy no te presta más: la deuda ya es alta para lo que ingresás.'}>
       {l && <div className="fin-debe"><p>Debés <b>{M(l.principalM)}</b> al {num(l.ratePct, 1)} % anual. Pagás {M(l.monthlyM)} por mes hasta {fechaCorta(l.until)} de {l.until.slice(0, 4)}.</p>{top >= 1 && <div><Slider label="Cancelar antes" min={1} max={top} step={0.5} value={Math.min(pay, top)} onChange={setPay} format={M} /><Button size="s" onClick={() => run((_a, g) => repayLoan(g, g.playerTeam, Math.min(pay, top)), { ok: `Cancelaste ${M(Math.min(pay, top))}` })}>Pagar {M(Math.min(pay, top))} ahora</Button></div>}</div>}
       {max >= 1 && <>
         <Slider label={l ? 'Pedir además' : 'Cuánto'} min={1} max={max} step={1} value={v} onChange={setM} format={M} />
@@ -34,7 +36,7 @@ function Duenos({ s }: { s: GameState }) {
   const go = async (): Promise<void> => { if (await preguntar({ title: `¿Pedirle ${M(m)} a ${o?.name ?? 'los dueños'}?`, body: <p>Si dicen que no, igual queda la mala impresión. Si dicen que sí, no vas a poder volver a pedir por dos meses.</p>, options: [{ id: 'si', label: `Pedir ${M(m)}`, kind: 'primary' }, { id: 'no', label: 'Ahora no' }] }) === 'si') run((a, g) => a.askOwner(g, m), { ok: `Los dueños pusieron ${M(m)}` }); };
   if (!o) return null;
   return (
-    <Panel strong title="Los dueños" note={`${o.name}. Este año ya ponen ${M(t.finance.ownerBudgetM)}${asked ? ` y te dieron ${M(asked)} extra` : ''}.`}>
+    <Panel title="Los dueños" note={`${o.name}. Este año ya ponen ${M(t.finance.ownerBudgetM)}${asked ? ` y te dieron ${M(asked)} extra` : ''}.`}>
       {closed ? <Notice>Ya pediste hace poco. Van a escucharte de nuevo a partir del {fechaCorta(wait)}.</Notice> : <>
         <Slider label="Cuánto pedir" min={1} max={max} step={1} value={m} onChange={setM} format={M} />
         <Facts items={[['Que digan que sí', chance(p), p < 0.15 ? 'es más de lo que piensan poner' : undefined], ['Si dicen que sí', cost ? `−${num(cost, 0)} de confianza` : '–', 'no hay que devolverla'], ['Si dicen que no', '−3 de confianza']]} />
@@ -45,7 +47,7 @@ function Duenos({ s }: { s: GameState }) {
   );
 }
 export function Plata({ s }: { s: GameState }) {
-  const f = useMemo(() => flujo(s), [s, s.date, mio(s).finance.ledger.length, mio(s).finance.loan?.principalM]), free = (s.biz ? [...Array(15).keys()] : []).length, slots = free - mio(s).finance.deals.filter((d) => d.from <= s.year && d.until >= s.year).length;
+  const f = useMemo(() => flujo(s), [s, s.date, mio(s).finance.ledger.length, mio(s).finance.loan?.principalM]), slots = SLOTS.filter((_x, i) => slotFree(mio(s), i, s.year, s.year)).length;
   const need = f.low ? Math.max(0, 8 - f.low.lo) : 0;
   return <>
     <p className="fin-frase">{need > 1 ? <>Para no quedar en cero ni en el peor caso te faltan <b>{M(need)}</b> antes de fin de año.</> : <>Hoy no te hace falta: aun en el peor caso el mes más flaco cierra con <b>{M(f.low?.lo ?? 0)}</b>. Pedir igual cuesta.</>}</p>

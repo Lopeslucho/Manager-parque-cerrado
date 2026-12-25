@@ -23,8 +23,10 @@ uniform highp sampler2DArray tGC, tGN; uniform sampler2D tNoise; uniform float u
 vec4 nz(vec2 p){ return texture2D(tNoise, p); }
 vec2 rot2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c*p.x - s*p.y, s*p.x + c*p.y); }
 float hs(float n){ return fract(sin(n * 127.1) * 43758.5453); } float hs2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// 1 / color medio de cada capa: la textura sólo aporta detalle, el color lo pone el material
+const vec3 LM[6] = vec3[6](vec3(2.67, 3.30, 3.55), vec3(2.70, 2.20, 6.6), vec3(2.89, 3.03, 3.52), vec3(2.6, 2.92, 4.2), vec3(2.35, 3.0, 4.9), vec3(2.7, 3.1, 3.74));
 // color y normal de una capa a dos escalas; los gradientes van explícitos para poder saltear capas sin peso
-void layerS(float l, vec2 uv, float far, vec2 dx, vec2 dy, inout vec3 c, inout vec3 n, float w){ vec2 u2 = rot2(uv, 1.13) * .217; vec3 a = textureGrad(tGC, vec3(uv, l), dx, dy).rgb, b = textureGrad(tGC, vec3(u2, l), rot2(dx, 1.13) * .217, rot2(dy, 1.13) * .217).rgb; c += w * mix(a, b, .38 + .3 * far) * 3.125; vec3 t = textureGrad(tGN, vec3(uv, l), dx, dy).rgb, t2 = textureGrad(tGN, vec3(u2, l), rot2(dx, 1.13) * .217, rot2(dy, 1.13) * .217).rgb; n += w * vec3((t.xy * 2. - 1.) + (t2.xy * 2. - 1.) * .6, mix(t.z, t2.z, .4)); }
+void layerS(float l, vec2 uv, float far, vec2 dx, vec2 dy, inout vec3 c, inout vec3 n, float w){ vec2 u2 = rot2(uv, 1.13) * .217; vec3 a = textureGrad(tGC, vec3(uv, l), dx, dy).rgb, b = textureGrad(tGC, vec3(u2, l), rot2(dx, 1.13) * .217, rot2(dy, 1.13) * .217).rgb; c += w * mix(a, b, .38 + .3 * far) * LM[int(l + .5)]; vec3 t = textureGrad(tGN, vec3(uv, l), dx, dy).rgb, t2 = textureGrad(tGN, vec3(u2, l), rot2(dx, 1.13) * .217, rot2(dy, 1.13) * .217).rgb; n += w * vec3((t.xy * 2. - 1.) + (t2.xy * 2. - 1.) * .6, mix(t.z, t2.z, .4)); }
 float lineAA(float d, float w, float fw){ return clamp((w - abs(d)) / max(fw, 1e-4) + .5, 0., 1.) * min(1., 2. * w / max(fw, 1e-4) + .0); }
 float ripple(vec2 p, float t){ vec2 i = floor(p), f = fract(p) - .5; float h = hs2(i), k = fract(t + h); vec2 o = (vec2(hs2(i + 7.), hs2(i + 13.)) - .5) * .5; float r = length(f - o); return sin((r - k * .45) * 46.) * smoothstep(.09, .0, abs(r - k * .45)) * (1. - k); }
 vec3 rainN(vec2 p, float t){ float a = 0., e = .02; float x = 0., y = 0.; for (int i = 0; i < 2; i++){ vec2 q = p * (3.1 + float(i) * 1.7) + float(i) * 5.3; float tt = t * (1.4 + float(i) * .35); float c = ripple(q, tt); x += ripple(q + vec2(e, 0.), tt) - c; y += ripple(q + vec2(0., e), tt) - c; } return vec3(x, 0., y); }
@@ -72,12 +74,14 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
 }
 
 const hex = (c: string): Color => new Color(c);
+/** el pasto visto por TV es más oliva y oscuro que el color puro */
+const grassCol = (c: string): Color => { const k = new Color(c), l = k.r * 0.3 + k.g * 0.6 + k.b * 0.1; return k.lerp(new Color(l, l, l), 0.24).multiplyScalar(0.68); };
 /** Suelo fuera de la pista. Con corredor (aG/aMix) o terreno abierto (mapa de clases por mundo). */
 export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean; land?: Texture | null; landBox?: number; photo?: Texture | null }): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }); const paint = [0, 1, 2].map((i) => hex(st.paint[i % Math.max(1, st.paint.length)] ?? '#888888')); const T = o.terrain;
   return patchMaterial(m, {
     key: `suelo${T ? 't' : 'c'}${o.land ? 'l' : ''}${o.photo ? 'f' : ''}`, defines: { ...(T ? { TERRENO: 1 } : {}), ...(o.land ? { CLASES: 1 } : {}), ...(o.photo ? { FOTO: 1 } : {}) },
-    uniforms: { ...S, uGrass: { value: hex(st.grass) }, uDryG: { value: st.dry }, uBare: { value: st.bare === 'arena' ? 1 : st.bare === 'ciudad' ? 2 : 0 }, uPaint: { value: paint }, uPaintN: { value: st.paint.length }, uLand: { value: o.land ?? null }, uPhoto: { value: o.photo ?? null }, uBox: { value: o.landBox ?? 2500 } },
+    uniforms: { ...S, uGrass: { value: grassCol(st.grass) }, uDryG: { value: st.dry }, uBare: { value: st.bare === 'arena' ? 1 : st.bare === 'ciudad' ? 2 : 0 }, uPaint: { value: paint }, uPaintN: { value: st.paint.length }, uLand: { value: o.land ?? null }, uPhoto: { value: o.photo ?? null }, uBox: { value: o.landBox ?? 2500 } },
     vPars: T ? VP : `${VP} attribute vec4 aG; attribute vec4 aMix; varying vec4 vG; varying vec4 vMix;`, vMain: T ? VM : `${VM} vG = aG; vMix = aMix;`,
     fPars: `${GROUND_PARS} uniform vec3 uGrass; uniform float uDryG, uBare, uBox; uniform vec3 uPaint[3]; uniform float uPaintN; uniform sampler2D uLand, uPhoto; float gRough, gWater, gPud; vec3 gN;
       #ifndef TERRENO

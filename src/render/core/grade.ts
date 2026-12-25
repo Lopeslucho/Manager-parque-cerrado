@@ -15,7 +15,7 @@ void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ vec3 c = i.rgb;
   if (uBlur > .001){ vec2 d = (uv - uFocus); float r = dot(d, d); vec2 st = d * uBlur * smoothstep(.02, .5, r) * .055; float j = g1(gl_FragCoord.xy); vec3 s = c; for (int k = 1; k < 9; k++) s += texture2D(inputBuffer, uv - st * (float(k) - j)).rgb; c = s / 9.; }
   c *= uExp * uTint; vec2 q = uv - .5; q.x *= aspect * .62; c *= 1. - uVig * smoothstep(.12, .75, dot(q, q) * 1.6); c = agx(c); c += (g1(gl_FragCoord.xy * .37 + fract(uTime)) - .5) * uGrain; o = vec4(c, 1.); }`;
 export class GradeEffect extends Effect {
-  constructor() { super('Revelado', F, { blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map<string, Uniform>([['uExp', new Uniform(1)], ['uVig', new Uniform(0.32)], ['uSat', new Uniform(1.28)], ['uCon', new Uniform(1.32)], ['uGrain', new Uniform(0.012)], ['uTime', new Uniform(0)], ['uBlur', new Uniform(0)], ['uTint', new Uniform(new Color(1, 1, 1))], ['uFocus', new Uniform(new Vector2(0.5, 0.5))]]) }); }
+  constructor() { super('Revelado', F, { blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map<string, Uniform>([['uExp', new Uniform(1)], ['uVig', new Uniform(0.32)], ['uSat', new Uniform(1.16)], ['uCon', new Uniform(1.3)], ['uGrain', new Uniform(0.012)], ['uTime', new Uniform(0)], ['uBlur', new Uniform(0)], ['uTint', new Uniform(new Color(1, 1, 1))], ['uFocus', new Uniform(new Vector2(0.5, 0.5))]]) }); }
   u(k: string): Uniform { return this.uniforms.get(k)!; }
   override update(_r: WebGLRenderer, _i: unknown, dt?: number): void { const t = this.u('uTime'); t.value = ((t.value as number) + (dt ?? 0.016)) % 10; }
 }

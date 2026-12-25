@@ -9,8 +9,9 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 6. **Diez años (3 semillas, `season-report`):** 4 a 6 campeones de pilotos y 4 de equipos por partida, 2 a 8 ganadores por año, caja de los grandes 150-270 M sin dispararse, 5 → 48 retiros. Cambio de puesto de un año a otro 1,53 (real 1,41; antes 1,89) y siguen entre los cuatro primeros 3,04 (real 3,16; antes 2,81): se achicó el azar del auto nuevo con cambio de reglamento (`wildness`, tope de ±6,5 puntos en nextcar.ts; retoque de regs.ts). Se mide con `tools/balance/year-jump.py`.
 7. **Juveniles:** aprenden al 76 % (`JUNIOR_PACE`), camadas inventadas 3,5 puntos mejores, menos reales de golpe: F2 66,7 → 72 (2029) → 67; F3 55,5 → 62 (2028) → 54. Antes 73,8 y 51-55. Sueldo tope en ofertas de la IA (llegaba a 122 M, ahora 95).
 8. **Concepto audaz (25 partidas, Alpine):** cierre +0,21 s contra +0,07 del equilibrado y −0,02 del seguro: algo favorecido. Techo 5,5 → 4,5 y riesgo 0,27 → 0,32; la IA ya cuenta el azar extra del reglamento nuevo.
-9. **Registro de pases:** al guardar se tiraba lo nuevo (`slice(-400)`) y las noticias contaban pases viejos: corregidos save.ts, news.ts y hooks.ts.
-10. **Pruebas nuevas:** `tests/mgmt/gestion-reglas.test.ts` (17).
+9. **Agenda y propuestas:** las reuniones de negocio usan las frases de `content/agenda.ts` más el dato (`vars.data`); la voz no elogia una recorrida que salió mal; al aceptar un puesto se cierran las otras propuestas.
+10. **Registro de pases:** al guardar se tiraba lo nuevo (`slice(-400)`) y las noticias contaban pases viejos: corregidos save.ts, news.ts y hooks.ts.
+11. **Pruebas nuevas:** `tests/mgmt/gestion-reglas.test.ts` (19).
 ## Tabla de jefes, puesto 2026-2031, 3 semillas (`boss-table.ts --seeds 3 --grid`)
 | Equipo y jefe | Promedio por año | Notas |
 |---|---|---|
@@ -23,7 +24,9 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 | Equipo nuevo prolijo | 12 12 12 10,0 8,7 10,3 | sin administración ni despido |
 
 Parrilla: grandes 98-100 % del tope, medianos 79-90 % en 2026 y 91-97 % en 2031; caja de los grandes 150-205 M; 9 corridas de 6 años con 6 campeones distintos.
+## Bots tramposos (`tools/balance/bots.ts`, Alpine, 5 años × 3 semillas; puesto medio)
+Equilibrado 5,5. Ninguna receta gana por más de un puesto: dejado 8,7 · tacaño 8,7 (3 despidos) · comprador compulsivo 8,7 (en rojo) · todo al año próximo 8,6 · nada al próximo 8,1 · alternado 8,2 · sólo piso 8,1 · sólo alerones 8,6 · sólo peso 8,7 · siempre seguro 6,0 · ingenieros al máximo 5,9 · obras al máximo 5,9 · nunca repara 6,3 (2 despidos) · firma todo patrocinio 5,9 · dos paradas siempre 6,0. Siempre audaz dio 4,7 con 3 semillas; con 10 queda igual al equilibrado (5,68 y 5,70).
 ## Falta, en orden
-(a) correr `bots.ts` (reescrito sobre el jefe prolijo, 18 recetas) y corregir la que gane; (b) repetir la tabla de jefes con los últimos cambios; (c) edad media de la F1 sube de 28 a 29,8 en diez años (mirar cuántos debutan); (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias.
+(a) edad media de la F1: sube de 28 a 29,8 en diez años (mirar cuántos debutan); (b) pasos de 5 o más puestos en un año: 5 % contra 1,7 % real; (c) autopsia con `Session.fork`, `SessionResult.orders` en noticias; (d) puesto por fecha en `archive` (PENDIENTES).
 ## Trampas
 6 años ≈ 14 s por partida. Todo cambio que gaste azar mueve las semillas: comparar promedios de 3 a 6. `calib2026.json` nunca se importa en el juego. Cada invierno se copia ~35 % de la distancia al mejor: 0,1 s más de desarrollo por año valen ~0,3 s a los 3-4 años; la calidad técnica pesa más que la plata sola.

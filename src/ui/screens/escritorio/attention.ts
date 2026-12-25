@@ -23,7 +23,8 @@ export function attention(s: GameState): Attn[] {
   const cap = query('capProjection', (a) => a.capProjection(s), null);
   if (cap && cap.projectedM > cap.limitM) out.push({ key: 'cap', weight: cap.risk === 'material' ? 88 : 72, icon: 'finanzas', title: `El tope cierra ${dinero(cap.projectedM - cap.limitM)} arriba`, why: cap.risk === 'material' ? 'Pasarse así cuesta puntos y horas de túnel.' : 'Un exceso chico se paga con multa y menos túnel.', tone: cap.risk === 'material' ? 'bad' : 'warn', to: { screen: 'finanzas' } });
   const dry = query('forecast', (a) => a.forecast(s), []).find((m) => m.cashM < 0);
-  if (dry) out.push({ key: 'cash', weight: 80, icon: 'plata', title: `La caja llega hasta ${mesLargo(Number(dry.month.slice(5, 7)))}`, why: 'Después no alcanza para los sueldos.', tone: 'bad', to: { screen: 'finanzas' } });
+  if (t.finance.cashM < 0) out.push({ key: 'cash', weight: 96, icon: 'plata', title: 'La caja está en rojo', why: 'Si pasás el límite del banco, no salen los sueldos.', tone: 'bad', to: { screen: 'finanzas', id: 'plata' } });
+  else if (dry) out.push({ key: 'cash', weight: 80, icon: 'plata', title: `La caja llega hasta ${mesLargo(Number(dry.month.slice(5, 7)))}`, why: 'Después no alcanza para los sueldos.', tone: 'bad', to: { screen: 'finanzas' } });
   if (race && race.days <= 21 && t.units.length) {
     const bare = PARTS.filter((p) => { const ds = new Set(t.designs.filter((d) => d.type === p).map((d) => d.id)); return ds.size > 0 && t.units.filter((u) => ds.has(u.designId) && u.condition > 35 && (!u.readyOn || u.readyOn <= race.from)).length < 3; });
     if (bare.length) out.push({ key: 'spares', weight: 60 + Math.max(0, 10 - race.days), icon: 'taller', title: `Sin repuesto de ${list(bare.slice(0, 3).map((p) => label('partType', p).toLowerCase()))}`, why: `Un toque en ${race.gp.replace(/^Gran Premio (de |del )?/i, '')} deja un auto a medias.`, tone: 'warn', to: { screen: 'fabrica' } });

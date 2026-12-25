@@ -51,6 +51,7 @@ const MOTIVO: Record<string, string> = {
   notRace: 'Eso sólo se puede en carrera.', noSet: 'Ese juego ya no está.', setInUse: 'Ese juego ya lo tiene puesto.', inPit: 'El auto está en boxes.', notInGarage: 'El auto no está en el garaje.', parcFerme: 'Está en parque cerrado: no se toca la puesta a punto.', unsupported: 'Eso no se puede en esta sesión.',
   noCar: 'Ese auto ya no corre.', out: 'Ese auto ya no corre.', notYours: 'Ese auto no es tuyo.', badPlan: 'Ese plan no cierra con los juegos que quedan.', oneCar: 'Te queda un solo auto en pista.', tooFar: 'Están demasiado lejos para cambiar puestos.', badRival: 'Elegí un rival que esté en pista.', dummyUsed: 'El amague ya lo usaste.',
   notNow: 'Ahora no se puede.', expired: 'Se pasó el momento: ya decidió el muro.', badOption: 'Esa opción ya no está.', none: 'No hay nada que cancelar.', noTime: 'No queda tiempo para salir.', eliminated: 'Ya quedó eliminado.', redFlag: 'Hay bandera roja: nadie sale.', noWing: 'No quedan alerones de repuesto.',
+  wrongCompound: 'En este segmento el reglamento obliga a usar otro compuesto.', oneNewSet: 'Ya usaste el juego nuevo de este segmento: tiene que salir con uno usado.', segmentBreak: 'Se está ordenando la pista: se sale cuando arranque el próximo segmento.', needTwoCars: 'Hacen falta los dos autos en pista.',
 };
 export const motivo = (r?: string): string => (r ? MOTIVO[r] ?? (/\s/.test(r) ? r : 'El muro no pudo hacerlo.') : 'El muro no pudo hacerlo.');
 

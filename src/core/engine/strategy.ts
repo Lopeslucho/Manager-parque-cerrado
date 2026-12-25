@@ -199,6 +199,7 @@ export class Brain implements StrategyBrain {
     const water = this.wall.cond().water;
     if (isSlick(nx.kind) && water > CROSS.inter) { const x = isSlick(c.tyre.kind) ? this.wall.best(c.tyreSets, water > CROSS.wet ? 'W' : 'I', c.tyre.set) : undefined; if (x) this.pit(c, x.id, 'rain', 'engineer'); else st.endLap = c.lap + 1; return; }
     if (!isSlick(nx.kind) && isSlick(c.tyre.kind) && water < CROSS.inter * 0.5) { this.replan(c); return; }
+    if (isSlick(nx.kind) && !isSlick(c.tyre.kind) && this.wall.rainView(c.team).toInter < 6) { st.endLap = c.lap + 1; return; } // se viene más agua: no se sacan las intermedias
     const s = c.tyreSets.find((x) => x.id === nx.set && x.id !== c.tyre.set) ?? this.wall.best(c.tyreSets, nx.kind, c.tyre.set); if (s) this.pit(c, s.id, 'plan', 'engineer');
   }
   /** reescribe el plan: tramos ya corridos + lo que queda */
@@ -212,12 +213,14 @@ export class Brain implements StrategyBrain {
   replanLater(c: CarState): void { this.planCache.delete(c.idx); this.st.hold[c.idx] = -1; }
   /** plan completo que arranca con un juego dado */
   startPlan(c: CarState, set: string): StrategyPlan {
-    const s = c.tyreSets.find((x) => x.id === set)!; if (!isSlick(s.kind)) return this.wetPlan(c, s.kind, set, Math.max(2, this.wall.rainView(c.team).toSlick));
+    const s = c.tyreSets.find((x) => x.id === set)!; if (!isSlick(s.kind)) return this.wetPlan(c, s.kind, set, Math.max(2, this.dryIn(c)));
     const p = racePlans(this.ctx.cfg, { ...c.entry, startSet: set, tyreSets: c.tyreSets }, this.wall.bel[c.team], { ...this.wall.cond(), water: 0 }, this.wall.m)[0]; if (p) return { ...p, stints: [{ ...p.stints[0]!, set }, ...p.stints.slice(1)] };
     return { id: 'p1', label: planLabel([s.kind]), stints: [{ set, kind: s.kind, endLap: this.wall.m.N, pace: 3 }] };
   }
+  /** vueltas hasta que se pueda volver a lisas. Si el agua todavía no llegó del todo, cuenta desde después de que cruce: el que pone intermedios antes de tiempo no las saca en la vuelta siguiente */
+  private dryIn(c: CarState): number { const v = this.wall.rainView(c.team), from = v.toInter < 99 ? v.toInter + 2 : 1, i = v.water.findIndex((x, l) => l >= from && x < CROSS.inter); return i < 0 ? 99 : i; }
   replan(c: CarState): void {
-    if (!isSlick(c.tyre.kind)) { const v = this.wall.rainView(c.team); c.plan = { ...this.wetPlan(c, c.tyre.kind, c.tyre.set, c.lap + v.toSlick) }; c.plan.stints = [...Array.from({ length: c.stops }, () => c.plan!.stints[0]!), ...c.plan.stints]; return; }
+    if (!isSlick(c.tyre.kind)) { c.plan = { ...this.wetPlan(c, c.tyre.kind, c.tyre.set, c.lap + this.dryIn(c)) }; c.plan.stints = [...Array.from({ length: c.stops }, () => c.plan!.stints[0]!), ...c.plan.stints]; return; }
     const p = optimise(this.wall.m, this.input(c), this.caches[c.idx])[0]; if (p) this.setPlan(c, p);
   }
   /** paradas que tiene previstas el propio equipo, para las simulaciones */

@@ -73,7 +73,9 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   for (const n of s.market.negotiations) if (n.kind === 'staff' && n.team === s.playerTeam && !n.replyOn && (n.status === 'open' || n.status === 'agreed')) { if (n.status === 'agreed') api.closeNegotiation(s, n.id, true); else if (n.round > 3) api.closeNegotiation(s, n.id, true); else api.offer(s, n.id, { ...n.ask }); }
   const act = ROTA[turn % ROTA.length]!; onAgenda(s, { id: 'bot', activity: act, week: s.date, done: false }); s.flags[`world:ag.${act}`] = s.date;
   if (kind === 'manirroto') { if (t.nextCar.focusPct) api.setNextCarFocus(s, 0); seats(s, 2.2); engine(s); if (!(turn % 4)) for (const k of WORKS) if (api.upgradeFacility(s, k).ok) break; if (!(turn % 4)) api.hireEngineers(s, 8); return; }
-  const f = focusPct(s); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
+  // si lo que queda bajo el tope no alcanza para el auto siguiente, se le baja el ritmo
+  const mLeft = 12.5 - month(s), need = NEXT_M * mLeft * t.engineers / 300, has = Math.max(0, techBudget(s, t.id).capRoomM - 1.25 * crashLeftM(s, t.id) - 1);
+  const f = Math.round(Math.min(focusPct(s), Math.max(8, 100 * has / need))); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
   if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, TUNE.concept);
   deals(s); ownerHelp(s); engine(s); seats(s, 1); if (turn % TUNE.talentEvery === 2 % TUNE.talentEvery && techBudget(s, t.id).capRoomM > 12) hireTalent(s); if (turn % 4) return;
   // una vez por mes mira la caja de acá a doce meses: lo que sobra de la reserva va al auto, a gente y a obras; si falta, frena
@@ -84,7 +86,7 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   // el auto siguiente también come tope: se guarda lo que va a costar de acá a diciembre
   let ahead = 0; for (let m = month(s); m <= 12; m++) ahead += NEXT_M * (m === month(s) ? 0.5 : 1) * focusPct(s, m) / 100 * t.engineers / 300;
   if (month(s) >= 2) {
-    const room = Math.min(b.capRoomM - 1.25 * crashLeftM(s, t.id) - 3 - ahead, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
+    const room = Math.min(b.capRoomM - 1.25 * crashLeftM(s, t.id) - 7 - ahead, b.cashRoomM - safe * 0.5), gap = room - b.planM; if (Math.abs(gap) > 1.5) api.setBudget(s, { development: Math.max(0, (p.development ?? 0) + gap * 0.5), manufacture: Math.max(0, (p.manufacture ?? 0) + gap * 0.5) });
   }
   // primero un desarrollo digno, después gente (con su apoyo cuesta un tercio de millón por año cada uno) y, con la caja que sobra de la reserva, obras
   // (el plan técnico de este año puede venir inflado por la caja que sobraba: eso no se repite)

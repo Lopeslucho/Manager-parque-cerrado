@@ -1,16 +1,17 @@
 # Progreso: guion-historias (src/content/) — nota de traspaso
-Todo lo escrito compila y pasa `npx vitest run tests/content/story.test.ts` (9 pruebas). `mundo` ya lo conectó en `src/core/mgmt/world/wire.ts`: sucesos, historias, variables y voces están activos en la partida.
+Todo lo escrito compila y pasa `npx vitest run tests/content/story.test.ts` (10 pruebas). `mundo` ya lo conectó en `src/core/mgmt/world/wire.ts`: sucesos, historias, variables y voces están activos en la partida.
 
 ## Cantidades
 | Tipo | Hecho | Meta |
 |---|---|---|
 | Historias encadenadas | 32 (224 etapas): garaje 5, pilotos 8, tecnica 9, poder 10 | 26-32 ✔ |
-| Sucesos sueltos | 54: fabrica 27, pilotos 27 | 130+ |
+| Sucesos sueltos | 182: fabrica 27, pilotos 27, gente 25, caminos 17, dinero 26, fia 23, aficion 20, academia 17 | 130+ ✔ |
 | Frases de las ocho voces (M1) | 174 + 25 de ayuda | ✔ |
-| Correos (`inbox/`), agenda, cuaderno, documental, escenarios, logros, dueños | 0 | ver «Falta» |
+| Agenda, logros, documental | hecho | ✔ |
+| Correos (`inbox/`), cuaderno, escenarios, dueños | 0 | ver «Falta» |
 
 ## Archivos
-`text.ts` (`fill`, `t`, `pickVariant`) · `types.ts` (formas) · `fx.ts` (efectos y `op`/`az`) · `cast.ts` (elenco y firmas) · `vars.ts` (variables) · `cond.ts` (condiciones y elección de actores) · `voices.ts` · `storylines/{garaje,pilotos,tecnica,poder,index}.ts` · `events/{_kit,fabrica,pilotos,index}.ts`.
+`text.ts` (`fill`, `t`, `pickVariant`) · `types.ts` (formas) · `fx.ts` (efectos y `op`/`az`) · `cast.ts` (elenco y firmas) · `vars.ts` (variables) · `cond.ts` (condiciones y elección de actores) · `voices.ts` · `storylines/{garaje,pilotos,tecnica,poder,index}.ts` · `events/{_kit,fabrica,pilotos,gente,caminos,dinero,fia,aficion,academia,index}.ts`.
 
 ## Formato de un suceso (`events/*.ts`)
 ```ts
@@ -21,7 +22,11 @@ ev('casco', s => si(temporada(s) && diasGp(s) >= 8, 0.7), COMER, 'decision',   /
     op('usar', 'Que lo use', 'Pista honesta, sin número.', [mor(5, D), spon(-5)]),
     con(op('no', 'Casco de siempre', 'Otra pista.', [relD(-4)]), 'Respuesta que llega al día siguiente.') ] })
 ```
-Después: sumarlo al arreglo de `events/index.ts` y subir el mínimo de la prueba (hoy 54).
+Después: sumarlo al arreglo de `events/index.ts` y subir el mínimo de la prueba (hoy 175).
+
+**Consecuencia a largo plazo** (`events/_kit.ts`): una opción deja `deja('voto', 1, '$team')` (nombre, número de la opción y, si hace falta, quién) y otro suceso vuelve con el peso `si(tras(s, 'voto', 1, 90, 600), 3.5)` (entre 90 y 600 días después), `actors: aquel('voto', 'team')` y `cierra('voto', '$team')` en todas sus opciones. El nombre se une solo al suceso que lo dejó (`ORIGEN`); la prueba «consecuencias a largo plazo» avisa si nadie lo deja o nadie lo cierra. En `{dueno}` sale una frase en singular («la gente de Renault»).
+
+Las propuestas turbias las trae Rex Halloran, ficticio, y nunca un jefe real; con juveniles reales, sólo temas deportivos.
 - Tipos de correo: info, decision, report, offer, board, fia, press, staff, driver, sponsor, academy, result. Extras: `urgent`, `expiresDays` (7), `defaultChoice` (la primera), `effects`/`action` al llegar, `news`, `vars: (s,a) => ({n: 3})`, `max` por año (1).
 - Peso: normal 1, frecuente 2-3, raro 0,2-0,5. Siempre atado a una condición de `cond.ts`.
 - Regla dura del motor: asunto o cuerpo con al menos una `{variable}`; si falta el valor de una, el correo no se manda. Cada opción lleva pista; nunca una sola opción. Ninguna frase repetida entre textos.
@@ -61,13 +66,10 @@ Banco `Record<clave, { subject: string[]; body: string[] }>`, 4+ variantes por c
 - **Cuaderno (I1)**: `summaryKey` = dec.academy boardGoal concept facility focus houseRules jobAccepted loan ownPu ownerMoney part promise pu saleAsk signing sponsorSigned staffSigning story. **Compromisos (I9)**: com.beatTeam constructorsPos finishRate ownerCut ownerSeat ownerStaff sponsorEvent ultimatum vote press.result press.seat press.title, y las promesas a personas de `people/commitments.ts`.
 
 ## Falta, en orden
-1. `events/`: 76+ sucesos en `gente.ts` (staff), `caminos.ts` (logística, viajes, clima), `dinero.ts` (dinero y patrocinio), `fia.ts` (FIA y rivales), `aficion.ts` (afición y vida del jefe), `academia.ts`.
-2. `documentary.ts` (M12), `agenda.ts` y textos de M8.
-3. `inbox/`: variantes para `MAIL` de negocio; después técnica, personas y núcleo. `INDICE.md` con las claves (parte de esta nota sirve).
-4. `notebook.ts` (I1: previsto, real, causa), `commitments.ts` (I9), `houseRules.ts` (M3), `wall.ts` (I3).
-5. `achievements.ts`, `boards.ts`, `scenarios.ts`.
-6. Pasada de mejora: muchos mensajes cierran con un remate de una línea; variar.
+1. `inbox/`: variantes para `MAIL` de negocio; después técnica, personas y núcleo.
+2. `notebook.ts` (I1: previsto, real, causa), `commitments.ts` (I9), `houseRules.ts` (M3), `wall.ts` (I3).
+3. `boards.ts`, `scenarios.ts`.
+4. Pasada de mejora: muchos mensajes cierran con un remate de una línea; variar.
 
 ## Pendiente de otros
-- mundo: acción `promise:<tipo>` (seat, fp1, equalParts…) → `makePromise` de personas. La usa `juvenil-tentado/padre/promesa`; hoy no registra la promesa. Está en `PENDIENTES` de la prueba: sacarla de ahí al implementarla.
 - guion-prensa: las voces cambiaron de género y nombre: jefa de prensa Bruna Salvatierra, compuestos Deirdre Pryce, túnel Kaja Nyholm. Usar variables.

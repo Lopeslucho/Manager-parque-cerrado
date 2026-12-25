@@ -1,6 +1,5 @@
 # Pendientes cruzados (de los informes de cierre)
 - **UI:** de lo que `world/index.ts` exporta fuera de `WorldApi`, falta mostrar voces (`VOICE_TITLE`, `memoryText`), clima (`climateMods`, `climateOf`), `raceBoosts` y `documentary` (pantalla documental sin empezar; logros tampoco).
-- **guion-historias:** faltan 76+ sucesos; `maqueta-dedo` y `estacionamiento` no citan un hecho; falla de tipografía en `correlacion/finSuerte`; sacar `juvenil-tentado` de `PENDIENTES` (mundo ya agregó `promise:<tipo>`).
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
 - **tecnica:** la filosofía audaz del auto nuevo parece algo favorecida; medir con 25 partidas antes de tocarla.
 
@@ -16,7 +15,6 @@
 - **opciones (de `carrera-3d`):** faltan los mandos de temblor de cámara (`cameraShake`, 0-1), desenfoque (`motionBlur`), tope de cuadros (`fpsCap`), contador de cuadros (`showFps`) y subtítulos de radio (`subtitles`). La pantalla de carrera ya los respeta a los cinco; hoy sólo se elige la calidad.
 - **opciones o créditos (de `pista3d`):** mostrar en el juego los créditos obligatorios: «© colaboradores de OpenStreetMap (ODbL)», Overture Maps, Copernicus DEM, ESA WorldCover (CC BY 4.0) y «Contains modified Copernicus Sentinel data». Textos en `docs/creditos/pista3d.md`.
 - **interfaz:** en `correo`, la solapa dice «Sin leer 29» y el contador del menú 22 (uno cuenta los partes semanales y el otro no): unificar.
-- **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.
 - **voces y noticias (nucleo/mundo):** `SessionResult.orders` trae las órdenes de equipo de la carrera (`{lap, teamId, order, front, back, accepted, done, reason}`), propias y ajenas.
 - **datos (circuits.json):** `tyreWear` no da las paradas reales en varias pistas (Miami, Montreal, Hungaroring y Zandvoort altos; Suzuka, Silverstone, Barcelona y Lusail bajos). El motor usa `WEAR_FIT` de `engine/tyres.ts` en su lugar; las pantallas que muestren desgaste por circuito deberían leer `circuitWear()` para no contradecirlo.
 
@@ -25,7 +23,6 @@
 - **motor (clasificación):** los niveles de `teams.json` ya son los reales; lo que infla al 5.º (0,80 % contra 0,62 en las fechas 1-6) es ruido: el mejor auto de cada equipo varía 0,55 de una fecha a otra (real 0,36-0,41) y el segundo de los cuatro grandes queda a 0,43 de su compañero (real 0,20). Sólo en clasificación, con `lapNoise` y `cornerNoise` a la mitad el 5.º baja a 0,75, y con `errRate` 0,3 a 0,73. Además la pista mejora poco de Q1 a Q3 (0,45 %; real cerca de 0,9): por eso los últimos quedan a 3,3 % y no a 4,1. Medir con `tools/balance/level-report.ts` (acepta `TUNE='{...}'`).
 
 ## De gestion (24/12/2026)
-- **guion (de gestion):** falta texto de `led.tax` (impuesto a la ganancia); revisar el del correo `dividendInterim` (business/texts.ts).
 - **pantallas-auto y equipo (de gestion):** mostrar `facilityInfo().next.capYearM` al ampliar: «suma X M al tope por año».
 - **gestion (sigue):** balance a 10 años, `bots.ts`, tabla de jefes y juveniles. Orden en `gestion.md`.
 - **interfaz / calendario:** usar `techApi.estimateError(s)` (`area` en puntos, `weightKg`) en vez de los ±1,5 y ±1,6 fijos.
@@ -42,9 +39,11 @@
 - **motor y pantallas (de `guion-2`):** la plancha tiene en 2026 un mínimo de 8 mm (sección C, art. C3.6.1.d, edición 21), y el juego usa 9 mm en `mgmt/stewards.ts`, `engine/setup.ts` y `ui/screens/finde/datos.ts`.
 - **audio (de `guion-2`), `src/audio/carrera.ts`:** cada línea de radio trae ahora `dice` (clave grabada que significa lo mismo). Usarla cuando `dicho(...)` da null hace sonar 152 frases más; el cambio exacto y las frases por grabar están en `audio-frases.md`.
 - **motor (de `guion-2`):** con Safety Car hay autos que intercambian puestos en pista varias veces (Silverstone, semilla 1, clima 7, vueltas 50-51: 15 pases con bandera `sc`, los mismos dos autos ida y vuelta). La radio ya no los cuenta, pero la torre sí se mueve.
-- **guion (sigue):** faltan `content/race`, `content/help`, 76 o más sucesos y los arreglos de historias. Orden y formatos en `guion-prensa.md`.
+- **gestion (de `guion-2`), `mgmt/business/actions.ts`:** las reuniones de directorio, dueño, cuentas y búsqueda de patrocinador tienen una sola frase por resultado y se repiten mucho; `content/agenda.ts` ya trae nueve por actividad (se puede usar esa frase y sumarle el dato). «Insistieron con los resultados quedaron por debajo…» está mal armada (`REASON` devuelve una oración), y la revisión de cuentas muestra «2027-06» en vez del mes. El correo `dividendInterim` y `led.tax` están bien.
+- **mundo (de `guion-2`), `world/agenda.ts`:** cuando la recorrida por la fábrica sale mal, la voz igual dice algo elogioso (`meetVoice` con `visited`): conviene callarla si `tier` es `bad`.
+- **interfaz (de `guion-2`), logros:** `content/achievements.ts` tiene los textos de los logros (`achievementList` los usa); la pantalla `logros` dice «se está armando».
 - **mundo:** el contexto de prensa `launch` (presentación del auto) no tiene disparador, así que esas preguntas no salen.
-- **interfaz (`app/devState.ts`):** la partida de muestra usa «Marta Iriarte»; revisar que coincida con el nombre de `content/cast.ts` cuando se resuelva lo de las dos Martas.
+- **interfaz (`app/devState.ts`):** la partida armada a mano usa «Marta Iriarte, jefa de mecánicos», que no existe en `content/cast.ts` (ese puesto es de `VOICE_NAMES.chiefMechanic`). Las muestras guardadas en `node_modules/.cache/parque` son viejas y todavía dicen «Marta Lindqvist»: la jefa de gabinete ahora es Signe Halvorsen. Rehacerlas con `npx tsx src/app/muestra.mts`.
 
 ## De audio (25/12/2026)
 - **créditos:** agregar a la pantalla «Voces generadas por computadora con VoxCPM2 y ZONOS3-Mini. No imitan a personas reales. Música y efectos originales.» (lo pide la ficha de VoxCPM2; detalle en `docs/creditos/audio.md`).

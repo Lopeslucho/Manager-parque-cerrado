@@ -63,4 +63,19 @@ Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluv
 - Todo lo emisivo se escala con `uExpo` (la exposición cambia ×10 entre día y noche).
 - `mar` en `scene.py` se calcula contra el relieve, no contra `y0` (en Mónaco `y0` viene en alturas elipsoidales).
 - Memoria: un solo Chromium a la vez si está corriendo otra cosa pesada.
-- Temporales: `/tmp/claude-0/s/446207330628/scratchpad/render-mundo/`.
+- Las pruebas en segundo plano comparten la máquina: con otra cosa pesada corriendo, una captura de carrera pasa de 1 a 4 minutos.
+- Temporales: `/tmp/claude-0/s/446207330628/scratchpad/render-mundo/` (se borran solos).
+
+## Probado
+- `tsc` limpio y consola sin errores (sólo avisos de lectura de píxeles de las capturas).
+- Con el motor real en Monza: largada, primera vuelta, persecución y a bordo. Con cuadros falsos: boxes con mecánicos y Safety Car. Para repetirlo: `npx tsx tools/render/cfg.ts monza /tmp/x/cfg.json` y `CFG=/tmp/x/cfg.json PAGE=tools/render/race.html node tools/render/world.mjs <carpeta> "id=monza&motor=1&t=3" a "cam=tv&salto=60"`.
+- Crear y cerrar la vista deja 0 geometrías y 0 texturas en la placa.
+- Mirados en captura los 25 circuitos e Imola menos Yas Marina con los últimos cambios (se miró antes); alta y ultra sólo en Spa.
+
+## Qué falta, en orden
+1. Montarlo en la pantalla de carrera (lo hace `carrera`; línea en PENDIENTES) y medir fps en una PC con placa de verdad: los niveles y la detección están puestos por estimación.
+2. Paradas, choques y Safety Car con el motor real (hasta ahora mirados con cuadros falsos; los choques, sin mirar).
+3. Circuitos callejeros: quedan explanadas grises vacías entre la pista y los edificios (Mónaco, Bakú, Singapur).
+4. Safety Car y mecánicos: se ven bien a distancia de transmisión, simples de cerca. El Safety Car pide un modelo propio en Blender.
+5. Los edificios altos salen con ventanas parecidas entre sí; en Singapur las tres torres del hotel se leen como una sola pared.
+6. `pino` liviano para Zandvoort y Barcelona, noria de Suzuka, podio.

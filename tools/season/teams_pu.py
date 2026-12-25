@@ -23,9 +23,10 @@ PU=[
 ]
 PUR={p['id']:p['ratings'] for p in PU}
 # ---------- autos: perfil relativo; el nivel sale de la calibración ----------
-WC=dict(aeroLow=.020,aeroMid=.026,aeroHigh=.022,dragEff=.020,mech=.018,brakes=.006,tyreWarm=.002,cooling=.002)
-WP=dict(icePower=.020,ersDeploy=.014,ersHarvest=.010,driveability=.004,weight=.003)
-KG=.032; LAP=85
+# sensibilidad de src/core/mgmt/tech/lapgain.ts (s/vuelta por punto, medida en sesión con tools/balance/sens-report.ts)
+WC=dict(aeroLow=.021,aeroMid=.027,aeroHigh=.019,dragEff=.017,mech=.021,brakes=.005,tyreWarm=.003,cooling=.001)
+WP=dict(icePower=.014,ersDeploy=.007,ersHarvest=.003,driveability=.004,weight=.0015)
+KG=.024; LAP=85
 SHIFT=['aeroLow','aeroMid','aeroHigh','dragEff','mech','brakes']
 def score(c,p): return sum(WC[k]*c[k] for k in WC)+sum(WP[k]*p[k] for k in WP)-KG*c['weightOver']
 # aeroLow aeroMid aeroHigh dragEff mech brakes | tyreDeg tyreWarm cooling following reliability weightOver
@@ -42,8 +43,12 @@ P={
 'astonmartin':( -3,  3,  9, -7, -3, -3,  61,58,52,61,48, 9),
 'cadillac':   (  0,  0, -4,  5,  2,-10,  57,55,54,53,42, 6),
 }
+# Qué momento del año representan los valores: el auto de las PRIMERAS FECHAS (1 a 6). La partida arranca en enero y cada uno desarrolla desde ahí.
+# GAP: déficit real de clasificación (auto + piloto) contra el mejor de su tanda, inicio y fin de 2026.
 GAP={'mercedes':(0.0,0.03),'mclaren':(0.50,0.40),'ferrari':(0.50,0.60),'redbull':(0.76,0.27),'alpine':(1.32,1.30),'audi':(1.42,1.15),
  'racingbulls':(1.55,1.02),'haas':(1.65,1.70),'williams':(1.75,1.85),'astonmartin':(2.75,2.45),'cadillac':(2.85,2.80)}
+# AUTO: déficit del auto solo, sin el piloto. Se ajusta hasta que la clasificación del motor da GAP (tools/balance/level-report.ts, 22 pistas x 6).
+AUTO=dict(mclaren=0.39,mercedes=0.0,redbull=0.49,ferrari=0.4,williams=1.34,racingbulls=0.88,astonmartin=2.44,haas=1.15,audi=1.0,alpine=0.71,cadillac=2.41)
 PUOF={'mercedes':'mercedes','mclaren':'mercedes','williams':'mercedes','alpine':'mercedes','ferrari':'ferrari','haas':'ferrari','cadillac':'ferrari','redbull':'rbpt-ford','racingbulls':'rbpt-ford','astonmartin':'honda','audi':'audi'}
 BEST=73
 KEYS=['aeroLow','aeroMid','aeroHigh','dragEff','mech','brakes','tyreDeg','tyreWarm','cooling','following','reliability','weightOver']
@@ -55,7 +60,7 @@ def build():
         def mk(b): return {k:(b+v if i<6 else v) for i,(k,v) in enumerate(zip(KEYS,off))}
         if t=='mercedes':
             cars[t]=mk(BEST); ref=score(cars[t],PUR['mercedes']); continue
-        target=ref-GAP[t][0]/100*LAP
+        target=ref-AUTO[t]/100*LAP
         for _ in range(60):
             m=(lo+hi)/2
             if score(mk(m),PUR[PUOF[t]])<target: lo=m
@@ -108,4 +113,4 @@ if __name__=='__main__':
     json.dump(TEAMS,open(OUT+'teams.json','w'),ensure_ascii=False,indent=1)
     for t in sorted(TEAMS,key=lambda t:t['pace2026']['startGapPct']):
         g=(REF-score(t['car'],PUR[t['pu']]))/LAP*100
-        c=t['car']; print(f"{t['id']:12s} obj {t['pace2026']['startGapPct']:.2f} calc {g:.2f} fin {t['pace2026']['endGapPct']:.2f}", [c[k] for k in KEYS])
+        c=t['car']; print(f"{t['id']:12s} obj {AUTO[t['id']]:.2f} calc {g:.2f} fin {t['pace2026']['endGapPct']:.2f}", [c[k] for k in KEYS])

@@ -242,9 +242,9 @@ export const RELATO: BancoCarrera = {
   comp: I('', `
     {comp} va {posC}.º, con {gomaC}.
     Tu compañero está {posC}.º, con {gomaC}. Hizo {tpoC} en la última.
-    {comp} ya paró: puso {gomaC} y gira en {tpoC}.
+    compParo ~ {comp} ya paró: puso {gomaC} y gira en {tpoC}.
     Para que sepas: {comp}, {posC}.º, con {gomaC}.
-    compAd ~ {comp} está adelante, a {gC}. Van con distinta estrategia, no te enganches.
+    compAd ~ {comp} está adelante, a {gC}. Van con goma distinta, no te enganches.
     compAt ~ {comp} viene atrás, a {gC}. Si te pedimos algo, te lo decimos nosotros.
   `),
   nafta: I('', `

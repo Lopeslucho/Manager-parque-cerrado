@@ -17,6 +17,7 @@ No se redistribuye ningún archivo ajeno: sólo cifras citadas. Las marcas y los
 - Piezas de cliente 2026: speedcafe.com y prensa especializada. Montos **estimados**; el acuerdo de caja de Racing Bulls no está confirmado.
 - Administración de Force India 2018 (once días hasta la venta): Wikipedia, «Racing Point Force India F1 Team».
 - Balances 2025 (ingresos y resultado por equipo) y dividendo de Mercedes en dos pagos: racingnews365.
+- Ingresos 2025 por equipo, segunda fuente: BlackBook Motorsport («F1 team financial performance») y Sportico. Tope de gastos de Williams: formula1.com, revisión del tope 2025.
 - Haas, único equipo que en 2026 no gasta al tope, y llegó a él por primera vez en 2025 (Komatsu): The Race y Autosport, 2026.
 - Desde 2026 sin límite de inversión aparte, amortización dentro del tope: formula1.com y motorsport.com.
 

@@ -43,7 +43,8 @@ export function history(s: GameState, kind: 'teams' | 'drivers'): { rounds: Roun
   for (const { r, i } of R) {
     for (const c of r.results.RACE!.classification) { if (c.status !== 'finished') continue; const a = acc.get(kind === 'teams' ? c.teamId : c.driverId); if (!a) continue; while (a.positions.length < c.pos) a.positions.push(0); a.positions[c.pos - 1]!++; }
     for (const x of rows) acc.get(x.id)!.points += x.perRound[i] ?? 0;
-    [...acc.values()].sort((a, b) => compareRows(a, b)).forEach((x, k) => { pos[x.id]!.push(k + 1); pts[x.id]!.push(x.points); });
+    // el puesto ya viene con el desempate oficial; se recalcula sólo en partidas guardadas antes de que existiera
+    [...acc.values()].sort((a, b) => compareRows(a, b)).forEach((x, k) => { pos[x.id]!.push(rows.find((y) => y.id === x.id)?.posRound?.[i] ?? k + 1); pts[x.id]!.push(x.points); });
   }
   return { rounds: R.map((x) => x.r), pos, pts };
 }

@@ -149,6 +149,17 @@
   .car-final { position: absolute; inset: 60px 0 0; background: rgb(15 16 17 / .82); display: grid; place-items: center; padding: 24px; overflow: auto; animation: b-ver 300ms; z-index: 20; } .car-final-caja { width: min(820px, 100%); background: var(--asf-1); box-shadow: var(--sombra-flotante); padding: 32px 36px; display: grid; gap: 20px; } .car-final h1 { font-size: var(--t-8); margin-top: -14px; }
   .car-final table { width: 100%; border-collapse: collapse; font-size: var(--t-3); } .car-final th { text-align: left; font-weight: 540; font-size: var(--t-2); color: var(--txt-2); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--linea); } .car-final td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--linea-2); } .car-final td small { display: inline; }
 
+  /* ventanas angostas de PC (notebook, o el juego dentro de otra página): se achican los costados y cada auto acomoda sus datos en dos filas */
+  .car:not(.es-movil) > .car-pista { container: pista / inline-size; } .car:not(.es-movil) > .car-autos { container: autos / inline-size; }
+  @media (max-width: 1330px) { .car:not(.es-movil) { grid-template-columns: 236px minmax(0, 1fr) 312px; } }
+  @media (max-width: 1130px) { .car:not(.es-movil) { grid-template-columns: 204px minmax(0, 1fr) 280px; } }
+  @container pista (max-width: 640px) { .car-antes { flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; } .car-antes > div { flex: 1 0 100%; } .car-antes h2 { font-size: var(--t-4); } .car-antes > .btn-primary { margin-left: auto; } .car-antes ~ .car3-rot { display: none; } }
+  @container autos (max-width: 760px) {
+    .car-auto { padding-inline: 11px; gap: 6px; } .car-auto-q b { font-size: var(--t-4); font-stretch: 96%; } .car-vec > b { font-size: var(--t-4); font-stretch: 90%; } .car-vec > span { white-space: nowrap; overflow: hidden; }
+    .car-inst { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; } .car-goma { grid-column: 1 / -1; } .car-goma .gom, .car-goma svg { max-width: 26px; max-height: 26px; }
+    .car-ord { grid-template-columns: 44px minmax(0, 1fr); } .car-ord button { font-stretch: 74%; font-size: 10.5px; padding: 0; min-width: 0; overflow: hidden; } .car-llega { display: none; }
+  }
+
   @media (min-width: 1700px) { .car { grid-template-columns: 300px minmax(0, 1fr) 420px; grid-template-rows: 64px minmax(0, 1fr) auto; } .car-auto { padding: 14px 20px 16px; gap: 11px; } .car-ord button { height: 32px; font-size: var(--t-2); } .car-ord { grid-template-columns: 60px 1fr; } }
 
   /* ── celular: una cosa por vez, la decisión siempre arriba de todo ── */

@@ -52,12 +52,12 @@ function words(m: Moment, title: string, text: string): [string, string] {
   return [title === 'Una escena' ? (TITULO[m.key] ?? 'Ese día') : title, dot(text)];
 }
 const TITULO: Record<string, string> = { 'mom.admin': 'Los administradores', 'mom.capBreach': 'Pasados del tope', 'mom.newOwner': 'Cambio de dueño', 'mom.ruleBroken': 'La regla rota' };
-/** Puesto en el campeonato después de cada fecha. De los años archivados quedan los puntos por carrera: la fecha se estima. */
+/** Puesto en el campeonato después de cada fecha. De los años archivados sin puesto ni día por fecha, se calculan con los puntos. */
 function curve(s: GameState, year: number): Punto[] {
   if (year === s.season.year && raced(s).length) { const h = history(s, 'teams'); return h.rounds.map((r, i) => ({ date: r.dates[1], pos: h.pos[s.playerTeam]?.[i] ?? 0, gp: gpShort(r) })).filter((x) => x.pos); }
   const a = s.archive.find((x) => x.year === year); if (!a) return [];
   const tm = teamOf(s, year), n = a.rounds.length, sum = new Map<string, number>(a.teams.map((t) => [t.id, 0])), at = (i: number): string => { const m = s.moments.find((x) => x.round === i + 1 && x.date.startsWith(String(year))); return m?.date ?? addDays(`${year}-03-08`, Math.round((i / Math.max(1, n - 1)) * 273)); };
-  return a.rounds.map((r, i) => { for (const t of a.teams) sum.set(t.id, sum.get(t.id)! + (t.perRound[i] ?? 0)); const me = sum.get(tm) ?? 0; return { date: at(i), pos: 1 + [...sum.values()].filter((x) => x > me).length, gp: gpShort(r) }; });
+  return a.rounds.map((r, i) => { for (const t of a.teams) sum.set(t.id, sum.get(t.id)! + (t.perRound[i] ?? 0)); const me = sum.get(tm) ?? 0; return { date: r.date ?? at(i), pos: a.teams.find((t) => t.id === tm)?.posRound?.[i] ?? 1 + [...sum.values()].filter((x) => x > me).length, gp: gpShort(r) }; });
 }
 /** Un año no se cuenta con agujeros: donde pasan más de dos meses y medio sin escena entra lo más fuerte de ese tramo, o el día en que más se movió la tabla. */
 function fill(P: Plano[], pool: Moment[], C: Punto[], shot: (m: Moment) => Plano | null, s: GameState, year: number): void {

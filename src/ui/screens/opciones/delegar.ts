@@ -23,8 +23,7 @@ export const DELEGABLE: AreaDef[] = [
 ];
 export const GROUPS: { id: AreaDef['group']; title: string }[] = [{ id: 'auto', title: 'El auto' }, { id: 'pista', title: 'En la pista' }, { id: 'gente', title: 'La gente y la plata' }];
 
-/** «consultame» hoy no hace nada propio en el motor: en motor actúan igual que con «resuelven» y en el resto igual que con «yo». */
-export const modeOf = (a: AreaDef, r: DelegateRule): Mode => (r.mode === 'yo' ? 'yo' : r.mode === 'consultame' ? (a.id === 'pu' ? 'ellos' : 'yo') : a.limite && (r.maxM !== undefined || r.notIf?.length) ? 'limite' : 'ellos');
+export const modeOf = (a: AreaDef, r: DelegateRule): Mode => (r.mode === 'yo' ? 'yo' : a.limite && (r.maxM !== undefined || r.notIf?.length) ? 'limite' : 'ellos');
 export const ruleOf = (a: AreaDef, m: Mode): DelegateRule => (m === 'yo' ? { mode: 'yo' } : m === 'ellos' || !a.limite ? { mode: 'resolve' } : { mode: 'resolve', maxM: a.limite.from, ...(a.limite.tope ? { notIf: ['tope' as const] } : {}) });
 
 /** quién lo haría, y qué tan bueno es: delegar rinde lo que rinde esa persona */

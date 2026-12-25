@@ -130,6 +130,12 @@ previa ~ Se concretó la venta de {equipo} ~ El cambio de titularidad fue inform
 vespertino ~ {equipo} cambia de manos ~ En la fábrica preguntaron tres cosas: quiénes son, qué quieren y si se van a mudar.
 row ~ {equipo} ya tiene quien pague ~ Los nuevos dueños dicen que no van a cambiar nada. Vinieron con una lista.
 horquilla ~ Mucha suerte a los nuevos de {equipo} ~ Un consejo gratis: antes de cambiar el color del auto, pregúntenle a la gente.`, true),
+  'fin.stake': N(0.2, 'plata', `
+balance ~ {socio} compra el {parte} % de {equipo} ~ La operación se cerró en {monto}. {dueno} conserva el control y suma alguien más a quien rendirle cuentas.
+previa ~ {equipo} suma un socio minoritario ~ {socio} se queda con el {parte} % del equipo. El traspaso fue informado a la FIA y la conducción no cambia.
+vespertino ~ Hay una silla nueva en la mesa de {equipo} ~ La ocupa {socio}, que puso {monto} por el {parte} %. En la fábrica preguntan si alcanza para una máquina nueva.
+tercera ~ Cuánto vale hoy {equipo} ~ Si el {parte} % costó {monto}, la cuenta es fácil. Hace unos años no la hacía nadie.
+row ~ {equipo} vendió un pedazo ~ El {parte} %, para {socio}. Lo que manda sigue siendo de {dueno}.`, true),
   'fin.prize': N(0.2, 'plata', `
 balance ~ {equipo} cobró {monto} en premios ~ Es lo que corresponde al puesto {pos} de constructores. Se reparte en cuotas y se gasta de una vez.
 previa ~ {equipo} recibirá {monto} por su {pos}.º puesto ~ El dato surge del reparto de premios de la temporada. El pago se realiza en cuotas a lo largo de la temporada siguiente.

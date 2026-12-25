@@ -74,7 +74,7 @@ export const L = {
   newParts: { ahead: 'Al que va mejor en el campeonato', first: 'Al primer piloto', alternate: 'Se alternan' },
   pitTraining: { speed: 'Velocidad', consistency: 'Regularidad', rest: 'Descanso' },
   delegateArea: { setup: 'Puesta a punto', strategy: 'Estrategia', parts: 'Piezas', pu: 'Motor', sponsors: 'Patrocinio', press: 'Prensa', scouting: 'Ojeo', pitTraining: 'Práctica de boxes', manufacture: 'Fabricación', staff: 'Personal' },
-  delegateMode: { yo: 'Decido yo', consultame: 'Consultame', resolve: 'Que lo resuelvan' },
+  delegateMode: { yo: 'Decido yo', resolve: 'Que lo resuelvan' },
   difficulty: { accesible: 'Accesible', realista: 'Realista', exigente: 'Exigente', leyenda: 'Leyenda' },
   mode: { career: 'Carrera', newTeam: 'Equipo propio', scenario: 'Desafío' },
   medal: { bronze: 'Bronce', silver: 'Plata', gold: 'Oro' },

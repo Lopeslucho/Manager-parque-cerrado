@@ -13,11 +13,31 @@ export const TEMPORADA: Pregunta[] = [
     B('Sí. No armé este equipo para salir cuarto.', '{jefe} no se esconde: {equipo} va por el título', flag('said.title', 1), fans(3), pres(6), board(2), mor(3)),
     H('No creo. Hay un auto que está medio segundo adelante de todos y no es el mío.', '{jefe}: «Hay un auto medio segundo adelante, y no es el mío»', rep(1), flag('said.title', -1), mor(-2), board(-2)),
   ], 'meta<=3'),
-  p('t-pretemporada', 'season launch', '', 'carga tercera', 6, 'En los ensayos nadie muestra todo. ¿Qué escondieron ustedes?', [
+  p('t-pretemporada', 'season', '', 'carga tercera', 6, 'En los ensayos nadie muestra todo. ¿Qué escondieron ustedes?', [
     C('Nafta, como todos. Lo que miramos fue si el auto cumplía lo que dijo el túnel.', '{equipo} admite que corrió con nafta de más en los ensayos', pres(-1)),
     H('Nada. Lo que vieron es lo que hay, y nos preocupa un poco la parte de atrás.', '{jefe} preocupado por «la parte de atrás» del {chasis}', rep(1), fab(-1)),
     B('Bastante. El sábado se van a enterar.', '{jefe}: escondieron «bastante»', fans(1), pres(4)),
     E('Si te lo digo, ¿de qué sirvió esconderlo?', '«¿De qué sirvió esconderlo?»', fans(0.5)),
+  ]),
+  p('t-presenta-primera', 'launch', '', 'previa vespertino', 8, 'Recién le sacaron la manta al {chasis}. ¿Qué fue lo primero que miró usted?', [
+    C('Que estuvieran todos los que lo hicieron. El auto ya lo había visto; a ellos, juntos, no.', '{jefe}, en la presentación: «Quería verlos a todos juntos»', mor(2), fab(3)),
+    H('El hueco del reloj. Faltan días para rodar y todavía hay piezas en camino.', 'En {equipo} todavía esperan piezas para el {chasis}', rep(1), pres(-1)),
+    B('La cara de los de otros equipos. Alguno sacó fotos de más.', '{jefe}: «Alguno sacó fotos de más»', fans(1.5), pres(3)),
+  ]),
+  p('t-presenta-real', 'launch', '', 'carga tercera', 7, '¿El auto que mostraron hoy es el que va a correr, o hay que esperar a los ensayos?', [
+    H('El chasis es este. El alerón que ven acá no va a llegar a la primera carrera.', '{equipo} avisa: el alerón del {chasis} no es el definitivo', rep(1)),
+    C('Es el auto con el que salimos a rodar. Después se trabaja, como todos los años.', '{equipo} sale a rodar con el auto que mostró', pres(-1)),
+    E('Es un auto muy lindo. Con eso alcanza por hoy.', '«Con eso alcanza por hoy»', fans(0.5)),
+  ]),
+  p('t-presenta-colores', 'launch', '', 'horquilla cordolo', 5, 'La gente ya está discutiendo los colores. ¿A usted le gustan?', [
+    C('Me gustan cuando el auto termina adelante. Preguntame en junio.', '{jefe} opinará de los colores «en junio»', fans(0.5)),
+    B('Es el auto más lindo de la parrilla. Y no lo digo por compromiso.', '{jefe}: el {chasis} es «el más lindo de la parrilla»', fans(1.5), spon(1), pres(1)),
+    H('Yo hubiera puesto menos pintura: pesa. Me ganaron la discusión.', '{jefe} perdió la discusión de la pintura', rep(0.5), fab(1)),
+  ]),
+  p('t-presenta-chasis', 'launch', '', 'row vespertino', 5, '{piloto1} y {piloto2} se sentaron por primera vez en el auto terminado. ¿Qué le dijeron?', [
+    C('Uno pidió mover un pedal y el otro no dijo nada. Las dos cosas me gustaron.', '{jefe} cuenta el primer día de sus pilotos en el {chasis}', mor(2)),
+    H('Que quieren rodar ya. Hasta que no rueden, lo demás es cortesía.', '{jefe}: hasta que el auto ruede, «lo demás es cortesía»', rep(0.5)),
+    B('Que con este se puede. Los dos, por separado.', 'Los pilotos de {equipo} creen que «con este se puede»', mor(3), fans(1), pres(3)),
   ]),
   p('t-auto', 'season launch', '', 'carga', 6, '¿Qué tiene el {chasis} que el auto anterior no tenía?', [
     C('Margen. El otro lo teníamos exprimido en junio y a este le quedan ideas.', 'El {chasis} tiene «margen», según {jefe}', dev(1), pres(-1)),
@@ -49,7 +69,7 @@ export const TEMPORADA: Pregunta[] = [
     H('No llegamos. Hay equipos que gastan todo y nosotros tenemos que elegir.', '{jefe}: «Nosotros tenemos que elegir»', rep(1), board(-1), spon(-1)),
     E('Es información que se presenta una vez por año, y no es hoy.', '{jefe} no habló de presupuesto'),
   ]),
-  p('t-rival-invierno', 'season launch', 't', 'cordolo row', 4, '¿Qué vieron en {rival} durante los ensayos?', [
+  p('t-rival-invierno', 'season', 't', 'cordolo row', 4, '¿Qué vieron en {rival} durante los ensayos?', [
     C('Un auto muy prolijo. Dieron muchas vueltas y casi no lo tocaron.', '{jefe} elogió los ensayos de {rival}', pres(-1)),
     B('Los vimos mirando nuestro auto.', '{jefe}: en {rival} «estaban mirando nuestro auto»', fans(1.5), pres(1)),
     H('Una tanda larga que me sacó el sueño un par de noches.', 'La tanda de {rival} que le sacó el sueño a {jefe}', rep(0.5), mor(-1)),

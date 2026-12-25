@@ -17,7 +17,9 @@ def trabajos():
     J += [('car/title-m.webp', 'autos.py', ['muletto', 'title-m', '1080', '220'], 82)]
     return J
 def indice():
-    d = os.path.join(IMG, 'car'); f = sorted(x for x in os.listdir(d) if x.endswith('.webp')) if os.path.isdir(d) else []
+    [_indice(c) for c in ('car', 'ambientes', 'cascos', 'trofeos')]
+def _indice(c):
+    d = os.path.join(IMG, c); f = sorted(x for x in os.listdir(d) if x.endswith('.webp')) if os.path.isdir(d) else []
     if f: t = os.path.join(d, 'index.json'); open(t + '.tmp', 'w').write(json.dumps({'files': f})); os.replace(t + '.tmp', t)
 def main():
     A = sys.argv[1:]; solo = [a[7:] for a in A if a.startswith('--solo=')]; J = [j for j in trabajos() if not solo or any(s in j[0] for s in solo)]
@@ -39,7 +41,7 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(AQUI, guion), png, *arg], cwd=AQUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if r.returncode or not os.path.exists(png): print('FALLA', sal, r.stdout[-1500:], flush=True); continue
         im = Image.open(png); im.save(f + '.tmp', 'WEBP', quality=q, method=6, exact=False); os.replace(f + '.tmp', f)
-        if sal.startswith('car/'): indice()
+        indice()
         print('listo %s %.0f s %d KB' % (sal, time.time() - t0, os.path.getsize(f) // 1024), flush=True)
     indice(); print('cola terminada', flush=True)
 if __name__ == '__main__': main()

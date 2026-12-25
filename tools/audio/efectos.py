@@ -11,7 +11,7 @@ def T(s): return np.arange(int(SR*s))/SR
 def ruido(s,ch=1): x=R.standard_normal((int(SR*s),ch)); return x[:,0] if ch==1 else x
 def env(t,a,d): return np.minimum(1,t/max(a,1e-5))*np.exp(-np.maximum(0,t-a)/d)
 def modos(s,fs,ds,gs,golpe=.0008): # objeto golpeado: cada modo con su caída
-    t=T(s); y=sum(g*np.sin(2*np.pi*f*t+R.random()*.6)*np.exp(-t/d) for f,d,g in zip(fs,ds,gs)); return y*np.minimum(1,t/golpe)
+    t=T(s); y=sum(g*np.sin(2*np.pi*f*t+R.random()*.6)*np.exp(-t/d) for f,d,g in zip(fs,ds,gs)); return y*np.minimum(1,t/golpe)*np.minimum(1,(s-t)/(s*.25))
 def mas(*xs): # suma señales de distinto largo
     y=np.zeros(max(map(len,xs))); 
     for x in xs: y[:len(x)]+=x
@@ -138,3 +138,5 @@ def clima():
     lazo('viento',viento,20,4)
 ui(); carrera(); gente(); clima()
 print(sorted(os.listdir(out)))
+if len(sys.argv)>3 and os.path.exists(sys.argv[3]): # rumor del circuito, dibujado por motor-prueba.mjs
+    solo=''; z,_=sf.read(sys.argv[3]); lazo('rumor',lambda d: hp(espacio(lp(z[:int(SR*d)],2600,1),2.2,.9)[:int(SR*d)],90),28,4,-22)

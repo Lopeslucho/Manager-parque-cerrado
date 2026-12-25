@@ -18,3 +18,6 @@ const pista = (st, t) => { const T = t % 14; let v, a, f; if (T < 7.5) { v = 22 
 const st2 = { g: 2 }; hacer('abordo', 14, (t) => [auto({ ...pista(st2, t), ob: 1, dist: 0 })]);
 const st3 = { g: 2 }; hacer('fuera', 14, (t) => [auto({ ...pista(st3, t), dist: 22, atr: 0.7 })]);
 const sts = Array.from({ length: 8 }, () => ({ g: 7 })); hacer('peloton', 9, (t) => sts.map((s, i) => { const v = 80, x = (t - 3 - i * 0.42) * v, d = Math.hypot(x, 12), rpm = marcha(s, v - (i % 3) * 2); return auto({ id: i, tb: i, rpm, g: s.g, v, dist: d, pan: x / d, atr: x / d }); }));
+// rumor del circuito: autos lejos, cada uno en su vuelta, para el ambiente de cámara rápida. efectos.py lo cierra en bucle.
+const lejos = Array.from({ length: 7 }, (_, i) => ({ g: 3, o: i * 5.3, k: 0.9 + 0.04 * i }));
+hacer('rumor', 34, (t) => lejos.map((s, i) => { const T = t + s.o, p = pista(s, T * s.k), q = (T / 17 + i * 0.37) * Math.PI * 2; return auto({ id: i, tb: i, ...p, dist: 230 + 150 * Math.sin(q), pan: 0.9 * Math.cos(q * 0.7 + i), atr: Math.sin(q + 1) }); }), 7);

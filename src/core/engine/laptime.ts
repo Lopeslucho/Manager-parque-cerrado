@@ -155,6 +155,7 @@ export interface CircuitCal {
   /** s/vuelta por kg de combustible */
   perKg: number;
   thetas: { net: number; theta: number }[];
+  /** s/vuelta que vale 1 MJ alrededor del reparto parejo */ perMJ: number;
   refLap: number; /** kg por vuelta a ritmo de carrera */ fuelLap: number; polePhys: CarPhys; residual: number;
 }
 export const QUALI_FUEL = 6;
@@ -195,6 +196,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
   t.setLapRef(t.tref[n]!);
   const thetas: CircuitCal['thetas'] = [];
   for (const net of [-3, -2, -1, 0, 1, 2, 3, 4]) thetas.push({ net, theta: solveTheta(t, p, tab, gr, 50, er, net * 1e6) });
+  const at = (net: number): number => forwardLap(t, p, tab, gr, 50, thetas.find((x) => x.net === net)!.theta, er).time; const perMJ = Math.max(0, (at(-1) - at(1)) / 2);
   // líneas pegadas a cada lado: curvatura del eje desplazado
   const kL = new Float64Array(n); const kR = new Float64Array(n);
   for (let i = 0; i < n; i++) {
@@ -219,7 +221,7 @@ export function calibrate(t: TrackTables, circuit: RawCircuit, rules: SessionRul
     const drop = Math.max(0, Math.min(1, (c.vEntry - c.vApex - 6) / 42)); c.opp = drop * Math.min(1, (run * t.ds) / 650); c.run = run * t.ds;
   }
   t.ovC.fill(-1); for (const c of t.corners) if (c.opp > 0.015) { const b = Math.round(c.brakeS / t.ds); const m = Math.round((c.run * 0.94) / t.ds); for (let q = 3; q < m; q++) t.ovC[(b - q + 2 * n) % n] = c.i; }
-  return { grip: g, sens, perKg: (heavy - light) / 100, thetas, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
+  return { grip: g, sens, perKg: (heavy - light) / 100, thetas, perMJ, refLap: race.time, fuelLap: race.iceJ / (BASE.pEff * FUEL_J), polePhys: p, residual };
 }
 
 /** Vuelta de clasificación limpia, sin tráfico ni errores. Sirve para comparar autos y puestas a punto. */

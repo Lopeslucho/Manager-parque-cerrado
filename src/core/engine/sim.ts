@@ -81,11 +81,15 @@ export class Sim implements EngineCtx {
   rebuild(c: Car): void {
     const w = this.weather.now; const e = c.entry;
     c.setupFx = this.setup.effect(e, c.setup, { trackTemp: w.track, airTemp: w.air, wetness: this.weather.wetness, wind: w.wind, rubber: this.weather.rubber, fuelKg: c.fuelKg });
-    this.tables(c, w.air); c.ghost = forwardLap(this.track, c.p, c.tab, this.cal.grip * RACE_G, 50, thetaFor(this.cal, 0), this.er).time;
+    this.tables(c, w.air); c.ghost = forwardLap(this.track, c.p, c.tab, this.cal.grip * RACE_G, 50, this.ownTheta(c, 0), this.er).time;
   }
   private tables(c: Car, air: number): void {
     c.p = carPhys(c.entry.car, c.entry.pu, this.cfg.circuit, this.cfg.rules, air, c.setupFx, c.entry.pu.mode, this.puWear(c)); c.tab = buildSpeedTable(this.track, c.p, this.track.kr, c.tab);
+    // el que recupera o gasta mejor que la referencia reparte de otra manera: si no, terminaría la vuelta con batería sin usar
+    const net = (x: number): number => { const o = forwardLap(this.track, c.p, c.tab, this.cal.grip * RACE_G, 50, thetaFor(this.cal, x), this.er); return (o.deployed - Math.min(this.er.harvestJ, o.harvested)) / 1e6; };
+    c.eB = net(0); c.eA = Math.max(0.4, (net(2) - c.eB) / 2);
   }
+  private ownTheta(c: Car, net: number): number { return thetaFor(this.cal, (net - c.eB) / c.eA); }
   mount(c: Car, id: string, lap: number): void {
     const s = c.tyreSets.find((x) => x.id === id) ?? c.tyreSets.find((x) => !x.used) ?? c.tyreSets[0]!; const old = c.tyreSets.find((x) => x.id === c.tyre.set); if (old) { old.wear = c.tyre.wear; old.ageLaps = c.tyre.age; }
     mountTyre(c.tyre, s, this.weather.now.air); s.used = true; c.usedKinds.add(s.kind); if (c.tyre.compound) c.usedCompounds.add(c.tyre.compound);
@@ -226,7 +230,7 @@ export class Sim implements EngineCtx {
     c.gSlow = this.cal.grip * mode * driverGrip(e, !quali, water) * tg * (1 - rubberLoss(w.rubber) / this.cal.sens) * (1 + c.lapForm + c.dayForm) * Math.exp(-dmg / this.cal.sens);
     c.estPace = c.ghost * (1 - this.cal.sens * Math.log(c.gSlow / (this.cal.grip * RACE_G * (1 + c.lapForm)))) + (c.fuelKg - 50) * this.cal.perKg;
     // energía
-    c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.theta = thetaFor(this.cal, race ? netTarget(c.ersMode, c.soc, cap) : c.lapType === 'push' ? QUALI_NET * cap : -2.8); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
+    c.head = headway(this, c); const cap = this.cfg.rules.esUsableMJ; c.net = race ? netTarget(c.ersMode, c.soc, cap) : c.lapType === 'push' ? QUALI_NET * cap : -2.8; c.theta = this.ownTheta(c, c.net); if (!race && c.lapType !== 'push') c.soc = Math.min(1, c.soc + dt / 75);
     // temperaturas y potencia
     const tEng = 101 + (now.air - 25) * 0.45 - (e.car.cooling - 65) * 0.12 * c.setupFx.coolingMult + c.aeroLoss * 70 + (e.pu.mode - 1) * 1.2 + (c.v < 20 ? 6 : 0); c.engineTemp += (tEng - c.engineTemp) * 0.02;
     c.pwrMul = c.failing === 2 ? 0.55 : c.failing === 1 ? 0 : (1 - 0.1 * D.engine) * (c.engineTemp > 112 ? 1 - (c.engineTemp - 112) * 0.004 : 1);

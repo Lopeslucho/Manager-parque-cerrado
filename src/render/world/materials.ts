@@ -48,7 +48,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
     fPars: `${GROUND_PARS} varying vec4 vT; varying vec4 vW; uniform float uL, uStart, uTone; uniform vec4 uGrid; float gRough, gWater, gPud; vec3 gN;`,
     color: /* glsl */ `{
       vec2 wp = vWp.xz; float s = vT.x, d = vT.y, rl = vT.z, brk = vT.w; float dist = length(vViewPosition), far = smoothstep(20., 160., dist); vec2 fw2 = vec2(fwidth(s), fwidth(d)); if (fw2.x > 60.) fw2.x = .1;
-      vec3 c = vec3(0.), n = vec3(0.); vec2 uv = wp / 2.1; layerS(0., uv, far, dFdx(uv), dFdy(uv), c, n, 1.);
+      vec3 c = vec3(0.), n = vec3(0.); vec2 uv = wp / 1.25; layerS(0., uv, far, dFdx(uv), dFdy(uv), c, n, 1.); c = mix(vec3(1.), c, .62); // grano fino: las cámaras a bordo van a menos de 1 m del piso
       float m1 = nz(wp / 71.).r, m2 = nz(vec2(s * .004, d * .09)).g, m3 = nz(wp / 9.7).g; float strip = floor((d + 1.7) / 4.1), seg = floor(s / 187. + strip * .37);
       float tone = .118 * uTone * (.86 + .2 * m1 + .12 * m2) * (1. + (hs2(vec2(strip, seg)) - .5) * .13);
       vec2 pc = vec2(floor(s / 31.), strip); float ph = hs2(pc + 3.); if (ph < .06) { vec2 q = vec2(fract(s / 31.) * 31., fract((d + 1.7) / 4.1) * 4.1); float in1 = step(4., q.x) * step(q.x, 9. + 60. * ph) * step(.12, q.y) * step(q.y, 3.9); tone *= 1. - .2 * in1; }
@@ -59,7 +59,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
       for (int i = 0; i < 3; i++){ float ck = 43. + float(i) * 19.; float cs = floor(s / ck), h = hs2(vec2(cs, float(i) * 7.)); float o = rl + (h - .5) * 3.4, u = fract(s / ck); float len = smoothstep(.02 + h * .3, .12 + h * .3, u) * smoothstep(.98, .72, u); float wob = (nz(vec2(s * .01, h)).r - .5) * .5; float sk = max(lineAA(d - o - wob - .78, .11, fw2.y), lineAA(d - o - wob + .78, .11, fw2.y)) * len; r = max(r, sk * smoothstep(.15, .7, brk) * (.45 + .4 * h)); }
       tone = mix(tone, .026, r * .8); float edge = min(vW.x - d, vW.y + d); float off = smoothstep(2.2, 5., abs(x)); vec3 col = vec3(1., .99, .975) * tone; col *= mix(vec3(1.), vec3(1.16, 1.11, 1.02), off * .7 * (1. - uWet)); 
       float marb = step(.93, nz(wp * 1.9).b) * off * smoothstep(.0, .5, brk + abs(vW.z) * 40.) * (1. - far); col = mix(col, vec3(.03), marb * .5 * uRubber);
-      col *= mix(vec3(1.), c, .85); float ro = clamp(.82 + (n.z - .83) * .5 - r * .2, .35, 1.); float bump = .5;
+      col *= mix(vec3(1.), c, .85); float ro = clamp(.82 + (n.z - .83) * .5 - r * .2, .35, 1.); float bump = .34;
       // pintura
       float wear = .72 + .28 * smoothstep(.25, .6, nz(wp / 3.1).g + nz(wp * .9).b * .25); float p = lineAA(edge - .1, .075, fw2.y); 
       float gs = mod(s - uGrid.x + uL * .5, uL) - uL * .5; // m adelante del primer cajón
@@ -68,7 +68,7 @@ export function trackMaterial(S: Shared, g: TrackGeom, st: TrackStyle, aniso: nu
       if (chk > 0. && fw2.x < 1.2) { vec2 q = floor(vec2((cz + .9) / .6, d / .6)); float ck2 = mod(q.x + q.y, 2.); vec3 cc = mix(vec3(.035), pc3, mix(ck2, .5, smoothstep(.15, .6, max(fw2.x, fw2.y)))); col = mix(col, cc * (.8 + .2 * c.g), wear * chk); p = 0.; }
       p *= wear * (1. - r * .35); col = mix(col, pc3 * (.85 + .15 * c.g), p); ro = mix(ro, .55, p); bump *= 1. - p * .5;
       vec2 wa = waterAt(wp, wide, (abs(vW.z) < .004 ? 0. : 0.) - smoothstep(2.5, 0., edge) * .12 + tw * .02); gWater = wa.x; gPud = wa.y; col *= mix(1., .42, wa.x * (1. - p * .5)); ro = mix(ro, .3, wa.x); ro = mix(ro, .045, wa.y); bump *= 1. - wa.x * .6; bump *= 1. - wa.y;
-      gN = vec3(n.x, 0., -n.y) * bump * (1. - far * .8); if (uRain > .02) gN += rainN(wp, uTime) * wa.x * min(1., uRain) * .55 * (1. - smoothstep(12., 45., dist)); gRough = ro; diffuseColor.rgb = col; }`,
+      gN = vec3(n.x, 0., -n.y) * bump * (1. - far * .8); if (uRain > .02) gN += rainN(wp, uTime) * wa.x * min(1., uRain) * .26 * (1. - smoothstep(5., 26., dist)); gRough = ro; diffuseColor.rgb = col; }`,
     rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR,
   });
 }
@@ -133,7 +133,11 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         #ifndef TERRENO
           cu *= smoothstep(-.1, -.8, bd);
         #endif
-        if (cu > .01) { vec2 q = vec2(abs(gn.x) > abs(gn.z) ? wp.y : wp.x, vWp.y); vec3 c = vec3(0.), k = vec3(0.); layerS(3., q / 2.6, far, dFdx(q) / 2.6, dFdy(q) / 2.6, c, k, 1.); vec3 b; if (uBare > 1.5) { vec2 z = vec2(q.x / 1.1 + .5 * mod(floor(q.y / .5), 2.), q.y / .5); vec2 zg = abs(fract(z) - .5); float jn = max(smoothstep(.485, .5, zg.x), smoothstep(.45, .5, zg.y)) * (1. - far); b = vec3(.40, .355, .29) * (.72 + .45 * hs2(floor(z))) * (1. - .5 * jn) * (.75 + .4 * N1.g); } else b = mix(vec3(.17, .135, .09), uGrass * .7, smoothstep(.4, .62, N2.g + N3.r * .25)); col = mix(col, b * mix(vec3(1.), c, .7), cu); n *= 1. - cu; ro = mix(ro, .95, cu); } }
+        if (cu > .01) { vec2 q = vec2(abs(gn.x) > abs(gn.z) ? wp.y : wp.x, vWp.y); vec3 c = vec3(0.), k = vec3(0.); layerS(3., q / 2.6, far, dFdx(q) / 2.6, dFdy(q) / 2.6, c, k, 1.); vec3 b; if (uBare > 1.5) { vec2 z = vec2(q.x / .8 + .5 * mod(floor(q.y / .38), 2.), q.y / .38); vec2 zg = abs(fract(z) - .5); float jn = max(smoothstep(.485, .5, zg.x), smoothstep(.45, .5, zg.y)) * (1. - far); b = vec3(.33, .30, .25) * (.86 + .22 * hs2(floor(z))) * (1. - .35 * jn) * (.75 + .4 * N1.g);
+          #ifdef TERRENO
+          { vec4 r1 = nz(q / 17.), r2 = nz(q / 4.1); vec3 roc = mix(vec3(.23, .205, .17), vec3(.37, .345, .30), r1.r) * (.55 + .8 * r2.g); b = mix(roc, uGrass * vec3(.62, .60, .6) * (.55 + .8 * r2.r), smoothstep(.40, .56, r1.g * .7 + r2.b * .3)); }
+          #endif
+        } else b = mix(vec3(.17, .135, .09), uGrass * .7, smoothstep(.4, .62, N2.g + N3.r * .25)); col = mix(col, b * mix(vec3(1.), c, .7), cu); n *= 1. - cu; ro = mix(ro, .95, cu); } }
       #ifdef FOTO
         { vec3 ph = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; float q = smoothstep(60., 340., dist);
         #ifndef TERRENO

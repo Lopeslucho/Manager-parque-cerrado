@@ -22,10 +22,22 @@ vivo.pintores.delete(view.pintor); view.dispose();
 ```
 El canvas sólo necesita tamaño por CSS: RaceView lo sigue con ResizeObserver. `setQuality('auto'|'baja'|'media'|'alta'|'ultra')`, `cameraState()` y `audioCars()` para el sonido.
 
-**En curso:** escenas reales (tools/geo/scene.py) y árboles. **Después:** noche, lluvia con espejo, niebla, medición por nivel, rondas de crítica.
+## Escenas reales
+- Los 25 circuitos + Imola tienen `public/tracks/<id>/{escena.bin,suelo.webp,foto.webp,lejos.webp}` (0,3 a 1,1 MB cada uno; 29 MB en total con lo común). Formato: `tools/geo/FORMATO.md`. Regenerar: `cd <scratch>/circuitos && . ./env.sh && python tools/geo/scene_src.py <id> && python tools/geo/scene.py <id>` (10-30 s con la caché).
+- `geo/sceneFormat.ts` lee; `world/forest.ts` (árboles: una sola malla instanciada, atlas `public/tracks/comun/arboles_{c,n}.webp`), `world/city.ts` (edificios, puentes, estacionados, barcos), `world/water.ts`, `world/terrain.ts`. Sin escena, el circuito se dibuja igual con tribunas y árboles de relleno.
+- Árboles: `tools/render/arboles.py` (bpy) hornea vistas, `arboles_atlas.py` arma el atlas e iguala la luz por especie. Falta `pino` (17 M polígonos, no entra en memoria): se reparte entre las otras especies.
+
+## Noche, lluvia, niebla
+- `world/night.ts`: máscara de luz de las torres (la luz direccional sólo llega cerca de la pista), halos y luces de ciudad. Ventanas, neón y resplandor de calle salen de `uNight` en `arch.ts` y `materials.ts`.
+- `world/mirror.ts`: reflejo real del piso mojado con cámara espejada en el plano local (niveles alta y ultra; `spec.mirror`). En baja y media refleja sólo el cielo.
+- La niebla sube con la lluvia y la bruma del estilo del circuito.
 
 **Trampas**
 - `d` positivo = izquierda de la marcha. `s=0` es la línea de cronometraje. `runoff` se mide desde el borde de pista.
 - En boxes el motor deja `CarFrame.d` con el valor de pista: RaceView lo recalcula en su copia.
 - Las texturas de suelo van divididas por su color medio (`LM` en materials.ts): el color lo pone el material. Si se regeneran con `tools/render/texturas.py`, recalcular `LM`.
+- No editar `src/` mientras corre una captura: Vite recarga la página y la corta.
+- Todo lo emisivo se escala con `uExpo` (la exposición cambia ×10 entre día y noche).
+- `mar` en `scene.py` se calcula contra el relieve, no contra `y0` (en Mónaco `y0` viene en alturas elipsoidales).
+- Memoria: un solo Chromium a la vez si está corriendo otra cosa pesada.
 - Temporales: `/tmp/claude-0/s/446207330628/scratchpad/render-mundo/`.

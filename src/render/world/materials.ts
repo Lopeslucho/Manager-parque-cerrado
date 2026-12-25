@@ -107,7 +107,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
           if (texture2D(uLand, wp / (2. * uBox) + .5).a < .5) discard;
         #endif
         #ifndef TERRENO
-          op = smoothstep(-.5, -4., bd);
+          op = smoothstep(-.5, -4., bd); if (bd < -5. && texture2D(uLand, wp / (2. * uBox) + .5).a < .5) discard;
         #endif
         float g0 = wg * op; wf += g0 * smoothstep(.35, .65, K.r + jag * .2); wc += g0 * smoothstep(.4, .6, K.g + jag * .12); ws += g0 * smoothstep(.35, .65, K.b + jag * .2); wg = max(0., wg - g0 * clamp(wf + wc + ws, 0., 1.)); openG = op;
       #endif

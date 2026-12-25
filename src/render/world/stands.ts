@@ -19,9 +19,9 @@ export function crowdTexture(seed: number, hues: string[]): ReturnType<typeof ca
       g.strokeStyle = up < 0.12 ? sk : col; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); if (up < 0.12) { g.moveTo(-16, -68); g.lineTo(-22, -104); g.moveTo(16, -68); g.lineTo(23, -102); } else { g.moveTo(-18, -66); g.lineTo(-20, -40); g.moveTo(18, -66); g.lineTo(19, -40); } g.stroke();
       g.fillStyle = sk; g.beginPath(); g.ellipse(0, -89, 9.5, 12, 0, 0, 7); g.fill(); const h = R(); g.fillStyle = h < 0.45 ? (team ? col : base[Math.floor(R() * base.length)]!) : ['#1c1713', '#3a2a1c', '#6b4a2a', '#b08a55', '#8b8b88'][Math.floor(R() * 5)]!; g.beginPath(); g.ellipse(0, -95, 10.5, 8.5, 0, Math.PI, 0); g.fill(); if (h < 0.45) g.fillRect(-13, -96, 26, 3); if (R() < 0.3) { g.fillStyle = '#101214'; g.fillRect(-8, -91, 16, 4); } g.restore(); } }, { aniso: 8 });
 }
-export function crowdMaterial(map: ReturnType<typeof crowdTexture>, time: IUniform, cheer: IUniform): MeshStandardMaterial {
+export function crowdMaterial(map: ReturnType<typeof crowdTexture>, time: IUniform, cheer: IUniform, flood: IUniform): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ map, alphaTest: 0.42, side: DoubleSide, roughness: 0.9 }); m.name = 'publico';
-  return patchMaterial(m, { key: 'publico', uniforms: { uTime: time, uCheer: cheer }, vPars: 'uniform float uTime, uCheer; attribute vec2 aR;', vMain: `float ph = aR.x * 6.283 + position.x * .7 + position.z * .9; transformed.y += aR.y * (sin(uTime * 2.1 + ph) * .012 + max(0., sin(uTime * 5.5 + ph * 3.1)) * uCheer * .12); transformed.xz += aR.y * sin(uTime * 1.3 + ph * 2.) * .018;` });
+  return patchMaterial(m, { key: 'publico', uniforms: { uTime: time, uCheer: cheer, uFlood: flood }, fPars: 'uniform float uFlood;', emissive: 'totalEmissiveRadiance += diffuseColor.rgb * uFlood * .05;', vPars: 'uniform float uTime, uCheer; attribute vec2 aR;', vMain: `float ph = aR.x * 6.283 + position.x * .7 + position.z * .9; transformed.y += aR.y * (sin(uTime * 2.1 + ph) * .012 + max(0., sin(uTime * 5.5 + ph * 3.1)) * uCheer * .12); transformed.xz += aR.y * sin(uTime * 1.3 + ph * 2.) * .018;` });
 }
 
 export function buildStands(list: StandSpec[], arch: Material, crowd: Material, density: number): Group {

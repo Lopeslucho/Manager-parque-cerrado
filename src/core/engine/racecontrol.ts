@@ -253,9 +253,9 @@ export class Control implements RaceControl {
     if (!race) { st.red = null; st.hazards = []; this.ctx.emit('restart', { weight: 3, data: { from: 'red' } }); this.setFlag('green'); return; }
     // ¿se puede correr? con la pista anegada se espera; pasada la ventana de 3 h o con una vuelta por delante, no se relanza
     const wet = lineWater(this.ctx.weather), now = this.t - st.startAt;
-    if (wet > 0.74 && now < 3 * 3600 - 600) { red.resumeAt = this.t + 300; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.resumeDelayed', minutes: 5 } }); return; }
-    if (now > 3 * 3600 - 300 || this.lapsLeft() <= 1 || wet > 0.74) { st.notResumed = true; st.red = null; this.ctx.emit('message', { weight: 5, data: { textKey: 'rc.notResumed' } }); this.setFlag('green'); st.over = true; this.ctx.act.finish(); return; }
-    red.state = 'resume'; red.standing = wet < 0.45; const order = red.order.filter((i) => !this.ctx.cars[i]!.retired), standing = red.standing;
+    if (wet > 0.57 && now < 3 * 3600 - 600) { red.resumeAt = this.t + 300; this.ctx.emit('message', { weight: 2, data: { textKey: 'rc.resumeDelayed', minutes: 5 } }); return; }
+    if (now > 3 * 3600 - 300 || this.lapsLeft() <= 1 || wet > 0.57) { st.notResumed = true; st.red = null; this.ctx.emit('message', { weight: 5, data: { textKey: 'rc.notResumed' } }); this.setFlag('green'); st.over = true; this.ctx.act.finish(); return; }
+    red.state = 'resume'; red.standing = wet < 0.4; const order = red.order.filter((i) => !this.ctx.cars[i]!.retired), standing = red.standing;
     st.red = null; st.hazards = []; st.restartAt = this.t; this.ctx.emit('restart', { ...(order[0] !== undefined ? { car: order[0] } : {}), weight: 5, data: { from: 'red', standing } });
     this.setFlag('green'); this.ctx.act.restartFromGrid(order);
     if (!standing) this.deploySc('weather', this.t + this.lapS() * 2.2);

@@ -60,6 +60,12 @@ Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands 
 ## Cámaras que no miran paredes (`world/sight.ts`)
 Al terminar de armar el mundo, `Sight` pasa a una grilla los muros, barreras y copas de árbol cercanos a la pista (menos de 0,1 s por software) y `CameraRig` recorta cada emplazamiento al tramo que de verdad ve, o lo descarta. `forest.ts` además poda delante de cada cámara. Parte de la vuelta cubierta por cámaras de pista: Spa 99 %, Bakú 90 %, Monza 89 %, Mónaco 82 %; el resto va con helicóptero o a bordo.
 
+## Mirado (25/12, agente `visual`)
+- Los 25 circuitos con una vista aérea en media tras calles, boxes, bosque y cámaras: cargan todos sin errores; 178-346 llamadas y 1,7-3,1 M de triángulos.
+- Alta: Monza a bordo (258 llamadas, 2,5 M) y Mónaco en persecución (205, 2,8 M). **Ultra no se miró nunca** (por software no llega a cargar en Mónaco): hay que verla en una PC con placa.
+- Bahréin en el juego: tocar un auto lo sigue, al salir quedan 0 geometrías, 0 texturas y 0 lienzos. En celular el toque no se probó.
+- No se miró: lluvia sobre las calles nuevas; las calles de Las Vegas lejos de las torres quedan oscuras de noche.
+
 ## Niveles de calidad (`core/quality.ts`)
 Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluvia. Llamadas de dibujo / millones de triángulos por cuadro, sombras incluidas:
 

@@ -11,6 +11,7 @@ import { hashSeed, Rng } from '../util/rng';
 import { avg, clamp, clamp01, lerp, round } from '../util/math';
 import { SETUP_KEYS } from './defaults';
 import { setupOptimum } from '../engine/setup';
+import { TUNE } from '../engine/tune';
 import { areaWeight, lapValue, puLapValue, REF_LAP_S, SENS } from './tech/lapgain';
 import { traitsOf } from './tech/circuits';
 
@@ -151,8 +152,9 @@ function race(cfg: SessionConfig): SessionResult {
     return best;
   };
   const cars: RCar[] = cfg.entries.map(e => {
-    const b = prep(cfg, e), rel = e.car.reliability * 0.55 + e.pu.reliability * 0.45, worn = Math.max(0, ...e.pu.elements.map(x => x.wear)), scale = N / c.laps, degK = clamp(1.16 - (e.car.tyreDeg - 50) * 0.0065 - (e.attrs.tyreMgmt - 72) * 0.0055, 0.6, 1.5);
-    const pm = clamp((cfg.year === 2026 || cfg.year % 5 === 0 ? 1.12 : 0.85) * (0.025 + 0.0043 * Math.max(0, 93 - rel)) * (1 + 1.8 * worn ** 5) * scale, 0, 0.6), pc = 0.054 * (1.95 - e.attrs.consistency / 84) * (0.75 + e.aggression / 200) * (wx.wet > 0.2 ? 1.8 : 1) * (c.street ? 1.35 : 0.92) * (0.35 + 0.65 * scale);
+    const b = prep(cfg, e), worn = Math.max(0, ...e.pu.elements.map(x => x.wear)), scale = N / c.laps, degK = clamp(1.16 - (e.car.tyreDeg - 50) * 0.0065 - (e.attrs.tyreMgmt - 72) * 0.0055, 0.6, 1.5);
+    // misma cuenta que el motor (sim.ts): la falla crece rápido cuando el auto es frágil, y así caen Aston Martin y Cadillac y no los de adelante
+    const pm = Math.min(0.6, 0.036 * Math.exp((82 - e.car.reliability) * 0.062)) * TUNE.mechRate * (0.78 + 1.1 * worn ** 3) * scale, pc = 0.054 * (1.95 - e.attrs.consistency / 84) * (0.75 + e.aggression / 200) * (wx.wet > 0.2 ? 1.8 : 1) * (c.street ? 1.35 : 0.92) * (0.35 + 0.65 * scale);
     const mech = g.chance(pm) ? g.int(1, N) : 0, crash = !mech && g.chance(clamp(pc, 0.005, 0.5)) ? (g.chance(0.27) ? 1 : g.int(2, N)) : 0, plan = makePlan(e, degK);
     return { ...b, out: blank(e), T: 0, pos: e.gridPos ?? cfg.entries.length, alive: true, plan, stint: 0, from: 1, kind: plan[0]!.kind, age: 0, used: new Set<TyreSet>([plan[0]!.kind]), degK, mech, crash, pen: 0, slowFix: 0, dead: 0, box: false };
   });

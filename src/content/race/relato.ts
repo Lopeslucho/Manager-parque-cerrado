@@ -11,14 +11,14 @@ export const RELATO: BancoCarrera = {
     {n}. {ad} a {gA}. Es ahora, dale.
     {n}. Lo tenés ahí, a {gA}. Guardá batería para la recta y tirate.
     {n}. {ad} está a {gA}. Vamos por él.
-    {n}. {ad} a {gA}. No hay nada que guardar: es ahora.
+    {n}. {ad} a {gA}. Es ahora: no hay nada que guardar.
     {n}. {gA} con {ad}. Si se equivoca, tenés que estar ahí.
     viejo>=5 ~ {n}. {ad} está a {gA} y su goma tiene {viejo} vueltas más. Vamos por él.
-    podioAd ~ {n}. {ad} a {gA}. Ahí está el podio: es ahora.
-    puntaAd ~ {n}. {ad} a {gA}. Es la carrera. Es ahora, dale.
+    podioAd ~ {n}. {ad} a {gA}. Es ahora: ahí está el podio.
+    puntaAd ~ {n}. {ad} a {gA}. Es ahora, dale: es la carrera.
     bordeAd ~ {n}. {ad} a {gA}, y ahí empiezan los puntos. Es ahora.
     campAd ~ {n}. {ad} a {gA}, y en la tabla también lo tenés al lado. Vamos por él.
-    dificil ~ {n}. {ad} a {gA}. Acá cuesta pasar: si se equivoca, tenés que estar ahí.
+    dificil ~ {n}. {ad} a {gA}. Acá cuesta pasar. Si se equivoca, tenés que estar ahí.
   `),
   'q.defensa': I(`${Q} defende`, `
     {n}. {at} a {gD} atrás. Tapá el interior.
@@ -52,20 +52,20 @@ export const RELATO: BancoCarrera = {
   'q.atras': I(`${Q} noLlega`, `
     {n}. {at} a {gD} atrás. Mantené este ritmo y no llega.
     {n}. {gD} con {at} atrás. No le regales nada.
-    {n}. {at} a {gD} atrás. No llega si no te equivocás.
+    {n}. {at} a {gD} atrás. Si no te equivocás, no llega.
     {n}. {at} quedó a {gD} atrás. No le regales nada.
   `),
   'q.adelante': I(`${Q} presente`, `
     {n}. {ad} a {gA}. Si se equivoca, tenés que estar ahí.
     {n}. Dame todo lo que quede: {ad} a {gA}.
-    {n}. {ad} a {gA}. Es difícil, pero dame todo lo que quede.
+    {n}. {ad} a {gA}. Es difícil. Dame todo lo que quede igual.
     viejo>=8 ~ {n}. {ad} a {gA}, con goma muy gastada. Dame todo lo que quede.
   `),
   'q.solo': I('q1 q2 q3 q4 q5 solo', `
     {n}. Estás solo, {pos}.º. Traelo a casa.
     {n}. Sin riesgos: {pos}.º está bien.
     {n}. Estás solo. Cuidá el auto y evitá los pianos.
-    {n}. Sin riesgos. Nadie adelante, nadie atrás.
+    {n}. Sin riesgos: no tenés a nadie cerca.
     puntos ~ {n}. Sin riesgos: {pos}.º son puntos.
     podio ~ {n}. Estás solo, {pos}.º, y eso es podio. Traelo a casa.
     punta ~ {n}. Estás solo adelante. Traelo a casa.
@@ -92,6 +92,8 @@ export const RELATO: BancoCarrera = {
     Paró {at}. Ahora corre contra el reloj con goma nueva.
     Paró {at}. Con goma nueva va a recortar: te aviso si hay que contestar.
     {at} entró a boxes para pasarnos ahí. No regales nada en esta vuelta.
+    {at} entró a boxes para pasarnos ahí. Si contestamos, es en la próxima.
+    viejo2>=0 ~ Paró {at}. Con goma nueva y la tuya usada, cada vuelta cuenta.
   `),
   // ───────────── la pelea ─────────────
   tiro: I('ad modoAd ataca gomaRival', `
@@ -130,7 +132,7 @@ export const RELATO: BancoCarrera = {
     campAt ~ {at} a {gD} atrás. En la tabla está a {campDif2|punto|puntos}: defendé.
     mojado ~ {at} a {gD} atrás. Con este piso, tapá el interior y frená derecho.
   `),
-  caza: I('ad ritmo llega', `
+  caza: I('ad ritmo llega gomaRival', `
     {ad} a {gA}. Le sacás {rA} por vuelta.
     Vas a alcanzar a {ad} en {falA}. Buen ritmo.
     {gA} con {ad} y bajando. Seguí así.
@@ -223,6 +225,8 @@ export const RELATO: BancoCarrera = {
     No fue la largada que queríamos. Vas {pos}.º y el ritmo está.
     {pos}.º por ahora. Tranquilo, que en boxes hay carrera.
     Vas {pos}.º. La carrera es larga y las gomas van a hablar.
+    Se complicó temprano: del {larga}.º al {pos}.º. Ordenate y vamos por {ad}.
+    adCerca ~ Vas {pos}.º, pero {ad} está ahí nomás. Uno por vez.
   `),
   mitad: I('', `
     Mitad de carrera. {pos}.º. Hidratate y seguí igual.
@@ -238,14 +242,16 @@ export const RELATO: BancoCarrera = {
     {tpo}, y con la goma que tenés. Buen ritmo.
     {tpo}. Es lo mejor que hiciste hoy. Seguí así.
     edadYo>=12 ~ {tpo} con goma de {edadYo} vueltas. Buen ritmo.
+    pos<=10 ~ {tpo}, y en los puntos. Buen ritmo.
+    Ahí está: {tpo}. Seguí así.
   `),
   comp: I('', `
     {comp} va {posC}.º, con {gomaC}.
     Tu compañero está {posC}.º, con {gomaC}. Hizo {tpoC} en la última.
     compParo ~ {comp} ya paró: puso {gomaC} y gira en {tpoC}.
     Para que sepas: {comp}, {posC}.º, con {gomaC}.
-    compAd ~ {comp} está adelante, a {gC}. Van con goma distinta, no te enganches.
-    compAt ~ {comp} viene atrás, a {gC}. Si te pedimos algo, te lo decimos nosotros.
+    compAd ~ {comp} está justo adelante, con otra goma. No te enganches.
+    compAt ~ {comp} viene pegado. Si hay que cambiar algo, lo decimos nosotros.
   `),
   nafta: I('', `
     Así no llega la nafta: levantá antes de las frenadas largas.
@@ -253,14 +259,16 @@ export const RELATO: BancoCarrera = {
     La nafta viene justa. Necesito que levantes en las rectas largas.
     Falta nafta para llegar así. Bajá el consumo ahora y no al final.
     final ~ Muy justos de nafta. Levantá temprano, que llegar es lo primero.
+    Si seguimos con este gasto, no hay nafta para la bandera. Levantá antes de frenar.
+    adCerca ~ Estamos cortos de nafta. Aprovechá la succión de {ad} y levantá temprano.
   `),
   sancion: I('', `
-    Tenemos {san} segundos de sanción. Lo hablamos con dirección de carrera después.
-    quedaParar ~ Tenemos {san} segundos de sanción. Se cumplen en la parada.
-    Nos dieron {san} segundos. Hay que sacarle esa ventaja al que venga atrás.
-    Son {san} segundos de castigo, {q}. Ya está, no te calientes. A manejar.
-    quedaParar ~ Los {san} segundos los cumplimos en el cajón, antes de tocar las gomas.
-    !quedaParar ~ Son {san} segundos que se suman al final. Necesito aire con el de atrás.
+    Tenemos {san} s de sanción. Lo hablamos con dirección de carrera después.
+    quedaParar ~ Tenemos {san} s de sanción. Se cumplen en la parada.
+    Nos dieron {san} s. Hay que sacarle esa ventaja al que venga atrás.
+    Son {san} s de castigo, {q}. Ya está, no te calientes. A manejar.
+    quedaParar ~ Los {san} s los cumplimos en el cajón, antes de tocar las gomas.
+    !quedaParar ~ Son {san} s que se suman al final. Necesito aire con el de atrás.
   `),
   limites: I('', `
     Van {faltas} faltas por límites de pista. Cuidá las salidas.
@@ -268,18 +276,24 @@ export const RELATO: BancoCarrera = {
     {faltas} faltas por límites de pista. No nos regales una sanción.
     faltas>=3 ~ Tercera falta. La próxima es sanción: metete para adentro.
     faltas>=3 ~ No te queda margen con los límites. Ni una más.
+    Dirección de carrera te contó {faltas} salidas. Adentro de la línea, por favor.
+    final ~ {faltas} faltas por límites. A esta altura, una sanción nos mata.
   `),
   azul: I('', `
     Bandera azul. Dejalo pasar sin perder tiempo.
     Bandera azul. Elegí la recta y levantá ahí.
-    Bandera azul. Viene más rápido y te saca una vuelta, dejalo ir.
+    Bandera azul. Te está doblando: dejalo ir.
     Azules. Que pase en un lugar que no te cueste.
+    Bandera azul. Abrile y pegate atrás, que te sirve la succión.
   `),
   abandonoAd: I('', `
     Abandonó {caido}. Ese puesto es tuyo.
     {caido} quedó afuera. Subís a {pos}.º.
     Se paró {caido}, que iba adelante. Ahora sos {pos}.º.
     {caido} no va más. {pos}.º, y a seguir.
+    Afuera {caido}. Heredás el {pos}.º puesto.
+    puntos ~ Abandonó {caido}. Vas {pos}.º, en los puntos.
+    pos<=3 ~ Quedó afuera {caido}. {pos}.º: estás en zona de podio.
   `),
   // ───────────── campeonato en vivo ─────────────
   campPiloto: I('', `
@@ -289,6 +303,8 @@ export const RELATO: BancoCarrera = {
     baja ~ Con estos puestos, {campRival} te pasa en el campeonato.
     corta ~ En la tabla, hoy le estás descontando {campCorte|punto|puntos} a {campRival}.
     pierde ~ En la tabla, hoy {campRival} te está sacando {campCorte|punto|puntos}.
+    sube ~ Si terminás así, dejás atrás a {campRival} en el campeonato.
+    corta ~ {campCorte|punto|puntos} menos con {campRival} en la tabla, si esto termina así.
   `),
   campEquipo: I('', `
     subeE ~ Con estos puestos, {eq} pasa a {eqRival} en el campeonato de equipos.
@@ -296,6 +312,8 @@ export const RELATO: BancoCarrera = {
     bajaE ~ Con estos puestos, {eqRival} nos pasa en el campeonato de equipos. Cada lugar cuenta.
     sumaE ~ Los dos autos en los puntos: hoy {eq} suma {eqHoy}.
     unoE ~ Por ahora {eq} suma {eqHoy|punto|puntos}, y son todos tuyos.
+    subeE ~ Hoy le estamos ganando el lugar a {eqRival} en el campeonato de equipos. Cuidá ese auto.
+    bajaE ~ {eqRival} nos está pasando en el campeonato de equipos. Si aparece un hueco, usalo.
   `),
   // ───────────── clima ─────────────
   lluviaViene: I('', `
@@ -304,6 +322,8 @@ export const RELATO: BancoCarrera = {
     Hay una nube que nos interesa. {lluMin} minutos, {lluProb}.
     Lluvia posible en {lluMin} minutos, {lluProb}. No gastes la goma antes de tiempo.
     Meteorología da {lluProb} de lluvia en unos {lluMin} minutos.
+    {lluMin} minutos para una posible lluvia, {lluProb}. Vamos a estirar la decisión todo lo que se pueda.
+    Ojo con el plan: {lluProb} de lluvia en {lluMin} minutos.
   `),
   gotas: D('', `
     Caen unas gotas.
@@ -312,6 +332,7 @@ export const RELATO: BancoCarrera = {
     Empieza a mojar. Por ahora se puede con esta goma.
     Llueve en el sector {secMojado}. El resto está seco.
     Gotas. Poquitas, pero hay.
+    secMojado ~ Gotas en el sector {secMojado}. ¿Qué dice el radar?
   `),
   resbala: D('', `
     Está muy resbaloso. Con lisas no se puede.
@@ -319,6 +340,8 @@ export const RELATO: BancoCarrera = {
     ¡Es hielo! Decidan rápido.
     Con esta goma no llego a la próxima curva.
     El sector {secMojado} está imposible con lisas.
+    Se me va de todos lados. Necesito otra goma.
+    Perdí todo el agarre. ¿Qué hacen los demás?
   `),
   seca: D('', `
     Hay una línea seca. Se está secando rápido.
@@ -326,6 +349,8 @@ export const RELATO: BancoCarrera = {
     Estoy buscando los charcos para enfriar la goma.
     Se seca. Decime cuándo.
     Afuera de la línea sigue mojado, pero en la línea ya hay agarre.
+    Con esta goma ya sobra dibujo. Se mueve toda.
+    secMojado ~ Sólo queda agua en el sector {secMojado}. Vayan preparando las lisas.
   `),
   // ───────────── banderas: lo que el ingeniero agrega ─────────────
   sc: I('', `
@@ -333,16 +358,18 @@ export const RELATO: BancoCarrera = {
     Safety Car, Safety Car. Bajá el ritmo y mantené temperatura en las gomas.
     Safety Car. Estamos viendo si nos conviene parar. Atento.
     Safety Car. Delta positivo, sin apurarse.
-    ventaja>=8 ~ Safety Car. Se nos van {ventaja} segundos de ventaja. No hay nada que hacer.
-    atraso>=8 ~ Safety Car. Nos regalan {atraso} segundos: cerrá la distancia con {ad}.
+    ventaja>=8 ~ Safety Car. Se nos van {ventaja} s de ventaja. No hay nada que hacer.
+    atraso>=8 ~ Safety Car. Nos regalan {atraso} s: cerrá la distancia con {ad}.
     recienParo ~ Safety Car, y nosotros recién paramos. Paciencia.
-    edadYo>=12 ~ Safety Car, y tu goma tiene {edadYo} vueltas. Viene justo para parar.
+    edadYo>=12 ~ Safety Car, y tu goma ya está usada. Viene justo para parar.
   `),
   vsc: I('', `
     Safety Car virtual. Respetá el tiempo del volante.
     Safety Car virtual. Delta positivo, no arriesgues una sanción.
     Safety Car virtual. Cuidá la temperatura de las gomas.
     Safety Car virtual. Puede ser corto: atento a la radio.
+    Safety Car virtual. Nadie gana nada acá: respetá los tiempos y ordenate.
+    edadYo>=12 ~ Safety Car virtual, y tu goma ya está usada. Estamos haciendo la cuenta.
   `),
   scEntra: I('', `
     Se va el Safety Car. Calentá gomas y frenos.

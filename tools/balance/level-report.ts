@@ -7,6 +7,8 @@ import { Session } from '../../src/core/engine/session';
 import { quickSession } from '../../src/core/mgmt/quickResult';
 import type { SessionResult } from '../../src/core/types/session';
 
+import { TUNE } from '../../src/core/engine/tune';
+Object.assign(TUNE, JSON.parse(process.env.TUNE ?? '{}')); // probar perillas del motor sin tocarlo
 const a = process.argv.slice(2).filter(x => !x.startsWith('-')), has = (f: string): boolean => process.argv.includes(f);
 const n = Number(a[0] ?? 2), from = Number(process.env.FROM ?? 1), ids = !a[1] || a[1] === 'todas' ? circuitIds() : a[1].split(','), quick = has('--quick');
 const mean = (x: number[]): number => x.reduce((p, q) => p + q, 0) / (x.length || 1), f = (x: number): string => x.toFixed(2).padStart(6);

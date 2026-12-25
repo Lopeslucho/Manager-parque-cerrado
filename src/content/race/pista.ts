@@ -244,6 +244,14 @@ export const PISTA: BancoCarrera = {
     mojado ~ ¡Gana {q} en una carrera pasada por agua!
     sprint ~ ¡Gana {q} la sprint!
   `),
+  lastLap: P('ultima', `
+    ¡Entramos en la última vuelta!
+    ¡Última vuelta! {lider} manda.
+    dif ~ ¡Última vuelta! {lider} le lleva {dif} s a {segundo}.
+    dif<=1.5 ~ ¡Última vuelta y está todo abierto! {segundo}, a {dif} s de {lider}.
+    dif>=10 ~ ¡Última vuelta! {lider} la hace con {dif} s de aire.
+    mojado ~ ¡Última vuelta, y con la pista mojada!
+  `),
   eliminated: P('eliminado', `
     {q} queda eliminado: {pos}.º.
     {q} queda eliminado en la {seg}: {pos}.º.

@@ -99,7 +99,7 @@ export const MURO: BancoCarrera = {
   'dec.contra': W('contra', `
     {q} {hizo}. Lo decidiste contra el consejo del muro.
     {q} {hizo}, contra el consejo del muro. Queda anotado.
-    Contra el consejo del muro, {q} {hizo}. Ojalá salga.
+    {q} {hizo}. Va contra el consejo del muro: ojalá salga.
   `),
   'podium.guest.ask': W('podio', `
     ¿Quién sube al podio con el piloto?

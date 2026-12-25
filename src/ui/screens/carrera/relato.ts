@@ -23,7 +23,7 @@ export class Relato {
   private di(f: SessionFrame, i: number, d: Dicho, extra: Hechos = {}): boolean {
     const v = this.v, R = recuerdo(v), g = RELATO[d.g]; if (!g) return false; if (this.n < 0) this.n = v.lineas.filter((l) => l.id >= 7e6 && l.id < 8e6).length;
     const h = { ...hechos(v, f, i, undefined, { tabla: R.tabla }), ...extra, ...d.h }, r = R.mem.elegir(d.g, g, Object.fromEntries(Object.entries(h).filter((x): x is [string, string | number] => x[1] !== undefined))); if (!r) return false;
-    this.n++; this.decir({ id: 7e6 + this.n, t: f.t, lap: f.lap, voz: g.voz, texto: r.t, car: i, peso: 2, k: r.k, ...(d.tono ? { tono: d.tono } : {}) }); return true;
+    this.n++; this.decir({ id: 7e6 + this.n, t: f.t, lap: f.lap, voz: g.voz, texto: r.t, car: i, peso: 2, k: r.k, ...(g.dice.length === 1 ? { dice: g.dice[0]! } : {}), ...(d.tono ? { tono: d.tono } : {}) }); return true;
   }
   paso(f: SessionFrame): void {
     if (f.phase === 'finished') { this.final(f); return; }
@@ -59,13 +59,13 @@ export class Relato {
   private *temas(f: SessionFrame, i: number, m: Memoria, s: ReturnType<Relato['situacion']>): Generator<Dicho> {
     const v = this.v, c = f.cars[i]!, q = quedan(f), hace = (k: string): number => c.lap - (m.dicho[k] ?? -99), { A, D, ad, at } = s, rA = A && !s.propioA ? A : null, rD = D && !s.propioD ? D : null, n = NUMERO[q], callado = c.lap - m.hablo;
     // el final: cuenta regresiva con lo que hay en juego
-    if (q <= 5 && q >= 2 && q !== 4 && hace(`q${q}`) > 90) {
+    if (q <= 5 && q !== 4 && (q > 1 || c.lap === f.totalLaps) && hace(`q${q}`) > 90) {
       const k = `q${q}`, h = { n };
       if (rA && rA.gap <= 1.2) yield { k, g: 'q.ataque', h, tono: 'bien' };
       if (rD && rD.gap <= 1.2) yield { k, g: 'q.defensa', h, tono: 'ojo' };
       if (rA?.llega) yield { k, g: 'q.llega', h, tono: 'bien' };
       if (rD?.llega) yield { k, g: 'q.viene', h, tono: 'ojo' };
-      if (q !== 5 && q !== 2) return;
+      if (q === 3) return;
       const cA = A && s.propioA && A.gap <= 2, cD = D && s.propioD && D.gap <= 2; if (cA || cD) yield { k, g: 'q.comp', h: { ...h, gC: cA ? s.h.gA : s.h.gD } };
       if (D && D.gap <= 3) yield { k, g: 'q.atras', h };
       if (A && A.gap <= 3) yield { k, g: 'q.adelante', h };

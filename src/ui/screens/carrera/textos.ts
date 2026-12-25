@@ -116,7 +116,7 @@ export const hizo = (option: unknown): string => HIZO[String(option)] ?? 'sigue 
 
 // ───────────── Radio y dirección de carrera ─────────────
 export type Voz = 'direccion' | 'ingeniero' | 'piloto' | 'muro' | 'pista';
-export interface Linea { id: number; t: number; lap: number; voz: Voz; texto: string; tono?: 'ojo' | 'mal' | 'bien'; car?: number; peso: number; momento?: boolean; /** grupo y variante de content/race: evita repetir, también al retomar la carrera */ k?: string }
+export interface Linea { id: number; t: number; lap: number; voz: Voz; texto: string; tono?: 'ojo' | 'mal' | 'bien'; car?: number; peso: number; momento?: boolean; /** grupo y variante de content/race: evita repetir, también al retomar la carrera */ k?: string; /** frase grabada equivalente (tools/audio/guion.json), para cuando el texto no la nombra igual */ dice?: string }
 export const VOZ: Record<Voz, string> = { direccion: 'Dirección de carrera', ingeniero: 'Ingeniero', piloto: '', muro: 'Muro', pista: 'En pista' };
 export const FALTA: Record<string, string> = { pitSpeeding: 'pasarse de velocidad en boxes', unsafeRelease: 'salir del cajón cuando venía otro', jumpStart: 'adelantarse en la largada', collision: 'provocar un choque', yellowOvertake: 'pasar con bandera amarilla', scOvertake: 'pasar con Safety Car', vscOvertake: 'ir demasiado rápido con Safety Car virtual', offTrackAdvantage: 'sacar ventaja por afuera de la pista', trackLimits: 'exceder los límites de pista', blueFlags: 'ignorar las banderas azules', forcing: 'empujar a otro afuera', impeding: 'estorbar a otro auto' };
 const CAUSA: Record<string, string> = { engine: 'el motor', battery: 'la batería', turbo: 'el turbo', mguk: 'el motor eléctrico', electrical: 'una falla eléctrica', waterLeak: 'una pérdida de agua', gearbox: 'la caja de cambios', hydraulics: 'la hidráulica', brakes: 'los frenos', suspension: 'la suspensión', overheating: 'exceso de temperatura', fuel: 'falta de combustible', puncture: 'un pinchazo', crash: 'un choque', collision: 'un choque con otro auto', accident: 'un choque', retired: 'decisión del equipo', spin: 'un trompo', debris: 'restos en la pista', damage: 'daños en el auto' };
@@ -148,13 +148,13 @@ function traducir(v: Vivo, e: SimEvent): Linea | null {
   const f = v.sim.frame(), c = e.car === undefined ? undefined : f.cars[e.car], H = (x: Hechos = {}, pos?: number): Record<string, string | number> => ({ ...hechos(v, f, e.car, e.other, { fresco: Math.abs(f.t - e.t) < 1, tabla: R.tabla, ...(pos ? { pos } : {}) }), ...limpio(x) });
   /** frase del banco. Si ninguna variante es cierta, no se dice nada */
   const B = (b: BancoCarrera, clave: string, h: Hechos = {}, x: Partial<Linea> = {}, pos?: number): Linea | null => {
-    const g = b[clave], r = R.mem.elegir(clave, g, H(h, pos)); return g && r ? { id: e.id, t: e.t, lap: e.lap, voz: g.voz, texto: r.t, peso: e.weight, k: r.k, ...(e.car !== undefined ? { car: e.car } : {}), ...x } : null;
+    const g = b[clave], r = R.mem.elegir(clave, g, H(h, pos)); return g && r ? { id: e.id, t: e.t, lap: e.lap, voz: g.voz, texto: r.t, peso: e.weight, k: r.k, ...(g.dice.length === 1 ? { dice: g.dice[0]! } : {}), ...(e.car !== undefined ? { car: e.car } : {}), ...x } : null;
   };
   const L = (voz: Voz, texto: string, x: Partial<Linea> = {}): Linea => ({ id: e.id, t: e.t, lap: e.lap, voz, texto, peso: e.weight, ...(e.car !== undefined ? { car: e.car } : {}), ...x });
   const pos = num(a.pos), sev = num(a.severity), at = c && f.order[c.pos], ad = c && f.order[c.pos - 2], vecino = (k: number | undefined, max = 2.5): string | undefined => { if (k === undefined || !c) return undefined; const d = f.cars[k]; const g = !d ? 99 : d.pos > c.pos ? d.gapAhead : c.gapAhead; return d && d.status !== 'retired' && g >= 0 && g <= max ? v.apellido(k) : undefined; };
   switch (e.type) {
     case 'lightsOut': { const m = [...v.mios].sort((x, y) => f.cars[x]!.pos - f.cars[y]!.pos); return B(PISTA, 'lightsOut', { pole: v.apellido(f.order[0]!), segundo: v.apellido(f.order[1]!), ...(m[0] !== undefined ? { mia: v.apellido(m[0]), miaPos: f.cars[m[0]]!.pos } : {}), ...(m[1] !== undefined ? { mia2: v.apellido(m[1]), mia2Pos: f.cars[m[1]]!.pos } : {}) }); }
-    case 'lastLap': return B(RADIO, 'lastLap');
+    case 'lastLap': { const [l, s] = v.orden, d = s === undefined ? -1 : f.cars[s]!.gapAhead; return l === undefined ? null : B(PISTA, 'lastLap', { lider: v.apellido(l), ...(s !== undefined && d >= 0.1 ? { segundo: v.apellido(s), dif: Number(d.toFixed(1)) } : {}) }); }
     case 'jumpStart': return L('direccion', `${q} se movió antes de la largada.`, { tono: propio ? 'mal' : undefined });
     case 'overtake': {
       const ida = `${e.car}>${e.other}`, vuelta = `${e.other}>${e.car}`, antes = R.pases.get(vuelta), veces = R.pases.get(`n${ida}`) ?? 0, ult = antes !== undefined && e.lap - antes <= 3; R.pases.set(ida, e.lap); R.pases.set(`n${ida}`, veces + 1);

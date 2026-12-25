@@ -231,10 +231,6 @@ export const RADIO: BancoCarrera = {
     !noTime ~ Última salida posible para {q} en {left} segundos.
     !noTime ~ Última salida posible para {q}: {left} segundos y se cierra.
   `),
-  lastLap: I('q1', `
-    Última vuelta.
-    Última vuelta, {q}.
-  `),
 };
 
 /** Lo que siente el piloto en las prácticas. La primera de cada grupo es la grabada. */
@@ -271,7 +267,7 @@ export const DEVOLUCION: BancoCarrera = {
     Al salir de las lentas se me va la cola.
     A la salida patina de atrás y tengo que esperar para acelerar.
     Cuando piso el acelerador, se cruza.
-    En la salida de las lentas no me puedo apurar: se va de cola.
+    A la salida tengo que esperar y esperar: se va de cola.
     Pierdo mucho a la salida. Atrás no agarra.
   `),
   'fb.topspeed.low': D('fb.topspeed.low', `

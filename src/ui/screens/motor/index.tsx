@@ -19,8 +19,7 @@ export default function Motor({ param }: { param?: string }) {
   const lead = !quedan ? 'El cupo vuelve a cero en la primera carrera del año que viene.' : f0 ? `Con ${quedan} carreras por delante, va a hacer falta uno por encima del cupo. Donde menos duele es ${gpShort(f0.p[0]!.r)}.${falta[1] ? ` A ${falta[1].who}, ${gpShort(falta[1].p[0]!.r)}.` : ''}` : `Quedan ${quedan} carreras y ninguno de los dos autos necesita pagar una sanción, si no se rompe nada.`;
   return (
     <Screen className="mot" title={title} lead={lead} tabs={tabs}>
-      <Segmented label="Auto" value={String(car)} onChange={(v) => { setCar(Number(v) as 0 | 1); setEl(null); }} options={autos.map((a) => ({ value: String(a.c), label: a.who }))} />
-      <div className="mot-tablero"><div className="mot-col"><Panel title="Lo que tiene cada elemento"><Tabla rows={rows} sel={r.type} onPick={(e) => { if (param) navigate('motor'); setEl(e); }} /></Panel><Panel title="El reparto hasta fin de año"><Plan s={s} rows={rows} /></Panel></div><div className="mot-col"><Cambio s={s} car={car} r={r} /><Modo key={car} s={s} car={car} /></div></div>
+      <div className="mot-tablero"><div className="mot-col"><Panel title="Lo que tiene cada elemento" actions={<Segmented label="Auto" value={String(car)} onChange={(v) => { setCar(Number(v) as 0 | 1); setEl(null); }} options={autos.map((a) => ({ value: String(a.c), label: a.who }))} />}><Tabla rows={rows} sel={r.type} onPick={(e) => { if (param) navigate('motor'); setEl(e); }} /></Panel><Panel title="El reparto hasta fin de año"><Plan s={s} rows={rows} /></Panel></div><div className="mot-col"><Cambio s={s} car={car} r={r} /><Modo key={car} s={s} car={car} /></div></div>
     </Screen>
   );
 }

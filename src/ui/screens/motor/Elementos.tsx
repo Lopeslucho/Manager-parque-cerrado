@@ -9,14 +9,14 @@ import { ask } from '../pilotos/gente';
 import { gpShort, lastName, upcoming } from '../auto/comun';
 import { abandono, critico, EL, GRUPO, pasar, reparto, riesgoCon, type El, type Fila } from './datos';
 
-const tono = (w: number): 'bad' | 'warn' | 'ok' => (w > 0.85 ? 'bad' : w > 0.65 ? 'warn' : 'ok'), pct = (v: number): string => `${num(v * 100, v < 0.1 ? 1 : 0)} %`;
+const tono = (w: number): 'bad' | 'warn' | 'ok' => (w > 0.85 ? 'bad' : w > 0.65 ? 'warn' : 'ok'), pct = (v: number): string => `${num(v * 100, v < 0.1 ? 1 : 0)}\u00a0%`;
 export function Tabla({ rows, sel, onPick }: { rows: Fila[]; sel: El; onPick: (e: El) => void }) {
   return (
     <div className="mot-tabla"><div className="mot-cab" aria-hidden><span>Elemento</span><span>Usados y cupo del año</span><span>Aguanta</span><span>Riesgo</span></div>
       <ul>{rows.map((r) => <li key={r.type}><button type="button" aria-pressed={sel === r.type} className={cx(sel === r.type && 'es-elegida')} onClick={() => { sfx('tap'); onPick(r.type); }}>
         <span><b>{EL[r.type].n}</b><small>{r.used > r.limit ? `${r.used - r.limit} por encima del cupo` : r.used === r.limit ? 'Cupo completo' : r.limit - r.used === 1 ? 'Queda uno nuevo' : `Quedan ${r.limit - r.used} nuevos`}</small></span>
         <span className="mot-pilas">{r.pool.map(({ u, i }) => <Tip key={i} text={`N.º ${u.index}: ${num(Math.min(100, u.wear * 100))} % gastado${u.km ? `, ${num(u.km)} km` : ''}${i === r.act ? '. Es el que está puesto' : ''}`}><i className={cx(`es-${tono(u.wear)}`, i === r.act && 'es-puesto')} style={{ '--v': `${Math.max(3, (1 - u.wear) * 100)}%` } as React.CSSProperties}><em>{u.index}</em></i></Tip>)}{Array.from({ length: Math.max(0, r.limit - r.used) }, (_, k) => <Tip key={`n${k}`} text="Sin estrenar, dentro del cupo"><i className="es-libre"><em>{r.used + k + 1}</em></i></Tip>)}</span>
-        <span className={cx(r.dura <= 1 && 'u-ojo')}><b className="u-dato">{r.dura > 9 ? '10 o más' : r.dura}</b><small>{r.dura === 1 ? 'carrera' : 'carreras'}</small></span><span className={cx('u-dato', r.risk >= 0.03 ? 'u-mal' : r.risk >= 0.015 && 'u-ojo')}>{pct(r.risk)}</span></button></li>)}</ul>
+        <span className={cx(r.dura <= 1 && 'u-ojo')}><b className="u-dato">{r.dura > 9 ? '10 o más' : r.dura || 'Cambiar'}</b><small>{!r.dura ? 'está al límite' : r.dura === 1 ? 'carrera' : 'carreras'}</small></span><span className={cx('u-dato', r.risk >= 0.03 ? 'u-mal' : r.risk >= 0.015 && 'u-ojo')}>{pct(r.risk)}</span></button></li>)}</ul>
       <p className="u-chico u-2">La altura es la vida que le queda. El del borde es el que está puesto. El riesgo es de romperse en la próxima carrera.</p></div>
   );
 }

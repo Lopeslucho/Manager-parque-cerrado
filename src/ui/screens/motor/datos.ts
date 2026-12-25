@@ -39,17 +39,28 @@ const circ = (r: RoundState) => CIRCUIT_BY_ID[r.circuit];
 export const conviene = (r: RoundState): number => (circ(r)?.overtaking ?? 50) * 0.65 + (circ(r)?.powerSens ?? 50) * 0.35;
 export const pasar = (r: RoundState): string => { const v = circ(r)?.overtaking ?? 50; return v >= 66 ? 'Se pasa fácil' : v >= 42 ? 'Se puede pasar' : v >= 22 ? 'Cuesta pasar' : 'No se pasa'; };
 export interface Tramo { r: RoundState; n: number; wear: number; nuevo?: boolean; sancion?: number }
-/** Reparto de lo que hay hasta fin de año. Si no alcanza, pone la sanción donde menos duele antes de quedarse sin vida útil. */
+/** Reparto de lo que hay hasta fin de año: primero se gasta el cupo y lo usado; la sanción aparece sólo cuando ya no queda vida útil. */
+function corre(rs: RoundState[], f: Fila, plan: Map<number, number>): { l: Tramo[]; /** primera carrera sin nada para poner */ seco: number; /** carrera desde la que el cupo está gastado */ cupo: number } {
+  const have = f.pool.map((x) => ({ n: x.u.index, w: x.u.wear, act: x.i === f.act })), l: Tramo[] = []; let nuevos = Math.max(0, f.limit - f.used), next = Math.max(f.used, ...have.map((x) => x.n)) + 1, cur = have.find((x) => x.act), seco = -1, cupo = nuevos ? -1 : 0;
+  const saca = (): void => { cur = { n: next++, w: 0, act: true }; have.push(cur); };
+  rs.forEach((r, k) => {
+    let nuevo = false, sancion = plan.get(r.round); const ult = k === rs.length - 1;
+    if (sancion) { saca(); nuevo = true; }
+    else if (!cur || cur.w + f.porGp > (ult ? 1 : FIN + 0.06)) {
+      const old = have.filter((x) => x !== cur && x.w + f.porGp <= (ult ? 1 : FIN + 0.06)).sort((a, b) => a.w - b.w)[0];
+      if (nuevos > 0 && (!old || (circ(r)?.powerSens ?? 50) >= 50)) { nuevos--; saca(); nuevo = true; if (!nuevos) cupo = k; } else if (old) cur = old; else { if (seco < 0) seco = k; sancion = 0; }
+    }
+    if (cur) { cur.w = Math.min(1, cur.w + f.porGp); l.push({ r, n: cur.n, wear: cur.w, nuevo, sancion: sancion || undefined }); }
+  });
+  return { l, seco, cupo };
+}
 export function reparto(s: GameState, f: Fila): { l: Tramo[]; sanciones: Tramo[] } {
-  const rs = upcoming(s).filter((r) => r.status !== 'done'), have = f.pool.map((x) => ({ n: x.u.index, w: x.u.wear, act: x.i === f.act })); let nuevos = Math.max(0, f.limit - f.used), next = Math.max(f.used, ...have.map((x) => x.n)) + 1, cur = have.find((x) => x.act) ?? have[have.length - 1], pen = f.pen || 10; const l: Tramo[] = [];
-  const faltan = Math.max(0, Math.ceil((rs.length - f.total) / (FIN / f.porGp) - 0.12)), best = [...rs].slice(0, Math.max(1, Math.floor(f.total))).sort((a, b) => conviene(b) - conviene(a)).slice(0, faltan).map((r) => r.round);
-  for (const r of rs) {
-    let nuevo = false, sancion: number | undefined;
-    if (best.includes(r.round)) { cur = { n: next++, w: 0, act: true }; have.push(cur); nuevo = true; sancion = pen; pen = 5; }
-    else if (!cur || cur.w + f.porGp > FIN + 0.06) { const old = have.filter((x) => x !== cur && x.w + f.porGp <= FIN).sort((a, b) => a.w - b.w)[0]; if (nuevos > 0 && (!old || (circ(r)?.powerSens ?? 50) >= 50 || rs.length - l.length <= nuevos * (FIN / f.porGp))) { nuevos--; cur = { n: next++, w: 0, act: true }; have.push(cur); nuevo = true; } else if (old) cur = old; else if (nuevos > 0) { nuevos--; cur = { n: next++, w: 0, act: true }; have.push(cur); nuevo = true; } }
-    if (!cur) break; cur.w = Math.min(1, cur.w + f.porGp); l.push({ r, n: cur.n, wear: cur.w, nuevo, sancion });
+  const rs = upcoming(s).filter((r) => r.status !== 'done'), plan = new Map<number, number>(); let x = corre(rs, f, plan);
+  for (let n = 0; n < 3 && x.seco >= 0; n++) { // mientras falte, se paga donde menos duele, entre que se gasta el cupo y que no queda nada
+    const best = rs.slice(Math.max(0, Math.min(x.cupo < 0 ? 0 : x.cupo + (f.limit > f.used ? 1 : 0), x.seco)), x.seco + 1).filter((r) => !plan.has(r.round)).sort((a, b) => conviene(b) - conviene(a))[0]; if (!best) break;
+    plan.set(best.round, plan.size || f.pen === 5 ? 5 : 10); x = corre(rs, f, plan);
   }
-  return { l, sanciones: l.filter((x) => x.sancion) };
+  return { l: x.l, sanciones: x.l.filter((q) => q.sancion) };
 }
 /** el elemento que manda en cada grupo: el que antes se queda sin vida */
 export const critico = (rows: Fila[], els: El[]): Fila => rows.filter((r) => els.includes(r.type)).sort((a, b) => a.total - b.total)[0]!;

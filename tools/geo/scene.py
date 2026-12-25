@@ -206,7 +206,11 @@ def build(cid):
             c = p.centroid
             if abs(c.x) > h - 20 or abs(c.y) > h - 20: continue
             d = T.query([c.x, c.y])[0]
-            if d < 260 and (p.intersects(keep) or p.intersection(solid).area > .25 * p.area): continue
+            if d < 260 and p.intersection(solid).area > .25 * p.area: continue
+            if d < 260 and p.intersects(keep):   # en la ciudad se recorta la parte que pisa la pista, sin perder el edificio
+                q = [g for g in polys(p.difference(keep.buffer(.6)).buffer(-.4, join_style=2).buffer(.4, join_style=2).simplify(.35)) if g.area > max(45, .3 * p.area)] if J.get('street') else []
+                if not q: continue
+                p = max(q, key=lambda g: g.area); c = p.centroid
             A, cl, s = p.area, r['class'] or '', r['subtype'] or ''; rv = (zlib.crc32(r['id'].encode()) % 1000) / 1000
             H = r['height'] or (r['num_floors'] or 0) * 3.15 + (1.2 if r['num_floors'] else 0)
             if not H: H = 2.8 if cl in ('garage', 'garages', 'shed', 'carport') or A < 32 else 4.2 if cl in ('service', 'kiosk', 'roof') else 9 if s == 'industrial' or cl in ('industrial', 'warehouse', 'hangar') else lo * (.8 + .5 * rv) if A < 170 else lo + (hi - lo) * min(1, (A - 170) / 500 + .25) * (.6 + .7 * rv)

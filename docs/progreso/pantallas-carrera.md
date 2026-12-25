@@ -1,7 +1,7 @@
 # pantallas-carrera (`finde`, `carrera`): traspaso (cerrado el 24/12)
 Carpetas: `src/ui/screens/{carrera,finde}` y `src/app/raceLoop.ts`. Encargo: docs/encargos/pantallas-comun.md y pantallas-carrera.md. Diseño que manda: docs/DISENO-JUEGO.md §5. Kit: docs/UI-GUIA.md. Lo de otras áreas: PENDIENTES.md, «De pantallas-carrera». Compila; un fin de semana se juega entero.
 
-**25/12: no se tocó ni se probó ninguna pantalla** (el cupo se fue en el motor). Cambió lo que el motor les da, y falta mirarlo en el navegador:
+**25/12: no se tocó ninguna pantalla** (el cupo se fue en el motor); sólo se corrió `g3`, una carrera entera en Baréin, y anda. Cambió lo que el motor les da, y falta mirarlo en el navegador:
 - `expectedFinish` y `whatIf` ya sirven: error 1,09 puestos contra 1,45 de «nadie se mueve» y el rango acierta 82 % (44 carreras). Se puede mostrar el puesto esperado por auto; al final de la carrera casi no agrega nada.
 - `insight().undercut.chance` es nuevo pero NO está calibrado (dice 71 %, sale 49 %): no mostrarlo como porcentaje.
 - `strategies()` ahora da planes de agua con la pista mojada; `Estrategia` los esconde desde 0,1 de agua: sacar eso y mirar cómo se ven.

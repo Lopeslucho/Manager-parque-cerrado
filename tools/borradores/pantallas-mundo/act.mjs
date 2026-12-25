@@ -1,0 +1,6 @@
+// node act.mjs fixture ruta tag  <<< "código con p (page), shot(n), click(texto), val(js)"
+import { readFileSync } from 'node:fs'; import { open, visit, DIR } from './lib.mjs';
+const [,, fx, r, tag, z = 'pc'] = process.argv, code = readFileSync(0, 'utf8'); const { b, p, errs } = await open(z);
+const shot = async (n) => { await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('vite-error-overlay').forEach((e) => e.remove())); await p.screenshot({ path: `${DIR}/cap/${tag}-${n}-${z}.png`, fullPage: !!process.env.FULL }); }, val = (f) => p.evaluate((f) => { const s = window.pc.useApp.getState().game, t = s.teams[s.playerTeam]; return new Function('s', 't', 'return (' + f + ')')(s, t); }, f), click = (t, o = {}) => p.getByText(t, { exact: true, ...o }).first().click({ timeout: 6000 }), btn = (n) => p.getByRole('button', { name: n }).first().click({ timeout: 6000 });
+try { await visit(p, fx, r); await (new Function('p', 'shot', 'val', 'click', 'btn', 'log', 'return (async()=>{' + code + '})()'))(p, shot, val, click, btn, (...a) => console.log(...a.map((x) => typeof x === 'string' ? x : JSON.stringify(x)))); } catch (e) { console.log('FALLÓ', String(e).slice(0, 600)); await shot('fallo'); }
+if (errs.length) console.log([...new Set(errs)].slice(0, 6).join('\n')); await b.close();

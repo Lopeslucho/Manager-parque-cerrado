@@ -18,7 +18,7 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Núcleo (partida, días, temporada, API) | `src/core/mgmt` | Completo; `tests/mgmt` pasa 147 de 147. Falta `season-report` a 10 años con 3 semillas y ejecutar `bots.ts` (ver `gestion.md`) |
 | Técnica y fábrica | `src/core/mgmt/tech` | Completo, 30 pruebas pasan. Falta: Mercedes sale campeón 8 de 8 en 2026, concepto audaz algo favorecido, unas 75 claves sin texto |
 | Pilotos, staff, mercado, academia | `src/core/mgmt/people` | Completo; ya firma dentro del presupuesto. Falta: F2 y F3 crecen de más hasta 2029 |
-| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo; Haas bien manejado ya no quiebra. Falta: el equipo chico mejora sólo a medias y los medianos dejan 45-60 M del tope sin usar; repetir la medición |
+| Finanzas, patrocinadores, directorio | `src/core/mgmt/business` | Completo. Haas bien manejado pasa de 9,0.º a 6,7.º en 6 años; meta: 3 a 5. Falta que el bot de prueba respete el tope y repetir la tabla (`gestion.md`) |
 | Agenda, prensa, política, historias, logros | `src/core/mgmt/world` | **Terminado**, 43 pruebas pasan. Los textos que falten se activan solos al crear el archivo (ver `wire.ts` y su nota) |
 | Motor de carrera completo (física, clima, estrategia, dirección, prácticas, clasificación) | `src/core/engine` | Calibrado contra 2026 y con 32 pruebas (nota única: `docs/progreso/motor.md`). Falta: victorias desde la pole, frecuencia de rojas, pases por pista |
 | Textos: historias y personajes | `src/content` | 32 historias, 54 de 130 sucesos, ocho voces. Faltan sucesos, correos, cuaderno, compromisos, documental |
@@ -34,12 +34,12 @@ La nota de cada área en `docs/progreso/` tiene el detalle y las decisiones; el 
 | Herramientas y repos | `docs/HERRAMIENTAS.md` | Sólo gráficos, y a medias. Sonido y voces sin investigar |
 
 ## 3. Números para saber si anda bien
-Motor de carrera, 176 carreras en seco (22 pistas × 8 semillas) contra 2026 real: sobrepasos 40,6 contra 47,2, abandonos 3,7 contra 4,1, paradas 1,63 contra 1,54, SC 51 % contra 48 %, ritmo limpio +6,3 % contra +6,25 %. Lejos todavía: victorias desde la pole 41 % contra 65 % y bandera roja 6 % contra 17 %. Se mide con `tools/balance/engine-*.ts`.
+Motor de carrera, 88 carreras (mismas semillas del ajuste) contra lo real: bandera roja 13 % contra 13-17 %, la pole lidera la vuelta 1 el 52 % contra 60-71 % y gana el 43 % contra 56-65 %, pases en Mónaco 11 contra 5. Antes, en 176 carreras: sobrepasos 40,6 contra 47,2, abandonos 3,7 contra 4,1, paradas 1,63 contra 1,54, SC 51 % contra 48 %. El pronóstico de llegada erra 1,09 puestos y su rango acierta 82 % (promete 80). Se mide con `tools/balance/engine-*.ts`.
 `quickResult` (simulación rápida) ya está calibrada: pole gana 52 %, paradas 1,54, adelantamientos 44, SC 51 %.
 La fuente de comparación es `src/core/data/json/calib2026.json`.
 
 ## 4. Orden recomendado para seguir
-1. **Pulir la carrera en vivo:** el pronóstico del motor erra más que suponer que nadie se mueve (acierta 24-50 %), duros en pista mojada después de una roja, y probar sprint, lluvia completa y celular (`docs/progreso/pantallas-carrera.md` y `PENDIENTES.md`).
+1. **Pulir la carrera en vivo:** calibrar el undercut (dice 71 %, sale 49 %: no mostrar el porcentaje), relanzamiento tras la roja, mostrar el puesto esperado (el pronóstico ya sirve), y jugar con clics sprint, lluvia completa, novato en práctica 1 y celular (`motor.md` y `pantallas-carrera.md`).
 2. **Calibrar el motor** con §3 y resolver `docs/progreso/PENDIENTES.md`, que junta lo que cada parte le pide a las otras.
 3. **Pantallas:** `logros`, `documental` y la segunda pasada de calidad (`docs/progreso/pantallas-equipo.md` y `pantallas-mundo.md`).
 4. **Textos:** radio y relato de carrera, ayuda, glosario y guía de inicio, y los 76 o más sucesos que faltan (`docs/progreso/guion-prensa.md`).

@@ -43,7 +43,7 @@ export class Sim implements EngineCtx {
   fastest: { idx: number; time: number; lap: number } | null = null; bestSec: [number, number, number] = [0, 0, 0];
   leaders: { idx: number; from: number; to: number }[] = [];
   readonly teams: string[]; boxBusy: number[]; teamOrder: 'free' | 'hold' | 'swap' = 'free'; redQueue = 0; private lastRed: string | null = null;
-  readonly ovF: number; /** cuánto cuesta devolver un pase enseguida: donde manda la batería se lo devuelven en la recta siguiente */ readonly repass: number; /** ventaja de ritmo (s/vuelta) que llega a servir: en Mónaco ni tres segundos alcanzan */ readonly advMax: number; readonly superJ: number; readonly pitSpan: number; readonly vPit: number; readonly decS: number;
+  readonly ovF: number; /** cuánto cuesta devolver un pase enseguida: con poca ala y rectas largas (Monza, Las Vegas) se lo devuelven en la siguiente; en 2026, un tercio de los pases ahí */ readonly repass: number; /** ventaja de ritmo (s/vuelta) que llega a servir: en Mónaco ni tres segundos alcanzan */ readonly advMax: number; readonly superJ: number; readonly pitSpan: number; readonly vPit: number; readonly decS: number;
   private readonly wearC: number; private readonly eRefLat: number; private readonly eRefLon: number; private readonly k: TyreStep; private readonly clipW: number; private readonly fuelBurn = 1 / (BASE.pEff * FUEL_J); private airRef = -99;
 
   constructor(readonly cfg: SessionConfig, mods: EngineModules, restoring = false) {
@@ -58,7 +58,7 @@ export class Sim implements EngineCtx {
     let eL = 0; let eX = 0; let tt = 0;
     for (let i = 0; i < tr.n; i++) { const v = tr.vref[i]!; const nx = tr.vref[(i + 1) % tr.n]!; const h = tr.ds / v; const ay = v * v * tr.kr[i]!; const ax = (nx * nx - v * v) / (2 * tr.ds); eL += ay * ay * h; eX += ax * ax * h; tt += h; }
     this.eRefLat = eL / tt; this.eRefLon = eX / tt;
-    const fit = PASS_FIT[cfg.circuit.id] ?? 1; this.repass = Math.max(0.3, Math.min(0.8, 0.45 * Math.sqrt(fit))); this.advMax = 0.8 + 3.2 * Math.min(1, (cfg.circuit.overtaking * fit) / 42); this.ovF = (Math.pow((cfg.circuit.overtaking * fit) / 50, 1.15) + 0.02) / Math.max(0.3, tr.corners.reduce((a, c) => a + c.opp, 0));
+    const fit = PASS_FIT[cfg.circuit.id] ?? 1; this.repass = Math.max(0.35, Math.min(1.2, 0.45 * (1 + (60 - cfg.circuit.downforce) / 24))); this.advMax = 0.8 + 3.2 * Math.min(1, (cfg.circuit.overtaking * fit) / 42); this.ovF = (Math.pow((cfg.circuit.overtaking * fit) / 50, 1.15) + 0.02) / Math.max(0.3, tr.corners.reduce((a, c) => a + c.opp, 0));
     let s = tr.pitEntryS; const pe = tr.tRef(s); for (let q = 0; q < tr.n; q++) { s = (s - tr.ds + L) % L; if ((((pe - tr.tRef(s)) % tr.lapRef) + tr.lapRef) % tr.lapRef >= 9) break; } this.decS = s;
     this.k = { dt: 0.5, eLat: 1, eLon: 1, side: 0, v: 50, trackTemp: 35, airTemp: 25, water: 0, thermal: (cfg.circuit.tyreThermal - 50) * 0.16, warmMul: 1, wearLap: 0.03, lapRef: this.cal.refLap, dirty: 0, balance: 0, sens: this.cal.sens, braking: 0, paceMul: 1, shift: softShift(cfg.compounds[2]) };
     this.act = this.actions();

@@ -1,0 +1,43 @@
+/** Qué necesita cada piloto de vos hoy, de lo más urgente a lo que puede esperar. Sólo con lo que el jefe puede ver. */
+import type { Driver, GameState, InboxItem } from '@core/types';
+import { addDays, diffDays, fechaCorta } from '@core/util/dates';
+import { ask, bidFor, chem, contractFor, engineerOf, enDias, fechas, isRace, lower, negFor, plural, promesa, promesaCon, promesaRiesgo, retiring, seatOf, texto } from './gente';
+
+export type Accion = { k: 'renovar' } | { k: 'mesa' } | { k: 'charla' } | { k: 'cena' } | { k: 'promesa'; id: string } | { k: 'correo'; id: string } | { k: 'ir'; to: string; id?: string; label: string } | { k: 'suplente' };
+export interface Necesidad { id: string; w: number; /** cómo se dice en el título de la pantalla */ titular: string; t: string; d: string; tone?: 'warn' | 'bad'; act?: Accion }
+
+export const licencia = (s: GameState, d: Driver): number => d.penaltyPoints.filter((p) => p.date > addDays(s.date, -365)).reduce((n, p) => n + p.points, 0);
+export const correoDe = (s: GameState, d: Driver): InboxItem | undefined => s.inbox.find((m) => m.choices?.length && !m.chosen && (!m.expires || m.expires >= s.date) && (m.link?.id === d.id || m.vars?.piloto === d.last || m.from === `${d.first} ${d.last}`));
+export const causaMoral = (d: Driver): { key: string; vars?: Record<string, string | number>; delta: number; date: string } | null => { const l = d.moraleLog.filter((m) => m.delta < -1.5); return l.length ? { ...[...l].sort((a, b) => a.delta - b.delta)[0]!, key: [...l].sort((a, b) => a.delta - b.delta)[0]!.reasonKey } : null; };
+/** `world.morale` trae el título del correo o del suceso que lo movió */
+export const causa = (key: string, vars?: Record<string, string | number>): string => (key === 'world.morale' && vars?.texto ? `Por «${vars.texto}»` : texto(key, vars));
+
+export function necesita(s: GameState, d: Driver): Necesidad[] {
+  const o: Necesidad[] = [], t = s.teams[s.playerTeam]!, seat = seatOf(s, d.id), bid = bidFor(s, d.id), neg = negFor(s, d.id), nx = contractFor(d, s.year + 1), left = diffDays(s.date, `${s.year}-12-20`), quit = retiring(s, d.id), msg = correoDe(s, d), run = !!seat && seat.team.id === t.id;
+  const sub = run && seat ? t.cars[seat.car].driverId : null;
+  if (d.injury) o.push({ id: 'lesion', w: 100, tone: 'bad', titular: `${d.last} no puede correr`, t: `Tiene ${d.injury.desc}`, d: `Vuelve ${enDias(s.date, d.injury.until)}.${sub && sub !== d.id ? ` Mientras tanto corre ${s.drivers[sub]?.last}.` : ''}`, act: run ? { k: 'suplente' } : undefined });
+  if (msg) o.push({ id: 'correo', w: 88, tone: 'warn', titular: `${d.last} espera una respuesta tuya`, t: 'Hay algo suyo sin contestar', d: `«${msg.subject}»${msg.expires ? `. Se decide solo ${enDias(s.date, msg.expires)}.` : '.'}`, act: { k: 'correo', id: msg.id } });
+  if (neg) o.push({ id: 'mesa', w: neg.status === 'agreed' ? 92 : 80, tone: 'warn', titular: neg.status === 'agreed' ? `A ${d.last} le falta tu firma` : `Estás negociando con ${d.last}`, t: neg.status === 'agreed' ? 'Hay trato: falta la firma' : 'La charla por su contrato está abierta', d: neg.status === 'agreed' ? 'Si se enfría, se cae.' : 'Si pasan cuatro semanas sin hablar, se enfría.', act: { k: 'mesa' } });
+  else if (quit) o.push({ id: 'retiro', w: 62, titular: `${d.last} se retira a fin de año`, t: 'Se retira a fin de año', d: 'Hay que buscarle reemplazo. Es el momento de una despedida como corresponde.', act: { k: 'ir', to: 'mercado', id: 'pilotos', label: 'Buscar reemplazo' } });
+  else if (nx && nx.team !== t.id && isRace(nx)) o.push({ id: 'seva', w: 50, titular: `${d.last} se va a ${s.teams[nx.team]?.name}`, t: `Ya firmó con ${s.teams[nx.team]?.name} para ${nx.from}`, d: 'Le quedan pocas razones para callarse lo que piensa. Cuidado con lo que ve del auto nuevo.', act: { k: 'ir', to: 'mercado', id: 'butacas', label: 'Ver quién puede venir' } });
+  else if (bid) o.push({ id: 'oferta', w: 95, tone: 'bad', titular: `${s.teams[bid.team]?.name} quiere llevarse a ${d.last}`, t: `${s.teams[bid.team]?.name} le puso una oferta`, d: `${plural(bid.years, 'año', 'años')}. Contesta ${enDias(s.date, bid.ends)}.`, act: { k: 'renovar' } });
+  else if (run && d.contract && d.contract.until <= s.year) o.push({ id: 'contrato', w: Math.max(28, Math.min(84, 84 - left * 0.17)), tone: left < 160 ? 'warn' : undefined, titular: `${d.last} no sabe si sigue`, t: 'Termina contrato en diciembre', d: `${d.contract.optionYear ? `Tenés una opción para extenderlo a ${s.year + 1}. ` : ''}Desde ahora cualquiera puede sentarse con él. Quedan ${left} días de mercado.`, act: { k: 'renovar' } });
+  for (const c of promesaCon(s, d.id)) if (promesaRiesgo(s, c) === 'riesgo') o.push({ id: `promesa-${c.id}`, w: 76, tone: 'warn', titular: `Estás por faltarle a la palabra a ${d.last}`, t: 'Una promesa tuya está en riesgo', d: `${promesa(c)}. Vence ${enDias(s.date, c.due)}.`, act: { k: 'promesa', id: c.id } });
+  const m = causaMoral(d);
+  if (d.morale < 54) o.push({ id: 'animo', w: 58 + (54 - d.morale), tone: d.morale < 40 ? 'bad' : 'warn', titular: `${d.last} está mal de ánimo`, t: d.morale < 40 ? 'Está muy golpeado' : 'Está bajo de ánimo', d: `${m ? `${causa(m.key, m.vars)} es lo que más le pesó. ` : ''}Así comete más errores y pide más para renovar.`, act: { k: 'charla' } });
+  if (run && d.confidence < 42) o.push({ id: 'confianza', w: 56 + (42 - d.confidence) * 0.6, tone: 'warn', titular: `${d.last} dejó de confiar en el auto`, t: 'No confía en lo que tiene abajo', d: 'Se nota los sábados: no va al límite en la vuelta que cuenta.', act: { k: 'charla' } });
+  if (d.relTeam < -12) o.push({ id: 'vinculo', w: 52 + Math.min(20, -d.relTeam / 4), tone: d.relTeam < -45 ? 'bad' : 'warn', titular: `Con ${d.last} la relación está fría`, t: 'Con vos la relación está fría', d: 'Si se abre una puerta en otro equipo, la va a mirar.', act: { k: 'charla' } });
+  if (run && d.relMate < -30) o.push({ id: 'companero', w: 48 + Math.min(20, -d.relMate / 5), tone: 'warn', titular: 'Tus dos pilotos no se hablan', t: 'Se lleva mal con su compañero', d: 'Las órdenes de equipo empiezan a discutirse por radio.', act: { k: 'cena' } });
+  const as = t.tech?.asym; if (run && as?.behind === d.id && as.lapS > 0.02) o.push({ id: 'piezas', w: 46 + Math.min(20, as.rounds * 6), tone: as.rounds > 1 ? 'warn' : undefined, titular: `${d.last} corre con piezas viejas`, t: 'Corre con un auto menos actualizado', d: `Su compañero tiene ${plural(as.parts.length, 'pieza nueva', 'piezas nuevas')} que él todavía no${as.rounds > 0 ? `, hace ${plural(as.rounds, 'carrera', 'carreras')}` : ''}.`, act: { k: 'ir', to: 'auto', id: as.parts[0], label: 'Ver las piezas' } });
+  if (d.fatigue > 58) o.push({ id: 'cansancio', w: 40 + (d.fatigue - 58) * 0.7, tone: d.fatigue > 74 ? 'warn' : undefined, titular: `${d.last} llega cansado`, t: 'Llega cansado', d: 'Rinde menos en el último tercio de la carrera y se lesiona más fácil. Lo que ayuda es no sumarle compromisos.' });
+  const pp = licencia(s, d); if (pp >= 6) o.push({ id: 'licencia', w: 34 + pp * 4, tone: pp >= 9 ? 'bad' : 'warn', titular: `${d.last} está a ${plural(12 - pp, 'punto', 'puntos')} de una suspensión`, t: `Acumula ${pp} de 12 puntos en la licencia`, d: 'Con doce en doce meses se pierde una carrera. Conviene hablarlo antes de la próxima largada.', act: { k: 'charla' } });
+  const e = engineerOf(s, t, d.id); if (run && !e) o.push({ id: 'ingeniero', w: 60, tone: 'warn', titular: `${d.last} no tiene ingeniero`, t: 'No tiene ingeniero de pista propio', d: 'Lo atiende un interino: la puesta a punto y la radio lo sienten.', act: { k: 'ir', to: 'personal', id: 'raceEngineer', label: 'Ver el puesto' } });
+  else if (run && e && chem(s, d.id, e.id) < 34 && fechas(s, d.id).length > 2) o.push({ id: 'quimica', w: 26, titular: `${d.last} y su ingeniero no se entienden`, t: `Todavía no se entiende con ${e.name}`, d: 'Lo único que lo arregla son carreras juntos: cambiar de nuevo empieza de cero.' });
+  return o.sort((a, b) => b.w - a.w);
+}
+/** una línea para la cabecera cuando no hay nada urgente */
+export const tranquilo = (d: Driver): string => (d.morale >= 78 ? 'Está con todo. No pide nada.' : d.morale >= 63 ? 'Está bien. No pide nada.' : 'Sin pedidos por ahora.');
+/** evaluación del equipo, en palabras */
+export const contraEsperado = (v: number): string => (v >= 25 ? 'Muy por encima de lo que el auto da' : v >= 8 ? 'Un poco por encima de lo que el auto da' : v > -8 ? 'Lo que se espera de él' : v > -25 ? 'Un poco por debajo de lo que el auto da' : 'Muy por debajo de lo que el auto da');
+export const esperado = (s: GameState, id: string): number => ask<number>('expectedPos', 11, s, id);
+export { fechaCorta, lower };

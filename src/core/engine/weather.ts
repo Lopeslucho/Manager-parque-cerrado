@@ -60,12 +60,13 @@ export const evaporation = (track: number, wind: number, humidity: number): numb
   clamp(0.22 + 0.022 * track + 0.012 * wind - 0.006 * (humidity - 60), 0.35, 2.2);
 /**
  * Un paso de la película: `w` es la pista en general, `l` la línea de carrera; `passes` = autos por minuto que pasan por un punto.
- * Con lluvia moderada (~4 mm/h) el cruce a intermedios llega en 2-4 min; con 20 autos girando, de mojado a slicks tarda 12-20 min.
+ * Con lluvia moderada (~4 mm/h) el cruce a intermedios llega en 2-4 min. Cuánto tarda en volver a slicks está ajustado a las 15 veces que pasó en carrera
+ * entre 2019 y 2026 (cuartiles 16, 29 y 54 min; acá 16, 28 y 48), con las mismas vueltas de agua por carrera mojada (49 %).
  */
 export function filmStep(w: number, l: number, rain: number, evap: number, passes: number, dt: number): [number, number] {
   const eq = filmEq(rain), up = 1 / (70 + 480 / (1 + rain)), p = Math.min(passes, 18);
   const dryW = 0.00006 * evap + 0.00022 * evap * w;
-  const dryL = dryW + p * (rain > 0.05 ? 0.6 : 1) * (0.0000165 + 0.000034 * l) * (0.6 + 0.4 * evap);
+  const dryL = dryW + p * (rain > 0.05 ? 0.6 : 1) * (0.0000066 + 0.0000136 * l) * (0.6 + 0.4 * evap);
   const nw = clamp01(w + (eq > w ? (eq - w) * up : -dryW) * dt);
   return [nw, clamp(l + ((eq > l ? (eq - l) * up : 0) - dryL) * dt, 0, nw)];
 }
@@ -82,7 +83,7 @@ export function climateOf(c: RawCircuit, month: number): Climate {
   return best ?? { month, airMin: 15, airMax: 24, trackMax: 38, rainProb: 0.2, humidity: 60, wind: 12 };
 }
 /** probabilidad de que llueva en algún momento de una ventana de dos horas, a partir de la probabilidad diaria */
-export const windowRainProb = (dailyProb: number): number => (dailyProb <= 0 ? 0 : clamp(dailyProb * 0.55, 0.005, 0.6)); // 0 exacto = sin lluvia (pruebas y ensayos)
+export const windowRainProb = (dailyProb: number): number => (dailyProb <= 0 ? 0 : dailyProb >= 1 ? 1 : clamp(dailyProb * 0.5, 0.005, 0.6)); // 0 exacto = sin lluvia y 1 = lluvia segura (pruebas y ensayos); ningún clima real llega a 1
 
 const poisson = (r: Rng, m: number): number => { const L = Math.exp(-m); let k = 0, p = 1; do { k++; p *= r.float(); } while (p > L && k < 12); return k - 1; };
 /** normal acumulada (Zelen-Severo corta); alcanza para probabilidades de radar */
@@ -164,6 +165,8 @@ export class Weather implements WeatherModel {
       const u = r.range(0.03, 1.56), dies = clamp(-3600 * Math.log(clamp((1 / (1 + u) - 0.3) / 0.67, 0.02, 0.999)), 60, 9000);
       add(m(5, 165), m(2, 8), m(4, 25), m(3, 12), clamp(logn(3, 0.8), 0.4, 25), 0.5, m(40, 150), dies);
     }
+    // lluvia pedida como segura: que caiga durante la sesión y no antes ni después
+    if (pw >= 1 && !this.cells.some((c) => c.real && c.t0 < 15 * MIN && c.t0 + c.rise + c.hold > 10 * MIN)) { const real = this.cells.filter((c) => c.real), d = m(-5, 12) - Math.min(...real.map((c) => c.t0)); for (const c of real) c.t0 += d; }
     this.cells.sort((x, y) => x.t0 - y.t0);
     // ruidos lentos precalculados
     const base = { clear: 0.12, cloudy: 0.62, threat: 0.72, drizzle: 0.88, showers: 0.58, front: 0.9, storm: 0.6 }[reg];

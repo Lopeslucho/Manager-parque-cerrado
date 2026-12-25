@@ -32,10 +32,13 @@ export interface RaceViewOptions {
 export interface CameraState { mode: CameraMode; target: number; kind: string; label: string; pos: Vector3; dir: Vector3; vel: Vector3; fov: number; cut: boolean }
 export interface AudioCar { idx: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; rpm: number; gear: number; throttle: number; brake: number; ers: number; slip: number; mode: number; visible: boolean }
 
+const PESO = { title: 0, major: 1, supplier: 2, minor: 3 } as const, NOMBRE = new Map((sponsors as { id: string; name: string }[]).map((x) => [x.id, x.name]));
+/** patrocinadores vigentes de un equipo con decoración propia, del principal al menor: van pintados en el auto */
+const contratos = (t: Team): string[] => [...(t.finance?.deals ?? [])].sort((a, b) => PESO[a.tier] - PESO[b.tier] || b.annualM - a.annualM).map((d) => NOMBRE.get(d.sponsorId)).filter((x): x is string => !!x).slice(0, 4);
 /** Arma las opciones desde la configuración de la sesión y la partida. */
 export function optionsFor(cfg: SessionConfig, teams: Record<string, Team>, drivers: Record<string, Driver>, o: Partial<RaceViewOptions> = {}): RaceViewOptions {
   const c = (circuits as unknown as { id: string; lat: number; lon: number; tz: string }[]).find((x) => x.id === cfg.geom.id) ?? { lat: 45.6, lon: 9.3, tz: 'Europe/Rome' }; const order: string[] = [], seen = new Map<string, number>();
-  const cars = cfg.entries.map((e): CarVisual => { if (!order.includes(e.teamId)) order.push(e.teamId); const k = seen.get(e.teamId) ?? 0; seen.set(e.teamId, k + 1); const t = teams[e.teamId], d = drivers[e.driverId]; return { idx: e.idx, teamId: e.teamId, garage: order.indexOf(e.teamId), teamName: t?.name ?? e.teamId, colors: t?.colors ?? { primary: '#888888', secondary: '#222222', accent: '#ffffff', text: '#ffffff' }, livery: t?.livery ?? 'flecha', number: e.number, code: e.code, driverName: e.name, helmet: d?.helmet ?? ['#f1f2ef', '#22262b', '#c8332c'], puId: e.pu?.id, second: k === 1, isPlayer: e.isPlayer }; });
+  const cars = cfg.entries.map((e): CarVisual => { if (!order.includes(e.teamId)) order.push(e.teamId); const k = seen.get(e.teamId) ?? 0; seen.set(e.teamId, k + 1); const t = teams[e.teamId], d = drivers[e.driverId]; return { idx: e.idx, teamId: e.teamId, garage: order.indexOf(e.teamId), teamName: t?.name ?? e.teamId, colors: t?.colors ?? { primary: '#888888', secondary: '#222222', accent: '#ffffff', text: '#ffffff' }, livery: t?.livery ?? 'flecha', number: e.number, code: e.code, driverName: e.name, helmet: d?.helmet ?? ['#f1f2ef', '#22262b', '#c8332c'], puId: e.pu?.id, second: k === 1, isPlayer: e.isPlayer, sponsors: t && t.livery !== 'real' ? contratos(t) : undefined }; });
   return { geom: cfg.geom, cars, utc: localToUtc(cfg.year, cfg.month, 15, cfg.startLocalMin, c.tz), lat: c.lat, lon: c.lon, seed: cfg.seed, player: cfg.entries.filter((e) => e.isPlayer).map((e) => e.idx), ...o };
 }
 

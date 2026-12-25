@@ -20,9 +20,9 @@ const TECH_FLOOR = 14;
 const LEDGER_CATS: readonly LedgerCat[] = ['prize', 'sponsor', 'merch', 'engineSales', 'driverSales', 'other_in', 'salDrivers', 'salStaff', 'salEngineers', 'development', 'manufacture', 'crash', 'pu', 'facilities', 'logistics', 'hospitality', 'marketing', 'academy', 'scouting', 'politics', 'entryFee', 'interest', 'fines', 'other_out'];
 /** Lo que cabe esperar de los lugares sin vender. */
 const openSlotsM = (s: GameState, team: TeamId): number => SLOTS.reduce((a, _, i) => a + (slotFree(T(s, team), i, s.year, s.year) ? slotValueM(s, team, i) : 0), 0);
-/** Lugar para técnica bajo el tope, con el margen de prudencia de cada uno. */
 /** Se planifica por debajo del límite: un choque caro en diciembre no puede convertirse en una sanción. */
 const CAP_MARGIN = 0.985;
+/** Lugar para técnica bajo el tope, con ese margen de prudencia. */
 export function capRoomM(s: GameState, team: TeamId): number { const f = T(s, team).finance; return f.capLimitM * CAP_MARGIN - f.capSpentM - committedCapM(s, team) - crashLeftM(s, team); }
 
 /** Enero (o al asumir): arma el presupuesto completo. Mismo cálculo para todos; el jugador lo recibe como propuesta y lo puede cambiar. */

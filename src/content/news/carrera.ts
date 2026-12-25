@@ -254,7 +254,7 @@ tercera ~ ¿Cuánto tarda en volver el ritmo? ~ {pilotoApellido} reaparece en {l
   'quali.pole': N(0.4, 'pole', `
 previa ~ Pole de {piloto} en {lugar} ~ {piloto} ({equipo}) marcó {tiempo} y largará primero. {^segundo} lo acompañará en la primera fila.
 horquilla ~ {tiempo} y a otra cosa ~ {pilotoApellido} clavó la pole en {lugar} en la última salida. {segundo} venía mejorando y se quedó con las ganas.
-tercera ~ Dónde ganó {pilotoApellido} la pole de {lugar} ~ En hacer su mejor vuelta cuando valía. {^segundo} quedó cerca, y en clasificación cerca es la segunda fila de la foto.
+tercera ~ Dónde ganó {pilotoApellido} la pole de {lugar} ~ En hacer su mejor vuelta cuando valía. {^segundo} quedó cerca y larga al lado, que en la primera curva puede ser casi lo mismo.
 vespertino ~ {piloto} largará desde la primera posición ~ {equipo} se quedó con la clasificación en {lugar}. {^segundo} promete pelea para mañana.
 corde ~ La vuelta limpia de {pilotoApellido} ~ {tiempo}. Hay vueltas que se escuchan distinto, y la de {lugar} fue de ésas.
 cordolo ~ {pilotoApellido}, dueño del sábado ~ Se tomó un minuto en el box, salió y dejó a {lugar} mirando el cronómetro.`),

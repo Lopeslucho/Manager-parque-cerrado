@@ -6,20 +6,20 @@ import type { GroundTextures } from './textures';
 
 export interface Shared { [k: string]: IUniform }
 export function makeShared(t: GroundTextures): Shared {
-  return { tGC: { value: t.color }, tGN: { value: t.normal }, tNoise: { value: t.noise }, uTime: { value: 0 }, uWet: { value: 0 }, uDry: { value: 0 }, uRain: { value: 0 }, uRubber: { value: 0.4 }, uNight: { value: 0 }, uMirror: { value: null as Texture | null }, uMirrorM: { value: new Matrix4() }, uMirrorOn: { value: 0 }, uMirrorP: { value: new Vector4(0, 1, 0, 0) }, tFlood: { value: null as Texture | null }, uFlood: { value: 0 }, uFloodBox: { value: new Vector4(0, 0, 1, 1) } };
+  return { tGC: { value: t.color }, tGN: { value: t.normal }, tNoise: { value: t.noise }, uTime: { value: 0 }, uWet: { value: 0 }, uDry: { value: 0 }, uRain: { value: 0 }, uRubber: { value: 0.4 }, uNight: { value: 0 }, uMirror: { value: null as Texture | null }, uMirrorM: { value: new Matrix4() }, uMirrorOn: { value: 0 }, uMirrorP: { value: new Vector4(0, 1, 0, 0) }, tFlood: { value: null as Texture | null }, uFlood: { value: 0 }, uFloodBox: { value: new Vector4(0, 0, 1, 1) }, uExpo: { value: 1 } };
 }
 export interface Patch { uniforms: Record<string, IUniform>; vPars?: string; vMain?: string; fPars?: string; /** tras map_fragment */ color?: string; rough?: string; normal?: string; /** tras lights_fragment_maps */ lights?: string; emissive?: string; key: string; defines?: Record<string, string | number> }
 /** inserta código en un material estándar sin perder sombras, niebla ni entorno */
 export function patchMaterial<T extends Material>(m: T, p: Patch): T {
   m.onBeforeCompile = (s: WebGLProgramParametersWithUniforms) => {
     Object.assign(s.uniforms, p.uniforms); const r = (src: string, at: string, add: string, before = false): string => (add ? src.replace(at, before ? `${add}\n${at}` : `${at}\n${add}`) : src);
-    let v = s.vertexShader, f = s.fragmentShader; v = r(v, '#include <common>', p.vPars ?? ''); v = r(v, '#include <begin_vertex>', p.vMain ?? ''); f = r(f, '#include <common>', p.fPars ?? ''); f = r(f, '#include <map_fragment>', p.color ?? ''); f = r(f, '#include <roughnessmap_fragment>', p.rough ?? ''); f = r(f, '#include <normal_fragment_maps>', p.normal ?? ''); f = r(f, '#include <emissivemap_fragment>', p.emissive ?? ''); f = r(f, '#include <lights_fragment_maps>', p.lights ?? ''); if (f.includes('tFlood')) f = r(f, '#include <lights_fragment_end>', '{ float fk = mix(1., texture2D(tFlood, (vWp.xz - uFloodBox.xy) / uFloodBox.zw).r * 1.275, uFlood); reflectedLight.directDiffuse *= fk; reflectedLight.directSpecular *= fk; }'); s.vertexShader = v; s.fragmentShader = f;
+    let v = s.vertexShader, f = s.fragmentShader; v = r(v, '#include <common>', p.vPars ?? ''); v = r(v, '#include <begin_vertex>', p.vMain ?? ''); f = r(f, '#include <common>', p.fPars ?? ''); f = r(f, '#include <map_fragment>', p.color ?? ''); f = r(f, '#include <roughnessmap_fragment>', p.rough ?? ''); f = r(f, '#include <normal_fragment_maps>', p.normal ?? ''); f = r(f, '#include <emissivemap_fragment>', p.emissive ?? ''); f = r(f, '#include <lights_fragment_maps>', p.lights ?? ''); if (f.includes('tFlood')) f = r(f, '#include <lights_fragment_end>', '{ float fk = mix(1., texture2D(tFlood, (vWp.xz - uFloodBox.xy) / uFloodBox.zw).r * 1.275, uFlood); reflectedLight.directDiffuse *= fk; reflectedLight.directSpecular *= fk; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.93, .97, 1.) * (fk * uFlood * .085); }'); s.vertexShader = v; s.fragmentShader = f;
   };
   m.customProgramCacheKey = () => p.key; if (p.defines) (m as unknown as { defines: Record<string, unknown> }).defines = { ...(m as unknown as { defines?: Record<string, unknown> }).defines, ...p.defines }; return m;
 }
 
 export const GROUND_PARS = /* glsl */ `
-uniform highp sampler2DArray tGC, tGN; uniform sampler2D tNoise; uniform float uTime, uWet, uDry, uRain, uRubber, uNight, uMirrorOn; uniform sampler2D uMirror; uniform mat4 uMirrorM; uniform vec4 uMirrorP; uniform sampler2D tFlood; uniform float uFlood; uniform vec4 uFloodBox; varying vec3 vWp;
+uniform highp sampler2DArray tGC, tGN; uniform sampler2D tNoise; uniform float uTime, uWet, uDry, uRain, uRubber, uNight, uMirrorOn; uniform sampler2D uMirror; uniform mat4 uMirrorM; uniform vec4 uMirrorP; uniform sampler2D tFlood; uniform float uFlood; uniform vec4 uFloodBox; uniform float uExpo; varying vec3 vWp;
 vec4 nz(vec2 p){ return texture2D(tNoise, p); }
 vec2 rot2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c*p.x - s*p.y, s*p.x + c*p.y); }
 float hs(float n){ return fract(sin(n * 127.1) * 43758.5453); } float hs2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

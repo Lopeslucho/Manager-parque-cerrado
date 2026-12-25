@@ -10,7 +10,7 @@ import {
 import { sunTransmittance } from './sun';
 
 export const SUN_E = 12;
-export interface SkyState { /** dirección al sol */ sun: Vector3; /** 0-1 */ cloud: number; /** mm/h */ rain: number; /** 1 limpio – 4 bruma */ haze: number; /** resplandor de ciudad de noche, radiancia */ glow: Color; /** semilla de nubes */ seed: number; /** color medio del suelo */ ground: Color }
+export interface SkyState { /** dirección al sol */ sun: Vector3; /** 0-1 */ cloud: number; /** mm/h */ rain: number; /** 1 limpio – 4 bruma */ haze: number; /** resplandor de ciudad de noche, radiancia */ glow: Color; /** semilla de nubes */ seed: number; /** color medio del suelo */ ground: Color; /** irradiancia de las torres de luz sobre el suelo */ lamp: number }
 
 const ATMOS = /* glsl */ `
 #define PI 3.14159265359
@@ -42,7 +42,7 @@ float wf(vec3 p, float n){ return worley(p, n) * .625 + worley(p, n * 2.) * .25 
 void main(){ vec3 p = vec3(vUv, uZ); if (uMode < .5){ float a = 0., w = 1., s = 0.; float n = 4.; for (int i = 0; i < 4; i++){ a += perlin(p, n) * w; s += w; w *= .5; n *= 2.; } float pf = clamp(a / s * 1.6 + .5, 0., 1.); pf = abs(pf * 2. - 1.) * .35 + pf * .65; float w0 = wf(p, 4.); float pw = clamp((pf - (w0 - 1.)) / (2. - w0), 0., 1.); o = vec4(pw, w0, wf(p, 8.), wf(p, 14.)); } else o = vec4(wf(p, 3.), wf(p, 6.), wf(p, 10.), 1.); }`;
 
 const SKY = /* glsl */ `precision highp float; precision highp sampler3D; in vec3 vD; out vec4 o; ${ATMOS}
-uniform sampler2D uTrans, uMulti; uniform sampler3D uShape, uDetail; uniform vec3 uSun, uMoon, uGlow, uGround; uniform float uE, uCov, uOver, uRain, uPass, uAlpha, uSeed, uClouds; uniform int uSteps;
+uniform sampler2D uTrans, uMulti; uniform sampler3D uShape, uDetail; uniform vec3 uSun, uMoon, uGlow, uGround, uLamp; uniform float uE, uCov, uOver, uRain, uPass, uAlpha, uSeed, uClouds; uniform int uSteps;
 vec3 T(vec3 p, vec3 s){ float r = length(p), mu = dot(p, s) / r; float cg = -sqrt(max(0., 1. - (Rg/r)*(Rg/r))); return texture(uTrans, transUV(max(0., r - Rg), mu)).rgb * smoothstep(cg - .006, cg + .006, mu); }
 vec3 MS(float h, float mu){ return texture(uMulti, vec2(mu * .5 + .5, clamp(h / (Rt - Rg), 0., 1.))).rgb; }
 // integra luz dispersada entre a y b
@@ -73,7 +73,7 @@ void main(){
     float tc = td > 0. ? tw / td : ta; march(p, d, 0., tc, 10, s, L, tr); L *= E; vec3 L0 = L; vec3 trc = tr; vec3 L1 = vec3(0.); march(p, d, tc, tt, 14, s, L1, tr); L = L0 + trc * Lc + Tc * L1 * E; alpha = Tc; float fade = smoothstep(.012, .05, d.y); vec3 clear = L0 + L1 * E; vec3 far = mix(clear, L0 + trc * (sunC * .035 + amb * .5), uOver * .8); L = mix(far, L, fade); alpha = mix(mix(1., .0, uOver), alpha, fade);
   } else { march(p, d, 0., tt, 26, s, L, tr); L *= E; vec3 amb = E * MS(1.5, s.y) * 2.4; L = mix(L, amb * .55 + E * T(vec3(0., Rg + 1., 0.), s) * .012, uOver * .85); alpha = 1. - uOver; }
   float gy = max(d0.y, 0.); L += uGlow * (exp(-gy * 5.) * .55 + exp(-gy * 18.) * .9) * (1. + uCov * .8); L += vec3(.00012, .00018, .0003) * uE * .12;
-  if (d0.y < 0.) { vec3 irr = E * T(vec3(0., Rg + .2, 0.), s) * max(0., s.y) * (1. - uOver * .97) + E * PI * MS(.3, s.y) * (1.6 - uOver * .9) + uGlow * PI; vec3 g = uGround * irr / PI; L = mix(L, g, smoothstep(0., -.16, d0.y)); alpha = 0.; }
+  if (d0.y < 0.) { vec3 irr = E * T(vec3(0., Rg + .2, 0.), s) * max(0., s.y) * (1. - uOver * .97) + E * PI * MS(.3, s.y) * (1.6 - uOver * .9) + uGlow * PI + uLamp; vec3 g = uGround * irr / PI; L = mix(L, g, smoothstep(0., -.16, d0.y)); alpha = 0.; }
   o = vec4(min(L, vec3(60.)), alpha); if (any(isnan(o)) || any(isinf(o))) o = vec4(0., 0., 0., 1.); }`;
 const SKYV = 'out vec3 vD; uniform mat3 uFace; void main(){ vD = uFace * vec3(position.xy, 1.); gl_Position = vec4(position.xy, 0., 1.); }';
 
@@ -99,7 +99,7 @@ export class SkySystem {
     this.cubes = [0, 1].map(() => new WebGLCubeRenderTarget(size, { type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false })) as [WebGLCubeRenderTarget, WebGLCubeRenderTarget];
     // base de cada cara (GL: s, t, eje mayor) para que textureCube devuelva la dirección correcta
     this.faces = [[0, 0, -1, 0, -1, 0, 1, 0, 0], [0, 0, 1, 0, -1, 0, -1, 0, 0], [1, 0, 0, 0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 0, -1, 0, -1, 0], [1, 0, 0, 0, -1, 0, 0, 0, 1], [-1, 0, 0, 0, -1, 0, 0, 0, -1]];
-    this.sky = new ShaderMaterial({ glslVersion: GLSL3, vertexShader: SKYV, fragmentShader: SKY, depthTest: false, depthWrite: false, uniforms: { uTrans: { value: this.trans.texture }, uMulti: { value: this.multi.texture }, uShape: { value: this.shape.texture }, uDetail: { value: this.detail.texture }, uSun: { value: new Vector3() }, uMoon: { value: new Vector3(0.35, 0.72, -0.5).normalize() }, uGlow: { value: new Color(0) }, uGround: { value: new Color(0.08, 0.1, 0.05) }, uE: { value: SUN_E }, uCov: { value: 0.4 }, uOver: { value: 0 }, uRain: { value: 0 }, uPass: { value: 0 }, uAlpha: { value: 1 }, uSeed: { value: 0 }, uClouds: { value: 1 }, uSteps: { value: steps }, uHaze: { value: 1 }, uFace: { value: null } },
+    this.sky = new ShaderMaterial({ glslVersion: GLSL3, vertexShader: SKYV, fragmentShader: SKY, depthTest: false, depthWrite: false, uniforms: { uTrans: { value: this.trans.texture }, uMulti: { value: this.multi.texture }, uShape: { value: this.shape.texture }, uDetail: { value: this.detail.texture }, uSun: { value: new Vector3() }, uMoon: { value: new Vector3(0.35, 0.72, -0.5).normalize() }, uLamp: { value: new Color(0, 0, 0) }, uGlow: { value: new Color(0) }, uGround: { value: new Color(0.08, 0.1, 0.05) }, uE: { value: SUN_E }, uCov: { value: 0.4 }, uOver: { value: 0 }, uRain: { value: 0 }, uPass: { value: 0 }, uAlpha: { value: 1 }, uSeed: { value: 0 }, uClouds: { value: 1 }, uSteps: { value: steps }, uHaze: { value: 1 }, uFace: { value: null } },
       blending: CustomBlending, blendEquation: AddEquation, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneFactor });
     this.skyScene.add(q1(this.sky));
     this.domeMat = new ShaderMaterial({ side: BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { uA: { value: this.cubes[0].texture }, uB: { value: this.cubes[1].texture }, uMix: { value: 0 }, uSun: { value: this.sun }, uSunC: { value: new Color() }, uMoon: this.sky.uniforms.uMoon!, uStars: { value: 0 }, uFlash: { value: 0 } }, vertexShader: 'varying vec3 p; void main(){ p = position; vec4 q = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.); gl_Position = q.xyww; }', fragmentShader: DOMEF });
@@ -112,8 +112,8 @@ export class SkySystem {
 
   /** true si el estado cambió lo suficiente como para hornear de nuevo */
   set(st: SkyState): boolean {
-    const k = [st.sun.x, st.sun.y, st.sun.z].map((v) => Math.round(v * 70)).join() + '|' + Math.round(st.cloud * 14) + '|' + Math.round(Math.min(6, st.rain) * 2) + '|' + st.haze.toFixed(1) + '|' + st.glow.getHexString(); const over = smooth01((st.cloud - 0.72) / 0.22), rain = Math.min(1, st.rain / 5); this.sunVis = (1 - over * 0.985) * (1 - 0.25 * smooth01((st.cloud - 0.35) / 0.4));
-    sunTransmittance(st.sun.y, st.haze, this.sunColor); if (k === this.key) return false; this.key = k; const u = this.sky.uniforms; (u.uSun!.value as Vector3).copy(st.sun); u.uCov!.value = Math.min(1, 0.12 + st.cloud * 0.95); u.uOver!.value = over; u.uRain!.value = rain; u.uSeed!.value = st.seed; u.uHaze!.value = st.haze; (u.uGlow!.value as Color).copy(st.glow); (u.uGround!.value as Color).copy(st.ground); u.uClouds!.value = st.cloud > 0.015 ? 1 : 0; this.luts(st.haze); this.sun.copy(st.sun);
+    const k = [st.sun.x, st.sun.y, st.sun.z].map((v) => Math.round(v * 70)).join() + '|' + Math.round(st.cloud * 14) + '|' + Math.round(Math.min(6, st.rain) * 2) + '|' + st.haze.toFixed(1) + '|' + st.glow.getHexString() + '|' + st.lamp.toFixed(1); const over = smooth01((st.cloud - 0.72) / 0.22), rain = Math.min(1, st.rain / 5); this.sunVis = (1 - over * 0.985) * (1 - 0.25 * smooth01((st.cloud - 0.35) / 0.4));
+    sunTransmittance(st.sun.y, st.haze, this.sunColor); if (k === this.key) return false; this.key = k; const u = this.sky.uniforms; (u.uSun!.value as Vector3).copy(st.sun); u.uCov!.value = Math.min(1, 0.12 + st.cloud * 0.95); u.uOver!.value = over; u.uRain!.value = rain; u.uSeed!.value = st.seed; u.uHaze!.value = st.haze; (u.uGlow!.value as Color).copy(st.glow); (u.uGround!.value as Color).copy(st.ground); (u.uLamp!.value as Color).setRGB(0.93, 0.97, 1).multiplyScalar(st.lamp); u.uClouds!.value = st.cloud > 0.015 ? 1 : 0; this.luts(st.haze); this.sun.copy(st.sun);
     (this.domeMat.uniforms.uSunC!.value as Color).copy(this.sunColor).multiplyScalar(this.sunVis); this.domeMat.uniforms.uStars!.value = smooth01((-st.sun.y - 0.06) / 0.12); this.inPlace = false; this.job = { face: 0, pass: 0, passes: this.passes }; return true;
   }
   private face(f: number, pass: number, rt: WebGLCubeRenderTarget): void {

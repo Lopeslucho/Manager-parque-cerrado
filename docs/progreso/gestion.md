@@ -15,7 +15,7 @@ Sigue a nucleo, negocio, personas, tecnica y mundo: sus notas valen salvo lo que
 12. **Pruebas nuevas:** `tests/mgmt/gestion-reglas.test.ts` (21).
 ## Sigue `motor-2`, 25-12-2026 (en curso)
 - **Salida para el equipo hundido:** faltaba plata, no técnica (Haas gastaba 57-62 % del tope con la caja en cero, dueño familiar y siete años sin comprador). Ahora un equipo que gastó menos del 75 % del tope dos de los últimos tres años consigue un **socio minoritario** (`investorSeason` en sale.ts: 18-30 % del equipo, parte entra a la caja y sube el aporte anual; modelo Otro Capital y Alpine, 2023). Vale también para el jugador, con correo y noticia. Además, al vender un equipo la IA seguía gastando como el dueño anterior (`spendProfile`). Haas último desde 2030: 28 de 36 años → 15.
-- **Saltos de 5 puestos o más:** la mitad salía de los años de reglamento nuevo (11 de 66 equipos; real ~3 de 40). Sorpresas del auto nuevo más chicas (`CONCEPTS`, `FLOP_POINTS`, `wildness`) y con reglamento nuevo pesa más quién diseña.
+- **Saltos de 5 puestos o más:** la mitad salía de los años de reglamento nuevo (11 de 66 equipos; real ~3 de 40). Sorpresas del auto nuevo más chicas (`CONCEPTS`, `FLOP_POINTS`, `wildness`).
 - `archive`: `posRound` en cada fila y `date` en cada carrera; las canceladas ya no corren los índices. `consultame` retirado (las partidas viejas pasan a «resuelven» en motor y «yo» en el resto). `augment.ts` borrado.
 ## Tabla de jefes, puesto 2026-2031 (`boss-table.ts`, código final del 25-12)
 | Equipo y jefe | Promedio por año | Notas |

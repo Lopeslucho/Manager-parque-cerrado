@@ -32,8 +32,8 @@ export class CarreraSonora {
   private vista: VistaSonora | null = null; private visto = 0; private spot = -1e9; private lado = 1; private t = 0; private publico = 0.35; private antes: SessionFrame['phase'] | null = null; private luces = 0; private estado: string[] = []; private quieto = 0; private pos = new Map<number, number>(); private ultimoTrueno = 0; private nivel2d = 0;
   readonly voces: { ing: [Persona, Persona]; pil: Map<number, Persona>; muro: Persona };
   constructor(private d: AudioDirector, private s: SesionSonora) {
-    const g = s.gente, a: Persona = g && esMujer(g.ingenieros[0]) ? 'ing2' : 'ing1', b: Persona = g && esMujer(g.ingenieros[1]) ? 'ing2' : a === 'ing1' ? 'ing3' : 'ing1', P: Persona[] = ['pil1', 'pil2', 'pil3', 'pil4'];
-    this.voces = { ing: [a, b === a ? (a === 'ing2' ? 'ing3' : 'ing2') : b], pil: new Map(), muro: a !== 'ing3' && b !== 'ing3' ? 'ing3' : 'ing2' };
+    const g = s.gente, voz = (n?: string): Persona => (n && esMujer(n) ? 'ing2' : 'ing1'), P: Persona[] = ['pil1', 'pil2', 'pil3', 'pil4'], a = voz(g?.ingenieros[0]); let b = voz(g?.ingenieros[1]); if (a === b && a === 'ing1') b = 'ing3';
+    const libre = (['ing3', 'ing1', 'ing2'] as Persona[]).filter((x) => x !== a && x !== b), m = voz(g?.estratega); this.voces = { ing: [a, b], pil: new Map(), muro: m === 'ing2' && libre.includes('ing2') ? 'ing2' : libre[0] ?? 'ing3' };
     // dos pilotos del mismo equipo nunca comparten voz
     s.mios.forEach((i, k) => { let n = mezcla32(s.entries[i]?.driverId ?? String(i)) % 4; if (k && P[n] === this.voces.pil.get(s.mios[0]!)) n = (n + 1) % 4; this.voces.pil.set(i, P[n]!); });
     this.visto = s.lineas.length; s.pintores.add(this.pintor); this.quieto = window.setInterval(this.reposo, 200);

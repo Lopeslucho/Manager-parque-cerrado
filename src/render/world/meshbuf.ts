@@ -10,6 +10,8 @@ export class MeshBuf {
   quad(i: number, j: number, k: number, l: number): void { this.idx.push(i, j, k, i, k, l); }
   /** cuadrilátero plano con normal propia, en orden antihorario visto de frente */
   face(A: Vector3, B: Vector3, C: Vector3, D: Vector3, u0 = 0, v0 = 0, u1 = 1, v1 = 1, ...ex: number[][]): void { a.subVectors(B, A); b.subVectors(D, A); n.crossVectors(a, b).normalize(); const i = this.v(A.x, A.y, A.z, n.x, n.y, n.z, u0, v0, ...ex); this.v(B.x, B.y, B.z, n.x, n.y, n.z, u1, v0, ...ex); this.v(C.x, C.y, C.z, n.x, n.y, n.z, u1, v1, ...ex); this.v(D.x, D.y, D.z, n.x, n.y, n.z, u0, v1, ...ex); this.quad(i, i + 1, i + 2, i + 3); }
+  /** triángulos de un polígono horizontal, siempre mirando hacia arriba */
+  up(tris: number[][], o: number): void { const P = this.p; for (const t of tris) { const a = o + t[0]!, b = o + t[1]!, c = o + t[2]!; const s = (P[b * 3 + 2]! - P[a * 3 + 2]!) * (P[c * 3]! - P[a * 3]!) - (P[b * 3]! - P[a * 3]!) * (P[c * 3 + 2]! - P[a * 3 + 2]!); if (s > 0) this.tri(a, b, c); else this.tri(a, c, b); } }
   /** caja orientada: centro de la base, eje largo t, izquierda l; medidas en m */
   box(o: Vector3, t: Vector3, l: Vector3, len: number, h: number, w: number, ex: number[][] = [], faces = 'tslfb', uvm = 1): void {
     const hx = len / 2, hw = w / 2; const P = (s: number, q: number, y: number): Vector3 => new Vector3(o.x + t.x * s * hx + l.x * q * hw, o.y + y, o.z + t.z * s * hx + l.z * q * hw); const U = len / uvm, V = h / uvm, W = w / uvm;

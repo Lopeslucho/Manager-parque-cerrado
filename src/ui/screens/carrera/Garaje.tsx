@@ -5,10 +5,12 @@ import { Button, cx, EmptyState, Icono, Modal, PosBadge, Segmented, Select, Step
 import { usePulso, useVivo, type Vivo } from './sesion';
 import { certeza, Dijo, enZona, Mandos, medioDe } from './Puesta';
 import { tanda } from './programa';
-import { alerta, cron, n1, PROGRAMAS, reloj, vueltas } from './textos';
+import { alerta, cron, gomas, n1, PROGRAMAS, reloj, segmento, vueltas } from './textos';
 import { colorDe } from './Torre';
 
 const nombreDe = (p: RunProgram | undefined): string => PROGRAMAS.find((x) => x.v === p)?.nombre ?? 'En pista';
+/** juegos sin estrenar del compuesto que toca en este segmento */
+const nuevos = (v: Vivo, i: number, k: 'S' | 'M'): string => { const n = v.juegos(i).filter((x) => x.kind === k && !x.used).length, q = gomas(k); return n === 0 ? `Sin ${q} nuevos` : n === 1 ? `Queda un juego nuevo de ${q}` : `Quedan ${n} juegos nuevos de ${q}`; };
 const LARGO = new Set<RunProgram>(['longRun', 'tyreTest']);
 function estado(v: Vivo, c: CarFrame, f: SessionFrame): string {
   if (c.eliminated) return 'Quedó eliminado'; if (c.status === 'retired' || c.status === 'stopped') return 'No vuelve a salir'; if (f.phase === 'finished') return 'Terminó';

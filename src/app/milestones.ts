@@ -34,9 +34,12 @@ const HZ: Record<string, (v: V) => [kind: Milestone['kind'], title: string, unti
   'hz.commitment': () => ['people', 'Vence una promesa tuya', 'que venza una promesa'], 'hz.review': () => ['other', 'Se revisa una decisión del cuaderno', 'revisar una decisión'], 'hz.scenario': () => ['money', 'Vence el plazo del desafío', 'el plazo del desafío'],
   'hz.summerShutdown': (v) => ['other', `Receso de verano, ${v.n} días`, 'el receso de verano'], 'hz.winterShutdown': (v) => ['other', `Cierre de fin de año, ${v.n} días`, 'el cierre de fin de año'], 'hz.calendar': (v) => ['other', `Sale el calendario ${v.anio}`, `el calendario ${v.anio}`], 'hz.rookieFP1': (v) => ['people', `Faltan ${v.n} prácticas con novatos`, 'cumplir con los novatos'],
 };
+/** lo que sigue contando para quien se quedó sin equipo */
+const SUELTO = /^hz\.(race|sprint|testing|answer|calendar)$/;
 const fromCore = (s: GameState): Milestone[] => {
   const by = new Map<string, Milestone & { n: number; v: V; hz: string }>();
   for (const h of query('horizon', (a) => a.horizon(s), [])) {
+    if (s.manager.unemployed && !SUELTO.test(h.key)) continue;
     const date = h.date ?? (h.round !== undefined ? s.season.rounds.find((x) => x.round === h.round)?.dates[0] : undefined);
     if (!date || diffDays(s.date, date) <= 0) continue;
     const k = h.key === 'hz.unit' ? `${h.key}${date}${h.vars.pieza}` : `${h.key}${date}${h.link?.id ?? ''}`, had = by.get(k), n = (had?.n ?? 0) + 1, v = h.key === 'hz.unit' ? { ...h.vars, n } : h.vars, f = HZ[h.key]?.(v) ?? (['other', say(h.key, v), low(say(h.key, v))] as const);

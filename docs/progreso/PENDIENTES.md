@@ -30,3 +30,4 @@
 ## De pantallas-2 (25/12/2026)
 - **mundo o gestion:** guardar en `archive` el puesto por fecha y las fechas de cada carrera archivada: el documental y la historia hoy los recalculan con `perRound`.
 - **motor y stewards:** cuando pasen la plancha a 8 mm, avisar para cambiar `ui/screens/finde/datos.ts` a la vez.
+- **gestion (`mgmt/business/career.ts`):** al aceptar un puesto, las otras propuestas quedan abiertas en el correo y siguen pidiendo respuesta en el equipo nuevo (Aston Martin sigue «ofreciendo el puesto» en el escritorio de Racing Bulls): cerrarlas en `takeJob`.

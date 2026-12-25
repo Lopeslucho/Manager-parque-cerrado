@@ -10,7 +10,7 @@ import { faltan, milestones, nextRace } from '@app/milestones';
 import { navigate, useRouter } from '@app/router';
 import { closeGame, saveNow, useApp, useGame, useSel } from '@app/store';
 import { AREAS, areaScreens, screenDef, warmScreen, type AreaId, type ScreenDef } from '@ui/screens/registry';
-import { ask, Button, cx, Flag, Icono, IconButton, KeyHint, Modal, sfx, Tabs, TeamMark, Tip, toast, useCompact, useMobile } from '@ui/kit';
+import { ask, Button, cx, Flag, Icono, IconButton, KeyHint, Modal, PersonAvatar, sfx, Tabs, TeamMark, Tip, toast, useCompact, useMobile } from '@ui/kit';
 import { AdvanceButton, AdvancePanel } from './Advance';
 import { Finder, openFinder } from './Finder';
 import { Guide } from './Guide';

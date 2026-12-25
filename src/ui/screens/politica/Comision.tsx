@@ -36,7 +36,7 @@ export function Comision({ s, p }: { s: GameState; p: RuleProposal }) {
   const vota = (v: 'yes' | 'no' | 'abstain'): void => { run((a, g) => a.vote(g, p.id, v), { ok: v === 'yes' ? 'Vas a votar a favor' : v === 'no' ? 'Vas a votar en contra' : 'Te vas a abstener' }); };
   return (
     <article className="pol-com">
-      <header className="pol-tema"><div><h2>{p.title}</h2><p>{p.body} Propone {de(s, p.proposer)}, para {p.effectiveYear}.</p></div><div className="pol-cuenta"><strong>{chance(now)}</strong><span>de que salga</span></div></header>
+      <header className="pol-tema"><div><h2>{p.title}</h2><p>{p.body} Propone {de(s, p.proposer)}, para {p.effectiveYear}.</p></div><div className="pol-cuenta"><span>Que salga</span><strong>{chance(now)}</strong></div></header>
       <div className="pol-sala">
         <div className="pol-hemi">
           <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden><path d="M7 54A43 44.4 0 0 1 93 54" /><path d="M24 54A26 27 0 0 1 76 54" /></svg>
@@ -47,8 +47,8 @@ export function Comision({ s, p }: { s: GameState; p: RuleProposal }) {
         <Pasillo key={`${p.id}-${team}`} s={s} p={p} team={team} />
       </div>
       <div className="pol-voto">
-        <div><h3>Tu voto</h3><p><b className={`es-${c[1]}`}>{c[0]}.</b> Se vota el {fechaLarga(p.votesOn)}, {cuando(s.date, p.votesOn)}.</p>{pt && s.teams[pt] && <p className="u-aviso">Le diste tu palabra a {s.teams[pt]!.name}: votar {pv === 'yes' ? 'a favor' : 'en contra'}.</p>}</div>
-        <div className="pol-ops">{(['yes', 'no', 'abstain'] as const).map((v) => { const q = sale(s, p, v), rota = !!pt && v !== pv; return <button key={v} type="button" aria-pressed={p.playerVote === v} onClick={() => vota(v)}><b>{v === 'yes' ? 'A favor' : v === 'no' ? 'En contra' : 'Abstenerme'}</b><span>Sale {chance(q)}</span><small>{rota ? `Rompés tu palabra con ${s.teams[pt]?.name}` : v === 'abstain' ? 'Nadie te lo agradece ni te lo reprocha' : 'Lo recuerdan los que votan con vos y los que no'}</small></button>; })}</div>
+        <div><h3>Tu voto</h3><p><b className={`es-${c[1]}`}>{c[0]}.</b> Se vota el {fechaLarga(p.votesOn)}, {cuando(s.date, p.votesOn)}.</p>{((c[1] === 'bien' && p.playerVote === 'no') || (c[1] === 'mal' && p.playerVote === 'yes')) && <p className="u-aviso">Hoy tu voto va contra lo que te conviene.</p>}{pt && s.teams[pt] && <p className="u-aviso">Le diste tu palabra a {s.teams[pt]!.name}: votar {pv === 'yes' ? 'a favor' : 'en contra'}.</p>}</div>
+        <div className="pol-ops">{(['yes', 'no', 'abstain'] as const).map((v) => { const q = sale(s, p, v), rota = !!pt && v !== pv; return <button key={v} type="button" aria-pressed={p.playerVote === v} onClick={() => vota(v)}><b>{v === 'yes' ? 'A favor' : v === 'no' ? 'En contra' : 'Abstenerme'}</b><span>Que salga: {chance(q)}</span><small>{rota ? `Rompés tu palabra con ${s.teams[pt]?.name}` : v === 'abstain' ? 'Nadie te lo agradece ni te lo reprocha' : 'Lo recuerdan los que votan con vos y los que no'}</small></button>; })}</div>
       </div>
       {(fia === 'no' || fom === 'no') && <Notice>{fia === 'no' && fom === 'no' ? 'La FIA y la FOM están en contra' : `La ${fia === 'no' ? 'FIA' : 'FOM'} está en contra`}: sin {fia === 'no' && fom === 'no' ? 'ellas' : 'ella'} no sale, aunque junten todos los equipos.</Notice>}
       <p className="u-3 u-chico">Las posiciones son lo que tu gente cree. Cuanto mejor te llevás con un equipo y más oficio político tenés, menos se equivocan. Capital político: {num(me.politicalCapital)} de 100. <button type="button" className="enlace" onClick={() => navigate('agenda', 'lobby')}>Pedir una tarde de pasillo en la agenda</button></p>

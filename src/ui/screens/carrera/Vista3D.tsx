@@ -42,7 +42,7 @@ export function Vista3D({ visible }: { visible: boolean }) {
   useEffect(() => {
     const lienzo = document.createElement('canvas'); lienzo.setAttribute('role', 'img'); lienzo.setAttribute('aria-label', 'La carrera en 3D'); caja.current!.prepend(lienzo); const sobre = enc.current!;
     let vive = true, suelta: (() => void)[] = []; useCamara.setState({ estado: 'carga', carga: 0, view: null, sigue: null });
-    const cae = (texto: string, tone: 'warn' | 'bad', seguir3d = false, rota = false): void => { toast(texto, { tone, ms: 9000, ...(seguir3d ? { action: { label: 'Seguir en 3D', run: () => elegir({ vista: 'ambos', insiste: true }) } } : {}) }); useCamara.setState({ vista: 'circuito', estado: useCamara.getState().view && !rota ? 'lista' : 'no' }); };
+    const cae = (texto: string, tone: 'warn' | 'bad', seguir3d = false, rota = false): void => { toast(texto, { tone, ms: 9000, ...(seguir3d ? { action: { label: 'Seguir en 3D', run: () => elegir({ vista: 'ambos' }) } } : {}) }); if (seguir3d) elegir({ vista: 'circuito', insiste: true }); /* si vuelve a pedir el 3D, se le respeta */ useCamara.setState({ vista: 'circuito', estado: useCamara.getState().view && !rota ? 'lista' : 'no' }); };
     void (async () => {
       const { RaceView, optionsFor } = await import('@render/index'); if (!vive) return; const p0 = usePrefs.getState();
       const w = await RaceView.create(lienzo, optionsFor(v.cfg, v.equipos, s.drivers, { event: v.gp, quality: calidadDe(p0.quality) }), (f) => { if (vive) useCamara.setState({ carga: f }); });

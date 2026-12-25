@@ -31,7 +31,7 @@ export function Muro() {
   // la vista queda elegida para la próxima; el 3D se arma la primera vez que se pide y queda listo mientras dure la sesión
   const pedida = useCamara((c) => c.vista), vista: VistaPista = pedida === 'reloj' && !v.esCarrera ? 'circuito' : pedida, tres = es3d(vista), lista = useCamara((c) => c.estado === 'lista'), en3d = tres && lista, ancha = useCamara((c) => c.ancha) && en3d && !movil, [armada, setArmada] = useState(tres);
   useEffect(() => { if (tres) setArmada(true); else if (movil || useCamara.getState().estado === 'no') setArmada(false); }, [tres, movil]);
-  const VISTAS: VistaPista[] = v.esCarrera ? ['circuito', 'reloj', '3d', 'ambos'] : ['circuito', '3d', 'ambos'], ponerVista = (x: VistaPista): void => elegir({ vista: x, ...(es3d(x) ? {} : { insiste: false }) });
+  const VISTAS: VistaPista[] = v.esCarrera ? ['circuito', 'reloj', '3d', 'ambos'] : ['circuito', '3d', 'ambos'], ponerVista = (x: VistaPista): void => elegir({ vista: x });
   const cambiaAuto = (d: number): void => { const k = v.mios.indexOf(v.foco.getState().car), n = v.mios[(k + d + v.mios.length) % v.mios.length]; if (n !== undefined) v.foco.setState({ car: n }); };
   useHotkeys([
     { k: 'espacio', label: 'Pausa o seguir', group: 'Tiempo', run: () => v.loop.toggle() }, ...VEL.map((x, i) => ({ k: String(i + 1), label: `Velocidad ${x}×`, group: 'Tiempo' as const, run: () => { const u = v.loop.ui.getState(); if (u.auto && (!u.playing || Math.round(u.speed) === u.base)) v.loop.setBase(x); else v.loop.setSpeed(x); } })),

@@ -42,14 +42,14 @@ def placa(nm, loc, tgt, sx, sy, fuerza, col=(1, 1, 1), camara=False):
 
 def luces(estudio):
     world((.60, .66, .74), .05 if estudio else .16)
-    placa('techo', (0, 0, 4.6), (0, 0, 0), .9, 7.5, 7 if not estudio else 6)
-    placa('techo2', (-2.3, 0, 4.0), (0, 0, .3), .35, 7.0, 9)
-    placa('frente', (6.2, -2.4, 2.3), (.2, 0, .5), 3.4, 1.5, 2.6 if not estudio else 1.6, (1, .985, .96))
-    placa('trasera', (-5.0, 2.6, 2.6), (0, .6, .5), 3.6, .7, 8, (.86, .92, 1))
-    placa('morro', (1.4, -6.8, 1.9), (0, -1.5, .4), 2.4, 1.2, 3.2, (.95, .97, 1))
-    placa('baja', (4.6, .8, .38), (0, .3, .35), .3, 5.0, 1.5)
+    placa('techo', (0, 0, 4.6), (0, 0, 0), 1.0, 7.5, 11 if not estudio else 8)
+    placa('techo2', (-2.3, 0, 4.0), (0, 0, .3), .45, 7.0, 14)
+    placa('frente', (6.2, -2.4, 2.3), (.2, 0, .5), 3.6, 1.7, 5.0 if not estudio else 2.6, (1, .985, .96))
+    placa('trasera', (-5.0, 2.6, 2.6), (0, .6, .5), 3.8, .8, 14, (.86, .92, 1))
+    placa('morro', (1.4, -6.8, 1.9), (0, -1.5, .4), 2.6, 1.3, 5.0, (.95, .97, 1))
+    placa('baja', (4.6, .8, .38), (0, .3, .35), .35, 5.4, 3.0)
 
-CAM = {'side': ((0.02, 17, 1.02), (0.02, 0, .532), 110, 1120 / 276), '34': ((6.7, 4.75, 1.62), (.12, .02, .40), 66, 16 / 9),
+CAM = {'side': ((0.19, 17, 1.02), (0.19, 0, .560), 105, 1120 / 276), '34': ((6.9, 4.9, 1.66), (.24, .02, .40), 56, 16 / 9),
        'title': ((5.5, 3.05, .62), (.62, .78, .66), 42, 16 / 9), 'title-m': ((6.6, 3.0, .95), (.3, .05, 1.15), 42, 1080 / 1600)}
 
 def ajustes(sc, w, h, spp, transp, rebotes=8):
@@ -72,6 +72,9 @@ def muletto():
 
 def color_de(quien):
     if quien == 'muletto': return (*muletto(), (0, .42, .5))
+    if quien == 'negro':
+        from PIL import Image
+        f = os.path.join(librea.TMP, 'cache', 'negro.png'); Image.new('RGB', (64, 64), 0).save(f); return f, None, (0, .30, 1.)
     if quien.startswith('patron:'):   # mascara: canal R = primario, G = secundario, B = acento
         from PIL import Image
         i = int(quien[7:]); f = os.path.join(librea.TMP, 'cache', 'mas_%d_4096.png' % i)
@@ -80,7 +83,7 @@ def color_de(quien):
         return f, None, (0, .30, 1.)
     return (*librea.textura(quien), librea.ACABADO.get(quien, (0, .3, 1.)))
 
-def render(out, quien, vista, estudio=False, w=None, spp=160):
+def render(out, quien, vista, estudio=False, w=None, spp=160, capa=False):
     sc = reset(HILOS); obj, M = armar(0); f, k, ac = color_de(quien); pintar_auto(M, f, k, ac, librea.mapa_normal()); loc, tgt, lens, rel = CAM[vista]
     if vista.startswith('title'): import portada; portada.escena(sc, obj, M)
     else:
@@ -90,6 +93,8 @@ def render(out, quien, vista, estudio=False, w=None, spp=160):
     cam = camera(car_dir(*loc), car_dir(*tgt), lens)
     if vista.startswith('title'): cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 4.6; cam.data.dof.aperture_fstop = 2.4
     w = w or {'side': 1680, '34': 1760, 'title': 2400, 'title-m': 1080}[vista]; ajustes(sc, w, int(round(w / rel)), spp, not (estudio or vista.startswith('title')))
-    sc.view_settings.exposure = .1; sc.render.filepath = out; bpy.ops.render.render(write_still=True)
+    sc.view_settings.exposure = .1
+    if capa: sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -1   # lineal a la mitad: la mezcla y el revelado los hace la interfaz
+    sc.render.filepath = out; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
-    a = sys.argv; st = 'studio' in a; r = [x for x in a[4:] if x != 'studio']; render(a[1], a[2], a[3], st, int(r[0]) if r else None, int(r[1]) if len(r) > 1 else 160)
+    a = sys.argv; st = 'studio' in a; r = [x for x in a[4:] if x not in ('studio', 'capa')]; render(a[1], a[2], a[3], st, int(r[0]) if r else None, int(r[1]) if len(r) > 1 else 160, 'capa' in a)

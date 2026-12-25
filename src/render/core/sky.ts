@@ -4,8 +4,8 @@
  * El canal alfa guarda cuánto deja pasar la nube: con eso se dibujan el disco del sol, la luna y las estrellas.
  */
 import {
-  AddEquation, BackSide, ClampToEdgeWrapping, Color, CubeCamera, CustomBlending, GLSL3, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, PMREMGenerator, RGBAFormat, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, SrcAlphaFactor,
-  Texture, UnsignedByteType, Vector2, Vector3, WebGL3DRenderTarget, WebGLCubeRenderTarget, WebGLRenderTarget, type WebGLRenderer,
+  AddEquation, BackSide, ClampToEdgeWrapping, Color, CustomBlending, GLSL3, HalfFloatType, LinearFilter, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, PMREMGenerator, RGBAFormat, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, SrcAlphaFactor,
+  Texture, UnsignedByteType, Vector3, WebGL3DRenderTarget, WebGLCubeRenderTarget, WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import { sunTransmittance } from './sun';
 
@@ -114,12 +114,12 @@ export class SkySystem {
   set(st: SkyState): boolean {
     const k = [st.sun.x, st.sun.y, st.sun.z].map((v) => Math.round(v * 70)).join() + '|' + Math.round(st.cloud * 14) + '|' + Math.round(Math.min(6, st.rain) * 2) + '|' + st.haze.toFixed(1) + '|' + st.glow.getHexString(); const over = smooth01((st.cloud - 0.72) / 0.22), rain = Math.min(1, st.rain / 5); this.sunVis = (1 - over * 0.985) * (1 - 0.25 * smooth01((st.cloud - 0.35) / 0.4));
     sunTransmittance(st.sun.y, st.haze, this.sunColor); if (k === this.key) return false; this.key = k; const u = this.sky.uniforms; (u.uSun!.value as Vector3).copy(st.sun); u.uCov!.value = Math.min(1, 0.12 + st.cloud * 0.95); u.uOver!.value = over; u.uRain!.value = rain; u.uSeed!.value = st.seed; u.uHaze!.value = st.haze; (u.uGlow!.value as Color).copy(st.glow); (u.uGround!.value as Color).copy(st.ground); u.uClouds!.value = st.cloud > 0.015 ? 1 : 0; this.luts(st.haze); this.sun.copy(st.sun);
-    (this.domeMat.uniforms.uSunC!.value as Color).copy(this.sunColor).multiplyScalar(this.sunVis); this.domeMat.uniforms.uStars!.value = smooth01((-st.sun.y - 0.06) / 0.12); this.job = { face: 0, pass: 0, passes: this.passes }; return true;
+    (this.domeMat.uniforms.uSunC!.value as Color).copy(this.sunColor).multiplyScalar(this.sunVis); this.domeMat.uniforms.uStars!.value = smooth01((-st.sun.y - 0.06) / 0.12); this.inPlace = false; this.job = { face: 0, pass: 0, passes: this.passes }; return true;
   }
   private face(f: number, pass: number, rt: WebGLCubeRenderTarget): void {
-    const u = this.sky.uniforms, a = this.faces[f]!; u.uFace!.value = { elements: a, isMatrix3: true, toArray: (x: number[], o = 0) => { a.forEach((v, i) => { x[o + i] = v; }); return x; } }; u.uPass!.value = pass; const o = this.r.getRenderTarget(), ac = this.r.autoClear; this.r.autoClear = false; this.sky.blending = pass === 0 ? NoBlending : CustomBlending; this.sky.opacity = 1;
+    const u = this.sky.uniforms, a = this.faces[f]!; u.uFace!.value = a; u.uPass!.value = pass; const o = this.r.getRenderTarget(), ac = this.r.autoClear; this.r.autoClear = false; this.sky.blending = pass === 0 ? NoBlending : CustomBlending; this.sky.opacity = 1;
     // promedio progresivo: resultado = previo·(1−1/k) + nuevo/k, con constante de mezcla
-    const gl = this.r.getContext() as WebGL2RenderingContext; this.r.setRenderTarget(rt, f); if (pass > 0) { this.sky.blendSrc = 211 as never; this.sky.blendDst = 212 as never; this.sky.blendSrcAlpha = 211; this.sky.blendDstAlpha = 212; this.sky.blendColor.setScalar(1 / (pass + 1)); this.sky.blendAlpha = 1 / (pass + 1); } this.r.render(this.skyScene, this.cam); void gl; this.r.setRenderTarget(o); this.r.autoClear = ac;
+    this.r.setRenderTarget(rt, f); if (pass > 0) { this.sky.blendSrc = 211 as never; this.sky.blendDst = 212 as never; this.sky.blendSrcAlpha = 213 as never; this.sky.blendDstAlpha = 214 as never; this.sky.blendColor.setScalar(1 / (pass + 1)); this.sky.blendAlpha = 1 / (pass + 1); } this.r.render(this.skyScene, this.cam); this.r.setRenderTarget(o); this.r.autoClear = ac;
   }
   /** hornea todo ya (al cargar). passes bajo = más grano, se completa después con update() */
   bakeNow(passes = 3): void { if (!this.job) return; const j = this.job, back = this.cubes[1 - this.front]!; for (let p = 0; p < passes; p++) for (let f = 0; f < 6; f++) this.face(f, p, back); this.swap(0); if (passes < j.passes) this.job = { face: 0, pass: passes, passes: j.passes }; else this.job = null; this.inPlace = true; }
@@ -131,9 +131,6 @@ export class SkySystem {
     this.dome.position.copy(cam); const u = this.domeMat.uniforms; if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / 2.5); u.uMix!.value = this.fade * this.fade * (3 - 2 * this.fade); }
     const j = this.job; if (!j || this.fade < 1) return; const tgt = this.inPlace ? this.cubes[this.front]! : this.cubes[1 - this.front]!; this.face(j.face, j.pass, tgt); if (++j.face === 6) { j.face = 0; j.pass++; } if (j.pass >= j.passes) { this.job = null; if (this.inPlace) { this.inPlace = false; this.env_(); } else this.swap(1); }
   }
-  /** cambios nuevos durante un horneado en el lugar arrancan de cero en el cubo de atrás */
-  retarget(): void { this.inPlace = false; }
   dispose(): void { [this.trans, this.multi, this.shape, this.detail, ...this.cubes].forEach((t) => t.dispose()); this.envRT?.dispose(); this.pm.dispose(); this.sky.dispose(); this.domeMat.dispose(); this.dome.geometry.dispose(); this.dome.removeFromParent(); }
 }
 export const smooth01 = (x: number): number => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
-export { Vector2, CubeCamera, LinearMipmapLinearFilter };

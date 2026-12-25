@@ -10,7 +10,7 @@ import { netTarget, reserve, reserveMJ, thetaFor } from './energy';
 import { attackStep, endAttack, fight, headway, markLogic, modeOvertake, timeGap } from './fight';
 import { bestSet, checkFail, newCorner, rub, stepError, stopCar } from './incidents';
 import type { EmitOpts, EngineActions, EngineCtx, EngineModules, LapInfo, Phase, RaceControl, RngStream, RunOrder, RunPlanner, SetupModel, StrategyBrain, WeatherModel } from './internal';
-import { CLIP_BAND, FUEL_J, G_MIN, G_N, G_STEP, M_HI, QUALI_NET, RACE_G, buildSpeedTable, energyRules, forwardLap, type CircuitCal, type EnergyRules } from './laptime';
+import { CLIP_BAND, FUEL_J, G_MIN, G_N, G_STEP, M_HI, QUALI_NET, QUALI_TRIM, RACE_G, buildSpeedTable, energyRules, forwardLap, type CircuitCal, type EnergyRules } from './laptime';
 import { driverGrip, engineTables, paceModeDelta, rubberLoss } from './pace';
 import { BASE, G, V_HIGH, V_LOW, V_MID, carPhys } from './physics';
 import { drivePit, pitApproach, pitMap, toGarage, tryPitEntry } from './pits';
@@ -226,7 +226,7 @@ export class Sim implements EngineCtx {
     k.wearLap = specOf(ty.kind, ty.compound).wear * this.wearC * carWear(e.car, e.attrs) * condWear(ty.kind, now.track, water, c.fuelKg) * (quali ? 1.9 : PACE_WEAR[c.paceMode]) * c.setupFx.wearMult * (1 + 1.5 * c.aeroLoss);
     stepTyre(ty, k); c.eLat = c.eLon = c.eSide = c.eT = 0;
     // agarre de fondo
-    const mode = quali ? 1 - c.hold / 100 / this.cal.sens : race || c.lapType === 'push' ? RACE_G * pm.grip : 0.86; const tg = axleGrip(ty); const D = c.damage; const dmg = 0.017 * D.frontWing + 0.02 * D.floor + 0.012 * D.suspension;
+    const mode = quali ? 1 + (QUALI_TRIM - c.hold) / 100 / this.cal.sens : race || c.lapType === 'push' ? RACE_G * pm.grip : 0.86; const tg = axleGrip(ty); const D = c.damage; const dmg = 0.017 * D.frontWing + 0.02 * D.floor + 0.012 * D.suspension;
     c.gSlow = this.cal.grip * mode * driverGrip(e, !quali, water) * tg * (1 - rubberLoss(w.rubber) / this.cal.sens) * (1 + c.lapForm + c.dayForm) * Math.exp(-dmg / this.cal.sens);
     c.estPace = c.ghost * (1 - this.cal.sens * Math.log(c.gSlow / (this.cal.grip * RACE_G * (1 + c.lapForm)))) + (c.fuelKg - 50) * this.cal.perKg;
     // energía

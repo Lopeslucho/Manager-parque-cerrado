@@ -39,8 +39,8 @@ export function cleanLap(cfg: SessionConfig, e: SessionEntry, c: PaceCond): numb
   return baseRaceLap(cfg, e) + (c.kind === 'I' || c.kind === 'W' ? 0 : softShift(cfg.compounds[2]) * cfg.circuit.refPole) + c.fuelKg * T.cal.perKg + (paceModeDelta[c.pace ?? 3].pace * cfg.circuit.refPole) / 85 + rubberLoss(c.rubber ?? 0.6) * cfg.circuit.refPole
     + tyrePace({ kind: c.kind, compound: c.compound, wear: c.wear, trackTemp: c.trackTemp, wetness: c.wetness, dryLine: c.dryLine, entry: e, circuit: cfg.circuit });
 }
-/** pista verde: hasta ~2 % más lenta que con goma */
-export const rubberLoss = (r: number): number => 0.019 * (1 - r) * (1 - r);
+/** pista verde: ~1,5 % más lenta que con toda la goma; sigue mejorando hasta el final (en 2026 la clasificación gana ~0,4 % de pista de Q1 a Q3) */
+export const rubberLoss = (r: number): number => (1 - r) * (0.0125 + 0.004 * (1 - r));
 
 /** agarre que saca el piloto: 1 = piloto de referencia (95) */
 export function driverGrip(e: SessionEntry, race: boolean, water: number): number {

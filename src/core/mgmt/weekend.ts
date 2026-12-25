@@ -194,6 +194,8 @@ export function applySession(s: GameState, r: SessionResult): void {
   applyPuWear(s, r); applyCars(s, rd, r); applyCareer(s, rd, r); applyStewards(s, r); recomputeStandings(s); applyRecords(s, rd, r);
   w.done.push(r.kind); w.lastResult = r.kind; w.rubber = clamp01(Math.max(w.rubber, r.rubberEnd) - (r.weatherSummary.rainShare > 0.3 ? 0.25 : 0));
   const nx = w.sessions[w.sessions.indexOf(r.kind) + 1]; if (nx) w.nextSession = nx;
+  // de un día para otro el viento y el polvo se llevan parte de la goma; el domingo la reponen las carreras de soporte
+  if (nx && sessionDate(s, rd, nx) !== sessionDate(s, rd, r.kind)) w.rubber *= nx === 'RACE' ? 0.95 : 0.72;
   // parque cerrado: desde la clasificación hasta la carrera; con sprint, también entre SQ y sprint, y se abre en el medio
   w.parcFerme = r.kind === 'Q' || r.kind === 'SQ';
   nightWork(s, rd, r); if (r.kind === 'Q') makeGrid(s, rd, 'RACE'); if (r.kind === 'SQ') makeGrid(s, rd, 'SPRINT');

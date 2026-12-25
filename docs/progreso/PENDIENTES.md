@@ -3,7 +3,6 @@
 
 ## De geodatos (24/12/2026)
 - **Usuario/main:** decidir si se acepta OpenF1 (CC BY-NC-SA, no comercial) y MultiViewer (sin licencia conocida) como base de `public/tracks/*/track.json` en un repo público.
-- **geodatos:** en 7 circuitos la calle de boxes se encima con la pista (lista en `docs/progreso/geodatos.md`).
 
 ## De interfaz (24/12/2026)
 - **datos (circuits.json):** `tyreWear` no da las paradas reales en varias pistas (Miami, Montreal, Hungaroring y Zandvoort altos; Suzuka, Silverstone, Barcelona y Lusail bajos). El motor usa `WEAR_FIT` de `engine/tyres.ts` en su lugar, y las pantallas leen `circuitWear()`. Convendría corregir el dato.
@@ -28,12 +27,6 @@
 ## De pantallas-2 (25/12/2026)
 - **mundo o gestion:** guardar en `archive` el puesto por fecha y las fechas de cada carrera archivada: el documental y la historia hoy los recalculan con `perRound`.
 - **motor y stewards:** cuando pasen la plancha a 8 mm, avisar para cambiar `ui/screens/finde/datos.ts` a la vez.
-
-## De arte (25/12/2026)
-- **render-mundo, `src/render/world/safetycar.ts`:** ya está `public/models/safetycar.glb` (200 KB, 15.300 triángulos, mismo marco, medidas y ejes que el actual). Para usarlo: importar `gltfLoader` de `../cars/carModel`, cambiar `wheels: Mesh[]` por `wheels: Object3D[]` y agregar al final del constructor:
-  `const viejo = [...this.group.children]; void gltfLoader().loadAsync(`${import.meta.env.BASE_URL}models/safetycar.glb`).then(({ scene }) => { const pintar = (o: Object3D, m: MeshBasicMaterial): void => o.traverse((q) => { if (q instanceof Mesh) { q.material = m; q.castShadow = false; } }); this.wheels = []; for (const n of [...scene.children]) { const i = /^luz_(\d)$/.exec(n.name); if (i) pintar(n, this.bar[+i[1]!]!); else if (n.name === 'tail') pintar(n, this.tail); else if (n.name === 'head') pintar(n, head); else n.traverse((q) => { if (!(q instanceof Mesh)) return; const a = q.material as MeshStandardMaterial; q.material = lit({ map: a.map, roughnessMap: a.roughnessMap, metalnessMap: a.metalnessMap, color: a.color, roughness: a.roughness, metalness: a.metalness }); q.castShadow = q.receiveShadow = true; }); if (n.name.startsWith('wheel_')) this.wheels.push(n); this.group.add(n); } this.group.remove(...viejo); }).catch(() => undefined);`
-  (`customProgramCacheKey` de `lit` devuelve siempre `'sc'`: sumarle si lleva mapa, por ejemplo `'sc' + (m.map ? 1 : 0)`.)
-- **render-autos, `cars/fleet.ts` y `cars/livery.ts`:** la cola de arte deja `public/models/car_ao.webp` (AO en UV1: pasarla a `setAO`, sin voltear, `NoColorSpace`), `car_normal.webp` (juntas y tornillos en UV0) y `public/models/liveries/<equipo>.webp` (R secundario, G acento, B fibra). Para que cada equipo tenga su diseño en 3D: en `paint`, `const mk = this.masks.get(v.livery === 'real' ? v.teamId : v.livery) ?? null`, cargando esas máscaras con `setMask(equipo, tex)`.
 
 ## De main (25/12/2026)
 - **motor (falla `tests/engine/session.test.ts`, «lluvia de punta a punta», 34 de 35):** desde que cambiaron los niveles de `teams.json`, la semilla 1 da 20 vueltas con goma de agua (se piden más de 30) y todas a paso de Safety Car (la mejor, 2,01 de la pole). Medido en Spa, 14 vueltas, `rainProb` 1 y `startWetness` 0,35, semillas 1 a 6: 20, 56, 38, 47, 36 y 17 vueltas de agua; de unas 250 vueltas, entre 60 y 200 son con blandos. Antes de tocar la prueba, mirar por qué con lluvia segura casi toda la carrera se corre en seco. Los tiempos con intermedias (1,14 a 1,16) están bien.

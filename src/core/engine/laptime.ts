@@ -169,6 +169,8 @@ export interface CircuitCal {
 export const QUALI_FUEL = 6;
 /** parte de la batería que se gasta neta en una vuelta de clasificación (ajustado a trazas de pole 2026) */
 export const QUALI_NET = 0.48;
+/** lo que le falta a la pista en Q3 para tener toda la goma (% de vuelta): la pole de referencia ya se hizo en esas condiciones */
+export const QUALI_TRIM = -0.45;
 /** fracción del agarre que se usa a ritmo de carrera normal (modo 3) respecto de clasificación */
 export const RACE_G = 0.938;
 /** J útiles en el cigüeñal por kg de combustible (≈ 48 % de 43 MJ) */

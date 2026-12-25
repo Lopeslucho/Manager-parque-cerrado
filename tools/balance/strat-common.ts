@@ -40,5 +40,5 @@ export function raceConfig(id: string, o: CfgOpts = {}): SessionConfig {
   // grilla: ritmo de clasificación con ruido
   const q = entries.map((e) => ({ e, v: teams.find((t) => t.id === e.teamId)!.pace2026.startGapPct + (95 - e.attrs.pace) * 0.04 + r.normal(0, o.shuffleGrid ? 1.5 : 0.22) })).sort((a, b) => a.v - b.v);
   q.forEach((x, i) => { x.e.gridPos = i + 1; });
-  return { kind, year: 2026, round: rd26?.round ?? 1, circuit: c, geom: g, entries, seed: hashSeed('s', seed, id), laps: o.laps ?? (kind === 'SPRINT' ? Math.ceil(100000 / c.lengthM) : c.laps), durationS: 3600, compounds, rubber: kind === 'RACE' ? 0.7 : 0.35, weatherSeed: hashSeed('w', o.weatherSeed ?? seed, id), month, startLocalMin: hm[0]! * 60 + (hm[1] ?? 0), rules: rules26, difficulty: o.difficulty ?? 1, ...(o.player ? { playerTeamId: o.player } : {}) };
+  return { kind, year: 2026, round: rd26?.round ?? 1, circuit: c, geom: g, entries, seed: hashSeed('s', seed, id), laps: o.laps ?? (kind === 'SPRINT' ? Math.ceil(100000 / c.lengthM) : c.laps), durationS: 3600, compounds, rubber: kind === 'RACE' ? 0.7 : kind === 'Q' ? 0.47 : 0.35, weatherSeed: hashSeed('w', o.weatherSeed ?? seed, id), month, startLocalMin: hm[0]! * 60 + (hm[1] ?? 0), rules: rules26, difficulty: o.difficulty ?? 1, ...(o.player ? { playerTeamId: o.player } : {}) };
 }

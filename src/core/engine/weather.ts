@@ -73,7 +73,7 @@ export function filmStep(w: number, l: number, rain: number, evap: number, passe
 
 // ───────────── Generación ─────────────
 /** cuánto más goma deja una vuelta de clasificación: ajustado a la mejora de cada piloto de Q1 a Q2 y a Q3 en 2026 (0,60 y 0,36 %, Jolpica) */
-export const QUALI_RUBBER = 3.5;
+export const QUALI_RUBBER = 7;
 export interface WeatherOpts {
   circuit: RawCircuit; geom?: TrackGeom; year: number; month: number; startLocalMin: number; seed: number;
   rubber: number; startWetness?: number; /** clasificación: todos con blandos y a fondo, la pista mejora mucho más rápido */ quali?: boolean;

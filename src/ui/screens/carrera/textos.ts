@@ -2,7 +2,7 @@
  * Todo lo que se lee en el muro. Si src/content/race existe, el relato y las decisiones salen de ahí; si no, de acá.
  * Regla: el que habla se nombra, y cada mensaje dice qué pasó y qué cambia.
  */
-import type { CarFrame, ErsMode, FightMode, Flag, PaceMode, RunProgram, SessionFrame, SessionKey, SetupKey, SimEvent, TyreSet } from '@core/types';
+import type { CarFrame, ErsMode, Explanation, FightMode, Flag, PaceMode, RunProgram, SessionCarResult, SessionFrame, SessionKey, SetupKey, SimEvent, TyreSet } from '@core/types';
 import type { Decision, WhyKey } from '@app/raceLoop';
 import type { Vivo } from './sesion';
 
@@ -173,6 +173,9 @@ function mensaje(e: SimEvent, a: Datos, q: string, o: string, mio: boolean, L: (
   }
 }
 export const cron = (t: number, d = 3): string => { if (!(t > 0)) return 'sin tiempo'; const m = Math.floor(t / 60), s = t - m * 60; return m ? `${m}:${s.toFixed(d).padStart(d ? 3 + d : 2, '0')}` : s.toFixed(d); };
+
+/** «Esperábamos 16.º, terminó 6.º»: el puesto que daban ese día el auto, el motor y el piloto, contra el que fue */
+export const contraEsperado = (l: Explanation[], c: SessionCarResult): { esperado: number; dif: number } | null => { const e = Number(l.find((x) => x.vs === 'expected')?.vars?.esperado); return Number.isFinite(e) && e > 0 ? { esperado: e, dif: e - c.pos } : null; };
 
 // ───────────── La alerta única de cada auto ─────────────
 export interface Alerta { texto: string; tono: 'mal' | 'ojo' | 'bien'; peso: number }

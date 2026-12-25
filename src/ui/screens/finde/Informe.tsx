@@ -1,13 +1,13 @@
 /** Después de la bandera: por qué salió así, el resultado, los papeles que lo cierran y lo que viene. */
 import { useState } from 'react';
-import type { Explanation, GameState, RoundState, SessionCarResult, SessionKey, StrategyPlan, TyreSet } from '@core/types';
+import type { GameState, RoundState, SessionCarResult, SessionKey, StrategyPlan, TyreSet } from '@core/types';
 import { api, query } from '@app/api';
 import { loadTrack } from '@app/assets';
 import { cuando, milestones } from '@app/milestones';
 import { navigate } from '@app/router';
 import { game, run } from '@app/store';
 import { Button, Causes, cx, DocPaper, PosBadge, Segmented, Slider, Table, TyreBadge, type Column } from '@ui/kit';
-import { causa, cron, gomas, n1, rango, vueltas } from '../carrera/textos';
+import { causa, contraEsperado, cron, gomas, n1, rango, vueltas } from '../carrera/textos';
 import { papel, pilotoDe, rondaDe } from './datos';
 import { CintaPlan } from './Plan';
 
@@ -32,8 +32,6 @@ export function Resultado({ s, r, k }: { s: GameState; r: RoundState; k: Session
   ];
   return <Table dense label="Resultado" rows={q.classification} cols={cols} rowKey={(c) => c.driverId} mine={(c) => c.teamId === s.playerTeam} muted={(c) => carrera && c.status !== 'finished'} {...(k === 'Q' ? { cutBefore: [10, 16] } : {})} />;
 }
-/** «Esperábamos 16.º, terminó 6.º»: el puesto que daban ese día el auto, el motor y el piloto, contra el que fue */
-export const contraEsperado = (l: Explanation[], c: SessionCarResult): { esperado: number; dif: number } | null => { const e = Number(l.find((x) => x.vs === 'expected')?.vars?.esperado); return Number.isFinite(e) && e > 0 ? { esperado: e, dif: e - c.pos } : null; };
 export function Informe({ s, r }: { s: GameState; r: RoundState }) {
   const w = s.weekend!, q = r.results.RACE, cars = ([0, 1] as const).map((i) => auto(q, s, i)), m = Math.min(...cars.map((c) => (c?.status === 'finished' ? c.pos : 99))), meta = w.objective.target, bien = m <= meta, viene = milestones(s).filter((x) => x.kind !== 'mail' && x.kind !== 'gp').slice(0, 3), sig = s.season.rounds[s.season.rounds.indexOf(r) + 1];
   if (!q) return null; const pts = cars.reduce((n, c) => n + (c?.points ?? 0), 0);

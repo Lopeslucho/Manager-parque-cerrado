@@ -3,9 +3,8 @@ import { api } from '@app/api';
 import { navigate } from '@app/router';
 import { game } from '@app/store';
 import { Button, Causes, cx, PosBadge } from '@ui/kit';
-import { contraEsperado } from '../finde/Informe';
 import { useVivo, type Vivo } from './sesion';
-import { causa, cron, n1, SESION, vueltas } from './textos';
+import { causa, contraEsperado, cron, n1, SESION, vueltas } from './textos';
 
 /** Contra el que terminó justo adelante: dónde estuvo la diferencia, con lo que se midió en pista */
 function contra(v: Vivo, yo: number, el: number): string[] {

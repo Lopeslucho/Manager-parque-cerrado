@@ -1,5 +1,6 @@
 import { Cambios } from './Cambios';
 import { useEffect, useRef, useState } from 'react';
+import type { SessionKey } from '@core/types';
 import { diffDays, fechaCorta, fechaLarga, mesLargo, monthOf, dayOf, weekday } from '@core/util/dates';
 import { advance, closeAdvance, delegateWeekend, enterWeekend, mustDecide, roundNow, stopAdvance, useAdvance, type Happened } from '@app/advance';
 import { sfx } from '@app/audio';
@@ -13,13 +14,18 @@ import { Button, cx, Icono, PosBadge, useMobile, type IconName } from '@ui/kit';
 const DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const ICON: Record<Milestone['kind'], IconName> = { gp: 'bandera', part: 'taller', people: 'acuerdo', money: 'directorio', vote: 'politica', mail: 'correo', other: 'reloj' };
 
+/** con el fin de semana abierto, el botón lleva a la sesión que sigue: cómo se dice entera y en la barra del celular */
+const SESION: Record<SessionKey, [string, string]> = { FP1: ['Ir a la práctica 1', 'Práctica 1'], FP2: ['Ir a la práctica 2', 'Práctica 2'], FP3: ['Ir a la práctica 3', 'Práctica 3'], SQ: ['Ir a la clasificación sprint', 'Clasificar'], SPRINT: ['Ir al sprint', 'Sprint'], Q: ['Ir a la clasificación', 'Clasificar'], RACE: ['Ir a la carrera', 'Carrera'] };
 /** Qué hace el botón ahora: decidir, ir al circuito o avanzar hasta el próximo hito con nombre. */
-export const useNextStep = (): { mode: 'decide' | 'weekend' | 'advance'; title: string; sub: string; list: Milestone[]; go: () => void } => {
+export const useNextStep = (): { mode: 'decide' | 'weekend' | 'advance'; title: string; /** para la barra del celular */ short?: string; sub: string; list: Milestone[]; go: () => void } => {
   const g = useApp((s) => s.game); useApp((s) => s.rev);
   if (!g) return { mode: 'advance', title: 'Avanzar', sub: '', list: [], go: () => undefined };
   const must = mustDecide(), list = milestones(g).filter((m) => m.kind !== 'mail' && m.when !== 'year');
   const gp = roundNow(g);
-  if (g.weekend && gp) return { mode: 'weekend', title: 'Ir al circuito', sub: gp.gp, list, go: enterWeekend };
+  if (g.weekend && gp) {
+    const w = g.weekend; if (w.stage === 'debrief' || w.stage === 'done') return { mode: 'weekend', title: 'Ver cómo salió', short: 'Informe', sub: gp.gp, list, go: () => navigate('finde', 'informe') };
+    const [title, short] = SESION[w.nextSession]; return { mode: 'weekend', title: w.liveSave ? title.replace(/^Ir (a |al )/, (_, x: string) => `Retomar ${x === 'al ' ? 'el ' : ''}`) : title, short, sub: gp.gp, list, go: () => navigate('carrera', w.nextSession) };
+  }
   if (must.length) return { mode: 'decide', title: must.length === 1 ? 'Falta tu respuesta' : `Faltan ${must.length} respuestas`, sub: must[0]!.subject, list, go: () => navigate('correo', must[0]!.id) };
   if (gp) return { mode: 'weekend', title: 'Ir al circuito', sub: gp.gp, list, go: enterWeekend };
   const n = list[0];
@@ -32,7 +38,7 @@ export function AdvanceButton({ compact }: { compact?: boolean }) {
   useHotkeys([{ k: 'espacio', label: 'Avanzar o frenar', group: 'Tiempo', run: press }, { k: 'd', label: 'Avanzar un día', group: 'Tiempo', run: () => { if (!running && step.mode === 'advance') void advance('day'); } }]);
   useEffect(() => { const el = pop.current; if (!el) return; if (menu) { const r = btn.current!.getBoundingClientRect(); el.style.cssText = `right:${innerWidth - r.right}px;top:${r.bottom + 4}px`; el.showPopover(); el.querySelector('button')?.focus(); } }, [menu]);
   if (compact) {
-    return <button type="button" className={cx('nav-avanzar', running && 'es-corriendo', step.mode === 'decide' && 'es-frenado')} onClick={press} aria-label={running ? 'Frenar' : `${step.title} ${step.sub}`}><Icono n={running ? 'pausa' : step.mode === 'decide' ? 'correo' : step.mode === 'weekend' ? 'bandera' : 'avanzar'} size={22} /><span>{running ? 'Frenar' : step.mode === 'decide' ? 'Decidir' : step.mode === 'weekend' ? 'Al circuito' : 'Avanzar'}</span></button>;
+    return <button type="button" className={cx('nav-avanzar', running && 'es-corriendo', step.mode === 'decide' && 'es-frenado')} onClick={press} aria-label={running ? 'Frenar' : `${step.title} ${step.sub}`}><Icono n={running ? 'pausa' : step.mode === 'decide' ? 'correo' : step.mode === 'weekend' ? 'bandera' : 'avanzar'} size={22} /><span>{running ? 'Frenar' : step.mode === 'decide' ? 'Decidir' : step.mode === 'weekend' ? step.short ?? 'Al circuito' : 'Avanzar'}</span></button>;
   }
   return (
     <div className={cx('avz', `avz-${step.mode}`, running && 'es-corriendo')}>
@@ -40,7 +46,7 @@ export function AdvanceButton({ compact }: { compact?: boolean }) {
       {step.mode !== 'decide' && !running && <button ref={btn} type="button" className="avz-mas" aria-label={step.mode === 'weekend' ? 'Más opciones' : 'Elegir hasta cuándo avanzar'} aria-expanded={menu} onClick={() => { sfx('tap'); setMenu((v) => !v); }}><Icono n="chevAbajo" size={18} /></button>}
       {menu && date && (
         <div ref={pop} popover="auto" className="flotante avz-menu" onToggle={(e) => { if (e.newState === 'closed') setMenu(false); }}>
-          {step.mode === 'weekend' ? <><button type="button" onClick={() => { setMenu(false); step.go(); }}><Icono n="bandera" size={18} /><span className="u-crece">Ir al circuito</span></button><button type="button" onClick={() => { setMenu(false); void delegateWeekend(); }}><Icono n="gente" size={18} /><span className="u-crece">Que lo corra tu gente</span></button><p>Tu gente decide todo el fin de semana y vos ves el resultado.</p></> : <>
+          {step.mode === 'weekend' ? <>{step.short && <button type="button" onClick={() => { setMenu(false); step.go(); }}><Icono n="bandera" size={18} /><span className="u-crece">{step.title}</span></button>}<button type="button" onClick={() => { setMenu(false); enterWeekend(); }}><Icono n="lista" size={18} /><span className="u-crece">{step.short ? 'Ver el fin de semana' : 'Ir al circuito'}</span></button><button type="button" onClick={() => { setMenu(false); void delegateWeekend(); }}><Icono n="gente" size={18} /><span className="u-crece">Que lo corra tu gente</span></button><p>Tu gente decide todo el fin de semana y vos ves el resultado.</p></> : <>
           <button type="button" onClick={() => { setMenu(false); void advance('day'); }}><Icono n="reloj" size={18} /><span className="u-crece">Un día</span><small>D</small></button>
           {step.list.slice(0, 7).map((m) => <button key={m.key} type="button" onClick={() => { setMenu(false); void advance(m.date); }}><Icono n={ICON[m.kind]} size={18} /><span className="u-crece">Hasta {m.until}</span><small>{cuando(date, m.date).replace(/^el /, '')}</small></button>)}
           <p>Frena antes si algo necesita tu respuesta.</p></>}

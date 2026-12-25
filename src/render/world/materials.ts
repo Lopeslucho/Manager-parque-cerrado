@@ -29,7 +29,7 @@ const vec3 LM[6] = vec3[6](vec3(2.67, 3.30, 3.55), vec3(2.70, 2.20, 6.6), vec3(2
 void layerS(float l, vec2 uv, float far, vec2 dx, vec2 dy, inout vec3 c, inout vec3 n, float w){ vec2 u2 = rot2(uv, 1.13) * .217; vec3 a = textureGrad(tGC, vec3(uv, l), dx, dy).rgb, b = textureGrad(tGC, vec3(u2, l), rot2(dx, 1.13) * .217, rot2(dy, 1.13) * .217).rgb; c += w * mix(a, b, .38 + .3 * far) * LM[int(l + .5)]; vec3 t = textureGrad(tGN, vec3(uv, l), dx, dy).rgb, t2 = textureGrad(tGN, vec3(u2, l), rot2(dx, 1.13) * .217, rot2(dy, 1.13) * .217).rgb; n += w * vec3((t.xy * 2. - 1.) + (t2.xy * 2. - 1.) * .6, mix(t.z, t2.z, .4)); }
 float lineAA(float d, float w, float fw){ return clamp((w - abs(d)) / max(fw, 1e-4) + .5, 0., 1.) * min(1., 2. * w / max(fw, 1e-4) + .0); }
 float ripple(vec2 p, float t){ vec2 i = floor(p), f = fract(p) - .5; float h = hs2(i), k = fract(t + h); vec2 o = (vec2(hs2(i + 7.), hs2(i + 13.)) - .5) * .5; float r = length(f - o); return sin((r - k * .45) * 46.) * smoothstep(.09, .0, abs(r - k * .45)) * (1. - k); }
-vec3 rainN(vec2 p, float t){ float a = 0., e = .02; float x = 0., y = 0.; for (int i = 0; i < 2; i++){ vec2 q = p * (3.1 + float(i) * 1.7) + float(i) * 5.3; float tt = t * (1.4 + float(i) * .35); float c = ripple(q, tt); x += ripple(q + vec2(e, 0.), tt) - c; y += ripple(q + vec2(0., e), tt) - c; } return vec3(x, 0., y); }
+vec3 rainN(vec2 p, float t){ float a = 0., e = .02; float x = 0., y = 0.; for (int i = 0; i < 2; i++){ vec2 q = p * (6.4 + float(i) * 2.9) + float(i) * 5.3; float tt = t * (1.4 + float(i) * .35); float c = ripple(q, tt); x += ripple(q + vec2(e, 0.), tt) - c; y += ripple(q + vec2(0., e), tt) - c; } return vec3(x, 0., y); }
 // agua: x película 0-1, y charco 0-1
 vec2 waterAt(vec2 wp, float line, float bias){ float w = uWet * (1. - uDry * line * .96); float n = nz(wp / 23.).r * .6 + nz(wp / 7.3).g * .4; float pud = smoothstep(.62, .5, n - bias - (w - .55) * .55) * smoothstep(.3, .62, w); return vec2(smoothstep(.02, .45, w), pud); }
 `;
@@ -141,8 +141,8 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         #endif
         col = mix(col, ph, q * .75); }
       #endif
-      vec2 w2 = waterAt(wp, 0., wa > .5 ? .0 : -.03); gWater = w2.x * (wa + wc) ; gPud = w2.y * max(wa + wc, wv * .4); col *= mix(1., .55, w2.x * (1. - wg * .5)); ro = mix(ro, .34, gWater); ro = mix(ro, .06, gPud);
-      gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .5 * (1. - smoothstep(12., 45., dist)); gRough = ro; diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
+      vec2 w2 = waterAt(wp, 0., wa > .5 ? .0 : -.03); gWater = w2.x * (wa + wc * .3); gPud = w2.y * max(wa + wc * .45, wv * .4) * (1. - .6 * wc * far); col *= mix(1., .55, w2.x * (1. - wg * .5)); ro = mix(ro, .34, gWater); ro = mix(ro, .06, gPud);
+      gN = vec3(n.x, 0., -n.y) * .8 * (1. - far * .75) * (1. - gPud); if (uRain > .02) gN += rainN(wp, uTime) * gWater * min(1., uRain) * .3 * (1. - smoothstep(6., 28., dist)); gRough = ro; diffuseColor.rgb = col; }`.replace('kbPaint(e)', 'e > 2.1'),
     rough: 'roughnessFactor = gRough;', normal: NORMAL, lights: MIRROR,
   });
 }

@@ -37,7 +37,7 @@ export class RenderEngine {
   private dofPass: EffectPass | null = null;
   setQuality(q: Quality | 'auto'): void { this.auto = q === 'auto'; const n = q === 'auto' ? detectQuality(this.renderer) : q; if (n === this.quality) return; this.quality = n; this.spec = SPEC[n]; this.build(); this.onQuality?.(n); }
   /** umbral de brillo relativo a la exposición: de día sólo florecen reflejos y luces */
-  setLook(exposure: number, bloomAt: number, blur = 0, vignette = 0.22): void { this.grade.u('uExp').value = exposure; this.grade.u('uBlur').value = blur; this.grade.u('uVig').value = vignette; if (this.bloom) this.bloom.luminanceMaterial.threshold = bloomAt / Math.max(1e-3, exposure); }
+  setLook(exposure: number, bloomAt: number, blur = 0, vignette = 0.22, tint?: Color): void { if (tint) (this.grade.u('uTint').value as Color).copy(tint); this.grade.u('uExp').value = exposure; this.grade.u('uBlur').value = blur; this.grade.u('uVig').value = vignette; if (this.bloom) this.bloom.luminanceMaterial.threshold = bloomAt / Math.max(1e-3, exposure); }
   setFocus(dist: number, aperture: number): void { if (!this.dof || !this.dofPass) return; this.dofPass.enabled = aperture > 0.02; this.dof.bokehScale = aperture * 5; this.dof.cocMaterial.worldFocusDistance = dist; this.dof.cocMaterial.worldFocusRange = Math.max(1.5, dist * 0.35); }
   resize(w: number, h: number): void { this.w = Math.max(1, Math.round(w)); this.h = Math.max(1, Math.round(h)); this.apply(); }
   private apply(): void { this.renderer.setPixelRatio(this.ratio); this.composer.setSize(this.w, this.h, false); this.camera.aspect = this.w / this.h; this.camera.updateProjectionMatrix(); this.stats.ratio = this.ratio; }

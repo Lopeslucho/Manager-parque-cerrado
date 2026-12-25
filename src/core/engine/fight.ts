@@ -70,7 +70,7 @@ export function fight(S: Sim, c: Car, a: Car, gap: number, i: number, noOv: bool
   const fm = c.fight === 'aggressive' ? 1.35 : c.fight === 'safe' ? 0.6 : 1; const dm = a.fight === 'aggressive' ? 0.82 : a.fight === 'safe' ? 1.3 : 1;
   const energy = (c.overtakeMode ? 1.35 : 1) * (1 + 0.5 * (c.soc - a.soc)) * (a.overtakeMode ? 0.8 : 1);
   const skill = 1 + (A.overtaking - D.defending) * TUNE.passSkill + (c.entry.aggression - 60) * 0.004;
-  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 2 ? 1.8 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? 0.45 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
+  const p = Math.min(0.93, TUNE.passK * co.opp * S.ovF * Math.exp(TUNE.passAdv * adv) * skill * fm * dm * (1.2 - tg / TUNE.reachT) * energy * (S.lap <= 2 ? 1.15 : 1) * (c.lostTo === a.idx && S.t < c.lostT + 100 ? 0.45 : 1) * (S.weather.wetness > 0.1 ? 1.25 : 1));
   const x = r.float();
   if (x < p) startAttack(S, c, a, 1, r.chance(0.8) ? co.dir : -co.dir, db + co.brakeLen + 230, false, c.dist + db);
   else if (x < p + TUNE.attemptExtra * p * (1 - p) + 0.004 * fm) startAttack(S, c, a, 2, r.chance(0.65) ? co.dir : -co.dir, db + co.brakeLen + 120, false, c.dist + db);

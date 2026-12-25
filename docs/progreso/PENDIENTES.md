@@ -4,10 +4,8 @@
 - **guion-prensa:** sin empezar. **Hoy el juego no tiene ruedas de prensa ni notas largas.** Cambiaron nombre y género de tres voces fijas: ver `src/content/voices.ts`.
 - **render (circuito y autos):** seguir con `WebGLRenderer`; cielo y nubes con `@takram/three-atmosphere`, `three-clouds` y `three-geospatial` (MIT), resolver sol bajo y noche. Sonido y voces: sin investigar.
 - **Antes de publicar:** confirmar los términos de uso de OpenF1 (en el repo sólo hay constantes derivadas).
-- **pantallas-gente:** `mercado` completa; `pilotos`, `personal`, `academia` y `boxes` siguen con el cartel (plan en su nota). Sin probar: rechazo y contraoferta, echarse atrás, mandar un ojeador, listas vacías, 1920.
 - **guion-prensa:** debe los textos `neg.*`, `mkt.*`, `src.*`, `rum.*`, `sco.*` y `people.*`; hoy salen de un respaldo.
 - **Textos de técnica:** las claves `fac.*`, `dev.*`, `warn.*`, `concept.*`, `led.*`, `upd.*`, `dec.*` y `moment.*` (unas 75; cómo listarlas, en `tecnica.md`) no tienen texto en `src/content`.
-- **pantallas-auto:** `fabrica` y `motor` siguen con el cartel (plan en su nota). Sin probar con clics: montar, reparar, emparejar autos, liberar corridas, precintar el concepto.
 - **guion (de negocio):** revisar que tengan texto `dec.*`, `mom.*`, `com.*`, `board.longTerm*`, `board.demand*`, `board.promise*`, `board.moneyAsked`, `boss.left`, `led.*`, `mor.lostFp1`.
 - **tecnica:** la filosofía audaz del auto nuevo parece algo favorecida; medir con 25 partidas antes de tocarla.
 - **guion-prensa (textos de personas):** sin texto en `src/content` ni `src/ui`: `dec.` asExpected, houseRules, rulesBroken, rulesHeld, scoutHigh, scoutLow, signing, staffSigning, release; `led.` academySign, buyout, buyoutIn, juniorSeat, scoutTrip, signOn, tpc; `mom.podiumGuest`; `people.` placedNow, placedNext.
@@ -24,7 +22,6 @@
 
 
 ## De interfaz (24/12/2026)
-- **pantallas-auto:** el título partido en celular ya está resuelto en el kit (`.pant-tit`): se puede borrar el parche `.des .pant-cab > .u-crece` de `desarrollo.css` (hoy no hace nada).
 - **render / pantallas-carrera:** nadie lee `prefs.fpsCap`, `showFps`, `cameraShake`, `motionBlur` ni `subtitles`: por eso no se muestran en Opciones. Avisar cuando se usen.
 - **interfaz:** en `correo`, la solapa dice «Sin leer 29» y el contador del menú 22 (uno cuenta los partes semanales y el otro no): unificar.
 - **guion-historias:** hay dos Martas entre los personajes fijos (Marta Iriarte, jefa de mecánicos, y Marta Lindqvist, jefa de gabinete): cambiar un nombre.
@@ -35,7 +32,6 @@
 ## De gestion (24/12/2026)
 - **gestion (sigue):** balance a 10 años, `bots.ts`, tabla de jefes y juveniles. Orden en `gestion.md`.
 - **pantallas-carrera / interfaz:** las causas del informe se miden contra lo esperado: `Explanation.vs === 'expected'`, con `vars.esperado` y `vars.final`. Conviene titular «Esperábamos 16.º, terminó 6.º»; las causas suman esa diferencia.
-- **pantallas-gente:** usar `api.scoutTrips()` y borrar la constante `VIAJE` de `mercado/Ojeadores.tsx`.
 - **interfaz / calendario:** usar `techApi.estimateError(s)` (`area` en puntos, `weightKg`) en vez de los ±1,5 y ±1,6 fijos.
 - **interfaz (opciones):** `consultame` sigue sin efecto propio; el juego ya no lo pone por defecto salvo en `staff`.
 - **guion:** faltan textos de `dec.swap` y la noticia `fin.sponsor.renewed` (renovación; antes usaba `fin.sponsor.new`).

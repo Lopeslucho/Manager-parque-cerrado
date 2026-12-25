@@ -6,18 +6,16 @@ import { dinero } from '@core/util/format';
 import { navigate } from '@app/router';
 import { run } from '@app/store';
 import { Button, EmptyState, EntityLink, HelmetAvatar, Meter, PersonAvatar, Segmented, Select } from '@ui/kit';
-import { donde, edad, nombre, plantel, plural } from '../pilotos/gente';
+import { ask, donde, edad, nombre, plantel, plural } from '../pilotos/gente';
 import { franja, Informe, mitad, nivelStaff, visto } from './Ficha';
 
 const REG: Record<string, string> = { southAmerica: 'Sudamérica', iberia: 'España y Portugal', britain: 'Gran Bretaña e Irlanda', centralEurope: 'Europa central', latinEurope: 'Francia e Italia', nordic: 'Países nórdicos', northAmerica: 'América del Norte', asia: 'Asia', oceania: 'Oceanía' };
 const SER: Record<string, string> = { F2: 'Fórmula 2', F3: 'Fórmula 3', F1: 'La parrilla de F1', OTHER: 'Otras categorías', FREE: 'Pilotos sin equipo' };
-/** costo semanal y duración que cobra el motor (people/scouting.ts, TRIP y assignScout) */
-const VIAJE = { series: { m: 0.022, d: 84 }, region: { m: 0.03, d: 84 }, driver: { m: 0.014, d: 35 } } as const;
 const ojo = (p: Staff): string => { const v = mitad(nivelStaff(p, 'scout')); return v >= 80 ? 'Ojo de primera' : v >= 68 ? 'Buen ojo' : v >= 55 ? 'Ojo aceptable' : 'Se le escapan cosas'; };
 const que = (s: GameState, a: ScoutAssignment['target']): string => (a.type === 'driver' ? (s.drivers[a.id] ? nombre(s.drivers[a.id]!) : a.id) : a.type === 'region' ? (REG[a.id] ?? a.id) : (SER[a.id] ?? a.id));
 
 function Ojeador({ s, p }: { s: GameState; p: Staff }) {
-  const a = s.market.scouting.find((x) => x.scoutId === p.id), [edit, setEdit] = useState(!a), [tipo, setTipo] = useState<'series' | 'region' | 'driver'>(a?.target.type ?? 'series'), [id, setId] = useState<string | null>(a?.target.id ?? null), v = VIAJE[tipo];
+  const a = s.market.scouting.find((x) => x.scoutId === p.id), [edit, setEdit] = useState(!a), [tipo, setTipo] = useState<'series' | 'region' | 'driver'>(a?.target.type ?? 'series'), [id, setId] = useState<string | null>(a?.target.id ?? null), v = ask<{ type: string; weeklyM: number; days: number; totalM: number }[]>('scoutTrips', []).find((x) => x.type === tipo);
   const opts = tipo !== 'driver' ? Object.entries(tipo === 'series' ? SER : REG).map(([value, label]) => ({ value, label })) : Object.values(s.drivers).filter((d) => d.series !== 'RETIRED' && d.contract?.team !== s.playerTeam).sort((x, y) => x.last.localeCompare(y.last, 'es')).map((d) => ({ value: d.id, label: nombre(d), sub: donde(s, d), search: d.code }));
   const cur = opts.some((o) => o.value === id) ? id : null, falta = a ? diffDays(s.date, a.until) : 0;
   return (
@@ -27,7 +25,7 @@ function Ojeador({ s, p }: { s: GameState; p: Staff }) {
         <div className="mer-destino">
           <Segmented block size="s" label="Qué mirar" value={tipo} onChange={(x) => { setTipo(x); setId(null); }} options={[{ value: 'series', label: 'Categoría' }, { value: 'region', label: 'Región' }, { value: 'driver', label: 'Un piloto' }]} />
           <Select key={tipo} block label="Destino" value={cur} options={opts} onChange={setId} placeholder={tipo === 'driver' ? 'Elegí al piloto' : 'Elegí el destino'} />
-          <p>{Math.round(v.d / 7)} semanas, unos {dinero(v.m)} por semana. {tipo === 'driver' ? 'Uno solo, a fondo: es lo que más achica la duda.' : tipo === 'region' ? 'Busca menores de 25 en toda la zona.' : 'Conocés a muchos, un poco mejor a cada uno.'}</p>
+          <p>{v && `${Math.round(v.days / 7)} semanas, unos ${dinero(v.weeklyM)} por semana: ${dinero(v.totalM)} en total. `}{tipo === 'driver' ? 'Uno solo, a fondo: es lo que más achica la duda.' : tipo === 'region' ? 'Busca menores de 25 en toda la zona.' : 'Conocés a muchos, un poco mejor a cada uno.'}</p>
           <footer><Button kind="primary" disabled={!cur} why="Elegí un destino" onClick={() => { const r = run((x, g) => x.assignScout(g, p.id, { type: tipo, id: cur! }), { ok: `${p.name} ya tiene pasaje` }); if (r.ok) setEdit(false); }}>Mandarlo</Button>{a && <Button kind="ghost" onClick={() => setEdit(false)}>Dejarlo donde está</Button>}</footer>
           {a && <p className="u-ojo">Si lo cambiás ahora, el viaje en curso se corta.</p>}
         </div>)}

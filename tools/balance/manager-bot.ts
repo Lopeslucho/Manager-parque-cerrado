@@ -14,12 +14,14 @@ import { ageAt, diffDays } from '../../src/core/util/dates';
 export type BossKind = 'prolijo' | 'dejado' | 'manirroto';
 const ROTA = ['sponsorHunt', 'sponsorEvent', 'boardMeeting', 'techMeeting', 'financeReview', 'sponsorHunt', 'sponsorEvent', 'ownerCall'] as const;
 const WORKS = ['designOffice', 'windTunnel', 'factory', 'cfd', 'simulator', 'hq'] as const;
+/** Perillas del jefe prolijo, para comparar decisiones con la misma semilla. */
+export const TUNE = { concept: 'balanced' as 'bold' | 'balanced' | 'safe', focusAdd: 0, worksCash: 1.3, devFirst: 58, idleMax: 0.22, talentEvery: 4 };
 const month = (s: GameState): number => Number(s.date.slice(5, 7));
 const flag = (s: GameState, k: string): number => Number(s.flags[`bot:${k}`] ?? 0);
 
 /** Cuánto del equipo pasa al auto siguiente: poco hasta el receso, casi todo cuando el puesto ya está. Con reglamento nuevo, antes. */
 function focusPct(s: GameState): number {
-  const m = month(s), early = (s.nextRegs.reset.aeroMid ?? 1) < 0.8 ? 14 : 0; return Math.min(92, (m < 4 ? 8 : m < 6 ? 14 : m < 8 ? 28 : m < 9 ? 44 : m < 10 ? 58 : m < 12 ? 74 : 88) + (m >= 3 ? early : 0));
+  const m = month(s), early = (s.nextRegs.reset.aeroMid ?? 1) < 0.8 ? 14 : 0; return Math.min(92, TUNE.focusAdd + (m < 4 ? 8 : m < 6 ? 14 : m < 8 ? 28 : m < 9 ? 44 : m < 10 ? 58 : m < 12 ? 74 : 88) + (m >= 3 ? early : 0));
 }
 const mine = (s: GameState, d: Driver, year: number): boolean => { const c = d.nextContract && d.nextContract.from <= year ? d.nextContract : d.contract; return !!c && c.team === s.playerTeam && c.until >= year && c.from <= year && ['first', 'second', 'equal', 'loan'].includes(c.role); };
 /** Lo que el jugador ve de un piloto, con algo de peso para el margen de crecimiento de los jóvenes. */
@@ -71,8 +73,8 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   const act = ROTA[turn % ROTA.length]!; onAgenda(s, { id: 'bot', activity: act, week: s.date, done: false }); s.flags[`world:ag.${act}`] = s.date;
   if (kind === 'manirroto') { if (t.nextCar.focusPct) api.setNextCarFocus(s, 0); seats(s, 2.2); engine(s); if (!(turn % 4)) for (const k of WORKS) if (api.upgradeFacility(s, k).ok) break; if (!(turn % 4)) api.hireEngineers(s, 8); return; }
   const f = focusPct(s); if (Math.abs(f - t.nextCar.focusPct) >= 3) api.setNextCarFocus(s, f);
-  if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, 'balanced');
-  deals(s); ownerHelp(s); engine(s); seats(s, 1); if (turn % 4 === 2) hireTalent(s); if (turn % 4) return;
+  if (month(s) >= 8 && !(t.nextCar.concept && !t.nextCar.concept.revealed)) api.chooseConcept(s, TUNE.concept);
+  deals(s); ownerHelp(s); engine(s); seats(s, 1); if (turn % TUNE.talentEvery === 2 % TUNE.talentEvery) hireTalent(s); if (turn % 4) return;
   // una vez por mes mira la caja de acá a doce meses: lo que sobra de la reserva va al auto, a gente y a obras; si falta, frena
   // el pronóstico cuenta sólo contratos firmados: a los que vencen este año se les supone dos tercios, que es lo que suele renovarse o reemplazarse
   const fc = api.forecast(s), renew = t.finance.deals.filter(d => d.until === s.year && !t.finance.deals.some(x => x.slot === d.slot && x.from > s.year)).reduce((a, d) => a + d.annualM, 0) * 0.66 * (month(s) - 1) / 12;
@@ -83,13 +85,13 @@ export function boss(s: GameState, kind: BossKind = 'prolijo'): void {
   }
   // primero un desarrollo digno, después gente (con su apoyo cuesta un tercio de millón por año cada uno) y, con la caja que sobra de la reserva, obras
   // (el plan técnico de este año puede venir inflado por la caja que sobraba: eso no se repite)
-  const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), steady = yearly + Math.max(0, tech - 58 * k), after = t.finance.cashM + Math.min(0, steady), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
+  const k = 1.03 ** (s.year - 2026), tech = (p.development ?? 0) + (p.manufacture ?? 0), steady = yearly + Math.max(0, tech - TUNE.devFirst * k), after = t.finance.cashM + Math.min(0, steady), full = t.engineers + 8 > 170 + 22 * t.facilities.hq.level;
   const w = full ? 'hq' : [...WORKS].filter(x => x !== 'hq').sort((x, y) => t.facilities[x].level / WANT[x] - t.facilities[y].level / WANT[y])[0]!, c = api.facilityInfo(s, w).next?.costM ?? 99;
   // gente sin proyecto es plata quieta: se contrata cuando falta mano de obra y se achica cuando sobran ingenieros y falta plata para darles trabajo
   const idle = s.flags['bot:idle'] = 0.75 * flag(s, 'idle') + 0.25 * api.workforce(s).free / t.engineers, busyMonths = month(s) >= 3 && month(s) <= 10;
-  if (idle < 0.22 && tech > 45 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
+  if (idle < TUNE.idleMax && tech > 45 * k && steady > 2 && low > 2 && !full) api.hireEngineers(s, Math.min(8, Math.ceil(steady)));
   else if (t.engineers > 140 && ((busyMonths && idle > 0.38 && tech < 62 * k) || (low < -5 && steady < -5))) api.hireEngineers(s, -5);
-  if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * 1.3 && low > c * 0.5) api.upgradeFacility(s, w);
+  if (!WORKS.some(x => t.facilities[x].upgrading) && after > c + safe * TUNE.worksCash && low > c * 0.38 * TUNE.worksCash) api.upgradeFacility(s, w);
 }
 /** Lo que más mueve el ritmo primero; la sede sólo cuando ya no entra gente. */
 const WANT = { designOffice: 1.15, windTunnel: 1.15, factory: 0.85, cfd: 0.95, simulator: 0.9, hq: 1 } as const;

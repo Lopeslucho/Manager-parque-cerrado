@@ -50,14 +50,14 @@ export class TvDirector {
     const urgent = this.pend; if (urgent && (urgent.until < c.time || !alive(c.states[urgent.car]) || this.pinned !== null)) this.pend = null;
     else if (urgent && this.age > 1.8) { this.pend = null; if (urgent.car !== this.target || !this.shot || left < 1 ) { this.cur = urgent; this.storyAge = 0; this.nShots = 0; return this.pick(c, urgent, 'evento'); } }
     if (!this.shot || gone) return this.next(c, 'perdida');
-    if (t.mode === 1 && this.shot.kind !== 'boxes' && this.age > 1.8) { const falta = this.toBox(c, t); if (falta < 90 && falta > 0) return this.pick(c, this.cur ?? { car: this.target, other: -1, score: 1, until: 0, kind: 'boxes' }, 'boxes'); }
+    if (t.mode === 1 && this.shot.kind !== 'boxes' && this.age > 1.8) { const falta = this.toBox(c, t); if (falta < 90 && falta > 0) return this.pick(c, { car: this.target, other: -1, score: 1, until: 0, kind: 'boxes' }, 'boxes'); }
     if (left <= 0.02 && this.age > 1.8) return this.next(c, 'fin-cobertura'); // el auto salió del tramo
     if (left < 1.1 && this.age > 4 && t.v * c.rate > 12) return this.next(c, 'fin-cobertura');
     if (this.age > this.planned) return this.next(c, 'ritmo');
     return this.keep();
   }
   /** metros que le faltan para su cajón; negativo si ya lo pasó */
-  private toBox(c: CamCtx, s: CarState): number { return c.api.pitBox(c.garage(s.idx)).pitS - s.ps; }
+  private toBox(c: CamCtx, s: CarState): number { return c.api.pitBox(c.garage?.(s.idx) ?? s.idx >> 1).pitS - s.ps; }
   private keep(): { shot: Shot; target: number; cut: boolean } { return { shot: this.shot!, target: this.target, cut: false }; }
   private next(c: CamCtx, why: string): { shot: Shot; target: number; cut: boolean } {
     const list = this.interest(c); let st = this.pinned !== null && alive(c.states[this.pinned]) ? { car: this.pinned, other: -1, score: 9, until: 0, kind: 'fijo' } : list[0] ?? null; if (!st) return this.shot ? this.keep() : this.cut(c, new HeliShot(), 0, why, 6);

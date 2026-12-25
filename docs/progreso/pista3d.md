@@ -38,9 +38,17 @@ Las Vegas (Sphere animada y High Roller), Singapur (terraza de Marina Bay Sands 
 ## Gente, paddock y Safety Car
 - `world/people.ts`: banderilleros en los puestos y mecánicos que salen del garaje cuando un auto suyo entra a boxes (`garageOf` llega desde `RaceView`), atienden la parada y vuelven. Todo instanciado; a más de 420 m de boxes no se dibuja.
 - `world/paddock.ts`: camiones y casas rodantes con los colores de cada equipo detrás de los garajes, sólo donde no hay un edificio real ni pista.
-- `world/safetycar.ts`: cupé propio sin marca con barra de luces; sigue a `frame.sc`.
 - En los autódromos permanentes, los edificios a menos de 95 m de la pista o dentro del circuito salen como pabellones claros (`venue` en `buildCity`), no como casas de barrio.
 - El suelo «construido» genérico de WorldCover sólo se pinta de pavimento donde la foto satelital es gris; el resto queda como pasto o tierra.
+
+## Ciudad: calles, torres y boxes separados (25/12, agente `visual`)
+- `tools/geo/calles.py` → `public/tracks/<id>/calles.bin` (los 25, 15-79 KB): calles, parques, plazas y arena de Overture. `world/streets.ts` arma con eso un mapa de distancias (una vez, al cargar) que `groundMaterial` usa para asfalto, cordón, veredas, sendas y carriles; además pone faroles, arbolado, autos junto al cordón, carpas y contenedores en los lotes vacíos. Sin `calles.bin`, el suelo queda como antes.
+- Regenerar: `cd <scratch>/circuitos && . ./env.sh && python tools/geo/calles.py <ids>` (1 s cada uno).
+- `scene.py`: en circuitos callejeros un edificio que pisa la pista ahora se recorta en vez de borrarse (volvió el casino de Mónaco).
+- Torres: cinco familias de fachada en `arch.ts` (`K.glass` con `aM.x >= 1`: semilla y alto), con remate, pisos técnicos y neón en Las Vegas, Singapur y Shanghái. Techos planos: `K.roof`.
+- Boxes encimados: `separatePit` (`world/api.ts`) corre la calle hacia los garajes hasta dejar 6,4 m entre el borde de pista y su eje. Es sólo del dibujo: `track.json` y el motor no cambian. Medido en los 25: ninguno queda por debajo (Mónaco no se toca, sus garajes van al revés).
+- Costo en media, Bakú: de 212-221 a 233-240 llamadas, de 1,6-2,1 a 2,3-2,8 M de triángulos y 1,1 s más de carga.
+- Safety Car: usa `models/safetycar.glb`; el dibujado por código queda hasta que carga.
 
 ## Niveles de calidad (`core/quality.ts`)
 Medido en Spa con 22 autos, 1600×900 (alta y ultra a 960×540), seco y con lluvia. Llamadas de dibujo / millones de triángulos por cuadro, sombras incluidas:

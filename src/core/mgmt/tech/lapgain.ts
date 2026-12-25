@@ -2,8 +2,8 @@
  * Sensibilidad del tiempo de vuelta a cada área (s/vuelta por punto), en seco, normalizada a una vuelta de 85 s.
  * Medidas EN SESIÓN (`tools/balance/sens-report.ts`: se le suman 10 puntos a los 22 autos y se compara la misma clasificación y la misma carrera),
  * media de 22 pistas en clasificación y 10 en carrera: así lo que se le promete al jugador es lo que después pasa en pista.
- * Ojo: lo eléctrico vale en pista mucho menos que en la vuelta teórica (0,013 y 0,009) porque el motor reparte la energía con el auto de
- * referencia; está pedido en PENDIENTES. Si `motor` lo corrige, medir de nuevo y cambiar acá.
+ * Desde que cada auto reparte la energía con su propio umbral (25-12), lo eléctrico vale lo que dice la vuelta teórica: 0,008-0,010 desplegar y 0,006-0,012
+ * recuperar, según la pista.
  */
 import type { CarRatings, CircuitId, PuRatings } from '../../types/data';
 import type { PartStats } from '../../types/game';
@@ -19,7 +19,7 @@ export const SENS: Record<keyof CarRatings, number> = {
 /** Media por vuelta de una tanda larga: suma lo que no se ve en una vuelta sola. */
 export const RACE_EXTRA: Partial<Record<keyof CarRatings, number>> = { tyreDeg: 0.006, following: 0.003 };
 export const PU_SENS: Record<keyof PuRatings, number> = {
-  icePower: 0.014, ersDeploy: 0.007, ersHarvest: 0.003, driveability: 0.004, weight: 0.0015, reliability: 0, fuelEff: 0,
+  icePower: 0.015, ersDeploy: 0.009, ersHarvest: 0.007, driveability: 0.004, weight: 0.0015, reliability: 0, fuelEff: 0,
 };
 
 /** Cuánto pesa un área en un circuito (1 = media del calendario). */

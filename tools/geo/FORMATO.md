@@ -22,3 +22,7 @@ Encabezado: `h` media caja cercana (m) · `far` media caja lejana · `nn`/`nf` l
 
 ## Fuentes y licencias
 Ver `docs/creditos/pista3d.md`. Los datos OSM y Overture son ODbL: el crédito tiene que verse en el juego.
+
+## calles.bin (JSON con gzip; opcional)
+Lo arma `python tools/geo/calles.py <id> …` con la caché de Overture, a 330 m de margen. Lo lee `src/render/world/streets.ts`.
+`{v, k, calles: [[tipo, ancho, radio inicial, radio final, [x, z, …]]], verde, arena, plaza}` · x,z en m × `k`; `verde`, `arena` y `plaza` son listas de polígonos.

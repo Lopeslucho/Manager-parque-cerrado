@@ -109,7 +109,11 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         #ifndef TERRENO
           op = smoothstep(-.5, -4., bd); if (bd < -5. && texture2D(uLand, wp / (2. * uBox) + .5).a < .5) discard;
         #endif
-        float g0 = wg * op; wf += g0 * smoothstep(.35, .65, K.r + jag * .2); wc += g0 * smoothstep(.4, .6, K.g + jag * .12); ws += g0 * smoothstep(.35, .65, K.b + jag * .2); wg = max(0., wg - g0 * clamp(wf + wc + ws, 0., 1.)); openG = op;
+        float g0 = wg * op; wf += g0 * smoothstep(.35, .65, K.r + jag * .2); { float pv = smoothstep(.4, .6, K.g + jag * .12), gen = 0.;
+          #ifdef FOTO
+          if (uBare < 1.5) { gen = 1. - smoothstep(.8, .93, K.g); vec3 pq = texture2D(uPhoto, wp / (2. * uBox) + .5).rgb; float lu = dot(pq, vec3(.3, .6, .1)) + 1e-3, gris = smoothstep(.34, .16, (max(pq.r, max(pq.g, pq.b)) - min(pq.r, min(pq.g, pq.b))) / lu) * smoothstep(.04, .11, lu); gen *= 1. - smoothstep(.35, .65, gris + jag * .35 + (N1.r - .5) * .5); } // «construido» genérico: sólo es pavimento donde la foto es gris
+          #endif
+          wc += g0 * pv * (1. - gen); ws += g0 * pv * gen * smoothstep(.55, .7, N1.b * .55 + N2.g * .5) * .6; } ws += g0 * smoothstep(.35, .65, K.b + jag * .2); wg = max(0., wg - g0 * clamp(wf + wc + ws, 0., 1.)); openG = op;
       #endif
       if (uBare > .5) { float q = wg; if (uBare > 1.5) { wc += q; } else { ws += q * .92; } wg = uBare > 1.5 ? 0. : q * .08; }
       float sum = wa + wg + wv + wc + wf + ws + 1e-4; wa /= sum; wg /= sum; wv /= sum; wc /= sum; wf /= sum; ws /= sum;
@@ -126,7 +130,7 @@ export function groundMaterial(S: Shared, st: TrackStyle, o: { terrain: boolean;
         #endif
         col += wg * b * mix(vec3(1.), c, .82 - .25 * far); n += wg * k * vec3(1.1, 1.1, 0.); ro += wg * .96; }
       if (wv > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(2., wp / 1.9, far, dx / 1.9, dy / 1.9, c, k, 1.); float rake = nz(vec2(e * .9, s * .03)).g; col += wv * vec3(.47, .405, .30) * (.8 + .2 * N2.r + .16 * rake) * mix(vec3(1.), c, .9); n += wv * k * 1.4; ro += wv * .97; }
-      if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(3., wp / 3.1, far, dx / 3.1, dy / 3.1, c, k, 1.); vec3 b = mix(vec3(.175, .17, .162), vec3(.125, .125, .126), smoothstep(.25, .75, N1.a * .6 + N2.b * .4)); col += wc * b * (.88 + .24 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
+      if (wc > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(3., wp / 3.1, far, dx / 3.1, dy / 3.1, c, k, 1.); vec3 b = mix(vec3(.175, .17, .162), vec3(.115, .115, .117), smoothstep(.25, .75, N1.a * .6 + N2.b * .4)); { vec2 lz = wp / vec2(27., 19.) + (N1.rg - .5) * .25; float pa = hs2(floor(lz)); b *= .8 + .42 * pa; vec2 jt = abs(fract(lz) - .5); b *= 1. - .3 * smoothstep(.493, .499, max(jt.x, jt.y)) * (1. - far); float ol = nz(wp / 6.3).a; b *= 1. - .3 * smoothstep(.72, .9, ol); } col += wc * b * (.88 + .24 * N1.g) * mix(vec3(1.), c, .7); n += wc * k * .4; ro += wc * .9; }
       if (wf > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(4., wp / 2.6, far, dx / 2.6, dy / 2.6, c, k, 1.); col += wf * mix(vec3(.095, .075, .042), uGrass * .42, smoothstep(.35, .7, N2.r)) * c; n += wf * k; ro += wf * .97; }
       if (ws > .01) { vec3 c = vec3(0.), k = vec3(0.); layerS(5., wp / 3.3, far, dx / 3.3, dy / 3.3, c, k, 1.); col += ws * mix(vec3(.45, .345, .215), vec3(.36, .29, .195), N1.g) * (.85 + .3 * N2.g) * mix(vec3(1.), c, .8); n += ws * k; ro += ws * .95; }
       { vec3 gn = normalize(cross(dFdx(vWp), dFdy(vWp))); float cu = smoothstep(.86, .72, abs(gn.y));

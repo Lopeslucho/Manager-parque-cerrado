@@ -78,6 +78,8 @@ export interface TrackApi {
   gridSlot(slot: number): GridSlotInfo;   // 0 = pole
   readonly cameraSpots: CameraSpot[];
   readonly corridor: Corridor;
+  /** lo pone el mundo al terminar de armarse: fracción visible (0-1) de un tramo desde un punto */
+  sight?: { visible(eye: Vector3, s0: number, s1: number, focus: number): number };
 }
 
 export interface TrackApiExtras {

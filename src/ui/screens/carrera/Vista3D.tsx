@@ -29,7 +29,7 @@ class Nombres {
   pintar(): void {
     const { view: w, nombres, modo } = useCamara.getState(); if (!w) return; const alto = this.caja.clientHeight, ancho = this.caja.clientWidth, cam = w.engine.camera, k = alto / (2 * Math.tan((cam.fov * Math.PI) / 360)), cerca = w.rig.out.attached || modo === 'chase' || modo === 'orbit' ? w.rig.target : -1;
     const l: { i: number; x: number; y: number; d: number }[] = [];
-    if (nombres) for (const e of this.v.entries) { if (e.idx === cerca) continue; const o = w.overlay(e.idx, this.o), px = (5.5 * k) / Math.max(1, o.dist); if (!o.visible || px < 20 || px > alto * 0.9 || o.x < 20 || o.x > ancho - 20 || o.y < 16) continue; l.push({ i: e.idx, x: o.x, y: o.y - Math.min(26, 6 + px * 0.05), d: o.dist }); }
+    if (nombres) for (const e of this.v.entries) { if (e.idx === cerca || w.states[e.idx]!.mode === 2) continue; const o = w.overlay(e.idx, this.o), px = (5.5 * k) / Math.max(1, o.dist); if (!o.visible || px < 20 || px > alto * 0.9 || o.x < 20 || o.x > ancho - 20 || o.y < 16) continue; l.push({ i: e.idx, x: o.x, y: o.y - Math.min(26, 6 + px * 0.05), d: o.dist }); }
     l.sort((a, b) => a.d - b.d); const van: typeof l = []; for (const q of l) { if (van.length >= 10) break; if (!van.some((z) => Math.abs(z.x - q.x) < 62 && Math.abs(z.y - q.y) < 22)) van.push(q); }
     const si = new Set(van.map((q) => q.i)); for (const e of this.v.entries) if (!si.has(e.idx)) { const s = this.el[e.idx]!.style; if (s.visibility !== 'hidden') s.visibility = 'hidden'; }
     for (const q of van) { const d = this.el[q.i]!, p = String(this.v.puesto(q.i)); if (this.puestos[q.i] !== p) { this.puestos[q.i] = p; d.firstElementChild!.textContent = p; } d.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) translate(-50%, -100%)`; d.style.visibility = 'visible'; }
@@ -41,7 +41,7 @@ export function Vista3D({ visible }: { visible: boolean }) {
   useEffect(() => {
     const lienzo = document.createElement('canvas'); lienzo.setAttribute('role', 'img'); lienzo.setAttribute('aria-label', 'La carrera en 3D'); caja.current!.prepend(lienzo); const sobre = enc.current!;
     let vive = true, suelta: (() => void)[] = []; useCamara.setState({ estado: 'carga', carga: 0, view: null, sigue: null });
-    const cae = (texto: string, tone: 'warn' | 'bad', seguir3d = false): void => { toast(texto, { tone, ms: 9000, ...(seguir3d ? { action: { label: 'Seguir en 3D', run: () => elegir({ vista: 'ambos', insiste: true }) } } : {}) }); useCamara.setState({ vista: 'circuito', estado: useCamara.getState().view ? 'lista' : 'no' }); };
+    const cae = (texto: string, tone: 'warn' | 'bad', seguir3d = false, rota = false): void => { toast(texto, { tone, ms: 9000, ...(seguir3d ? { action: { label: 'Seguir en 3D', run: () => elegir({ vista: 'ambos', insiste: true }) } } : {}) }); useCamara.setState({ vista: 'circuito', estado: useCamara.getState().view && !rota ? 'lista' : 'no' }); };
     void (async () => {
       const { RaceView, optionsFor } = await import('@render/index'); if (!vive) return; const p0 = usePrefs.getState();
       const w = await RaceView.create(lienzo, optionsFor(v.cfg, v.equipos, s.drivers, { event: v.gp, quality: calidadDe(p0.quality) }), (f) => { if (vive) useCamara.setState({ carga: f }); });
@@ -60,7 +60,7 @@ export function Vista3D({ visible }: { visible: boolean }) {
       };
       v.pintores.add(pintor); suelta.push(() => v.pintores.delete(pintor));
       w.onPick((i) => { if (i !== null) seguir(v, i); }); suelta.push(() => w.onPick(null));
-      let corte = 0; w.engine.onLost = (perdido) => { clearTimeout(corte); if (perdido) corte = window.setTimeout(() => cae('La placa de video cortó el 3D. Seguimos con el mapa.', 'warn'), 4000); }; suelta.push(() => clearTimeout(corte));
+      let corte = 0; w.engine.onLost = (perdido) => { clearTimeout(corte); if (perdido) corte = window.setTimeout(() => cae('La placa de video cortó el 3D. Seguimos con el mapa.', 'warn', false, true), 4000); }; suelta.push(() => clearTimeout(corte));
       // la dirección automática baja la velocidad por un auto: la cámara va a ese auto
       const guia = (): void => { const u = v.loop.ui.getState(); w.rig.director.propose(u.auto && u.playing && u.focus !== undefined && /^(pit|battle|lastLap|flying|action|order|decision)$/.test(u.why) ? u.focus : null, u.why); }; suelta.push(v.loop.ui.subscribe((a, b) => { if (a.focus !== b.focus || a.why !== b.why || a.playing !== b.playing) guia(); }));
       suelta.push(useCamara.subscribe((a, b) => { if (a.modo !== b.modo || a.sigue !== b.sigue) apuntar(v); else if (a.aBordo !== b.aBordo) w.setOnboard(a.aBordo); }), v.rep.subscribe((a, b) => { if (a.m !== b.m) apuntar(v); }));

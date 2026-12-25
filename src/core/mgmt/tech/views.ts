@@ -65,10 +65,10 @@ export function repairQuote(s: GameState, team: string, unitId: Id): { costM: nu
 export const views: TechViews = {
   lapValue: (_s, stats, o) => lapValue(stats, o),
   paceBreakdown(s, circuit) {
-    const me = estimatedRatings(s, s.playerTeam), e = publicError(s), myPu = puLapValue(puOf(s, s.playerTeam), circuit), est = s.teamOrder.map(team => ({ team, r: team === s.playerTeam ? me : estimatedRatings(s, team), pu: team === s.playerTeam ? myPu : puLapValue(puOf(s, team), circuit) }));
+    const me = estimatedRatings(s, s.playerTeam), myPu = puLapValue(puOf(s, s.playerTeam), circuit), est = s.teamOrder.map(team => ({ team, r: team === s.playerTeam ? me : estimatedRatings(s, team), pu: team === s.playerTeam ? myPu : puLapValue(puOf(s, team), circuit) }));
     return ZONES.map(([key, areas]) => {
-      const one = Object.fromEntries(areas.map(a => [a, a === 'weightOver' ? e * 0.5 : e])) as PartStats, err = Math.sqrt(areas.reduce((x, a) => x + lapValue({ [a]: one[a]! }, { race: true, ...(circuit ? { circuit } : {}) }) ** 2, key === 'straight' ? 0.06 ** 2 : 0));
-      return { key, teams: est.map(x => ({ team: x.team, s: r3(lapValue(Object.fromEntries(areas.map(a => [a, x.r[a] - me[a]])) as PartStats, { race: true, ...(circuit ? { circuit } : {}) }) + (key === 'straight' ? x.pu - myPu : 0)), err: x.team === s.playerTeam ? 0 : r3(err) })) };
+      const errOf = (e: number): number => { const one = Object.fromEntries(areas.map(a => [a, a === 'weightOver' ? e * 0.5 : e])) as PartStats; return Math.sqrt(areas.reduce((x, a) => x + lapValue({ [a]: one[a]! }, { race: true, ...(circuit ? { circuit } : {}) }) ** 2, key === 'straight' ? 0.06 ** 2 : 0)); };
+      return { key, teams: est.map(x => ({ team: x.team, s: r3(lapValue(Object.fromEntries(areas.map(a => [a, x.r[a] - me[a]])) as PartStats, { race: true, ...(circuit ? { circuit } : {}) }) + (key === 'straight' ? x.pu - myPu : 0)), err: x.team === s.playerTeam ? 0 : r3(errOf(publicError(s, x.team))) })) };
     });
   },
   estimateError(s) { const e = publicError(s); return { area: Math.round(e * 106) / 100, weightKg: Math.round(e * 50) / 100 }; },

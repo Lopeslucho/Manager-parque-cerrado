@@ -6,12 +6,12 @@ export const CARRERA: Banco = {
 previa ~ {piloto} ganó el {gp} ~ {piloto} ({equipo}) ganó el {gp} con {margen} sobre {segundo}. {^tercero} completó el podio.
 horquilla ~ {pilotoApellido} se quedó con {lugar} ~ Si se durmieron la siesta, se lo contamos rápido: ganó {pilotoApellido}, segundo {segundo}, tercero {tercero}. Largó {parrilla}.º y no regaló nada en la última tanda.
 vespertino ~ Victoria de {piloto} en {lugar} ~ {equipo} volvió a festejar en {lugar} gracias a una carrera ordenada de {piloto}. {^segundo} lo tuvo a la vista hasta el final, pero la diferencia en la meta fue de {margen}.
-tercera ~ {lugar}, explicada en una tanda ~ La carrera se decidió en el medio. {pilotoApellido} sostuvo el ritmo cuando a los demás se les cayó la goma y ahí construyó los {margen} con los que cruzó la meta.
+tercera ~ {lugar}, explicada en una tanda ~ {margen} en la meta. En {lugar} no alcanza con una vuelta buena: {pilotoApellido} tuvo que repetirla hasta la bandera.
 corde ~ {pilotoApellido} firma la victoria en {lugar} ~ Sin gestos de más y sin errores a la vista. {piloto} llevó el auto de {equipo} hasta el escalón más alto y dejó a {segundo} y {tercero} repartiéndose el resto.
 row ~ Otro domingo para {equipo} ~ {pilotoApellido} ganó el {gp} y en el box festejaron con la discreción de quien tiene un avión que tomar. {^segundo} terminó a {margen}.
 cordolo ~ {pilotoApellido}, el más fuerte en {lugar} ~ La tribuna lo vio pasar primero cuando importaba. {equipo} suma una victoria y {segundo}, segundo, se llevó la parte más larga del silencio.`, true),
   'race.win.dominant': N(0.5, 'gana', `
-tercera ~ {pilotoApellido} corrió otra carrera ~ {margen} de ventaja sobre {segundo} al final, y podría haber sido más. {equipo} le pidió que levantara el pie antes de las últimas vueltas.
+tercera ~ {pilotoApellido} corrió otra carrera ~ {margen} sobre {segundo} en la bandera. Con una diferencia así lo difícil es no distraerse, y {equipo} no se distrajo.
 vespertino ~ {piloto} no dejó dudas en {lugar} ~ Mandó de punta a punta. {^segundo} y {tercero} pelearon por un podio que, desde temprano, tenía el lugar principal ocupado.
 row ~ {lugar} fue un trámite para {equipo} ~ La transmisión mostró a los que peleaban por el sexto puesto porque adelante no pasaba nada. {pilotoApellido} ganó por {margen} y saludó como quien vuelve del almacén.
 previa ~ Amplia victoria de {piloto} en el {gp} ~ {piloto} se impuso con {equipo} por {margen}. {^segundo} fue segundo y {tercero}, tercero.
@@ -27,7 +27,7 @@ corde ~ Una victoria del ancho de una mano ~ {^segundo} estuvo al lado, atrás y
   'race.win.fromBack': N(0.7, 'gana', `
 horquilla ~ Largó {parrilla}.º y ganó. Repito: {parrilla}.º ~ {pilotoApellido} pasó autos por adentro, por afuera y en los boxes. A mitad de carrera en el estudio ya nadie hablaba de otra cosa.
 vespertino ~ Remontada de {piloto} para ganar en {lugar} ~ Desde el puesto {parrilla} de la grilla hasta el primero. {equipo} apostó por una estrategia distinta y el piloto hizo la parte que no se puede planificar.
-tercera ~ Cómo se gana desde el puesto {parrilla} ~ Primera tanda larga, parada cuando los demás estaban en el tráfico y goma nueva para el final. {pilotoApellido} necesitaba que saliera todo y en {lugar} salió todo.
+tercera ~ Cómo se gana desde el puesto {parrilla} ~ Pasar gente no alcanza: hay que salir de boxes con la pista libre y no devolver lo ganado. {pilotoApellido} necesitaba que saliera todo y en {lugar} salió todo.
 previa ~ {piloto} ganó el {gp} tras largar {parrilla}.º ~ {piloto} ({equipo}) superó a {segundo} por {margen}. El podio lo completó {tercero}.
 row ~ Clasificar está sobrevalorado, dice {equipo} ~ No lo dice, pero lo demostró. {pilotoApellido} largó {parrilla}.º en {lugar}, pidió permiso a casi todos y terminó delante de {segundo}.
 goma ~ Le mandan saludos los {parrilla} puestos ~ {pilotoApellido} los fue conociendo de a uno durante el {gp}. Al último lo saludó a {margen} de distancia.`, true),
@@ -47,11 +47,11 @@ row ~ Alguien va a tener que hacer una vitrina ~ {equipo} ganó en {lugar} y des
   'race.win.drought': N(0.7, 'gana', `
 vespertino ~ {equipo} volvió a ganar después de {n} carreras ~ La espera terminó en {lugar}. {piloto} cruzó primero la meta y en la fábrica, cuentan, alguien por fin descolgó el almanaque viejo.
 previa ~ {equipo} corta una racha de {n} carreras sin ganar ~ {piloto} se impuso en el {gp}. {^segundo} fue segundo, a {margen}.
-tercera ~ {n} carreras y una tarde de {lugar} ~ La diferencia con lo que veníamos viendo no está en el motor: {equipo} cuidó las gomas de atrás por primera vez en mucho tiempo. {pilotoApellido} hizo el resto.
+tercera ~ {n} carreras y una tarde de {lugar} ~ {n} carreras es mucho tiempo para no saber si el problema era el auto o la racha. En {lugar}, {pilotoApellido} contestó la mitad de la pregunta.
 horquilla ~ ¡Se terminó la sequía! ~ {n} carreras, amigos. Hay chicos que aprendieron a leer en ese tiempo. {pilotoApellido} ganó en {lugar} y en {equipo} se sacaron una mochila enorme.
 cordolo ~ {equipo} se acuerda de cómo se festeja ~ Abrazos torpes, botellas que nadie sabía abrir. Después de {n} carreras, {pilotoApellido} devolvió a {equipo} al lugar que extrañaba.`, true),
   'race.win.streak': N(0.5, 'gana', `
-tercera ~ {pilotoApellido} y las {n} seguidas ~ Ganó con goma dura, con blanda, adelante y desde atrás. {n} victorias en fila no se explican con una sola virtud del auto de {equipo}.
+tercera ~ {pilotoApellido} y las {n} seguidas ~ Una victoria puede ser un buen día. {n} en fila, en pistas distintas, son un auto y un piloto de {equipo} que no dejan huecos.
 vespertino ~ {piloto} encadena {n} victorias ~ También ganó en {lugar}. Los rivales empiezan a responder con las mismas palabras, señal de que se les terminaron las otras.
 previa ~ {n}.ª victoria consecutiva de {piloto} ~ {piloto} ({equipo}) ganó el {gp} por {margen} ante {segundo}. La racha es la más larga que tiene abierta un piloto en la categoría.
 row ~ ¿Alguien más quiere ganar? Último aviso ~ {pilotoApellido} lleva {n} seguidas y en {lugar} ni siquiera se despeinó. Las casas de apuestas ofrecen mejores premios por acertar quién sale segundo.
@@ -59,11 +59,11 @@ goma ~ Reportan que el podio ya lo saluda por el nombre ~ {n} al hilo para {pilo
   'race.win.wet': N(0.6, 'gana', `
 horquilla ~ Con agua y todo: ganó {pilotoApellido} ~ Con el piso así, manejar es adivinar. {pilotoApellido} fue el que menos veces se fue afuera, y en una carrera así con eso casi alcanza.
 vespertino ~ {piloto} se impuso bajo la lluvia de {lugar} ~ El asfalto cambió varias veces y {equipo} acertó en las que contaban. {^segundo} y {tercero} completaron un podio empapado.
-tercera ~ Cómo se gana en {lugar} cuando llueve ~ Con la pista cambiando, cada vuelta con la goma equivocada cuesta varios segundos. {pilotoApellido} pasó menos tiempo que nadie en esa situación.
+tercera ~ Cómo se gana en {lugar} cuando llueve ~ Con la pista cambiando, cada vuelta con la goma equivocada cuesta varios segundos. El que acierta el momento del cambio gana la carrera en boxes, y {pilotoApellido} la ganó.
 corde ~ Bajo el agua, {pilotoApellido} ~ La lluvia ordena de otra manera. En {lugar} puso primero a quien tuvo más paciencia con el acelerador.
 previa ~ {piloto} ganó un {gp} con lluvia ~ {piloto} ({equipo}) terminó {margen} por delante de {segundo}. Hubo varios despistes a lo largo de la carrera.`, true),
   'race.win.strategy': N(0.6, 'gana', `
-tercera ~ {equipo} ganó en {lugar} sin ser el más rápido ~ El muro leyó la carrera dos vueltas antes que los demás. {pilotoApellido} salió de boxes con pista libre y {segundo} se quedó mirando un tapón.
+tercera ~ {equipo} ganó en {lugar} sin ser el más rápido ~ El muro leyó la carrera antes que los demás. {pilotoApellido} encontró en boxes lo que en la pista no aparecía, y {segundo} terminó {margen} atrás.
 vespertino ~ Una victoria pensada ~ {piloto} se quedó con el {gp} gracias a una parada en el momento justo. En {equipo} repartieron el mérito, que esta vez alcanzaba para muchos.
 previa ~ {piloto} ganó en {lugar} con una estrategia distinta ~ {piloto} ({equipo}) superó a {segundo} en la ronda de paradas y terminó {margen} adelante. La diferencia se construyó con las paradas y no con un pase en pista.
 row ~ El trofeo debería llevar una planilla de cálculo ~ {pilotoApellido} condujo muy bien y lo sabe. También sabe que alguien en el muro de {equipo} merecía subir con él.
@@ -78,7 +78,7 @@ corde ~ El profeta de {lugar} ~ Dicen que nadie lo es en su tierra. {pilotoApell
 previa ~ Uno y dos de {equipo} en {lugar} ~ {piloto} ganó el {gp} y {companero} terminó segundo. Es el máximo de puntos posible para el equipo.
 balance ~ La tarde en que {equipo} cobró doble ~ {pilotoApellido} y {companero} terminaron primero y segundo en {lugar}. En la tabla de constructores, una carrera así vale por dos.
 vespertino ~ {equipo} copó el podio de {lugar} ~ Los dos autos adelante, sin sobresaltos y sin roces entre ellos, que era la duda de todos.
-tercera ~ El doblete no fue casualidad ~ Los dos autos de {equipo} usaron estrategias distintas en {lugar} y llegaron al mismo lugar. Cuando pasa eso, el mérito es del auto.
+tercera ~ El doblete no fue casualidad ~ Un auto adelante puede ser un piloto con el día inspirado. Dos, en {lugar}, son la fábrica entera de {equipo}.
 row ~ {equipo} se pelea con {equipo} por la victoria ~ {pilotoApellido} le ganó a {companero} y el resto miró desde lejos, como en una boda en la que no conocen a nadie.`),
   'race.podium.surprise': N(0.6, 'podio', `
 horquilla ~ ¿Quién tenía a {pilotoApellido} en el podio? ¡Mentira! ~ {pos}.º en {lugar} con el auto de {equipo}. Hoy cobra el que lo apostó y no lo conocemos.
@@ -114,13 +114,13 @@ goma ~ {pilotoApellido} coleccionó calcomanías ajenas ~ Vio de cerca la parte 
   'race.disaster': N(-0.6, 'mal', `
 vespertino ~ {equipo} se fue de {lugar} con las manos vacías ~ Un equipo pensado para pelear arriba no sumó ni un punto en el {gp}. En el box desarmaron rápido y hablaron poco.
 previa ~ {equipo} no sumó en el {gp} ~ Es un resultado muy alejado de los objetivos del equipo para la temporada. La jefatura analizará lo ocurrido antes de la próxima fecha.
-tercera ~ {lugar}: el día que a {equipo} no le funcionó nada ~ Ni ritmo de una vuelta, ni tanda larga, ni boxes. Cuando falla una sola cosa se corrige; esto pide una reunión larga.
+tercera ~ {lugar}: el día que a {equipo} no le funcionó nada ~ Cuando falla una sola cosa, se corrige. Irse con las manos vacías pide una reunión larga, y ésas se hacen los lunes.
 chicana ~ Portazo en el camión de {equipo} ~ Se escuchó desde la calle. Venían de {lugar} sin un punto y con muchas caras mirando el piso.
 row ~ Se busca: carrera de {equipo} ~ Vista por última vez el sábado en {lugar}. Los que tengan datos, llamar a la fábrica.
 cordolo ~ {equipo}, un domingo para olvidar ~ Los hinchas aplaudieron igual, que es peor. Cero puntos en {lugar}.`),
   'race.pointless': N(-0.5, 'mal', `
 vespertino ~ {equipo}: {n} carreras sin sumar ~ Tampoco hubo premio en {lugar}. La racha ya es tema de conversación entre los patrocinadores.
-tercera ~ {n} carreras en cero: qué dicen los tiempos de {equipo} ~ El auto queda siempre a dos o tres décimas de los que puntúan. Parece poco y es exactamente todo.
+tercera ~ {n} carreras en cero: qué dicen los tiempos de {equipo} ~ Atrás, dos décimas por vuelta separan puntuar de no existir. {equipo} lleva {n} fechas del lado equivocado de esa cuenta.
 previa ~ {equipo} acumula {n} fechas sin puntos ~ El equipo tampoco puntuó en {lugar} y sigue hundido en el campeonato. El último punto se entrega al décimo clasificado.
 horquilla ~ Otra vez será, {equipo} ~ Van {n}. Los que están de ese lado del mostrador ya ni prenden la radio, y acá los extrañamos.
 goma ~ {equipo} mantiene su récord de honestidad: {n} fechas sin prometer nada ~ Y sin sumar nada. Volvieron de {lugar} con los mismos puntos con los que fueron.`),
@@ -128,7 +128,7 @@ goma ~ {equipo} mantiene su récord de honestidad: {n} fechas sin prometer nada 
 vespertino ~ {n} carreras sin ganar para {equipo} ~ Para un grande, el número pesa más que la tabla. En {lugar} tampoco pudo ser.
 cordolo ~ {equipo} y el almanaque ~ {n} domingos mirando festejar a otros. La gente sigue yendo, con la bandera y con menos voz.
 previa ~ {equipo} suma {n} carreras sin victorias ~ El equipo volvió a quedarse sin ganar en {lugar}. La cuenta incluye las fechas de esta temporada y de las anteriores.
-tercera ~ Por qué {equipo} no gana hace {n} carreras ~ Los sábados está cerca. Los domingos pierde en la segunda tanda, y el patrón se repite en pistas que no se parecen en nada.
+tercera ~ Por qué {equipo} no gana hace {n} carreras ~ {n} carreras es demasiado para la mala suerte y poco para un diagnóstico. Hay que mirar una por una dónde se escapó cada domingo.
 row ~ {n} y contando ~ {equipo} conserva el mejor camión de la calle de boxes y la peor racha de su historia reciente. En {lugar} agregó una más.`),
   'race.doubleDnf': N(-0.7, 'mal', `
 previa ~ Doble abandono de {equipo} en el {gp} ~ Ninguno de los dos autos del equipo llegó a la meta en {lugar}. El equipo regresa sin puntos y con dos autos para revisar en la fábrica.
@@ -145,7 +145,7 @@ row ~ Los servicios de grúa, encantados con {lugar} ~ Retiraron {n} autos. {pil
   'race.dull': N(-0.1, 'aburrida', `
 goma ~ Resumen de {lugar}: largaron ~ Y después llegaron, en el mismo orden. Ganó {pilotoApellido}.
 row ~ {lugar} nos recordó que existen los crucigramas ~ Ganó {pilotoApellido} y hubo menos sobrepasos que en la fila del buffet.
-tercera ~ Por qué nadie pudo pasar en {lugar} ~ Aire sucio, una sola parada y todos con el mismo ritmo. {pilotoApellido} ganó una carrera que se había decidido en la clasificación.
+tercera ~ Por qué nadie pudo pasar en {lugar} ~ Aire sucio y ritmos parecidos: el que alcanza al de adelante se queda sin goma para pasarlo. {pilotoApellido} sacó provecho de estar primero en la fila.
 vespertino ~ {piloto} ganó un {gp} sin sorpresas ~ Los de adelante no se atacaron y los de atrás no pudieron. En {lugar} mandó la prudencia.
 corde ~ La carrera inmóvil ~ En {lugar}, los autos dieron vueltas alrededor de una idea fija: no arriesgar. {pilotoApellido} fue el que mejor la entendió.`),
   'race.redFlag': N(0, 'caos', `
@@ -170,7 +170,7 @@ row ~ Los comisarios también corrieron en {lugar} ~ Y le ganaron un par de pues
 chicana ~ {equipo} levantó el teléfono ~ {pilotoApellido} y {companero} cambiaron de puesto en {lugar} y no fue porque uno corriera más.
 vespertino ~ {equipo} dio la orden en {lugar} ~ El intercambio entre {pilotoApellido} y {companero} volvió a abrir una discusión tan vieja como el deporte.
 previa ~ Orden de equipo en {equipo} ~ El equipo pidió un cambio de posiciones entre {pilotoApellido} y {companero} durante la carrera de {lugar}. Las órdenes de equipo están permitidas por el reglamento desde 2011.
-tercera ~ ¿Sirvió la orden de {equipo}? ~ El que pasó adelante tenía mejor goma y usó bien el espacio. En puntos, el equipo salió hecho.
+tercera ~ ¿Sirvió la orden de {equipo}? ~ Una orden se juzga con la tabla final y no con la vuelta en que se dio. En el muro dirán que sí. Los pilotos, depende de a cuál se le pregunte.
 row ~ «Por el equipo», traducido ~ En {lugar} quiso decir «dejalo pasar». {companero} y {pilotoApellido} viajan en asientos separados.`),
   'race.teamOrders.refused': N(-0.4, 'orden', `
 chicana ~ {pilotoApellido} dijo que no ~ Le pidieron que dejara pasar a {companero} en {lugar} y siguió de largo. En {equipo} hay reunión, y no la convocó el piloto.
@@ -179,13 +179,13 @@ vespertino ~ Una orden sin cumplir en {equipo} ~ {pilotoApellido} no cedió su l
 previa ~ {pilotoApellido} no acató una orden de equipo en {lugar} ~ {equipo} le había pedido que dejara pasar a {companero}. El equipo tratará el episodio puertas adentro.
 cordolo ~ Desobediencia en {lugar} ~ {pilotoApellido} corrió para {pilotoApellido}. La tribuna lo aplaudió; en el muro de {equipo}, nadie.`),
   'race.strategy.bad': N(-0.4, 'boxes', `
-tercera ~ La cuenta que {equipo} hizo mal ~ {pilotoApellido} entró tarde, salió en el tráfico y terminó {pos}.º en {lugar}. Con la parada normal eran tres puestos más.
+tercera ~ La cuenta que {equipo} hizo mal ~ {pilotoApellido} terminó {pos}.º en {lugar}. El plan sonaba bien en la simulación, pero en la simulación los demás se corren.
 vespertino ~ {equipo} se equivocó en el muro ~ {pilotoApellido} tenía ritmo en {lugar}, pero la estrategia lo condenó al puesto {pos}.
 previa ~ Estrategia fallida de {equipo} en {lugar} ~ {pilotoApellido} terminó {pos}.º tras una parada que no dio el resultado previsto. La pérdida de tiempo en boxes castiga cualquier error de cálculo.
 row ~ El plan era bueno, dice el que hizo el plan ~ {pilotoApellido} acabó {pos}.º en {lugar} y prefirió no opinar sobre la planilla de {equipo}.
 goma ~ En {equipo} tiraron una moneda y cayó de canto ~ {pilotoApellido}, {pos}.º en {lugar}, pide que la próxima usen un dado.`),
   'race.gamble.good': N(0.5, 'puntos', `
-tercera ~ {equipo} apostó y cobró ~ Todos entraron y {pilotoApellido} se quedó. En {lugar}, esa vuelta de más valió el puesto {pos}.
+tercera ~ {equipo} apostó y cobró ~ Hacer lo contrario que el resto parece un error hasta que funciona. En {lugar} valió el puesto {pos} para {pilotoApellido}.
 horquilla ~ ¡Qué manera de jugársela! ~ {equipo} hizo lo contrario que el resto en {lugar} y {pilotoApellido} terminó {pos}.º. Hay que tener estómago.
 vespertino ~ La apuesta de {equipo} ~ {piloto} terminó {pos}.º en {lugar} gracias a una decisión que nadie más se animó a tomar.
 previa ~ {piloto}, {pos}.º en {lugar} con una estrategia arriesgada ~ {equipo} eligió un plan diferente al de sus rivales directos. El plan quedó justificado por el resultado.
@@ -219,7 +219,7 @@ balance ~ La factura de {lugar} para {equipo} ~ Alerón, piso, suspensión y pro
 horquilla ~ La primera curva se llevó a {n} ~ Largaron todos y llegaron menos. En {lugar} hubo pedazos de fibra hasta en la tribuna.
 previa ~ Accidente múltiple en la largada del {gp} ~ {n} autos quedaron involucrados en {lugar}. Los comisarios revisarán las imágenes de la primera curva.
 vespertino ~ {lugar}: la carrera duró una curva para {n} autos ~ El toque inicial desparramó al pelotón y obligó a neutralizar.
-tercera ~ La trompada de la primera curva ~ Demasiados autos para una sola trazada. Los que largaron del lado sucio frenaron más tarde y {n} pagaron.
+tercera ~ La trompada de la primera curva ~ Demasiados autos para una sola trazada. El que frena primero pierde lugares y el que frena último, a veces, el auto. Esta vez pagaron {n}.
 row ~ Conducir despacio era una opción ~ {n} pilotos la descartaron en la primera curva de {lugar}.`),
   'crash.rivals': N(-0.3, 'choque', `
 chicana ~ {pilotoApellido} y {rivalPiloto}, capítulo {lugar} ~ Se tocaron, se miraron y cada uno le contó a su ingeniero una carrera distinta.
@@ -267,29 +267,29 @@ corde ~ El estreno de {pilotoApellido} ~ Primera pole, primera fila, primera noc
   'quali.pole.surprise': N(0.7, 'pole', `
 horquilla ~ ¡Paren todo: {equipo} larga primero! ~ {pilotoApellido} metió {tiempo} en {lugar} y los favoritos se quedaron revisando si andaba bien el cronómetro.
 vespertino ~ Pole inesperada de {equipo} ~ {piloto} aprovechó el mejor momento de la pista en {lugar} y dejó a {segundo} en el segundo lugar.
-tercera ~ La pole de {equipo}, ¿se sostiene el domingo? ~ {tiempo} en una vuelta es una cosa. En tanda larga, el viernes, el auto de {pilotoApellido} estaba a medio segundo.
+tercera ~ La pole de {equipo}, ¿se sostiene el domingo? ~ {tiempo} en una vuelta es una cosa. Repetir ese ritmo con el tanque lleno y las gomas gastadas es otra, y eso {equipo} lo tiene que demostrar.
 previa ~ {piloto} sorprendió con la pole en {lugar} ~ {equipo} largará primero. {^segundo} completa la primera fila.
 goma ~ Alguien le puso nafta de la buena a {equipo} ~ {pilotoApellido}, pole en {lugar}. Los demás dicen que ellos también iban a hacer {tiempo}, pero les sonó el teléfono.`),
   'quali.shock': N(-0.5, 'qmal', `
 previa ~ {piloto} quedó eliminado y larga {pos}.º ~ El piloto de {equipo} no pasó a la parte final de la clasificación en {lugar}. Era uno de los nombres que se esperaban en los primeros puestos.
 horquilla ~ ¿{pilotoApellido}, {pos}.º? ¿En serio? ~ En serio. Tráfico, banderas y una vuelta que nunca llegó. {equipo} tiene trabajo para mañana.
 vespertino ~ Sábado negro para {piloto} ~ Largará {pos}.º en {lugar}, lejos de donde se lo esperaba.
-tercera ~ Cómo se quedó afuera {pilotoApellido} ~ {equipo} lo mandó a la pista con el tiempo justo y la goma fría. Una amarilla hizo el resto. En {lugar}, {pos}.º.
+tercera ~ Cómo se quedó afuera {pilotoApellido} ~ Entre autos separados por nada, media vuelta floja alcanza para quedarse afuera. En {lugar} le toca largar {pos}.º y con trabajo por delante.
 row ~ {pilotoApellido} tendrá una vista excelente ~ De los otros {pos} autos, más o menos. {equipo} calculó mal el tráfico en {lugar}.`),
   'quali.bothOut': N(-0.5, 'qmal', `
 previa ~ {equipo}, eliminado en el primer corte en {lugar} ~ Ninguno de los dos autos avanzó en la clasificación. Los dos largarán desde las últimas filas.
 vespertino ~ {equipo} se quedó sin sábado ~ Los dos autos quedaron afuera a la primera en {lugar}. La carrera se pone cuesta arriba.
-tercera ~ {equipo} no encuentra la vuelta ~ En una vuelta limpia pierde en todas las curvas lentas. En {lugar} hay muchas.
+tercera ~ {equipo} no encuentra la vuelta ~ Cuando se queda uno, se mira al piloto. Cuando se quedan los dos, se mira el auto. En {lugar} se quedaron los dos.
 goma ~ Madrugó {equipo} ~ A los veinte minutos de la clasificación de {lugar} ya estaban guardando las herramientas. Llegan a tiempo para la merienda.
 row ~ Un corte limpio ~ {equipo} se despidió en la primera parte. {lugar} los tuvo poco y los trató mal.`),
   'quali.gridPenalty': N(-0.2, 'fia', `
 previa ~ {piloto} perderá {n|puesto|puestos} en la grilla de {lugar} ~ La sanción al piloto de {equipo} se aplicará en la largada. El resto de la grilla se reordena a partir de los lugares que quedan libres.
-tercera ~ {equipo} paga ahora para correr mejor después ~ {n|puesto|puestos} menos en {lugar} para {pilotoApellido}. Es una pista donde se puede pasar, y no es casualidad que hayan elegido ésta.
+tercera ~ Lo que cuestan {n|puesto|puestos} en la grilla de {lugar} ~ Para {pilotoApellido} son más autos adelante, más aire sucio y menos goma al final. El daño depende de cuánto se pueda pasar.
 vespertino ~ Sanción para {piloto} ~ Largará {n|lugar|lugares} más atrás en {lugar}.
 kurven ~ La cuenta de los motores alcanzó a {equipo} ~ {pilotoApellido} retrocede {n|puesto|puestos}. El cupo anual no perdona a los que rompen temprano.
 goma ~ A {pilotoApellido} le corrieron la silla ~ {n|puesto|puestos} para atrás en {lugar}. Desde ahí se ven mejor los carteles.`),
   'quali.mateGap': N(-0.1, 'duelo', `
-tercera ~ {tiempo} entre los dos autos de {equipo} ~ {pilotoApellido} le sacó una enormidad a {companero} en la misma máquina. Más de la mitad está en dos curvas.
+tercera ~ {tiempo} entre los dos autos de {equipo} ~ Una brecha así nunca tiene una sola causa: algo de confianza, algo de temperatura de goma y algo de orgullo. {pilotoApellido} tuvo de las tres; {companero}, no.
 chicana ~ {companero} no quiere hablar de {tiempo} ~ Es lo que le sacó {pilotoApellido} en clasificación. Con el mismo auto, aclara el equipo sin que nadie se lo pregunte.
 previa ~ {pilotoApellido} superó a {companero} por {tiempo} ~ Los pilotos de {equipo} terminaron la clasificación separados por una diferencia poco habitual. La comparación con el compañero es la primera que miran los ingenieros.
 vespertino ~ Dos autos iguales y {tiempo} de distancia ~ {companero} tendrá que explicar la clasificación en la reunión de {equipo}. {pilotoApellido} no va a tener que explicar nada.
@@ -301,45 +301,45 @@ tercera ~ El minuto que valió la pole en {lugar} ~ La pista estuvo en su mejor 
 previa ~ {piloto} logró la pole con piso mojado ~ El piloto de {equipo} largará primero en {lugar}. Las condiciones cambiaron a lo largo de la sesión y obligaron a esperar el momento justo.
 corde ~ {pilotoApellido}, de memoria y a ciegas ~ En {lugar} casi no se veía. Hizo la vuelta igual.`),
   'sprint.win': N(0.4, 'gana', `
-previa ~ {piloto} ganó el sprint de {lugar} ~ El piloto de {equipo} sumó los puntos de la carrera corta. La prueba corta reparte puntos entre los ocho primeros.
+previa ~ {piloto} ganó el sprint de {lugar} ~ El piloto de {equipo} sumó los puntos de la carrera corta. Los ocho primeros de esa prueba suman.
 horquilla ~ La corta fue de {pilotoApellido} ~ Un tercio de carrera, un tercio de vueltas y toda la bronca de los que largaron atrás. Mañana, la de verdad.
-tercera ~ Lo que el sprint de {lugar} dice de la carrera ~ {pilotoApellido} ganó sin destruir las gomas. Los que lo siguieron, no tanto.
+tercera ~ Lo que el sprint de {lugar} dice de la carrera ~ El sprint se corre con poca nafta y sin parar. {pilotoApellido} ganó esa carrera; la del domingo tiene otra longitud y pide otra paciencia.
 vespertino ~ {equipo} pegó primero en {lugar} ~ {piloto} se quedó con el sprint y llega con ventaja anímica al domingo.
 row ~ {pilotoApellido} ganó la carrera que no da trofeo ~ Da puntos, que es más útil, y una medalla que nadie sabe dónde guardar.`),
   'practice.fast': N(0.2, 'neutro', `
 previa ~ {piloto} fue el más rápido del viernes en {lugar} ~ El piloto de {equipo} encabezó la segunda práctica. Los tiempos del viernes suelen hacerse con cargas de nafta distintas entre un equipo y otro.
-tercera ~ {pilotoApellido}, primero el viernes: ¿con cuánta nafta? ~ La vuelta fue buena. La tanda larga de {equipo} en {lugar} cuenta una historia más modesta.
+tercera ~ {pilotoApellido}, primero el viernes: ¿con cuánta nafta? ~ La vuelta fue buena. Con cuánta nafta se hizo es algo que {equipo} no va a contar en {lugar} ni en ningún otro lado.
 vespertino ~ {equipo} empezó mejor que nadie en {lugar} ~ {piloto} marcó el mejor tiempo. Los viernes no dan puntos, pero dan sueño tranquilo.
 goma ~ {pilotoApellido} es campeón mundial de los viernes ~ Título que se entrega todas las semanas y se devuelve el sábado. Esta vez, en {lugar}.
 kurven ~ Equilibrio desde la primera salida ~ {pilotoApellido} casi no tocó la puesta a punto en {lugar}. Eso preocupa más a los rivales que el tiempo.`),
   'practice.rookie': N(0.3, 'joven', `
 escalon ~ {piloto} se subió al auto de {equipo} en {lugar} ~ Una hora, un programa cargado y la orden de devolverlo entero. Cumplió con las tres cosas.
-previa ~ {piloto} participó de la primera práctica con {equipo} ~ El joven piloto completó el plan previsto en {lugar}. El reglamento obliga a cada equipo a ceder prácticas del año a pilotos sin experiencia.
+previa ~ {piloto} participó de la primera práctica con {equipo} ~ El piloto completó el plan previsto en {lugar}. Los equipos ceden algunas prácticas del año a quienes no son titulares.
 horquilla ~ ¿Vieron quién manejaba? ~ {pilotoApellido} tuvo su hora de Fórmula 1 en {lugar}. Dicen que al bajar preguntó si podía dar una vuelta más.
 vespertino ~ Una hora para mostrarse ~ {equipo} le dio a {piloto} la primera práctica de {lugar}. El reglamento lo pide; el piloto lo agradece.
-tercera ~ Qué dejó la práctica de {pilotoApellido} ~ Tiempos parejos, ninguna salida de pista y datos de goma que {equipo} necesitaba. En {lugar}, nota alta.`),
+tercera ~ Qué dejó la práctica de {pilotoApellido} ~ Una práctica así no se mide en la tabla de tiempos. {equipo} le pidió datos de goma y de aire en {lugar}, que no salen en la televisión.`),
   'testing.top': N(0.3, 'neutro', `
 previa ~ {piloto} fue el más rápido de los ensayos ~ El piloto de {equipo} marcó {tiempo} en la jornada. Los equipos no informan con cuánta nafta se hizo cada vuelta.
-tercera ~ {tiempo}: qué creer y qué no ~ {pilotoApellido} encabezó la tabla con {equipo}. La goma era blanda y el sol ya bajaba; quítenle un segundo de entusiasmo.
+tercera ~ {tiempo}: qué creer y qué no ~ {pilotoApellido} encabezó la tabla con {equipo}. Sin saber la nafta que llevaba, quítenle un segundo de entusiasmo.
 vespertino ~ {equipo} lidera los ensayos ~ {piloto} quedó primero, en un día en que casi todos escondieron algo.
 goma ~ {equipo}, campeón de febrero ~ {pilotoApellido} hizo {tiempo} y ya hay quien reservó hotel para la última fecha.
 kurven ~ Muchas vueltas y un buen tiempo ~ Que {pilotoApellido} haya hecho {tiempo} importa menos que las vueltas sin parar que dio {equipo} después.`),
   'testing.trouble': N(-0.4, 'rotura', `
-carga ~ {equipo} pasó más tiempo en el box que en la pista ~ La tapa del motor estuvo abierta media jornada. En los ensayos, una vuelta perdida no se recupera.
+carga ~ {equipo} pasó más tiempo en el box que en la pista ~ Menos vueltas son menos datos y menos sustos descubiertos a tiempo. En los ensayos, lo que se pierde no se recupera.
 previa ~ Problemas para {equipo} en los ensayos ~ El equipo completó menos vueltas de las previstas por fallas técnicas. El trabajo pendiente se reprogramó para lo que resta de los ensayos.
 vespertino ~ Preocupación en {equipo} ~ Los ensayos sirven para descubrir problemas. {equipo} descubrió varios.
 row ~ El auto de {equipo} es precioso detenido ~ Hubo mucho tiempo para apreciarlo.
 horquilla ~ Otra vez la persiana baja ~ En {equipo} dicen que está todo controlado. Lo dicen muy rápido y mirando para adentro.`),
   'testing.sandbag': N(0, 'neutro', `
-tercera ~ {equipo} está escondiendo algo ~ Levantaron el pie en el último sector dos veces. No es un problema del auto: es un mensaje para nosotros.
+tercera ~ {equipo} está escondiendo algo ~ Los tiempos no coinciden con lo tranquilos que están en el garaje. No es un problema del auto: es un mensaje para nosotros.
 chicana ~ Las sonrisas de {equipo} no cierran con los tiempos ~ Salieron lejos en la tabla y se fueron a comer contentos.
 kurven ~ La nafta de {equipo} ~ Por el ritmo de la tanda larga, el auto llevaba mucha más carga de la que declararon.
 previa ~ {equipo} terminó los ensayos lejos de los primeros puestos ~ El equipo aseguró que cumplió su programa de trabajo. La primera comparación directa llegará en la clasificación de la fecha inaugural.
 row ~ {equipo} dice estar preocupado ~ Los rivales de {equipo} dicen estar preocupados por lo preocupado que dice estar {equipo}.`),
   'testing.form': N(0.1, 'neutro', `
-tercera ~ Dónde está parado {equipo} ~ Corregidas gomas y nafta, los ensayos lo ponen en la pelea del medio, con margen para los dos lados.
+tercera ~ Dónde está parado {equipo} ~ Corregidas gomas y nafta, queda un rango y no un puesto. El que diga que lo sabe con exactitud está vendiendo algo.
 vespertino ~ {equipo}, una incógnita razonable ~ Dio muchas vueltas, no rompió y no deslumbró. Es más de lo que otros pueden decir.
 previa ~ {equipo} completó su programa de ensayos ~ El equipo acumuló kilometraje con los dos pilotos. El plan incluyó tandas largas, ensayos aerodinámicos y práctica de largadas.
-carga ~ Lo que {equipo} probó y casi nadie miró ~ Dos versiones del piso el mismo día, con sensores hasta en los espejos.
+carga ~ Lo que {equipo} probó y casi nadie miró ~ Sensores, velocidad constante y caras serias: medir el aire es menos vistoso que marcar un tiempo, y sirve durante más meses.
 horquilla ~ {equipo} hizo los deberes ~ No son los más rápidos, no son los más lentos y se los ve ordenados. Anótenlos con lápiz.`),
 };

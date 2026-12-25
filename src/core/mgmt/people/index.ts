@@ -11,7 +11,7 @@ import { afterSession, checkExitClauses, comebacks, duelHeat, evalOf, expectedPo
 import { closeMarket, marketWeek, reserveFor, resolveBid } from './market';
 import { closeNegotiation, negotiationsDay, offer, offerReading, openNegotiation } from './negotiation';
 import { chemistry, chemistryRound, engineerRating, pairEngineers, personEffect, promoteStaff, releaseStaff, replaceTeamPrincipal, staffBuyout, staffDay, staffEffect, staffInit, staffInterest, staffMonth, staffReleaseCost, staffWeek, staffYearEnd } from './staff';
-import { crewFor, pitInit, pitRound, pitSeason, pitSession, pitWeek, setPitTraining } from './pit';
+import { crewFor, pitForecast, pitInit, pitRound, pitSeason, pitSession, pitWeek, setPitTraining } from './pit';
 import { juniorTeamLevel, juniorTeamName, juniorsDay, juniorsInit, juniorsSeasonEnd, juniorsSeasonStart } from './juniors';
 import { pitCrews } from './crews';
 import { academiesMonth, academyCost, academyInit, academySeasonStart, academySeatFees, academySession, academySlots, placeJunior, readyMail, realArrivals, releaseAcademy, rookieEligible, rookieFP1Pending, seatPrice, signAcademy, tpcTest } from './academy';
@@ -79,7 +79,7 @@ export const subsystem: Subsystem = {
 };
 export const peopleApi: PeopleApi = {
   visibleAttrs, overall, marketDrivers, marketStaff, openNegotiation, offer, closeNegotiation, releaseDriver, releaseStaff, swapDrivers, setDriverStatus, signAcademy, releaseAcademy, placeJunior, assignScout, scoutTrips, seatBoard, setHouseRules, setPitTraining,
-  releaseCost, staffReleaseCost, staffBuyout, staffInterest, expectedPos, evalOf, duelHeat, chemistry, engineerRating, staffEffect, personEffect, crewFor, superLicenceOk, superPoints, academySlots, academyCost, seatPrice, juniorTeamName, juniorTeamLevel,
+  releaseCost, staffReleaseCost, staffBuyout, staffInterest, expectedPos, evalOf, duelHeat, chemistry, engineerRating, staffEffect, personEffect, crewFor, pitForecast, superLicenceOk, superPoints, academySlots, academyCost, seatPrice, juniorTeamName, juniorTeamLevel,
   rookieEligible, rookieFP1Pending, promiseText, tpcTest: (s, id) => tpcTest(s, id), promoteStaff, offerReading, pitCrews,
 };
 /** Asiento de carrera. Lo usa el núcleo para suplentes y arranque de partida. */

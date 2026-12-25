@@ -148,7 +148,8 @@ export function previewFor(s: GameState, team: TeamId, raw: ProjectInput): Retur
 
 export const activeProjects = (t: Team): DevProject[] => t.projects.filter(p => p.stage !== 'done' && !p.closedOn);
 export const inDesign = (t: Team): DevProject[] => activeProjects(t).filter(p => p.stage !== 'manufacture');
-export const usedRuns = (t: Team): number => inDesign(t).reduce((a, p) => a + p.atrPerWeek, 0);
+/** Corridas por semana reservadas. Un proyecto que ya salió del túnel (etapa de diseño) no ocupa cupo aunque conserve su asignación. */
+export const usedRuns = (t: Team): number => inDesign(t).reduce((a, p) => a + (p.stage === 'design' ? 0 : p.atrPerWeek), 0);
 /** Ingenieros disponibles para piezas: los del auto que viene no cuentan. */
 export const partEngineers = (t: Team): number => Math.round(t.engineers * (1 - t.nextCar.focusPct / 100));
 export const freeEngineers = (t: Team): number => partEngineers(t) - inDesign(t).reduce((a, p) => a + p.engineers, 0);

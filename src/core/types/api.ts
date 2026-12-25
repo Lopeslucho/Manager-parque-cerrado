@@ -114,6 +114,8 @@ export interface PeopleApi {
   staffEffect(s: GameState, team: TeamId, role: StaffRole): number;
   personEffect(s: GameState, p: Staff, role?: StaffRole): number;
   crewFor(s: GameState, team: TeamId): { stopMean: number; stopSigma: number; errorProb: number };
+  /** cómo quedaría tu equipo de boxes en unas semanas con ese plan: parada típica (s), malas (%), cansancio 0-100 y carreras en el medio */
+  pitForecast(s: GameState, plan: Team['pit']['training'], weeks?: number): { tipica: number; malas: number; cansancio: number; carreras: number };
   superLicenceOk(d: Driver, year: number, date?: string): { ok: boolean; reason?: string };
   superPoints(d: Driver, year: number): number;
   academySlots(t: Team): number;

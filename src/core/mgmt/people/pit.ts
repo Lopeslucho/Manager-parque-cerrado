@@ -18,11 +18,30 @@ export function sampleStop(h: RngHost, c: Crew): number {
   return Math.max(1.8, c.stopMean + gauss(h) * c.stopSigma * 0.7 + Math.abs(gauss(h)) * c.stopSigma * 0.6);
 }
 const cap = (s: GameState, t: Team): number => clamp(34 + t.facilities.pitTraining.level * 4 + staffEffect(s, t.id, 'pitCrewChief') * 0.3, 30, 97);
+/** Una semana de entrenamiento con un plan. */
+function trainStep(p: Team['pit'], top: number, plan: Team['pit']['training']): void {
+  const k = 0.045 * (1 - p.fatigue / 220);
+  if (plan === 'speed') { p.skill += (top - p.skill) * k; p.consistency += (top - 6 - p.consistency) * k * 0.2 - 0.12; p.fatigue += 2.2; }
+  else if (plan === 'consistency') { p.consistency += (top - p.consistency) * k; p.skill += (top - 6 - p.skill) * k * 0.2 - 0.08; p.fatigue += 1.8; }
+  else { p.skill -= 0.2; p.consistency -= 0.12; p.fatigue -= 9; }
+  p.fatigue = clamp(p.fatigue - 2.6 - p.fatigue * 0.03, 0, 100); p.skill = clamp(p.skill, 20, 98); p.consistency = clamp(p.consistency, 20, 98);
+}
+/** Lo que suma de cansancio un fin de semana de carrera; con dos seguidos, más. */
+const gpFatigue = (tight: boolean, sprint: boolean): number => 5.5 + (tight ? 4 : 0) + (sprint ? 1 : 0);
+export interface PitForecast { /** parada típica, s */ tipica: number; /** probabilidad de parada mala, % */ malas: number; /** 0-100 */ cansancio: number; /** carreras en el plazo */ carreras: number }
+/** Cómo quedaría tu equipo de boxes en unas semanas con ese plan, contando las carreras del medio. No gasta azar ni cuenta lesiones. */
+export function pitForecast(s: GameState, plan: Team['pit']['training'], weeks = 4): PitForecast {
+  const t = player(s), p = { ...t.pit }, top = cap(s, t), n = clamp(Math.round(weeks) || 0, 0, 52), live = s.season.rounds.filter(r => r.status !== 'cancelled'); let races = 0;
+  for (let w = 0; w < n; w++) {
+    trainStep(p, top, plan); const a = addDays(s.date, w * 7), b = addDays(a, 7);
+    live.forEach((r, i) => { if (r.status === 'done' || r.dates[1] <= a || r.dates[1] > b) return; const prev = live[i - 1]; races++; p.fatigue = clamp(p.fatigue + gpFatigue(!!prev && diffDays(prev.dates[1], r.dates[1]) <= 7, r.sprint), 0, 100); });
+  }
+  const c = crewFor({ ...s, teams: { ...s.teams, [t.id]: { ...t, pit: p } } }, t.id); return { tipica: c.stopMean, malas: c.errorProb * 100, cansancio: p.fatigue, carreras: races };
+}
 export function pitWeek(s: GameState): void {
   for (const t of allTeams(s)) {
     const p = t.pit, top = cap(s, t); if (!t.isPlayer) p.training = p.fatigue > 58 ? 'rest' : p.consistency < p.skill - 3 || chance(s, 0.45) ? 'consistency' : 'speed'; else if (delegated(s, 'pitTraining')) { const w = p.fatigue > 58 ? 'rest' : p.consistency < p.skill ? 'consistency' : 'speed'; if (w !== p.training) { p.training = w; reportDelegated(s, 'pitTraining', w === 'rest' ? 'El equipo de boxes descansa esta semana: venía cargado.' : w === 'speed' ? 'El equipo de boxes entrena velocidad.' : 'El equipo de boxes entrena regularidad.'); } }
-    const k = 0.045 * (1 - p.fatigue / 220); if (p.training === 'speed') { p.skill += (top - p.skill) * k; p.consistency += (top - 6 - p.consistency) * k * 0.2 - 0.12; p.fatigue += 2.2; } else if (p.training === 'consistency') { p.consistency += (top - p.consistency) * k; p.skill += (top - 6 - p.skill) * k * 0.2 - 0.08; p.fatigue += 1.8; } else { p.skill -= 0.2; p.consistency -= 0.12; p.fatigue -= 9; }
-    p.fatigue = clamp(p.fatigue - 2.6 - p.fatigue * 0.03, 0, 100); p.skill = clamp(p.skill, 20, 98); p.consistency = clamp(p.consistency, 20, 98);
+    trainStep(p, top, p.training);
     if (chance(s, 0.006)) memberOut(s, t);
   }
 }
@@ -33,7 +52,7 @@ function memberOut(s: GameState, t: Team): void {
   addInbox(s, { kind: 'decision', from: 'Jefatura de boxes', fromRole: 'Equipo de paradas', subject: 'Baja en el equipo de boxes', expires: addDays(s.date, 5), defaultChoice: 'spare', link: { screen: 'pit' }, body: `Se lesionó ${who} y no llega a las próximas carreras. Necesito saber cómo seguimos para empezar a entrenar mañana.`, choices: [{ id: 'spare', label: 'Que entre el suplente', hint: 'Un puesto más lento, el resto no se toca', action: 'people:pitSub:spare' }, { id: 'shuffle', label: 'Reacomodar tres puestos', hint: 'Puede quedar mejor, pero al principio va a haber errores', action: 'people:pitSub:shuffle' }] });
 }
 export function pitSub(s: GameState, how: string): void { const p = player(s).pit; if (how === 'shuffle') { p.consistency = clamp(p.consistency - 7, 20, 98); p.skill = clamp(p.skill + 1.5, 20, 98); } else { p.skill = clamp(p.skill - 2.5, 20, 98); p.consistency = clamp(p.consistency - 2, 20, 98); } }
-export function pitRound(s: GameState): void { const r = lastDoneRound(s), prev = r && s.season.rounds.find(x => x.round === r.round - 1), tight = !!r && !!prev && diffDays(prev.dates[1], r.dates[1]) <= 7; for (const t of allTeams(s)) t.pit.fatigue = clamp(t.pit.fatigue + 5.5 + (tight ? 4 : 0) + (r?.sprint ? 1 : 0), 0, 100); }
+export function pitRound(s: GameState): void { const r = lastDoneRound(s), prev = r && s.season.rounds.find(x => x.round === r.round - 1), tight = !!r && !!prev && diffDays(prev.dates[1], r.dates[1]) <= 7; for (const t of allTeams(s)) t.pit.fatigue = clamp(t.pit.fatigue + gpFatigue(tight, !!r?.sprint), 0, 100); }
 /** Historial y mejor parada. Si el motor informa tiempo de calle, se descarta lo que no sea detención. */
 export function pitSession(s: GameState, r: SessionResult): void {
   if (r.kind !== 'RACE') return;

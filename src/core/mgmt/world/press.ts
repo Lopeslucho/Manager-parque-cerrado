@@ -59,7 +59,7 @@ export function openPress(s: GameState, ctx: PressContext, n = MAX_Q): boolean {
   let l: PressPick[] = []; try { l = pick(s, ctx, Math.min(MAX_Q, n), () => rnd(s), seen); } catch (e) { log(s, 'world', `prensa ${ctx}: ${String(e)}`); } l = l.filter(q => !seen.includes(q.def.id) && q.options.length >= 2).slice(0, MAX_Q); if (!l.length) return false;
   const pc: PressConference = { id: `p${(s.nextId++).toString(36)}`, date: s.date, context: ctx, done: false, questions: l.map((q, i) => ({ id: `q${i}`, outlet: q.outlet, text: q.text, options: q.options.map(o => ({ id: o.id, tone: o.tone, text: o.text, effects: bind(o.effects, q.actors) })) })) };
   l.forEach((q, i) => { s.flags[`world:pq.q${i}`] = `${q.def.id}|${q.actors.driver ?? ''}|${q.actors.driver2 ?? ''}|${q.actors.team ?? ''}`; });
-  s.flags['world:asked'] = [...seen, ...l.map(q => q.def.id)].join(','); s.flags['world:pressRound'] = doneRounds(s); s.flags['world:pressDate'] = s.date; s.press = pc; log(s, 'world', `prensa ${ctx} (${l.length})`);
+  s.flags['world:asked'] = [...seen, ...l.map(q => q.def.id)].join(','); if (ctx !== 'launch') s.flags['world:pressRound'] = doneRounds(s); s.flags['world:pressDate'] = s.date; s.press = pc; log(s, 'world', `prensa ${ctx} (${l.length})`);
   const rule = s.settings.delegate.press; if (rule.mode === 'resolve') { sendChief(s, pc); reportDelegated(s, 'press', `La rueda del ${pc.date.slice(8)}/${pc.date.slice(5, 7)} la dio la jefa de prensa: respuestas correctas, ningún título.`); } else requestStop(s, 'press', pc.id);
   return true;
 }
@@ -105,6 +105,8 @@ const since = (s: GameState): number => (s.flags['world:pressRound'] === undefin
 export function dailyPress(s: GameState): void {
   if (s.press && !s.press.done && diffDays(s.press.date, s.date) >= 1) { sendChief(s, s.press); addMedia(s, -1); }
   if (s.press?.done && diffDays(s.press.date, s.date) >= 3) s.press = null;
+  // presentación del auto: dos preguntas el día que se muestra (o al siguiente). No cuenta como la conferencia de la primera fecha
+  if (s.flags[`core:launched:${s.playerTeam}`] && s.season.phase !== 'season' && doneRounds(s) === 0 && s.flags['world:launchPress'] !== s.year && (!s.press || s.press.done)) { s.flags['world:launchPress'] = s.year; openPress(s, 'launch', 2); }
   const r = upcomingRound(s); if (!r || s.season.phase === 'preseason' && doneRounds(s) === 0 && diffDays(s.date, r.dates[0]) > 1) return;
   if (s.date === addDays(r.dates[0], -1)) {
     const g = since(s), left = roundsLeft(s), title = left <= 5 && player(s).drivers.some(d => d && s.season.drivers.slice(0, 3).some(x => x.id === d) && titleAlive(s, d));

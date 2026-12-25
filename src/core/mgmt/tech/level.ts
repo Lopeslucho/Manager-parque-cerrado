@@ -3,7 +3,7 @@ import type { CarRatings, PuRatings, TeamId } from '../../types/data';
 import type { GameState, Id, PartDesign, PartStats, PartType, PartUnit, Team } from '../../types/game';
 import { hashSeed, Rng } from '../../util/rng';
 import { clamp } from '../../util/math';
-import { reportFog, staffOf } from '../common';
+import { numFlag, reportFog, staffOf } from '../common';
 import { facLevel } from './facilities';
 import { lapValue, puLapValue } from './lapgain';
 import { addStats, AREAS, PACE_AREAS, PART_TYPES, SHARE, type Area } from './parts';
@@ -97,17 +97,19 @@ export const teamPace = (s: GameState, team: TeamId, o: { circuit?: string; race
 
 // ───────────── Mirada externa ─────────────
 /** Error típico (puntos) de los ojos de afuera: mucho antes de correr, menos con carreras y con buen simulador propio. */
-export function publicError(s: GameState): number {
+export function publicError(s: GameState, team?: TeamId): number {
   const done = s.season.rounds.filter(r => r.status === 'done').length;
   const me = s.teams[s.playerTeam], own = me ? facLevel(me, 'simulator') * 0.05 + facLevel(me, 'cfd') * 0.03 : 0.4;
-  return clamp(4.6 / Math.sqrt(1 + done * 0.55) + 0.9 - own * 0.8, 0.8, 5) * reportFog(s);
+  // lo que se averiguó de ese rival (`intelOn`, world/intel.ts) achica el error hasta un 60 %; se va olvidando con las semanas
+  const known = team && team !== s.playerTeam ? clamp(numFlag(s, `world:intel.${team}`), 0, 100) / 100 : 0;
+  return clamp(4.6 / Math.sqrt(1 + done * 0.55) + 0.9 - own * 0.8, 0.8, 5) * reportFog(s) * (1 - 0.6 * known);
 }
 /** Estimación pública del auto de un equipo. Determinista por mes (no gasta azar de la partida). Del propio se devuelve lo que el equipo cree. */
 export function estimatedRatings(s: GameState, team: TeamId): CarRatings {
   const own = team === s.playerTeam, src = own ? specLevel(s, team, 'believed') : (() => { const a = carRatings(s, team, 0), b = carRatings(s, team, 1); return lapValue(a) >= lapValue(b) ? a : b; })();
   const out = {} as CarRatings;
   if (own) { for (const a of AREAS) out[a] = a === 'weightOver' ? Math.max(0, src[a] ?? 0) : clamp(src[a] ?? 55, 1, 120); return out; }
-  const e = publicError(s), r = new Rng(hashSeed(s.seed, team, s.year, s.date.slice(5, 7), 'est')), common = r.normal(0, e * 0.35);
+  const e = publicError(s, team), r = new Rng(hashSeed(s.seed, team, s.year, s.date.slice(5, 7), 'est')), common = r.normal(0, e * 0.35);
   for (const a of AREAS) {
     const n = r.normal(0, a === 'weightOver' ? e * 0.5 : e) + (a === 'weightOver' ? 0 : common);
     out[a] = a === 'weightOver' ? Math.max(0, Math.round((src[a] ?? 0) + n)) : Math.round(clamp((src[a] ?? 55) + n, 1, 120));
@@ -115,10 +117,10 @@ export function estimatedRatings(s: GameState, team: TeamId): CarRatings {
   return out;
 }
 export function ranking(s: GameState): { team: TeamId; overall: number; paceGapS: number; areas: Record<string, number> }[] {
-  const e = publicError(s), rows = s.teamOrder.map(team => {
+  const rows = s.teamOrder.map(team => {
     const est = estimatedRatings(s, team), r = new Rng(hashSeed(s.seed, team, s.year, s.date.slice(5, 7), 'rk'));
     // el ritmo del conjunto se ve en los tiempos: mucho más fácil de estimar que cada área por separado
-    const real = teamPace(s, team, { race: true }), pace = real + (team === s.playerTeam ? 0 : r.normal(0, e * 0.028));
+    const real = teamPace(s, team, { race: true }), pace = real + (team === s.playerTeam ? 0 : r.normal(0, publicError(s, team) * 0.028));
     return { team, est, pace };
   });
   const best = Math.max(...rows.map(x => x.pace));

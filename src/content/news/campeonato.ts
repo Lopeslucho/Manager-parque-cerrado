@@ -26,14 +26,14 @@ row ~ {equipo} gana el título que los pilotos dicen que también les importa ~ 
   'title.leadChange': N(0.3, 'pelea', `
 previa ~ {piloto} es el nuevo líder del campeonato ~ El piloto de {equipo} aventaja a {rivalPiloto} por {puntos|punto|puntos}. El cambio en la punta se produjo con los puntos de la última fecha.
 vespertino ~ Cambió la punta: ahora manda {pilotoApellido} ~ {rivalPiloto} perdió el primer lugar y quedó a {puntos|punto|puntos}. El campeonato se abrió.
-tercera ~ {pilotoApellido} pasó al frente: la cuenta que viene ~ Son {puntos|punto|puntos} sobre {rivalPiloto}. Menos que un sexto puesto; nada, en el fondo.
+tercera ~ {pilotoApellido} pasó al frente: la cuenta que viene ~ Son {puntos|punto|puntos} sobre {rivalPiloto}. Una victoria vale 25: esto se puede dar vuelta en una tarde.
 horquilla ~ ¡Hay líder nuevo! ~ {pilotoApellido} miró la tabla en la pantalla grande dos veces, por las dudas. {rivalPiloto}, ni una.
 row ~ {rivalPiloto} devuelve las llaves ~ {pilotoApellido} se muda al primer puesto con {puntos|punto|puntos} de margen. El contrato es de semana a semana.`),
   'title.fight': N(0.3, 'pelea', `
-tercera ~ {puntos|punto|puntos} y {n|carrera|carreras}: la cuenta entre {pilotoApellido} y {rivalPiloto} ~ Si se reparten las victorias, define el que tenga un domingo malo menos. {equipo} rompe menos; {rival} clasifica mejor.
+tercera ~ {puntos|punto|puntos} y {n|carrera|carreras}: la cuenta entre {pilotoApellido} y {rivalPiloto} ~ Si se reparten las victorias, define quien tenga un domingo malo menos. Un abandono, a esta altura, pesa más que una pole.
 vespertino ~ {pilotoApellido} o {rivalPiloto} ~ Queda poco y los separan {puntos|punto|puntos}. Los dos dicen que no miran la tabla y los dos contestaron el número sin dudar.
 corde ~ El duelo ~ {pilotoApellido} manda, {rivalPiloto} espera. Entre {equipo} y {rival} hay {puntos|punto|puntos} y {n|domingo|domingos}.
-horquilla ~ No planeen casamientos para las próximas {n} fechas ~ {pilotoApellido} contra {rivalPiloto}, {puntos|punto|puntos} en el medio. Si alguien se casa, que ponga una pantalla.
+horquilla ~ No planeen casamientos: {n#queda|quedan} {n|fecha|fechas} ~ {pilotoApellido} contra {rivalPiloto}, {puntos|punto|puntos} en el medio. Si alguien se casa, que ponga una pantalla.
 cordolo ~ {rivalPiloto} lo tiene ahí ~ {puntos|punto|puntos} son una largada, una parada, un error. {pilotoApellido} lo sabe y duerme con un ojo abierto.
 previa ~ {pilotoApellido} aventaja a {rivalPiloto} por {puntos|punto|puntos} ~ Restan {n|carrera|carreras} para el final del campeonato. Una victoria en la carrera principal vale 25 puntos.`),
   'title.matchPoint': N(0.4, 'pelea', `
@@ -46,13 +46,13 @@ cordolo ~ {lugar} espera a un campeón ~ {pilotoApellido} llega con {puntos|punt
 previa ~ {equipo} sube al puesto {pos} de constructores ~ El equipo estaba {antes}.º antes de la última carrera. Cada lugar en esa tabla modifica el premio económico de fin de año.
 balance ~ Lo que gana {equipo} por subir al puesto {pos} ~ Cada escalón de la tabla son varios millones en premios. Hoy {equipo} estaría cobrando más que hace una semana.
 vespertino ~ {equipo}, {pos}.º y en alza ~ Pasó del puesto {antes} al {pos}. Ahora le toca lo más difícil, que es quedarse.
-tercera ~ {equipo} ganó un puesto que se venía viendo ~ Hace un mes que suma más que el que tenía adelante. La tabla tardó en enterarse: {pos}.º.
+tercera ~ {equipo} ganó un puesto que se venía viendo ~ Del {antes}.º al {pos}.º. Un puesto así no se gana en una sola carrera, aunque la tabla se entere en una.
 row ~ {equipo} saluda desde el puesto {pos} ~ A los de abajo, con educación.`),
   'standings.fall': N(-0.3, 'mal', `
 previa ~ {equipo} cae al puesto {pos} de constructores ~ Antes de la última carrera ocupaba el {antes}.º lugar. Todavía quedan puntos en juego para recuperar la posición.
 vespertino ~ {equipo} perdió terreno ~ Del puesto {antes} al {pos}. No es un derrumbe, pero los que venían atrás ya están adelante.
 balance ~ El puesto {pos} le cuesta plata a {equipo} ~ En el reparto de fin de año, la diferencia con el {antes}.º se cuenta en millones.
-tercera ~ {equipo} no empeoró: mejoraron los demás ~ El resultado es el mismo. Pasó del {antes}.º al {pos}.º sin perder ritmo propio.
+tercera ~ {equipo} baja al {pos}.º: dos maneras de leerlo ~ O empeoró, o mejoraron los demás. El puesto es el mismo, pero cada respuesta pide un trabajo distinto en la fábrica.
 goma ~ {equipo} bajó del {antes} al {pos} ~ Por escalera, con la mudanza a cuestas.`),
   'standings.last': N(-0.6, 'mal', `
 vespertino ~ {equipo}, último ~ La tabla no tiene adjetivos. {equipo} cierra la lista de constructores y necesita algo más que paciencia.
@@ -119,18 +119,18 @@ goma ~ Precio estimado del choripán en Buenos Aires {anio}: consultar tope de g
   'rec.wins': N(0.5, 'gana', `
 previa ~ {piloto} llegó a {n|victoria|victorias} en la Fórmula 1 ~ El dato lo ubica entre los pilotos más ganadores en actividad. La estadística sólo cuenta grandes premios, sin las carreras sprint.
 vespertino ~ {n} veces {pilotoApellido} ~ Cada una con su historia. Las primeras se cuentan solas; las últimas ya parecen costumbre.
-tercera ~ {n|victoria|victorias}, desarmadas ~ Cuántas desde la pole, cuántas con lluvia, cuántas de atrás. {pilotoApellido} tiene de todas.
+tercera ~ {n|victoria|victorias}, desarmadas ~ Cuántas desde la pole, cuántas con lluvia, cuántas de atrás. A esta altura, {pilotoApellido} puede elegir cuál contar.
 horquilla ~ {n}, amigos. {n} ~ {pilotoApellido} sigue sumando y nosotros seguimos buscando adjetivos.
 corde ~ La cifra de {pilotoApellido} ~ {n} victorias. Los números redondos y los otros dicen lo mismo.`),
   'rec.poles': N(0.4, 'pole', `
 previa ~ {piloto} alcanzó las {n} poles ~ Es una de las mejores marcas entre los pilotos en actividad. La cuenta incluye toda su trayectoria en la categoría.
-tercera ~ Las {n} de {pilotoApellido} ~ La mayoría con menos de una décima. Clasificar bien no es ir rápido: es no equivocarse una vez.
+tercera ~ Las {n} de {pilotoApellido} ~ Una pole se decide por centésimas, un día y a una hora. Acertar {n} veces ya no es puntería.
 vespertino ~ {pilotoApellido}, especialista en sábados ~ Ya son {n|pole|poles}.
 horquilla ~ Otra foto para el pasillo ~ {n|pole|poles} para {pilotoApellido}. A este ritmo hay que agrandar el pasillo.
 row ~ {pilotoApellido} colecciona cubiertas en miniatura ~ Es lo que dan por cada pole. Tiene {n}. No entran en el auto.`),
   'rec.starts': N(0.3, 'neutro', `
 previa ~ {piloto} largó {n} carreras en la Fórmula 1 ~ Pocos pilotos en la historia llegaron a esa cifra. La cifra contempla las carreras en las que tomó la largada.
-vespertino ~ {n} grandes premios de {pilotoApellido} ~ Cambió de casco, de equipo y de reglamento. Sigue llegando primero al desayuno.
+vespertino ~ {n} grandes premios de {pilotoApellido} ~ Cambió de casco y de reglamento más veces de las que recuerda. Sigue llegando primero al desayuno.
 corde ~ Durar ~ {pilotoApellido} largó {n} veces. Es otra forma de ganar.
 goma ~ {n} carreras de {pilotoApellido} ~ Hay gente que no llega a {n} asados en toda la vida.
 tercera ~ {n} largadas: qué se aprende y qué se pierde ~ Se pierde una décima, dicen. {pilotoApellido} la recupera leyendo la carrera.`),
@@ -148,13 +148,13 @@ horquilla ~ ¡{n} años, señores! ~ {pilotoApellido} logró {logro}. A los que 
 tercera ~ {pilotoApellido}, a los {n} ~ Perdió algo en una vuelta y lo ganó en todo lo demás. Por eso pudo {logro}.`),
   'rec.pitstop': N(0.4, 'boxes', `
 previa ~ {equipo} hizo una parada de {tiempo} en {lugar} ~ Es la más rápida de la temporada hasta el momento. El tiempo se mide desde que el auto se detiene hasta que vuelve a moverse.
-tercera ~ {tiempo} ~ Eso tardó {equipo} en cambiar cuatro gomas en {lugar}. La diferencia estuvo en la rueda trasera izquierda, que casi siempre es la última.
+tercera ~ {tiempo} ~ Eso tardó {equipo} en cambiar cuatro gomas en {lugar}. Son unas veinte personas, y para bajar de ahí ninguna tiene que apurarse: ninguna tiene que dudar.
 horquilla ~ Pestañearon y se la perdieron ~ {tiempo} en el box de {equipo}. Vayan a buscar el video, vale la pena.
 vespertino ~ La coreografía de {equipo} ~ Veinte personas, cuatro ruedas, {tiempo}. En {lugar} salió perfecto.
 goma ~ {tiempo}: menos de lo que tardás en leer este título ~ Bien ahí, mecánicos de {equipo}.`),
   'rec.lap': N(0.4, 'pole', `
 previa ~ {piloto} estableció un récord de vuelta en {lugar} ~ Marcó {tiempo}. Para el registro oficial valen únicamente las vueltas hechas en carrera.
-tercera ~ {tiempo} en {lugar}: una vuelta para guardar ~ Goma nueva, tanque vacío y aire limpio. {pilotoApellido} juntó las tres cosas.
+tercera ~ {tiempo} en {lugar}: una vuelta para guardar ~ Para un récord en carrera hacen falta goma fresca, poca nafta y nadie adelante. {pilotoApellido} juntó las tres cosas.
 vespertino ~ Nadie había ido tan rápido en {lugar} ~ {pilotoApellido} bajó la marca con {tiempo}.
 corde ~ {tiempo}, y silencio ~ {pilotoApellido} y {lugar} se entendieron por una vuelta.
 horquilla ~ Récord y a la ducha ~ {pilotoApellido} dejó {tiempo} en {lugar}. Que lo saque el que pueda.`),
@@ -244,7 +244,7 @@ cordolo ~ {lugar} se viste de {pilotoApellido} ~ Desde el jueves no se puede cam
 escalon ~ {pilotoApellido} ganó en la F2 ~ Fue en {lugar}, con {escuderia}, y cuidando las gomas como si le pagaran por cada vuelta que duraban.
 previa ~ {piloto} se impuso en la Fórmula 2 en {lugar} ~ El piloto de {escuderia} sumó puntos importantes para el campeonato. La Fórmula 2 es la última categoría antes de la Fórmula 1.
 horquilla ~ Los que madrugaron vieron a {pilotoApellido} ~ Ganó la carrera de F2 en {lugar}. Hay al menos tres jefes de la F1 que también madrugaron.
-tercera ~ {pilotoApellido} y una victoria de grande ~ Paró cuando tenía que parar y no se desesperó. {escuderia} festejó en {lugar}.
+tercera ~ {pilotoApellido} y una victoria de grande ~ Con autos iguales para todos, la explicación de una victoria en {lugar} está en el volante. {escuderia} puso el resto.
 vespertino ~ {lugar} tuvo un ganador antes del ganador ~ {piloto} se quedó con la F2.`),
   'f3.win': N(0.3, 'joven', `
 escalon ~ {pilotoApellido}, a puro rebufo ~ Ganó en la F3 después de cambiar la punta varias veces. {lugar} lo despidió con aplausos.
@@ -262,11 +262,11 @@ horquilla ~ ¡Campeón, pibe! ~ {pilotoApellido} se quedó con la F2. Que alguie
 escalon ~ {piloto} ganó la F3 ~ Campeón {anio} con {escuderia}. Se va de la categoría más despareja del mundo con la copa abajo del brazo.
 previa ~ {piloto}, campeón de la Fórmula 3 ~ Lo consiguió con {escuderia} en la temporada {anio}. El paso habitual para el campeón es la Fórmula 2.
 vespertino ~ La F3 ya tiene campeón ~ Es {piloto}. El próximo paso debería ser la F2.
-tercera ~ Por qué {pilotoApellido} ganó la F3 ~ No fue el más rápido en una vuelta. Fue el que menos veces terminó afuera de los puntos.
+tercera ~ Por qué {pilotoApellido} ganó la F3 ~ Con autos iguales, un campeonato se gana sumando los días en que no se puede ganar. {escuderia} puso el auto y {pilotoApellido}, la paciencia.
 goma ~ {pilotoApellido}, campeón de la categoría en la que nadie frena ~ Felicitaciones a {escuderia} y a los que arreglaron alerones todos los sábados a la noche.`),
   'junior.star': N(0.5, 'joven', `
 escalon ~ Miren a {pilotoApellido} ~ {n|victoria|victorias} en la {serie} y una calma que no se corresponde con la edad.
-tercera ~ {pilotoApellido}, {n|victoria|victorias} y un patrón ~ Las gana en la segunda mitad de carrera, cuando a los demás se les termina la goma. Eso, en la F1, vale oro.
+tercera ~ {pilotoApellido}, {n|victoria|victorias} y un patrón ~ Ganar una vez puede ser una buena largada. Con {n} en la {serie}, los ojeadores ya no preguntan por la largada.
 chicana ~ Hay fila para saludar a {pilotoApellido} ~ {n|victoria|victorias} en la {serie}. El que ayer no le contestaba el teléfono hoy le lleva el casco.
 vespertino ~ {piloto} pide pista ~ Ya ganó {n|carrera|carreras} en la {serie} este año.
 previa ~ {piloto} suma {n|victoria|victorias} en la {serie} ~ Es una de las figuras de la temporada de las categorías formativas. Varios equipos de Fórmula 1 siguen de cerca su desempeño.`),
@@ -274,14 +274,14 @@ previa ~ {piloto} suma {n|victoria|victorias} en la {serie} ~ Es una de las figu
 escalon ~ {equipo} suma a {piloto} a su academia ~ Viene de la {serie}. Entrar a una academia es la parte linda; lo que sigue son madrugones, simulador y resultados que tienen que llegar.
 previa ~ {piloto} se incorporó al programa de jóvenes de {equipo} ~ El piloto compite actualmente en la {serie}. El acuerdo incluye trabajo en el simulador y seguimiento de su temporada.
 vespertino ~ {equipo} apuesta al futuro ~ {pilotoApellido} entra en la academia. La mitad de los que empiezan no llegan; por eso se firma temprano.
-tercera ~ Qué vio {equipo} en {pilotoApellido} ~ En la {serie} pierde poco cuando va atrás. Es un dato que los ojeadores buscan y casi nunca cuentan.
+tercera ~ Qué vio {equipo} en {pilotoApellido} ~ Los ojeadores miran lo que no está en la tabla de la {serie}: cómo corre cuando larga atrás, qué pregunta, cuánto tarda en corregir.
 horquilla ~ Anoten el apellido: {pilotoApellido} ~ {equipo} le dio un lugar en la academia. Si dentro de unos años lo ven en la grilla, acuérdense de quién les avisó.`),
   'junior.drop': N(-0.4, 'joven', `
 escalon ~ {equipo} y {pilotoApellido} separan caminos ~ Es la parte del oficio que no sale en los folletos. {pilotoApellido} busca quien lo acompañe.
 previa ~ {piloto} dejó la academia de {equipo} ~ El equipo confirmó el final del vínculo. El piloto queda libre para negociar con otros programas.
 vespertino ~ {piloto} se queda sin respaldo ~ {equipo} no renovó su lugar en el programa. No es el final de una carrera, aunque lo parezca.
 chicana ~ {equipo} hizo lugar en la academia ~ El lugar era el de {pilotoApellido}. Ya hay otro nombre en la planilla, escrito en lápiz.
-tercera ~ ¿Se apuró {equipo} con {pilotoApellido}? ~ Los tiempos eran mejores que los resultados. Algún otro equipo va a hacer esa cuenta.`),
+tercera ~ ¿Se apuró {equipo} con {pilotoApellido}? ~ En las categorías chicas, un año malo puede ser un auto malo. Algún otro equipo va a hacer esa cuenta.`),
   'junior.promotion': N(0.4, 'joven', `
 escalon ~ {pilotoApellido} da el salto a la F2 ~ Correrá con {escuderia} en {anio}. Cambia todo: el auto, las paradas y la cantidad de cosas que hay que pensar por curva.
 previa ~ {piloto} correrá en la Fórmula 2 en {anio} ~ Lo hará con {escuderia}, tras su paso por la F3. Es el escalón previo a la máxima categoría.

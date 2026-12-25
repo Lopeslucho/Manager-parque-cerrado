@@ -57,7 +57,7 @@ vespertino ~ {piloto} anuncia su retiro ~ Se va después de {n} carreras. Lo dij
 previa ~ {piloto} se retirará de la Fórmula 1 ~ El piloto disputó {n} grandes premios en la categoría. No adelantó a qué se dedicará.
 corde ~ {pilotoApellido} baja del auto ~ {n} largadas. Irse en el momento elegido es un lujo que pocos se dieron.
 horquilla ~ Gracias, {pilotoApellido} ~ {n} carreras y en todas nos hiciste mirar la pantalla. Cuando quieras venir a la radio, hay café.
-tercera ~ {n} carreras de {pilotoApellido}, en pocas líneas ~ Mejor el domingo que el sábado, mejor con goma gastada que con goma nueva. Los ingenieros lo van a extrañar más que las estadísticas.
+tercera ~ {n} carreras de {pilotoApellido}, en pocas líneas ~ La planilla cuenta largadas, puntos y poco más. Los ingenieros lo van a extrañar más que las estadísticas.
 cordolo ~ El último saludo de {pilotoApellido} ~ {n} grandes premios. La tribuna no distingue de equipos cuando se trata de aplaudir a alguien que se va.`),
   'market.comeback': N(0.5, 'fichaje', `
 previa ~ {piloto} regresa a la Fórmula 1 ~ Lo hará con {equipo}, según confirmó el equipo. Llevaba tiempo sin ser titular en la categoría.

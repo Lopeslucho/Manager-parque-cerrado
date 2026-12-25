@@ -74,6 +74,8 @@ export function dueJob(s: GameState): void { const p = biz(s).pendingJob; if (!p
 
 /** Llega a un equipo. Lo llama el núcleo desde acceptJob; después corre onPlayerTeamChange. */
 export function takeJob(s: GameState, team: TeamId): void {
+  // las demás propuestas quedan contestadas: si no, siguen pidiendo respuesta en el escritorio del equipo nuevo
+  for (const m of s.inbox) if (!m.chosen && m.choices?.some(c => c.action?.startsWith('biz:job:')) && !m.choices.some(c => c.action === `biz:job:accept:${team}`)) m.chosen = (m.choices.find(c => c.action?.startsWith('biz:job:reject:')) ?? m.choices[0]!).id;
   const m = s.manager, b = biz(s), o = m.jobOffers.find(x => x.team === team), x = b.jobTerms[team] ?? terms(s, team, 'now');
   m.salaryM = o?.salaryM ?? x.salaryM; m.contractUntil = o?.until ?? x.until; m.jobOffers = []; m.unemployed = false; delete b.pendingJob; b.jobTerms = {}; for (const k of ['biz.jobSeen', 'biz.jobFirst', 'board.ultimatum']) unflag(s, k); voidAll(s);
 }

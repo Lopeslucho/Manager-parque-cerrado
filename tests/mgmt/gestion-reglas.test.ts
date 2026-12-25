@@ -6,6 +6,8 @@ import { api } from '../../src/core/mgmt/api';
 import { addLedger, aiQuality, boardMercy, player, reportFog } from '../../src/core/mgmt/common';
 import { judge, lowerIsBetter } from '../../src/core/mgmt/decisions';
 import { balanceOf, topCauses } from '../../src/core/mgmt/debrief';
+import { onAgenda } from '../../src/core/mgmt/business';
+import { takeJob } from '../../src/core/mgmt/business/career';
 import { applyPlan, planOptions } from '../../src/core/mgmt/business/crisis';
 import { depreciationM, techSpentM } from '../../src/core/mgmt/business/flows';
 import { bills } from '../../src/core/mgmt/business/money';
@@ -108,6 +110,16 @@ describe('registro de pases', () => {
     for (let i = 0; i < 450; i++) log.push({ date: '2025-01-01', who: a!.id, kind: 'renew' }); dailyNews(s); const n = s.news.length; log.unshift({ date: s.date, who: b!.id, kind: 'sign', to: b!.contract!.team }); dailyNews(s);
     expect(s.news.slice(0, s.news.length - n + 4).some(x => x.about.includes(b!.id))).toBe(true); const again = s.news.filter(x => x.about.includes(b!.id)).length; dailyNews(s); expect(s.news.filter(x => x.about.includes(b!.id) && x.date === s.date).length).toBeLessThanOrEqual(again);
     compact(s); const back = unpackSave(packSave(s)); expect(back.market.transferLog.length).toBeLessThanOrEqual(400); expect(back.market.transferLog[0]!.who).toBe(b!.id);
+  });
+});
+
+describe('agenda y propuestas', () => {
+  it('las reuniones de negocio traen el dato aparte y la escena sale del guion, sin fechas en crudo', () => {
+    const s = fresh(); for (const activity of ['boardMeeting', 'ownerCall', 'sponsorHunt', 'financeReview'] as const) for (let i = 0; i < 6; i++) { const r = onAgenda(s, { id: 'x', activity, week: s.date, done: false })!; expect(r.vars.text.length).toBeGreaterThan(10); expect(r.vars.data).toBeDefined(); expect(r.vars.data).not.toMatch(/\d{4}-\d{2}/); }
+  });
+  it('al aceptar un puesto, las otras propuestas quedan contestadas', () => {
+    const s = fresh(), offer = (team: string) => ({ id: `o${team}`, date: s.date, kind: 'board', from: 'x', fromRole: 'x', subject: 'x', body: 'x', read: false, choices: [{ id: 'yes', label: 'Sí', action: `biz:job:accept:${team}` }, { id: 'no', label: 'No', action: `biz:job:reject:${team}` }] }) as unknown as (typeof s.inbox)[number];
+    const a = offer('audi'), b = offer('alpine'); s.inbox.unshift(a, b); takeJob(s, 'audi'); expect(b.chosen).toBe('no'); expect(a.chosen).toBeUndefined();
   });
 });
 

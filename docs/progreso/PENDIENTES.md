@@ -23,11 +23,8 @@
 - **motor y pantallas (de `guion-2`):** la plancha tiene en 2026 un mínimo de 8 mm (sección C, art. C3.6.1.d, edición 21), y el juego usa 9 mm en `mgmt/stewards.ts`, `engine/setup.ts` y `ui/screens/finde/datos.ts`.
 - **audio (de `guion-2`), `src/audio/carrera.ts`:** cada línea de radio trae ahora `dice` (clave grabada que significa lo mismo). Usarla cuando `dicho(...)` da null hace sonar 152 frases más; el cambio exacto y las frases por grabar están en `audio-frases.md`.
 - **motor (de `guion-2`):** con Safety Car hay autos que intercambian puestos en pista varias veces (Silverstone, semilla 1, clima 7, vueltas 50-51: 15 pases con bandera `sc`, los mismos dos autos ida y vuelta). La radio ya no los cuenta, pero la torre sí se mueve.
-- **gestion (de `guion-2`), `mgmt/business/actions.ts`:** las reuniones de directorio, dueño, cuentas y búsqueda de patrocinador tienen una sola frase por resultado y se repiten mucho; `content/agenda.ts` ya trae nueve por actividad (se puede usar esa frase y sumarle el dato). «Insistieron con los resultados quedaron por debajo…» está mal armada (`REASON` devuelve una oración), y la revisión de cuentas muestra «2027-06» en vez del mes. El correo `dividendInterim` y `led.tax` están bien.
-- **mundo (de `guion-2`), `world/agenda.ts`:** cuando la recorrida por la fábrica sale mal, la voz igual dice algo elogioso (`meetVoice` con `visited`): conviene callarla si `tier` es `bad`.
 - **main:** las muestras de `node_modules/.cache/parque` son viejas y dicen «Marta Lindqvist» (la jefa de gabinete es Signe Halvorsen): rehacerlas con `npx tsx src/app/muestra.mts`.
 
 ## De pantallas-2 (25/12/2026)
 - **mundo o gestion:** guardar en `archive` el puesto por fecha y las fechas de cada carrera archivada: el documental y la historia hoy los recalculan con `perRound`.
 - **motor y stewards:** cuando pasen la plancha a 8 mm, avisar para cambiar `ui/screens/finde/datos.ts` a la vez.
-- **gestion (`mgmt/business/career.ts`):** al aceptar un puesto, las otras propuestas quedan abiertas en el correo y siguen pidiendo respuesta en el equipo nuevo (Aston Martin sigue «ofreciendo el puesto» en el escritorio de Racing Bulls): cerrarlas en `takeJob`.

@@ -121,12 +121,19 @@ export const porRenovar = (s: GameState): { id: string; kind: 'driver' | 'staff'
   return [...t.drivers, t.reserve].map((x) => (x ? s.drivers[x] : undefined)).filter((d): d is Driver => !!d?.contract && d.contract.until <= s.year && !d.nextContract && d.contract.team === t.id).map((d) => ({ id: d.id, kind: 'driver' as const, name: nombre(d), que: `${ROL_PILOTO[d.contract!.role]}: vence a fin de ${d.contract!.until}` }))
     .concat(t.staff.map((x) => s.staff[x]).filter((p): p is Staff => !!p?.contract && p.contract.until <= s.year && !p.next).map((p) => ({ id: p.id, kind: 'staff' as never, name: p.name, que: `${upper(ROL[p.role])}: vence a fin de ${p.contract!.until}` })));
 };
+/** Se levantó de la mesa: por qué, y qué se puede hacer ahora. */
+function Caida({ s, n }: { s: GameState; n: Negotiation }) {
+  const q = quien(s, n), f = n.log[n.log.length - 1], hold = cooling(s, n.target), dr = n.kind === 'driver';
+  return <section className="mer-caida"><h2>{q.corto} se levantó de la mesa</h2><p>{texto(f?.textKey ?? 'neg.expired', f?.vars)}</p>{hold && <p className="u-2">Por ahora no quiere volver a hablar. Con el tiempo se le pasa, y ayuda que lo trates bien si es de los tuyos.</p>}
+    <div className="esc-botones"><Button kind="primary" icon="mercado" onClick={() => navigate('mercado', dr ? 'pilotos' : `personal:${s.staff[n.target]?.role ?? ''}`)}>{dr ? 'Buscar a otro piloto' : 'Buscar a otra persona'}</Button><Button onClick={() => navigate(dr ? 'pilotos' : 'personal', n.target)}>Ver su ficha</Button></div></section>;
+}
 export default function Mesa({ s, sel }: { s: GameState; sel?: string }) {
   const l = openNegs(s), n = l.find((x) => x.target === sel) ?? (sel ? undefined : l[0]), ren = porRenovar(s).filter((r) => !l.some((x) => x.target === r.id)), cerradas = s.market.negotiations.filter((x) => x.team === s.playerTeam && (x.status === 'broken' || x.status === 'expired')).slice(-5).reverse();
+  const caida = sel && !n ? cayo(s, sel) : undefined;
   return (
     <div className="mer-mesas">
       {l.length > 1 && <nav className="mer-hilos" aria-label="Negociaciones abiertas">{l.map((x) => { const q = quien(s, x); return <button key={x.id} type="button" aria-current={x === n || undefined} onClick={() => navigate('mercado', x.target, { replace: true })}><b>{q.corto}</b><span>{estado(s, x)}</span></button>; })}</nav>}
-      {n ? <Una key={n.id} s={s} n={n} /> : <EmptyState icon="acuerdo" title="No hay nadie sentado a la mesa" action={<Button onClick={() => navigate('mercado', 'pilotos')}>Buscar pilotos</Button>}>Podés tener hasta cuatro conversaciones a la vez. Cada una ocupa días, y los demás equipos también llaman.</EmptyState>}
+      {n ? <Una key={n.id} s={s} n={n} /> : caida ? <Caida s={s} n={caida} /> : <EmptyState icon="acuerdo" title="No hay nadie sentado a la mesa" action={<Button onClick={() => navigate('mercado', 'pilotos')}>Buscar pilotos</Button>}>Podés tener hasta cuatro conversaciones a la vez. Cada una ocupa días, y los demás equipos también llaman.</EmptyState>}
       {(ren.length > 0 || cerradas.length > 0) && <div className="mer-pendientes">
         {ren.length > 0 && <section><h2>Se te vencen</h2>{ren.slice(0, 8).map((r) => <LinkRow key={r.id} icon={r.kind === 'driver' ? 'casco' : 'persona'} title={r.name} sub={r.que} right="Renovar" onClick={() => { const d = s.drivers[r.id], x = run((a, g) => a.openNegotiation(g, r.kind, r.id, g.year + 1, d ? (d.contract?.role === 'loan' ? 'equal' : (d.contract?.role ?? 'equal')) : g.staff[r.id]!.role)); if (x.ok) navigate('mercado', r.id); }} />)}</section>}
         {cerradas.length > 0 && <section><h2>Se cayeron</h2>{cerradas.map((x) => { const q = quien(s, x), f = x.log[x.log.length - 1]; return <LinkRow key={x.id} icon="cerrar" title={q.name} sub={texto(f?.textKey ?? 'neg.expired', f?.vars)} right={f ? fechaCorta(f.date) : ''} onClick={() => navigate(x.kind === 'driver' ? 'pilotos' : 'personal', x.target)} />; })}</section>}

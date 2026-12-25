@@ -1,6 +1,6 @@
 /** Decisiones que llegan por correo (`biz:*`) y horas de agenda que dedica el jefe al negocio. */
 import type { ActionResult, AgendaSlot, Choice, GameState, InboxItem } from '../../types';
-import { addDays, diffDays } from '../../util/dates';
+import { addDays, diffDays, mesLargo, monthOf } from '../../util/dates';
 import { clamp, round } from '../../util/math';
 import { chance, normal } from '../../util/rng';
 import { dinero, pct } from '../../util/format';
@@ -61,17 +61,19 @@ function answerEvent(s: GameState, act: string, dealId: string): string {
 export type Tier = 'bad' | 'ok' | 'good' | 'great';
 const PERIOD: Record<string, number> = { boardMeeting: 35, ownerCall: 28, sponsorEvent: 14, sponsorHunt: 28, financeReview: 60 };
 const tierOf = (v: number): Tier => (v >= 82 ? 'great' : v >= 56 ? 'good' : v >= 32 ? 'ok' : 'bad');
+/** `data`: el dato concreto. Si viene, la escena la pone el guion (`content/agenda.ts`, varias por resultado) y `text` queda de respaldo. */
+interface Outcome { outcomeKey: string; vars: { text: string; tier: Tier; data?: string } }
 /** Resuelve una hora de agenda dedicada al negocio. Repetir enseguida rinde poco. */
-export function onAgenda(s: GameState, slot: AgendaSlot): { outcomeKey: string; vars: { text: string; tier: Tier } } | null {
+export function onAgenda(s: GameState, slot: AgendaSlot): Outcome | null {
   const act = slot.activity, period = PERIOD[act], id = s.playerTeam; if (!period || !isBoss(s, id)) return null; const t = T(s, id), sk = s.manager.skills, last = s.flags[`world:ag.${act}`], days = typeof last === 'string' ? diffDays(last, s.date) : 999, fresh = clamp(0.25 + 0.75 * days / period, 0.25, 1);
-  const roll = (skill: number, sit = 0): Tier => tierOf(52 + (skill - 50) * 0.45 + sit - (1 - fresh) * 24 + normal(s, 0, 15)), out = (tier: Tier, text: string): { outcomeKey: string; vars: { text: string; tier: Tier } } => ({ outcomeKey: `ag.${act}.${tier}`, vars: { text, tier } });
+  const roll = (skill: number, sit = 0): Tier => tierOf(52 + (skill - 50) * 0.45 + sit - (1 - fresh) * 24 + normal(s, 0, 15)), out = (tier: Tier, text: string, data?: string): Outcome => ({ outcomeKey: `ag.${act}.${tier}`, vars: { text, tier, ...(data !== undefined ? { data } : {}) } });
   const own = biz(s).owners[id]!, c = t.board.confidence;
   if (act === 'boardMeeting' || act === 'ownerCall') {
     const rel = relativeResult(s, id) ?? 0, call = act === 'ownerCall', tier = roll(call ? sk.negotiation * 0.5 + sk.politics * 0.5 : sk.politics * 0.4 + sk.negotiation * 0.6, clamp(rel * 2, -10, 10) + (c - 55) * 0.12), v = ({ bad: -2, ok: 0.8, good: 2.6, great: 4.4 })[tier] * (tier === 'bad' ? 1 : fresh) * (call ? 0.8 : 1);
     boardEvent(s, id, round(v, 1), 'board.meeting'); if (call && tier === 'great') own.patience = clamp(own.patience + 2, 5, 98);
     const sale = saleOf(s, id), worry = REASON[mainReason(s, id)] ?? 'los resultados', w = biz(s).warnings[id]; if (w && tier === 'great' && !biz(s).ultimatums[id]) { delete biz(s).warnings[id]; return out(tier, 'Hablaste con datos y sin excusas. Retiraron el aviso y te dan más tiempo.'); }
     if (call && sale && tier !== 'bad') return out(tier, `Te lo dijo sin vueltas: hay conversaciones con ${sale.name}.`);
-    return out(tier, tier === 'bad' ? `La charla se puso tensa. Insistieron con ${worry}.` : tier === 'ok' ? `Escucharon, sin entusiasmo. Les sigue preocupando un tema: ${worry}.` : tier === 'good' ? 'Presentaste el plan con números y salieron conformes.' : call ? 'Una charla larga y franca. Ahora entiende mejor el proyecto.' : 'Se fueron convencidos. El plan tiene respaldo.');
+    return out(tier, tier === 'bad' ? `La charla se puso tensa. Lo que les pesa: ${worry}.` : tier === 'ok' ? `Escucharon, sin entusiasmo. Les sigue preocupando un tema: ${worry}.` : tier === 'good' ? 'Presentaste el plan con números y salieron conformes.' : call ? 'Una charla larga y franca. Ahora entiende mejor el proyecto.' : 'Se fueron convencidos. El plan tiene respaldo.', tier === 'bad' ? `Lo que ${call ? 'le pesa' : 'les pesa'}: ${worry}.` : tier === 'ok' ? `${call ? 'Le' : 'Les'} sigue preocupando un tema: ${worry}.` : '');
   }
   if (act === 'sponsorEvent') {
     const deals = t.finance.deals.filter(d => d.from <= s.year && d.until >= s.year); if (!deals.length) return out('bad', 'No hay patrocinadores vigentes a quienes invitar.');
@@ -81,10 +83,10 @@ export function onAgenda(s: GameState, slot: AgendaSlot): { outcomeKey: string; 
   }
   if (act === 'sponsorHunt') {
     const tier = roll(sk.negotiation * 0.6 + sk.media * 0.4, (heat(s, id) - 50) * 0.2), v = ({ bad: 0.1, ok: 0.5, good: 1, great: 1.6 })[tier] * fresh; s.flags[`biz.hunt.${id}`] = round(Math.max(Number(s.flags[`biz.hunt.${id}`] ?? 0), v), 2);
-    return out(tier, tier === 'bad' ? 'Muchas reuniones y pocas respuestas. El momento del equipo no ayuda.' : tier === 'ok' ? 'Quedaron dos contactos que pueden terminar en una oferta.' : tier === 'good' ? 'Volvés con interesados concretos. Las ofertas deberían llegar en estas semanas.' : 'Varias marcas quieren sentarse a negociar esta misma semana.');
+    return out(tier, tier === 'bad' ? 'Muchas reuniones y pocas respuestas. El momento del equipo no ayuda.' : tier === 'ok' ? 'Quedaron dos contactos que pueden terminar en una oferta.' : tier === 'good' ? 'Volvés con interesados concretos. Las ofertas deberían llegar en estas semanas.' : 'Varias marcas quieren sentarse a negociar esta misma semana.', { bad: '', ok: 'Quedaron dos contactos que pueden terminar en una oferta.', good: 'Las ofertas deberían llegar en estas semanas.', great: 'Varias marcas quieren negociar esta misma semana.' }[tier]);
   }
   // revisión de cuentas: renegociar viáticos, proveedores y eventos
   const tier = roll(sk.negotiation * 0.5 + sk.technical * 0.2 + sk.strategy * 0.3), k = ({ bad: 0, ok: 0.006, good: 0.014, great: 0.024 })[tier] * fresh; let saved = 0; for (const x of ['logistics', 'hospitality', 'salStaff', 'marketing'] as const) { const p = planM(s, id, x), v = p * k; if (v <= 0) continue; t.finance.budgetPlan[x] = round(p - v, 2); saved += v; }
   const f = forecastFor(s, id, 12), low = f.reduce((q, x) => (x.cashM < q.cashM ? x : q), f[0]!), cap = projectedCapM(s, id) / t.finance.capLimitM;
-  return out(tier, `${saved > 0.05 ? `Encontraste ${dinero(round(saved, 2))} de ahorro anual sin tocar el auto.` : 'No apareció ningún ahorro nuevo.'} El punto más bajo de la caja es ${low.month} con ${dinero(low.cashM)}. El cierre va por el ${pct(cap, 1)} del tope.`);
+  const data = `${saved > 0.05 ? `Encontraste ${dinero(round(saved, 2))} de ahorro anual sin tocar el auto.` : 'No apareció ningún ahorro nuevo.'} El punto más bajo de la caja es ${mesLargo(monthOf(`${low.month}-01`))}, con ${dinero(low.cashM)}. El cierre va por el ${pct(cap, 1)} del tope.`; return out(tier, data, data);
 }

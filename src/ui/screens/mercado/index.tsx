@@ -4,6 +4,7 @@ import { diffDays } from '@core/util/dates';
 import { navigate } from '@app/router';
 import { useGame } from '@app/store';
 import { Screen, Tabs } from '@ui/kit';
+import { cayo } from './caida';
 import { bidFor, contractFor, enDias, flagStr, isRace, negFor, openNegs, retiring } from '../pilotos/gente';
 import Butacas, { tablero } from './Butacas';
 import { libres } from './Ficha';
@@ -19,7 +20,8 @@ const leer = (s: GameState, param?: string): { tab: Tab; sel?: string; rol?: str
   if ((TABS as string[]).includes(param)) return { tab: param as Tab };
   if (param.startsWith('personal:')) return { tab: 'personal', rol: param.slice(9) };
   const id = s.market.negotiations.find((n) => n.id === param)?.target ?? param;
-  if (negFor(s, id)) return { tab: 'mesa', sel: id };
+  // recién caída: te quedás en la mesa y ves por qué
+  if (negFor(s, id) || cayo(s, id)) return { tab: 'mesa', sel: id };
   return s.drivers[id] ? { tab: 'pilotos', sel: id } : s.staff[id] ? { tab: 'personal', sel: id } : { tab: 'butacas' };
 };
 /** La situación en una frase: es el título de la pantalla */

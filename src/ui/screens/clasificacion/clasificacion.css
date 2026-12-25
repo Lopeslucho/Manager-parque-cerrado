@@ -36,7 +36,7 @@
   .cla-todo.es-antes { grid-template-columns: minmax(0, 820px); } .es-antes .cla-hist { display: none; }
   @media (max-width: 1179px) { .cla-todo, .cla-juego { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 759px) {
-    .cla-cab, .cla-r { grid-template-columns: minmax(0, 1fr) 46px 58px 62px; gap: 0 8px; padding: 0 6px; } .cla-r { height: 48px; } .cla-cab > :nth-child(3), .cla-r > :nth-child(3) { display: none; } .cla-prob i { display: none; } .cla-pts i { display: none; } .cla-pts { justify-content: flex-end; } .cla-vecinos { grid-template-columns: 1fr; }
+    .cla-r > * { white-space: nowrap; } .cla-cab, .cla-r { grid-template-columns: minmax(0, 1fr) 34px 78px 44px; gap: 0 8px; padding: 0 6px; } .cla-r { height: 48px; } .cla-cab > :nth-child(3), .cla-r > :nth-child(3) { display: none; } .cla-prob i { display: none; } .cla-pts i { display: none; } .cla-pts { justify-content: flex-end; } .cla-vecinos { grid-template-columns: 1fr; }
     .cla-casa { gap: 14px; } .cla-lado, .cla-lado.es-der { grid-template-columns: auto minmax(0, 1fr); } .cla-lado > strong, .cla-lado.es-der > strong { grid-column: 1 / -1; order: 4; } .cla-lado h3 { font-size: var(--t-4); overflow-wrap: anywhere; } .cla-lado > :first-child { width: 40px; height: 40px; } .cla-fichas > div { grid-template-columns: 22px minmax(0, 1fr) 22px; } .cla-fichas span { grid-column: 1 / -1; order: -1; }
     .cla-duelos li { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; padding: 8px 0; } .cla-duelos small { display: none; } .cla-duelos .cla-n1 { text-align: left; } .cla-duelos .cla-n2 { text-align: right; } .cla-via { grid-column: 1 / -1; grid-row: 2; } .cla-orden .segm { width: 100%; }
   }

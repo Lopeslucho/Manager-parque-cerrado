@@ -12,5 +12,5 @@
   .dir-prom { display: grid; gap: 14px; } .dir-prom li { font-size: var(--t-3); line-height: 1.4; } .dir-prom li > i { display: block; height: 5px; margin: 6px 0 4px; background: var(--asf-3); } .dir-prom li > i i { display: block; height: 100%; background: var(--equipo-texto); } .dir-prom span { color: var(--txt-2); } .dir-dem li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0 9px 12px; border-left: 3px solid var(--c); font-size: var(--t-3); } .dir-dem li + li { margin-top: 6px; } .dir-dem span { color: var(--txt-2); white-space: nowrap; }
 
   @media (max-width: 1179px) { .dir-frente, .dir-abajo { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
-  @media (max-width: 759px) { .dir-carta { font-size: var(--t-4); } .dir-cierre ol { overflow-x: auto; } .dir-cierre li { min-width: 42px; } .dir-acc li { flex-direction: column; align-items: start; gap: 8px; } .dir-esc { gap: 20px; } .dir-esc ol { padding-left: 24px; } }
+  @media (max-width: 759px) { .dir-carta { font-size: var(--t-4); } .dir-cierre ol { gap: 2px; } .dir-cierre li { min-width: 0; font-size: var(--t-2); font-stretch: 84%; letter-spacing: -.02em; } .dir-cierre li small { font-size: 12px; left: -6px; right: -6px; } .dir-acc li { flex-direction: column; align-items: start; gap: 8px; } .dir-esc { gap: 20px; } .dir-esc ol { padding-left: 24px; } }
 }

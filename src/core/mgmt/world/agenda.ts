@@ -44,7 +44,7 @@ const noRace = (s: GameState): string | null => (upcomingRound(s) ? null : 'No q
 const dealName = (s: GameState, id: string): string => { const d = player(s).finance.deals.find(x => x.id === id); return d ? SPONSOR_BY_ID[d.sponsorId]?.name ?? d.sponsorId : id; };
 /** Las de negocio las resuelve negocio; si no está, efecto simple. */
 const business = (s: GameState, k: number, activity: AgendaActivity, simple: EffectSpec[], target?: string): Run => {
-  const f = biz('onAgenda'), r = f?.(s, { id: 'x', activity, week: s.agenda.week, done: false, ...(target ? { target } : {}) }) as { vars?: { text?: string; tier?: Tier } } | null | undefined;
+  const f = biz('onAgenda'), r = f?.(s, { id: 'x', activity, week: s.agenda.week, done: false, ...(target ? { target } : {}) }) as { vars?: { text?: string; tier?: Tier; data?: string } } | null | undefined; if (r?.vars?.data !== undefined) return { extra: r.vars.data, ...(r.vars.tier ? { tier: r.vars.tier } : {}) };
   return r?.vars?.text ? { text: r.vars.text, ...(r.vars.tier ? { tier: r.vars.tier } : {}) } : { fx: simple.map(e => ({ ...e, value: e.value * k })) };
 };
 
@@ -52,7 +52,7 @@ export const ACTIVITIES: Record<AgendaActivity, Def> = {
   factoryWalk: {
     cost: 1, energy: 4, period: 14, skill: 'motivation', need: s => 0.12 + low(s.climate.factoryMorale, 82, 30) * 0.88, hint: s => `Ánimo de la fábrica: ${Math.round(s.climate.factoryMorale)} de 100. Te cruzás con la gente que no manda correos.`,
     run: (s, k, tier) => {
-      const v = meetVoice(s, ['composites', 'tunnel', 'cook', 'telemetry', 'chiefMechanic'], tier === 'bad' ? 1 : 4 * k + 2, 'tu paso por la fábrica', { t: 'visited' }), said = v ? inPerson(s, v) : '', last = v?.memory.find(m => !memoryText(m.key).startsWith('tu paso'));
+      const v = meetVoice(s, ['composites', 'tunnel', 'cook', 'telemetry', 'chiefMechanic'], tier === 'bad' ? 1 : 4 * k + 2, 'tu paso por la fábrica', { t: 'visited' }), said = v && tier !== 'bad' ? inPerson(s, v) : '', last = v?.memory.find(m => !memoryText(m.key).startsWith('tu paso'));
       const p = hasPerk(s, 'olfato') || (tier === 'great' && managerSkill(s, 'technical') > 55) ? player(s).projects.filter(x => x.stage !== 'done').sort((a, b) => a.confidence - b.confidence)[0] : undefined; if (p && p.confidence < 0.6) p.confidence = clamp(p.confidence + 0.06, 0, 1);
       return { fx: [fl('climate.factoryMorale', 5 * k), fl('climate.unity', 1.5 * k), fx('staffMorale', 1.5 * k)], extra: [v && said ? `${v.name}: «${said}»` : v && last ? `${v.name} te habló de ${memoryText(last.key)}.` : '', p && p.confidence < 0.6 ? 'Viste un proyecto que viene flojo de papeles y lo hiciste revisar.' : ''].filter(Boolean).join(' ') };
     },

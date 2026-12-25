@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Música original del juego, compuesta y tocada por código. Todas comparten un motivo (re-la-sol-fa / mi-fa-re, en 3-3-2, el pulso del tango).
    Uso: musica.py <salida> [pista]   Los bucles cierran exactos: lo que resuena al final se suma al principio, y la sala es convolución circular."""
-import sys, os, zlib, numpy as np, soundfile as sf
+import sys, os, zlib, functools, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, lfilter
 SR=48000; out=sys.argv[1]; solo=sys.argv[2:] ; os.makedirs(out,exist_ok=True)
 N={'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11}
@@ -74,6 +74,7 @@ def shaker(v=.3): t=np.arange(int(.11*SR))/SR; return filt(np.random.default_rng
 def tom(f,v=.8): t=np.arange(int(.6*SR))/SR; return np.sin(2*np.pi*np.cumsum(f*(1+.6*np.exp(-t/.04)))/SR)*np.exp(-t/.19)*v+.12*np.random.default_rng(3).standard_normal(len(t))*np.exp(-t/.01)*v
 def subida(seg,v=.5): n=int(seg*SR); t=np.linspace(0,1,n); x=np.random.default_rng(8).standard_normal((n,2)); a=filt(x,(500,2500),'band'); b=filt(x,(2500,9500),'band'); return ((a*(1-t[:,None])+b*t[:,None])*t[:,None]**2.4)*v
 def golpe(v=1.): n=int(3*SR); t=np.arange(n)/SR; x=np.random.default_rng(5).standard_normal((n,2)); return (np.sin(2*np.pi*np.cumsum(38+50*np.exp(-t/.1))/SR)*np.exp(-t/.8))[:,None]*v+filt(x,900)*np.exp(-t/.5)[:,None]*v*.35
+for _f in 'colchon bajo sub pianoe cuerda bandoneon campana pulsada bronce bombo caja aro plato shaker tom'.split(): globals()[_f]=functools.lru_cache(maxsize=240)(globals()[_f])
 AC={'dm':'d f a','dm9':'d f a c e','bbmaj7':'bb d f a','gm7':'g bb d f','gm9':'g bb d f a','am7':'a c e g','a7':'a c# e g','fmaj7':'f a c e','c':'c e g','cadd9':'c e g d','f':'f a c','bb':'bb d f','g7':'g b d f','em7b5':'e g bb d','ebmaj7':'eb g bb d','d':'d f# a','g':'g b d','a':'a c# e','bm':'b d f#','dmaj7':'d f# a c#','gmaj7':'g b d f#','em7':'e g b d','f#m7':'f# a c# e','asus':'a d e','dsus':'d g a'}
 def ac(n,oct=3,inv=0): # acorde en posición cerrada, conducido cerca de la octava pedida
     r=[]; prev=12*(oct+1)-1

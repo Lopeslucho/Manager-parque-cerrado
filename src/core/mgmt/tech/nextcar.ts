@@ -132,6 +132,11 @@ function aiConcept(s: GameState, t: Team): void {
 // ───────────── Auto nuevo ─────────────
 /** Margen de crecimiento del concepto según cuánto se sabe del reglamento. */
 export const headroom = (v: number): number => 4.5 + 0.34 * Math.max(0, 101 - v);
+/**
+ * Lo mismo para los autos que nacen dentro de la partida: el atrasado tiene más para encontrar, pero no tanto, y quien tiene mejor gente y túnel encuentra más.
+ * Con la cuenta de 2026 repetida cada invierno la parrilla se apretaba hasta que cualquier cambio movía cinco puestos (2033-35: 6,7 % de los equipos por año; en la F1 real de 2010 a 2026, 1 a 2 %).
+ */
+const roomNext = (v: number, q: number): number => (7.7 + 0.2 * Math.max(0, 101 - v)) * (0.4 + 0.6 * q);
 
 /** Reparte un nivel de auto entre las ocho piezas, descontando motor y plantel, y fabrica las unidades iniciales. */
 export function installCar(s: GameState, t: Team, real: PartStats, promised: PartStats, o: { verified: boolean; chargeM?: boolean }): void {
@@ -193,7 +198,7 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
     const base = kept + gap * phi + copy + (c.bias[a] ?? 0);
     const s1 = (a === 'reliability' ? 0.5 : 1) * common + normal(s, 0, a === 'reliability' ? 2.5 : 1.1);
     promised[a] = clamp(base + c.mean, 5, 104); real[a] = clamp(base + s1, 5, 108); surprise[a] = real[a]! - promised[a]!;
-    ceiling[a] = Math.min(108, real[a]! + (headroom(real[a]!) + c.ceiling) * (bad ? 0.72 : 1) * clamp(normal(s, 1, 0.12), 0.7, 1.35));
+    ceiling[a] = Math.min(108, real[a]! + (roomNext(real[a]!, q) + c.ceiling) * (bad ? 0.72 : 1) * clamp(normal(s, 1, 0.12), 0.7, 1.35));
   }
   tech.ceiling = roundStats(ceiling, 2); tech.concept = Math.round((bad ? 0.55 : 1 + 0.05 * common) * 100) / 100; tech.lessons = []; tech.plan = [];
   tech.launch = { year: s.year, surprise: roundStats(surprise, 2), lapS: Math.round(lapValue(surprise, { race: true }) * 1000) / 1000, revealed: false };

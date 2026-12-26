@@ -49,7 +49,7 @@ export class CarreraSonora {
     if (m === 'grilla') this.d.escenaCarrera('race'); else if (m === 'pista') this.d.escenaCarrera('none');
     else if (this.s.esCarrera && !primera) { const p = Math.min(...this.s.mios.map((i) => (f.cars[i]!.status === 'retired' ? 99 : f.cars[i]!.pos))); window.setTimeout(() => { if (this.momento === 'fin') this.d.escenaCarrera(p <= 3 ? 'podium' : p > 10 ? 'defeat' : 'none'); }, 5200); }
   }
-  private reposo = (): void => { this.musica(); if (performance.now() - this.t > 260) { this.d.motores.callar(); this.d.efectos.lazo('rumor', 0, 0.8); } this.hablar(this.d.velocidad); };
+  private reposo = (): void => { this.musica(); const parado = performance.now() - this.t > 260 || !this.s.loop.ui.getState().playing; if (parado) { this.d.motores.callar(); this.d.efectos.lazo('rumor', 0, 0.8); this.d.velocidad = 0; } this.hablar(parado ? 0 : this.d.velocidad); };
 
   private pintor = (p: SessionFrame, n: SessionFrame, a: number, dt: number, v: number): void => {
     this.t = performance.now(); this.d.velocidad = v; const f = n, repite = !!this.s.rep?.getState().m;
@@ -112,10 +112,10 @@ export class CarreraSonora {
       const mio = x.car !== undefined && this.s.mios.includes(x.car); this.efecto(x, mio); let y = dicho(x.voz, x.texto, this.exactas) ?? (x.dice ? { papel: PAPEL[x.voz], claves: [x.dice] } : null), car = x.car; if (!y) continue;
       if (y.papel === 'rel' && / pasa a /.test(x.texto)) { const o = this.superado(x.texto); if (o >= 0 && !mio) { y = { papel: 'ing', claves: ['puestoPerdido'] }; car = o; } else if (mio && o < 0 && Math.random() < 0.5) y = { papel: 'ing', claves: ['puestoGanado'] }; }
       if (/^puesto|^pasa$/.test(y.claves[0]!)) { const h = performance.now(); if (h - this.ultPuesto < 10_000) continue; if (mio || car !== x.car || x.peso >= 4) this.ultPuesto = h; } // en la primera vuelta hay un cambio por segundo
-      const grave = /roja|Safety Car en pista|Safety Car virtual\.|Choque de/.test(x.texto), peso = grave ? 4 : /boxes, a boxes|Entrás en esta|salir ya|Gana/.test(x.texto) ? 3 : mio || car !== x.car ? 2 : 1;
+      const grave = /roja|Safety Car en pista|Safety Car virtual\.|Choque de/.test(x.texto), peso = grave ? 4 : y.papel === 'pil' || /boxes, a boxes|Entrás en esta|salir ya|Gana/.test(x.texto) ? 3 : mio && x.peso >= 3 ? 3 : mio || car !== x.car ? 2 : 1;
       if (peso < 2 && x.voz !== 'direccion' && x.voz !== 'muro' && x.peso < 3 && y.papel !== 'rel') continue; if (y.papel === 'rel' && (!mio && x.peso < 4)) continue; if (v > 8.5 && peso < 3) continue;
       const persona: Persona | undefined = y.papel === 'ing' ? this.voces.ing[((car ?? 0) % 2) as 0 | 1] : y.papel === 'pil' ? this.voces.pil.get(x.car ?? -1) : y.papel === 'muro' ? this.voces.muro : undefined;
-      void this.d.radio.decir({ papel: y.papel, claves: y.claves, peso, vale: grave ? 14 : 6, ...(persona ? { persona } : {}) }).then((ok) => { if (ok && peso === 3 && y.papel === 'ing' && /box/.test(y.claves[0] ?? '') && Math.random() < 0.6) void this.d.radio.decir({ papel: 'pil', claves: ['copiado'], peso: 3, vale: 3, ...(x.car !== undefined && this.voces.pil.has(x.car) ? { persona: this.voces.pil.get(x.car)! } : {}) }); });
+      void this.d.radio.decir({ papel: y.papel, claves: y.claves, peso, vale: grave ? 14 : y.papel === 'pil' ? 12 : 6, ...(persona ? { persona } : {}) }).then((ok) => { if (ok && peso === 3 && y.papel === 'ing' && /^box(#|$)/.test(y.claves[0] ?? '') && Math.random() < 0.6) void this.d.radio.decir({ papel: 'pil', claves: ['copiado'], peso: 3, vale: 8, ...(x.car !== undefined && this.voces.pil.has(x.car) ? { persona: this.voces.pil.get(x.car)! } : {}) }); });
     }
   }
   /** cuál de los tuyos perdió el puesto en «X pasa a Y y queda…»; -1 si ninguno */

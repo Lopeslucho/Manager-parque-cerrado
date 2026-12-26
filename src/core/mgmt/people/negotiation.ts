@@ -59,7 +59,7 @@ export function openNegotiation(s: GameState, kind: 'driver' | 'staff', target: 
 function openDriver(s: GameState, id: string, forYear: number, as: string): ActionResult<Id> {
   const d = s.drivers[id], t = player(s); if (!d) return fail('No encuentro a ese piloto'); if (!(DRIVER_ROLES as readonly string[]).includes(as)) return fail('Ese lugar no existe en el equipo');
   const role = as as Contract['role'], race = isRaceRole(role), mine = d.contract?.team === t.id;
-  if (d.series === 'RETIRED' && (ageOf(s, d) > 43 || overall(d) < 78)) return fail(`${d.last} está retirado y no piensa volver`); if (isRetiring(s, id)) return fail(`${d.last} ya anunció su retiro`);
+  if (d.series === 'RETIRED' && (ageOf(s, d) > 43 || overall(d) < 78)) return fail(`${d.last} se retiró y no piensa volver`); if (isRetiring(s, id)) return fail(`${d.last} ya anunció su retiro`);
   if (d.nextContract) return fail(d.nextContract.team === t.id ? `${d.last} ya firmó con vos para ${d.nextContract.from}` : `${d.last} ya firmó con ${s.teams[d.nextContract.team]!.name} para ${d.nextContract.from}`);
   if (mine && forYear === s.year) return fail('Ya tiene contrato este año. Negociá a partir de la próxima temporada');
   if (race) { const sl = superLicenceOk(d, forYear, forYear === s.year ? s.date : undefined); if (!sl.ok && !(forYear > s.year && (d.series === 'F2' || d.series === 'F3'))) return fail(`${d.last} no puede tener superlicencia. ${sl.reason}`); }

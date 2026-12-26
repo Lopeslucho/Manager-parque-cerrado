@@ -143,7 +143,7 @@ export function aiProtests(s: GameState): void {
 
 // ───────────── Directivas técnicas ─────────────
 const DIRECTIVE: Record<PartType, [string, string]> = {
-  frontWing: ['Flexión del alerón delantero', 'Se endurece la prueba de carga: el flap puede ceder menos que hasta ahora.'], rearWing: ['Ranura del alerón trasero', 'Se mide con cámara la apertura en recta. El alerón que se abra solo queda afuera.'],
+  frontWing: ['Flexión del alerón delantero', 'Se endurece la prueba de carga: el flap puede ceder menos que hasta ahora.'], rearWing: ['Ranura del alerón trasero', 'Se mide con cámara cuánto cede el alerón cuando tiene que estar cerrado. El que se abra antes de tiempo queda afuera.'],
   floor: ['Bordes del piso', 'Se limita cuánto puede flexionar el borde del piso y se agregan puntos de medición en la plancha.'], sidepods: ['Salidas de aire de los pontones', 'Las rejillas de refrigeración no pueden usarse para dirigir el aire al difusor.'],
   suspension: ['Altura variable por suspensión', 'Queda prohibido cualquier sistema que cambie la altura del auto al frenar o acelerar.'], brakes: ['Conductos de freno', 'El conducto sólo puede refrigerar el freno: nada de enfriar o calentar la llanta a propósito.'],
   gearbox: ['Carcasa de la caja', 'La carcasa no puede moverse para ayudar al difusor.'], chassis: ['Aletas del chasis', 'Se redefine la zona donde se permiten aletas cerca de los espejos.'],
@@ -175,7 +175,7 @@ export function applyDirective(s: GameState, p: PartType): void { const f = tec(
 /** Consulta voluntaria: preguntás a la FIA antes de que pregunte otro. */
 export function selfReport(s: GameState): string {
   const t = player(s), d = riskiest(t); t.relFIA = clamp(t.relFIA + 4, -100, 100); if (!d) return 'La FIA no tenía nada que objetar.';
-  if (d.legality >= 80) { d.legality = clamp(d.legality + 8, 0, 100); return `La FIA miró ${PART[d.type]} y lo dio por bueno.`; }
+  if (d.legality >= 80) { d.legality = clamp(d.legality + 8, 0, 100); return `La FIA revisó ${PART[d.type]} y no pidió cambios.`; }
   if (rnd(s) * 100 < 30 + d.legality * 0.5 + t.relFIA * 0.2) { d.legality = Math.max(d.legality, 84); return `La FIA dio por buena la interpretación de ${PART[d.type]}. Ahora la tenés por escrito.`; }
   makeLegal(d, 0.2); return `La FIA pidió cambiar ${PART[d.type]}. Sin sanción, porque preguntaste vos.`;
 }

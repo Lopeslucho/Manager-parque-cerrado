@@ -10,7 +10,7 @@ export const CRITERIA: { key: string; name: string; of: (t: RawTeam) => number }
   { key: 'car', name: 'Auto', of: (t) => -t.pace2026.startGapPct }, { key: 'drv', name: 'Pilotos', of: (t) => skill(t.id) }, { key: 'money', name: 'Presupuesto', of: (t) => t.budgetM }, { key: 'house', name: 'Fábrica', of: house }, { key: 'pit', name: 'Paradas', of: (t) => -t.pitStopAvg }, { key: 'name', name: 'Prestigio', of: (t) => t.reputation },
 ];
 export const rankOf = (t: RawTeam, k: string): number => { const c = CRITERIA.find((x) => x.key === k)!; return 1 + TEAMS.filter((o) => c.of(o) > c.of(t) + 1e-9).length; };
-/** la parrilla: por lo que el directorio espera de cada uno, y a igual expectativa por el auto */
+/** la grilla: por lo que el directorio espera de cada uno, y a igual expectativa por el auto */
 export const GRID: RawTeam[] = [...TEAMS].sort((a, b) => a.boardExpectation - b.boardExpectation || a.pace2026.startGapPct - b.pace2026.startGapPct);
 export const wages = wage;
 export const puOf = (t: RawTeam): (typeof PUS)[number] | undefined => PUS.find((p) => p.id === t.pu);
@@ -18,9 +18,9 @@ export const CAP = REGS.seasons['2026']?.costCapM ?? 215;
 
 /** qué clase de trabajo es, en una frase */
 export const JOB: Record<string, string> = {
-  mclaren: 'Defendés los dos títulos. Todo lo que no sea ganar va a parecer poco.', mercedes: 'Arrancás con el auto de referencia. El único rival que no podés culpar es tu otro piloto.', redbull: 'Primer año con motor hecho en casa. Si falla, no hay a quién llamar.',
+  mclaren: 'Defendés los dos títulos. Todo lo que no sea ganar va a parecer poco.', mercedes: 'Arrancás con el auto de referencia. El único rival al que no podés culpar es tu otro piloto.', redbull: 'Primer año con motor hecho en casa. Si falla, no hay a quién llamar.',
   ferrari: 'Sin título de constructores desde 2008. Cada domingo es un plebiscito.', williams: 'Nueve títulos en la vitrina, ninguno desde 1997. Hay plan, hay motor Mercedes, falta tiempo.', racingbulls: 'El segundo equipo de la casa: formás pilotos y te los sacan cuando andan.',
-  astonmartin: 'Fábrica nueva, túnel nuevo y Honda para vos solo. La plata está. El resultado todavía no.', haas: 'El plantel más chico de la parrilla. Acá nadie tiene un solo trabajo.', audi: 'Una marca enorme en su primer año. Motor propio y todo por aprender.',
+  astonmartin: 'Fábrica nueva, túnel nuevo y Honda para vos solo. La plata está. El resultado todavía no.', haas: 'El plantel más chico de la grilla. Acá nadie tiene un solo trabajo.', audi: 'Una marca enorme en su primer año. Motor propio y todo por aprender.',
   alpine: 'Último en 2025 y sin motor propio: ahora le compra a Mercedes. Desde acá sólo se sube.', cadillac: 'El equipo número once. Nadie espera puntos y todos te miran.',
 };
 /** cuánto le falta al auto para lo que piden: de ahí sale lo difícil */

@@ -18,7 +18,7 @@ export const CERRADAS: Record<string, [string, IconName, string, string]> = {
   patrocinadores: ['Patrocinadores', 'acuerdo', 'Las marcas firmaron con el equipo', 'Los contratos quedan allá. Cuando tengas otro auto, los lugares libres los vendés vos.'],
   directorio: ['Directorio', 'directorio', 'Hoy no respondés ante nadie', 'Cuando firmes, los dueños te van a escribir acá qué esperan y para cuándo.'],
   politica: ['Política', 'politica', 'En la Comisión se sientan los equipos', 'Sin uno no tenés voto. Las reglas de los próximos años las están discutiendo otros.'],
-  rivales: ['Rivales', 'rivales', 'Hoy los once son posibles jefes', 'Cuando vuelvas a dirigir, acá vas a ver qué tan rápido es cada uno y qué está haciendo.'],
+  rivales: ['Rivales', 'rivales', 'Hoy todos son posibles jefes', 'Cuando vuelvas a dirigir, acá vas a ver qué tan rápido es cada uno y qué está haciendo.'],
   agenda: ['Agenda', 'agenda', 'Tenés la semana libre', 'En el próximo equipo vas a repartir pocas horas entre mucha gente. Por ahora sólo queda esperar el llamado.'],
 };
 export function Cerrada({ id }: { id: string }) {

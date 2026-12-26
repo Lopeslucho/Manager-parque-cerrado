@@ -162,8 +162,8 @@ export function closeCar(s: GameState): void {
 }
 export type Yardstick = { top: PartStats; mean: PartStats };
 /**
- * Referencia de la parrilla al cierre del año: lo mejor en cada área (lo que todos fotografiaron) y el promedio.
- * Un 100 siempre es «lo máximo que admite ESTE reglamento»: cuando la parrilla se acerca, la FIA recorta (fondos, bordes, gomas) y la vara se corre
+ * Referencia de la grilla al cierre del año: lo mejor en cada área (lo que todos fotografiaron) y el promedio.
+ * Un 100 siempre es «lo máximo que admite ESTE reglamento»: cuando la grilla se acerca, la FIA recorta (fondos, bordes, gomas) y la vara se corre
  * igual para todos. Por eso con reglamento estable no se llega al techo en dos años.
  */
 export function yardstick(s: GameState): Yardstick {
@@ -188,7 +188,7 @@ export function buildNextCar(s: GameState, t: Team, grid: Yardstick): void {
     const r = clamp(reset[a] ?? 1, 0.3, 1.1), drift = Math.max(0, grid.top[a]! * r - CARRY_TOP), kept = p * r - drift, best = grid.top[a]! * r - drift, kn = (k[a] ?? 0) / 100, q = a === 'mech' || a === 'brakes' || a === 'reliability' ? qm : qa;
     // lo aprendido cierra una parte de la distancia al ideal; con reglamento nuevo pesa mucho más
     const gap = Math.max(0, 99 - kept), phi = kn * (0.20 + 1.15 * (1 - r)) * (0.6 + 0.4 * q);
-    // copiar lo que ya se vio funcionar cuesta menos que inventarlo: así se aprieta la parrilla con reglas estables
+    // copiar lo que ya se vio funcionar cuesta menos que inventarlo: así se aprieta la grilla con reglas estables
     const copy = Math.max(0, best - kept) * COPY * (0.35 + 0.65 * kn) * r;
     const base = kept + gap * phi + copy + (c.bias[a] ?? 0);
     const s1 = (a === 'reliability' ? 0.5 : 1) * common + normal(s, 0, a === 'reliability' ? 2.5 : 1.1);

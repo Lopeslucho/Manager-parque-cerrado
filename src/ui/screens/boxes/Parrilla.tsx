@@ -27,7 +27,7 @@ export function Carreras({ s }: { s: GameState }) {
   return (
     <div className="box-carr"><div className="box-c-eje" aria-hidden>{[2, 2.4, 2.8].map((t) => <small key={t} style={{ top: `${Y(t)}%` }}>{num(t, 1)} s</small>)}</div>
       <ol>{rs.map((r) => { const l = mine.filter((p) => p.r.round === r.round), all = mediana(s.teamOrder.flatMap((id) => paradas(s, id).filter((p) => p.r.round === r.round).map((p) => p.t))); return (
-        <li key={r.round}><Tip text={`${gpShort(r)}: ${l.length ? l.map((p) => `${seg(p.t)} s`).join(', ') : 'sin paradas'}. Típica de la parrilla: ${seg(all)} s`}><div className="box-c-via">{all > 0 && <s style={{ top: `${Y(all)}%` }} />}{l.map((p, i) => <i key={i} className={cx(p.t >= MALA && 'es-mala')} style={{ top: `${p.t >= MALA ? 0 : Y(p.t)}%`, marginLeft: `${(i - (l.length - 1) / 2) * 7}px` }} />)}</div></Tip><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={18} /></li>); })}</ol>
-      <p className="u-chico u-2"><i /> tus paradas <s /> la típica de los once en esa carrera <i className="es-mala" /> parada mala</p></div>
+        <li key={r.round}><Tip text={`${gpShort(r)}: ${l.length ? l.map((p) => `${seg(p.t)} s`).join(', ') : 'sin paradas'}. Típica de la grilla: ${seg(all)} s`}><div className="box-c-via">{all > 0 && <s style={{ top: `${Y(all)}%` }} />}{l.map((p, i) => <i key={i} className={cx(p.t >= MALA && 'es-mala')} style={{ top: `${p.t >= MALA ? 0 : Y(p.t)}%`, marginLeft: `${(i - (l.length - 1) / 2) * 7}px` }} />)}</div></Tip><Flag c={CIRCUIT_BY_ID[r.circuit]?.nat} w={18} /></li>); })}</ol>
+      <p className="u-chico u-2"><i /> tus paradas <s /> la típica de la grilla en esa carrera <i className="es-mala" /> parada mala</p></div>
   );
 }

@@ -20,8 +20,8 @@ const inJuniors = (d: Driver): d is Driver & { series: SeriesKey } => d.series =
 // ───────────── Novatos en FP1 ─────────────
 /** Licencia sólo para prácticas: 18 años y seis carreras de F2 o 25 puntos de superlicencia. Novato = hasta dos Grandes Premios largados. */
 export function rookieEligible(s: GameState, id: DriverId): { ok: boolean; reason?: string } {
-  const d = s.drivers[id]; if (!d) return { ok: false, reason: 'No encuentro a ese piloto' }; if (d.series === 'RETIRED') return { ok: false, reason: `${d.last} está retirado` };
-  if (d.career.starts > 2) return { ok: false, reason: `${d.last} ya largó más de dos Grandes Premios: no cuenta como novato` }; if (d.injury) return { ok: false, reason: `${d.last} está lesionado` };
+  const d = s.drivers[id]; if (!d) return { ok: false, reason: 'No encuentro a ese piloto' }; if (d.series === 'RETIRED') return { ok: false, reason: `${d.last} ya se retiró` };
+  if (d.career.starts > 2) return { ok: false, reason: `${d.last} ya largó más de dos Grandes Premios: no cuenta como novato` }; if (d.injury) return { ok: false, reason: `${d.last} tiene una lesión` };
   const held = d.contract?.team ?? d.academy; if (held && held !== s.playerTeam && !s.teams[held]?.isPlayer && s.teams[held] && d.contract?.role !== 'reserve' && !d.academy) return { ok: false, reason: `${d.last} tiene contrato con ${s.teams[held]!.name}` };
   if (superLicenceOk(d, s.year, s.date).ok) return { ok: true }; if (ageOf(s, d) < 18) return { ok: false, reason: `${d.last} todavía no cumplió 18 años` };
   const pts = d.superLicence.filter(x => x.year >= s.year - 3).reduce((a, x) => a + x.points, 0), races = d.seasons.some(x => x.series === 'F2') || (d.series === 'F2' && seriesOf(s, 'F2').rounds.filter(r => r.done).length >= 3); // dos carreras por fecha
@@ -76,7 +76,7 @@ export function placeJunior(s: GameState, id: DriverId, k: SeriesKey, team: stri
   const d = s.drivers[id], t = player(s), js = seriesOf(s, k), jt = js.teams.find(x => x.id === team), D = k === 'F2' ? JUNIOR.f2 : JUNIOR.f3; if (!d || d.academy !== t.id) return fail('Ese piloto no está en tu academia'); if (!jt) return fail('Ese equipo no corre en esa categoría');
   if (hasSeat(s, id)) return fail(`${d.last} ya corre en F1`); if (ageOf(s, d) < 16 || (k === 'F2' && ageOf(s, d) < 17)) return fail(`${d.last} todavía no tiene edad para esa categoría`); if (d.seasons.some(x => x.series === k && x.pos === 1)) return fail(`${d.last} ya ganó la ${k}: el reglamento no lo deja volver`);
   const price = seatPrice(s, k, team), done = js.rounds.filter(r => r.done).length, left = js.rounds.length - done, lvl = juniorTeamLevel(s, team);
-  if (lvl > 78 && seenOverall(s, d) < (k === 'F2' ? 64 : 52)) return fail(`${juniorTeamName(team)} elige a quién sube y por ahora no lo ve listo. Probá con un equipo de mitad de tabla`);
+  if (lvl > 78 && seenOverall(s, d) < (k === 'F2' ? 64 : 52)) return fail(`${juniorTeamName(team)} elige a quién sube y cree que todavía le falta. Probá con un equipo de mitad de tabla`);
   if (done <= js.rounds.length / 2 && left > 2) {
     if (d.series === k && d.seriesTeam === team) return fail(`${d.last} ya corre ahí`); const cost = Math.round(price * (left / js.rounds.length) * 1.1 * 100) / 100; if (cost > Math.max(0, t.finance.cashM)) return fail(`La butaca cuesta ${dinero(cost)} y no hay caja`);
     if (jt.drivers.length >= D.carsPerTeam) {
@@ -101,7 +101,7 @@ export function academySeatFees(s: GameState, asked: Map<DriverId, string>): voi
 const TPC_DAYS = 20; // tope anual del reglamento deportivo por equipo
 /** Un día de pista con un auto de hace dos años: 0,25 M y unos 400 km que se notan. */
 export function tpcTest(s: GameState, id: DriverId, team: TeamId = s.playerTeam): ActionResult {
-  const t = s.teams[team]!, d = s.drivers[id], k = `people:tpcDays:${team}`, n = numFlag(s, k); if (!d || (d.contract?.team !== team && d.academy !== team)) return fail('Ese piloto no es de tu equipo'); if (d.injury) return fail(`${d.last} está lesionado`); if (s.weekend && s.weekend.stage !== 'done') return fail('No se puede probar en semana de carrera');
+  const t = s.teams[team]!, d = s.drivers[id], k = `people:tpcDays:${team}`, n = numFlag(s, k); if (!d || (d.contract?.team !== team && d.academy !== team)) return fail('Ese piloto no es de tu equipo'); if (d.injury) return fail(`${d.last} tiene una lesión`); if (s.weekend && s.weekend.stage !== 'done') return fail('No se puede probar en semana de carrera');
   if (n >= TPC_DAYS) return fail(`Ya usaste los ${TPC_DAYS} días de prueba con autos anteriores de este año`); if (numFlag(s, `people:tpc:${id}`) >= 4) return fail(`${d.last} ya sumó bastantes kilómetros este mes`); const cost = Math.round(0.25 * priceIndex(s.year) * 100) / 100; if (cost > Math.max(0, t.finance.cashM)) return fail(`El día de pista cuesta ${dinero(cost)} y no hay caja`);
   flag(s, k, n + 1); flag(s, `people:tpc:${id}`, numFlag(s, `people:tpc:${id}`) + 1); addLedger(s, team, 'academy', -cost, { inCap: false, noteKey: 'led.tpc', vars: { piloto: fullName(d) } }); d.confidence = clamp(d.confidence + 1.5, 0, 100); d.attrs.adaptability = clamp(d.attrs.adaptability + 0.15, 0, 99); if (t.isPlayer) d.scouted = clamp(d.scouted + 0.07, 0, 1); return ok();
 }
@@ -169,6 +169,6 @@ export function academyInit(s: GameState): void {
 export function readyMail(s: GameState): void {
   if (monthOf(s.date) !== 7 || s.manager.unemployed) return; const t = player(s), d = t.academy.map(x => s.drivers[x]).filter((x): x is Driver => !!x && !x.nextContract && superLicenceOk(x, s.year + 1).ok && !hasSeat(s, x.id)).sort((a, b) => seenOverall(s, b) - seenOverall(s, a))[0]; if (!d || numFlag(s, `people:ready:${d.id}`) === s.year) return;
   flag(s, `people:ready:${d.id}`, s.year); const v = visibleAttrs(s, d.id), word = openFor(s, d.id).some(c => c.metric === 'people:seat'), low = Math.min(...t.drivers.filter((x): x is string => !!x).map(x => overall(s.drivers[x]!)));
-  addInbox(s, { kind: 'academy', from: 'Dirección de la academia', fromRole: 'Academia', subject: `${d.last} ya puede correr en F1`, link: { screen: 'academy', id: d.id }, body: `${fullName(d)} tiene superlicencia para ${s.year + 1}. Hoy lo vemos entre ${v.overall[0]} y ${v.overall[1]}, con un techo de ${v.potential[0]} a ${v.potential[1]}. ${v.overall[1] >= low - 1 ? 'Por nivel, está cerca de tus titulares.' : 'Le falta rodaje: un año de reserva o cedido en otro equipo le vendría bien.'}${word ? '\n\nOjo: le prometiste una butaca.' : ''}\n\nSi no le damos un lugar, otro equipo va a preguntar por él.` });
+  addInbox(s, { kind: 'academy', from: 'Dirección de la academia', fromRole: 'Academia', subject: `${d.last} ya puede correr en F1`, link: { screen: 'academy', id: d.id }, body: `${fullName(d)} tiene superlicencia para ${s.year + 1}. Hoy lo vemos entre ${v.overall[0]} y ${v.overall[1]}, con un techo de ${v.potential[0]} a ${v.potential[1]}. ${v.overall[1] >= low - 1 ? 'Por nivel, está cerca de tus titulares.' : 'Le falta rodaje: un año de reserva o a préstamo en otro equipo le vendría bien.'}${word ? '\n\nOjo: le prometiste una butaca.' : ''}\n\nSi no le damos un lugar, otro equipo va a preguntar.` });
 }
 export { has, knowledgeOf, setSeat };

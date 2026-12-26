@@ -56,5 +56,5 @@ export interface InfoObra { level: number; next?: { costM: number; days: number;
 export const info = (s: GameState, k: FacilityKey): InfoObra | null => query('facilityInfo', (a) => a.facilityInfo(s, k) as InfoObra, null);
 /** la misma consulta con la instalación un nivel más arriba: sirve para decir qué cambia, sin tocar la partida */
 export const conObra = (s: GameState, k: FacilityKey): InfoObra | null => { const t = mine(s), f = t.facilities[k]; return info({ ...s, teams: { ...s.teams, [t.id]: { ...t, facilities: { ...t.facilities, [k]: { level: f.level + 1, condition: 100 } } } } }, k); };
-/** puesto entre los once: 1 = la mejor de la parrilla */
+/** puesto entre los once: 1 = la mejor de la grilla */
 export const puesto = (s: GameState, k: FacilityKey): number => { const me = mine(s).facilities[k].level; return 1 + s.teamOrder.filter((x) => s.teams[x]!.facilities[k].level > me).length; };

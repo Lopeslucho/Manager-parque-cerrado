@@ -3,6 +3,7 @@ import type { GameState, NewGameOptions, SessionKey } from '../../src/core/types
 import { CIRCUIT_BY_ID, TEAMS } from '../../src/core/data';
 import { api, breakParcFerme, quickSession, simulateWeekend } from '../../src/core/mgmt/api';
 import { advance, advanceDay } from '../../src/core/mgmt/advance';
+import { createSeason } from '../../src/core/mgmt/season';
 import { packSave, serialize, unpackSave } from '../../src/core/mgmt/save';
 import { SCENARIOS } from '../../src/core/mgmt/scenarios';
 import { addDays, diffDays } from '../../src/core/util/dates';
@@ -46,6 +47,11 @@ describe('fin de semana', () => {
 });
 
 describe('calendario y paso del tiempo', () => {
+  it('tests: dos tandas de tres días en 2026 y una sola de cuatro desde 2027', () => {
+    const s = career(8), dias = (y: number): string[] => createSeason(s, y, s.season.rounds.map(r => ({ ...r, dates: r.dates.map(d => d.replace('2026', String(y))) as typeof r.dates }))).testing.days.map(d => d.date);
+    expect(dias(2026)).toHaveLength(6); const d = dias(2027), first = s.season.rounds[0]!.dates[0].replace('2026', '2027');
+    expect(d).toHaveLength(4); expect(diffDays(d[0]!, d[3]!)).toBe(3); expect(d[0]! >= '2027-02-01').toBe(true); expect(diffDays(d[3]!, first)).toBeGreaterThanOrEqual(7);
+  });
   it('una temporada completa: calendario siguiente, receso, tests y archivo', () => {
     const s = career(8); let shut = 0, tests = 0, prev = ''; const cal: string[] = [];
     while (s.year === 2026) { const x = advance(s, 1); if (x.reason === 'weekend') simulateWeekend(s); if (x.reason === 'testing') tests++; if (s.season.phase === 'summerBreak' && s.date !== prev) shut++; prev = s.date; if (typeof s.flags['core:nextCal'] === 'string' && !cal.length) cal.push(s.date); }

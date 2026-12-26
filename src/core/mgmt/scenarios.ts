@@ -28,7 +28,7 @@ const cash = (s: GameState, m: number): void => { player(s).finance.cashM = m; }
 
 export const SCENARIOS: ScenarioDef[] = [
   { id: 'caja-vacia', title: 'La caja vacía', difficulty: 2, team: 'haas', deadline: '2026-12-31',
-    brief: 'Es una situación hipotética: hay cuatro millones en el banco, un préstamo caro y los sueldos salen el 1.º de cada mes. Cerrá el año con la caja sana y sin caerte de la tabla.',
+    brief: 'Es una situación hipotética: hay cuatro millones en el banco, un préstamo caro y los sueldos salen el 25 de cada mes. Cerrá el año con la caja sana y sin caerte de la tabla.',
     goals: [{ key: 'cash', target: 20, text: 'Terminar 2026 con al menos 20 millones en caja', atEnd: true }, { key: 'teamPos', target: 8, text: 'Terminar entre los ocho primeros de constructores', atEnd: true, lower: true }],
     medal: { by: 'value', key: 'teamPos', gold: 6, silver: 7, lower: true },
     setup(s) { cash(s, 4); player(s).finance.loan = { principalM: 45, ratePct: 11, until: '2028-12-31', monthlyM: round(45 / 36 + (45 * 0.11) / 12, 2) }; } },
@@ -59,13 +59,13 @@ export const SCENARIOS: ScenarioDef[] = [
     goals: [{ key: 'driverTitle:lewis-hamilton', target: 1, text: 'Que Lewis Hamilton gane un título con tu equipo' }], medal: { by: 'date', gold: '2026-12-31', silver: '2027-12-31' }, setup(s) { const d = s.drivers['lewis-hamilton']; if (d?.contract) d.contract.until = Math.max(d.contract.until, 2027); } },
   { id: 'casa-dividida', title: 'Casa dividida', difficulty: 2, team: 'mclaren', deadline: '2026-12-31',
     brief: 'Es una situación hipotética: tus dos pilotos pueden ser campeones y ninguno piensa ceder. Ganá el campeonato de constructores sin que se te rompa el equipo.',
-    goals: [{ key: 'teamTitles', target: 1, text: 'Ganar el campeonato de constructores 2026', atEnd: true }, { key: 'minMorale', target: 55, text: 'Terminar con los dos pilotos con la moral en 55 o más', atEnd: true }], medal: { by: 'value', key: 'minMorale', gold: 75, silver: 65 },
+    goals: [{ key: 'teamTitles', target: 1, text: 'Ganar el campeonato de constructores 2026', atEnd: true }, { key: 'minMorale', target: 55, text: 'Terminar con los dos pilotos con el ánimo en 55 o más', atEnd: true }], medal: { by: 'value', key: 'minMorale', gold: 75, silver: 65 },
     setup(s) { const [a, b] = teamDrivers(s, player(s)); if (a && b) { a.relMate = -35; b.relMate = -35; a.morale = 58; b.morale = 58; } s.climate.unity = 38; } },
   { id: 'proyecto-fabrica', title: 'El plan de cinco años', difficulty: 2, team: 'audi', deadline: '2030-12-31',
     brief: 'Motor propio, chasis propio y una casa matriz que puso la fecha en una placa: pelear por el título en 2030. Empezás de abajo y con todo por construir.',
     goals: [{ key: 'podiums', target: 1, text: 'Subir al podio' }, { key: 'wins', target: 1, text: 'Ganar un gran premio' }, { key: 'anyTitle', target: 1, text: 'Ganar un campeonato de pilotos o de constructores' }], medal: { by: 'date', gold: '2028-12-31', silver: '2029-12-31' }, setup(s) { player(s).board.confidence = 70; } },
   { id: 'desde-el-fondo', title: 'Desde el fondo', difficulty: 3, team: 'cadillac', deadline: '2026-12-31',
-    brief: 'Todos dan por hecho que vas a terminar último. Un año para callar a la parrilla entera.',
+    brief: 'Todos dan por hecho que vas a terminar último. Un año para callar a la grilla entera.',
     goals: [{ key: 'teamPos', target: 9, text: 'Terminar noveno o mejor en constructores', atEnd: true, lower: true }, { key: 'points', target: 6, text: 'Sumar seis puntos' }], medal: { by: 'value', key: 'teamPos', gold: 7, silver: 8, lower: true }, setup() { /* arranca como está */ } },
 ];
 export const scenarioById = (id: string): ScenarioDef | undefined => SCENARIOS.find(x => x.id === id);

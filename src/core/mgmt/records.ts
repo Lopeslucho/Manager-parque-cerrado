@@ -51,7 +51,7 @@ export function applyRecords(s: GameState, rd: RoundState, r: SessionResult): vo
       const from = w.gridPos; if (from > 1) set('winFrom', from, w.driverId, higher, { value: 22, holder: 'John Watson' }); // Long Beach 1983
     }
     for (const row of s.season.drivers) { set('season:wins', row.wins, row.id, higher, { value: 19, holder: 'max-verstappen' }); set('season:points', row.points, row.id, higher, { value: 575, holder: 'max-verstappen' }); }
-    for (const x of r.classification.slice(0, 3)) { const d = s.drivers[x.driverId]; if (!d) continue; if (d.career.wins === 1 && x.pos === 1) milestone(s, x.teamId, `Primera victoria de ${driverName(s, d.id)}`, `Ganó ${rd.gpName} en su carrera número ${d.career.starts}.`); }
+    for (const x of r.classification.slice(0, 3)) { const d = s.drivers[x.driverId]; if (!d) continue; if (d.career.wins === 1 && x.pos === 1) milestone(s, x.teamId, `Primera victoria de ${driverName(s, d.id)}`, `Ganó el ${rd.gpName} en su carrera número ${d.career.starts}.`); }
   }
   if (r.kind === 'Q' && r.classification[0]?.time) set(`pole:${rd.circuit}`, r.classification[0].time, r.classification[0].driverId, lower);
 }

@@ -11,8 +11,8 @@ const G = (first(helpMod).GLOSSARY ?? {}) as Record<string, unknown> | unknown[]
 /** nombres base: si src/content/labels.ts trae el grupo, gana ese */
 const BASE: Record<string, Record<string, string>> = {
   partType: { frontWing: 'Alerón delantero', rearWing: 'Alerón trasero', floor: 'Piso', sidepods: 'Pontones', suspension: 'Suspensión', brakes: 'Frenos', gearbox: 'Caja', chassis: 'Chasis' },
-  facility: { windTunnel: 'Túnel de viento', cfd: 'Centro de cómputo', simulator: 'Simulador', factory: 'Taller', designOffice: 'Oficina técnica', pitTraining: 'Práctica de boxes', academy: 'Academia', hq: 'Sede' },
-  staffRole: { teamPrincipal: 'Jefatura de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento en pista', headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva', raceEngineer: 'Ingeniería de carrera', pitCrewChief: 'Equipo de paradas', commercialDirector: 'Área comercial', academyDirector: 'Academia', scout: 'Ojeo', headPU: 'Motores' },
+  facility: { windTunnel: 'Túnel de viento', cfd: 'Centro de cálculo', simulator: 'Simulador', factory: 'Taller', designOffice: 'Oficina técnica', pitTraining: 'Centro de paradas', academy: 'Academia', hq: 'Sede' },
+  staffRole: { teamPrincipal: 'Jefatura de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento del auto', headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva', raceEngineer: 'Ingeniería de carrera', pitCrewChief: 'Jefatura de boxes', commercialDirector: 'Área comercial', academyDirector: 'Academia', scout: 'Ojeo', headPU: 'Motores' },
   inboxKind: { info: 'Fábrica', decision: 'Para decidir', report: 'Informes', offer: 'Ofertas', board: 'Directorio', fia: 'FIA', press: 'Prensa', staff: 'Personal', driver: 'Pilotos', sponsor: 'Patrocinadores', academy: 'Academia', result: 'Resultados' },
 };
 const human = (k: string): string => { const x = (k.split(/[.:]/).pop() ?? k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').toLocaleLowerCase('es'); return x.charAt(0).toLocaleUpperCase('es') + x.slice(1); };

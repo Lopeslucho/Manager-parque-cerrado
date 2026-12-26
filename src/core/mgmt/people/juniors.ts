@@ -71,7 +71,7 @@ function runRound(s: GameState, k: SeriesKey, r: JuniorSeries['rounds'][number])
 /** Un único parte por fecha con lo que hicieron los juveniles del jugador. */
 function academyMail(s: GameState, k: SeriesKey, r: JuniorSeries['rounds'][number], quali: Driver[]): void {
   if (s.manager.unemployed) return; const mine = quali.filter(d => d.academy === s.playerTeam); if (!mine.length || !r.results) return; const js = seriesOf(s, k);
-  const at = (l: DriverId[], id: DriverId): number => l.indexOf(id) + 1, lines = mine.map(d => `· ${d.first} ${d.last}: largó ${quali.indexOf(d) + 1}.º la principal y terminó ${at(r.results!.feature, d.id)}.º; en la sprint, ${at(r.results!.sprint, d.id)}.º. Va ${js.standings.findIndex(x => x.id === d.id) + 1}.º en el campeonato.`);
+  const at = (l: DriverId[], id: DriverId): number => l.indexOf(id) + 1, lines = mine.map(d => `· ${d.first} ${d.last}: largó ${quali.indexOf(d) + 1}.º la principal y terminó ${at(r.results!.feature, d.id)}.º; en el sprint, ${at(r.results!.sprint, d.id)}.º. Va ${js.standings.findIndex(x => x.id === d.id) + 1}.º en el campeonato.`);
   addInbox(s, { kind: 'academy', from: 'Dirección de la academia', fromRole: 'Academia', subject: `${k}: cómo les fue a los nuestros`, body: lines.join('\n'), link: { screen: 'academy' } });
 }
 

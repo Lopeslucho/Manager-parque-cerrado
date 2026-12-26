@@ -59,7 +59,7 @@ export function nextRound(s: GameState): RoundState | null { return upcomingRoun
 /** Arranca el fin de semana: neumáticos, motores, sustitutos, avisos de calor y lluvia, objetivos. */
 export function startWeekend(s: GameState): ActionResult {
   if (s.weekend) return ok(); const r = upcomingRound(s); if (!r) return fail('No quedan fechas esta temporada.');
-  if (s.date < addDays(r.dates[0], -1)) return fail(`Todavía faltan ${diffDays(s.date, r.dates[0])} días para ${r.gpName}.`);
+  if (s.date < addDays(r.dates[0], -1)) return fail(`Todavía faltan ${diffDays(s.date, r.dates[0])} días para el ${r.gpName}.`);
   r.status = 'live'; s.season.phase = 'season';
   for (const t of allTeams(s)) for (const c of [0, 1] as const) {
     ensureDriver(s, t, c); const slot = t.cars[c];
@@ -98,7 +98,7 @@ function ensureDriver(s: GameState, t: Team, c: 0 | 1): void {
 function reportPu(s: GameState, t: Team, c: 0 | 1, ch: ReturnType<typeof managePu>): void {
   if (!t.isPlayer) return; const pen = ch.reduce((a, x) => a + x.penalty, 0), l = ch.filter(x => x.fresh).map(x => PU_NAMES[x.type]); if (!l.length) return; const who = driverName(s, t.cars[c].driverId);
   if (!pen) { reportDelegated(s, 'pu', `Montamos ${l.join(', ')} en el auto de ${who}, dentro del cupo.`); return; }
-  addInbox(s, { kind: 'report', from: 'Jefe de motores', fromRole: 'Unidad de potencia', urgent: true, subject: `Sanción para ${who}: ${pen > 15 ? 'larga del fondo' : `${pen} puestos`}`, body: `Montamos ${l.join(', ')} en el auto de ${who}. Pasamos el cupo anual: ${pen > 15 ? 'suma más de 15 puestos y larga detrás de todos los clasificados.' : `son ${pen} puestos en la grilla del domingo.`} Preferimos pagarla acá antes que romper en una pista donde no se pasa.`, link: { screen: 'motor' } });
+  addInbox(s, { kind: 'report', from: 'Jefe de motores', fromRole: 'Unidad de potencia', urgent: true, subject: `Sanción para ${who}: ${pen > 15 ? 'larga desde el fondo' : `${pen} puestos`}`, body: `Montamos ${l.join(', ')} en el auto de ${who}. Pasamos el cupo anual: ${pen > 15 ? 'suma más de 15 puestos y larga detrás de todos los clasificados.' : `son ${pen} puestos en la grilla del domingo.`} Preferimos pagarla acá antes que romper en una pista donde no se pasa.`, link: { screen: 'motor' } });
 }
 
 // ───────────── Novatos en la primera práctica ─────────────
@@ -245,7 +245,7 @@ function checkTitles(s: GameState, rd: RoundState): void {
   for (const k of ['drivers', 'teams'] as const) {
     if (s.flags[`core:champ:${k}`] === s.year) continue; const id = clinched(s, k); if (!id) continue; flag(s, `core:champ:${k}`, s.year);
     const mine = !s.manager.unemployed && (k === 'teams' ? id === s.playerTeam : player(s).drivers.includes(id)), name = k === 'teams' ? s.teams[id]!.name : driverName(s, id);
-    if (mine) { addInbox(s, { kind: 'result', from: 'Todo el equipo', fromRole: 'Fábrica', urgent: true, subject: k === 'teams' ? `¡Somos campeones del mundo de constructores ${s.year}!` : `¡${name} es campeón del mundo ${s.year}!`, body: `Se definió en ${rd.gpName}. En la fábrica pararon todo para verlo. Esto es tuyo también.`, link: { screen: 'clasificacion' } }); addMoment(s, 10, k === 'teams' ? 'title.constructors' : 'title.drivers', { nombre: name, gp: rd.gpName, anio: s.year }, rd.round); }
+    if (mine) { addInbox(s, { kind: 'result', from: 'Todo el equipo', fromRole: 'Fábrica', urgent: true, subject: k === 'teams' ? `¡Somos campeones del mundo de constructores ${s.year}!` : `¡${name} es campeón del mundo ${s.year}!`, body: `Se definió en el ${rd.gpName}. En la fábrica pararon todo para verlo. Esto es tuyo también.`, link: { screen: 'clasificacion' } }); addMoment(s, 10, k === 'teams' ? 'title.constructors' : 'title.drivers', { nombre: name, gp: rd.gpName, anio: s.year }, rd.round); }
     log(s, 'título', `${k}: ${name} en ${rd.gpName}`);
   }
 }

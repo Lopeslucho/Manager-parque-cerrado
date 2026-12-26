@@ -48,8 +48,8 @@ export function NextCar({ s }: { s: GameState }) {
           <div className="des-saber">{zones.map((z) => <Meter key={z.k} size="s" label={PACE[z.k].name} value={z.x} right={`${num(z.x)} %`} />)}</div>
           <p className="u-2 u-chico">También suma lo que se investiga en las piezas de este año.</p>
         </Panel>
-        <Panel title={`Con qué idea se hace el ${Y}`} note={cur && !cur.revealed ? `Elegida el ${fechaCorta(cur.chosenOn)}. Se sabrá si fue buena cuando ruede en los tests.` : open ? 'Se puede definir hasta fin de octubre. Los once equipos eligen a ciegas.' : undefined}>
-          {!open ? <EmptyState icon="calendario" title={wait > 0 ? 'Se define a partir de julio' : 'Ya está cerrada'}>{wait > 0 ? `Faltan ${num(wait)} días.` : 'Los moldes ya están encargados.'}</EmptyState> : <>
+        <Panel title={`Con qué idea se hace el ${Y}`} note={cur && !cur.revealed ? `Elegida el ${fechaCorta(cur.chosenOn)}. Se sabrá si fue buena cuando ruede en los tests.` : open ? 'Se puede definir hasta fin de octubre. Todos los equipos eligen a ciegas.' : undefined}>
+          {!open ? <EmptyState icon="calendario" title={wait > 0 ? 'Se define a partir de julio' : 'Ya está cerrada'}>{wait > 0 ? `${wait === 1 ? 'Falta 1 día' : `Faltan ${num(wait)} días`}.` : 'Los moldes ya están encargados.'}</EmptyState> : <>
             <ul className="des-ideas" role="radiogroup" aria-label="Filosofía del auto nuevo">{options.map((o) => { const I = IDEA[o.id], on = (pick ?? cur?.id) === o.id; return (
               <li key={o.id}><button type="button" role="radio" aria-checked={on} className={cx(on && 'es-elegida')} onClick={() => { sfx('tap'); setPick(o.id); }}>
                 <span className="des-i-cab"><b>{I.name}</b>{cur?.id === o.id && <Tag tone="team">En marcha</Tag>}</span><span>{I.text}</span>

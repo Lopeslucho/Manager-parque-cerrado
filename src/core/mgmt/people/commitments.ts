@@ -76,7 +76,7 @@ function warn(s: GameState, c: Commitment): void {
 /** ¿Hay una causa ajena al jefe? Lesión, suspensión, falta de superlicencia o sanción deportiva. */
 export function outsideCause(s: GameState, c: Commitment): string | null {
   const d = c.to.kind === 'driver' ? s.drivers[c.to.id] : undefined, k = c.metric.slice(7); if (!d) return null;
-  if (d.injury && diffDays(s.date, d.injury.until) > 14) return `${d.last} está lesionado`; if (d.banned) return `${d.last} está suspendido`;
+  if (d.injury && diffDays(s.date, d.injury.until) > 14) return `${d.last} tiene una lesión`; if (d.banned) return `${d.last} cumple una suspensión`;
   if (k === 'seat' && !superLicenceOk(d, s.year + 1).ok) return 'todavía no llega a los puntos de superlicencia'; if (k === 'topCar' && s.politics.investigations.some(i => i.accused === s.playerTeam && i.status === 'guilty' && yearOf(i.date) === s.year)) return 'hubo una sanción de la FIA'; return null;
 }
 /** Renegociar un compromiso con piloto o staff. La llama world.renegotiate cuando la métrica empieza con 'people:'. */

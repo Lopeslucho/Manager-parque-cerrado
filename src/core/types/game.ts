@@ -191,7 +191,7 @@ export interface Season {
 export interface Regulations {
   year: number; costCapM: number; minMassKg: number; mgukKW: number; iceKW: number; harvestMJ: number; atrTable: number[];
   points: number[]; sprintPoints: number[]; sprints: number; mandatoryRookieFP1: number; curfew: boolean;
-  /** multiplicadores por área tras cambios de reglas (reacomodan la parrilla) */
+  /** multiplicadores por área tras cambios de reglas (reacomodan la grilla) */
   reset: Partial<Record<keyof CarRatings, number>>; extra: Record<string, number | string | boolean>;
 }
 

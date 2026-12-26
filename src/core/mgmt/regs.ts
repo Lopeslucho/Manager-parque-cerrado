@@ -8,7 +8,7 @@ import { PU_TYPES } from './defaults';
 
 const LAST_DATA = Math.max(...Object.keys(REGS.seasons).map(Number));
 const LAST_RULES = Math.max(...Object.keys(REGS.sessionRules).map(Number));
-/** Años con reglamento técnico nuevo de fondo: la parrilla se reacomoda. Los datos traen el de 2030 (V8); después, cada 5. */
+/** Años con reglamento técnico nuevo de fondo: la grilla se reacomoda. Los datos traen el de 2030 (V8); después, cada 5. */
 export const isBigReset = (year: number): boolean => year >= 2030 && (year - 2030) % 5 === 0;
 
 /** Reglamento de un año. Con datos reales mientras los hay; después evoluciona a partir del anterior. */

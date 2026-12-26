@@ -1,4 +1,4 @@
-/** I5: auditoría de la parrilla y documentos de novedades del viernes. Todo lo que muestra es público o estimado con margen. */
+/** I5: auditoría de la grilla y documentos de novedades del viernes. Todo lo que muestra es público o estimado con margen. */
 import type { TeamId } from '../../types/data';
 import type { TechApi } from '../../types/api';
 import type { GameState, PartDesign, PartType } from '../../types/game';

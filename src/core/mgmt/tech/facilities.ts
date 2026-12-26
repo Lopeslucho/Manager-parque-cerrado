@@ -64,7 +64,7 @@ const EFFECT: Record<FacilityKey, (l: number) => string> = {
   designOffice: l => `Los ingenieros rinden ${pctVs(1 + 0.03 * (l - 6))} y el auto del año que viene avanza al mismo ritmo.`,
   pitTraining: l => `El plantel de boxes entrena ${l >= 6 ? 'con material de primera' : 'con lo justo'}: menos errores y paradas más parejas.`,
   academy: l => `Los juveniles crecen ${l >= 6 ? 'más rápido' : 'despacio'} y elegir tu academia les resulta ${l >= 7 ? 'tentador' : 'una opción más'}.`,
-  hq: l => `Entran hasta ${engineerCapacity(l)} ingenieros. También pesa en la moral de la fábrica y en las visitas de patrocinadores.`,
+  hq: l => `Entran hasta ${engineerCapacity(l)} ingenieros. También pesa en el ánimo de la fábrica y en las visitas de patrocinadores.`,
 };
 const signo = (v: number): string => `${v > 0 ? '+' : ''}${v.toFixed(0)}`;
 const pctVs = (m: number): string => { const p = Math.round((m - 1) * 100); return p === 0 ? 'como un equipo medio' : p > 0 ? `un ${p} % mejor que un equipo medio` : `un ${-p} % peor que un equipo medio`; };

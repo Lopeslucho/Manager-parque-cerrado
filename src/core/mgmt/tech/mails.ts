@@ -9,10 +9,10 @@ import { CIRCUIT_BY_ID } from '../../data';
 import * as world from '../world';
 
 export const PART_NAME: Record<PartType, string> = {
-  frontWing: 'el alerón delantero', rearWing: 'el alerón trasero', floor: 'el piso', sidepods: 'los pontones', suspension: 'la suspensión', brakes: 'los frenos', gearbox: 'la caja', chassis: 'el monocasco',
+  frontWing: 'el alerón delantero', rearWing: 'el alerón trasero', floor: 'el piso', sidepods: 'los pontones', suspension: 'la suspensión', brakes: 'los frenos', gearbox: 'la caja', chassis: 'el chasis',
 };
 export const PART_SHORT: Record<PartType, string> = {
-  frontWing: 'Alerón delantero', rearWing: 'Alerón trasero', floor: 'Piso', sidepods: 'Pontones', suspension: 'Suspensión', brakes: 'Frenos', gearbox: 'Caja', chassis: 'Monocasco',
+  frontWing: 'Alerón delantero', rearWing: 'Alerón trasero', floor: 'Piso', sidepods: 'Pontones', suspension: 'Suspensión', brakes: 'Frenos', gearbox: 'Caja', chassis: 'Chasis',
 };
 const PLURAL = new Set<PartType>(['sidepods', 'brakes']);
 const v = (t: PartType, uno: string, varios: string): string => (PLURAL.has(t) ? varios : uno);
@@ -51,7 +51,7 @@ export const mail = {
   },
   crashTestFailed(s: GameState, p: DevProject, days: number, costM: number): void {
     addInbox(s, {
-      kind: 'report', ...from(s, 'chiefDesigner', 'Diseño'), subject: `${p.type === 'chassis' ? 'El monocasco' : 'La trompa'} no pasó el ensayo de choque`,
+      kind: 'report', ...from(s, 'chiefDesigner', 'Diseño'), subject: `${p.type === 'chassis' ? 'El chasis' : 'La trompa'} no pasó el ensayo de choque`,
       body: `La FIA no homologó la pieza: absorbió menos energía que la exigida. Reforzamos el laminado y repetimos el ensayo. Son unos ${days} días más y ${costM.toFixed(2).replace('.', ',')} M.`, urgent: true, link: { screen: 'development', id: p.id },
     });
   },
@@ -102,7 +102,7 @@ export const mail = {
   atr(s: GameState, pct: number, runs: number, cfd: number, pos: number): void {
     addInbox(s, {
       kind: 'fia', from: 'FIA', fromRole: 'Administración de ensayos aerodinámicos', subject: `Cupo de túnel: ${pct} %`,
-      body: `Por la posición ${pos} en constructores, tu cupo pasa a ser del ${pct} %: ${runs} corridas de túnel y ${cfd} cálculos de CFD por período de ocho semanas aproximadas. Lo que no se usa en un período se pierde.`, link: { screen: 'development' },
+      body: `Por la posición ${pos} en constructores, tu cupo pasa a ser del ${pct} %: ${runs} corridas de túnel y ${cfd} cálculos de CFD por período, de unas ocho semanas. Lo que no se usa en un período se pierde.`, link: { screen: 'development' },
     });
   },
   pu(s: GameState, subject: string, body: string, urgent = false): void { addInbox(s, { kind: 'report', from: 'Motorista', fromRole: 'Unidad de potencia', subject, body, urgent, link: { screen: 'powerUnit' } }); },

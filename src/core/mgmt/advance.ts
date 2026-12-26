@@ -1,7 +1,7 @@
 /** Paso del tiempo: día a día, con ganchos en orden, eventos programados, tests de pretemporada, recesos y paradas. */
 import type { AdvanceStop, DriverId, GameState, ScheduledEvent, TeamId } from '../types';
 import { CIRCUIT_BY_ID } from '../data';
-import { addDays, fechaCorta, isMonday, isMonthStart, yearOf } from '../util/dates';
+import { addDays, diffDays, fechaCorta, isMonday, isMonthStart, yearOf } from '../util/dates';
 import { clamp, clamp01, round } from '../util/math';
 import { tiempo } from '../util/format';
 import { hashSeed, Rng } from '../util/rng';
@@ -79,22 +79,23 @@ const TEST_TRACK = 'bahrain';
 /** Un auto por equipo. Los tiempos engañan: cada uno corre con distinta nafta, motor y goma. Las vueltas dadas dicen más que el reloj. */
 function testDay(s: GameState): void {
   const i = s.season.testing.days.findIndex(d => d.date === s.date && !d.done); if (i < 0) return;
-  const day = s.season.testing.days[i]!, c = CIRCUIT_BY_ID[TEST_TRACK]!, g = new Rng(hashSeed(s.seed, s.year, 'test', i)), order = expectedOrder(s, TEST_TRACK), best = order[0]?.pct ?? 0, times: NonNullable<typeof day.times> = []; s.season.phase = 'testing';
+  const all = s.season.testing.days, e = Math.round(i * 5 / Math.max(1, all.length - 1)); // avance del ensayo, de 0 a 5
+  const day = all[i]!, c = CIRCUIT_BY_ID[TEST_TRACK]!, g = new Rng(hashSeed(s.seed, s.year, 'test', i)), order = expectedOrder(s, TEST_TRACK), best = order[0]?.pct ?? 0, times: NonNullable<typeof day.times> = []; s.season.phase = 'testing';
   let broken: string | null = null;
   for (const t of allTeams(s)) {
-    const rel = carRatings(s, t.id, 0).reliability, hide = new Rng(hashSeed(s.seed, s.year, 'hide', t.id)).range(0.1, 1.5), fail = g.chance(clamp((92 - rel) / 130, 0.03, 0.4) * (i < 3 ? 1.25 : 0.8)), total = Math.round(clamp(g.normal(138, 20) * (fail ? g.range(0.25, 0.7) : 1), 12, 190)), split = g.range(0.35, 0.65); if (fail && t.isPlayer) broken = g.pick(['una pérdida de agua', 'un problema en la batería', 'una falla de la caja', 'un cambio de motor preventivo', 'un sensor que cortaba la energía']);
+    const rel = carRatings(s, t.id, 0).reliability, hide = new Rng(hashSeed(s.seed, s.year, 'hide', t.id)).range(0.1, 1.5), fail = g.chance(clamp((92 - rel) / 130, 0.03, 0.4) * (e < 3 ? 1.25 : 0.8)), total = Math.round(clamp(g.normal(138, 20) * (fail ? g.range(0.25, 0.7) : 1), 12, 190)), split = g.range(0.35, 0.65); if (fail && t.isPlayer) broken = g.pick(['una pérdida de agua', 'un problema en la batería', 'una falla de la caja', 'un cambio de motor preventivo', 'un sensor que cortaba la energía']);
     t.cars.forEach((slot, k) => {
       const d = t.drivers[k as 0 | 1], x = order.find(o => o.driver === (slot.driverId ?? d)); if (!d || !x) return; const laps = Math.max(0, Math.round(total * (k ? 1 - split : split))); if (laps < 4) return;
-      const pct = (x.pct - best) * 0.75 + hide * (i >= 4 ? 0.65 : 1) + Math.abs(g.normal(0, 0.45)) + (5 - i) * 0.12 + (laps < 20 ? 1.1 : 0); times.push({ id: d, time: round(c.refPole * (1.008 + pct / 100), 3), laps });
+      const pct = (x.pct - best) * 0.75 + hide * (e >= 4 ? 0.65 : 1) + Math.abs(g.normal(0, 0.45)) + (5 - e) * 0.12 + (laps < 20 ? 1.1 : 0); times.push({ id: d, time: round(c.refPole * (1.008 + pct / 100), 3), laps });
       const dr = s.drivers[d]!, kn = dr.trackKnowledge[TEST_TRACK] ?? 0; dr.trackKnowledge[TEST_TRACK] = round(clamp01(kn + (1 - kn) * Math.min(0.25, laps / 400)), 3);
 flag(s, `core:testLaps:${t.id}`, numFlag(s, `core:testLaps:${t.id}`) + laps); // más vueltas, mejor base en las primeras fechas
     });
   }
   times.sort((a, b) => a.time - b.time); day.times = times; day.done = true; const rest = s.season.testing.days.some(d => !d.done); if (!rest) s.season.phase = 'season';
-  const top = times[0], last = i === 2 || i === 5; if (!top) return;
+  const top = times[0], last = !all[i + 1] || diffDays(day.date, all[i + 1]!.date) > 1; let ini = i; while (ini > 0 && diffDays(all[ini - 1]!.date, all[ini]!.date) === 1) ini--; const largo = i - ini + 1, primero = ini === 0 && !!all[i + 1]; if (!top) return;
   addNews(s, { outlet: 'Paddock Express', headline: `${driverName(s, top.id)} lideró el día ${i + 1} de los tests`, body: `Marcó ${tiempo(top.time)} en ${c.shortName}. ${byLaps(s, times)} Nadie sabe con cuánta nafta giró cada uno.`, tone: 0, about: [top.id] });
-  if (s.manager.unemployed || !last) return; const t = player(s), mine = t.drivers.map(d => times.findIndex(x => x.id === d)).filter(x => x >= 0), laps = s.season.testing.days.slice(i - 2, i + 1).flatMap(d => d.times ?? []).filter(x => t.drivers.includes(x.id)).reduce((a, x) => a + x.laps, 0);
-  addInbox(s, { kind: 'report', from: 'Jefe de ingeniería en pista', fromRole: 'Tests', urgent: true, subject: i === 2 ? 'Balance del primer test' : 'Balance del segundo test', body: `En los tres días dimos ${laps} vueltas. ${mine.length ? `Hoy el mejor nuestro quedó ${Math.min(...mine) + 1}.º, a ${round(times[Math.min(...mine)]!.time - top.time, 3).toFixed(3).replace('.', ',')} s.` : 'Hoy no marcamos tiempo.'} ${broken ? `Perdimos horas por ${broken}.` : 'No tuvimos problemas serios.'} ${i === 2 ? 'Es temprano para sacar conclusiones: casi todos esconden ritmo.' : 'La respuesta de verdad llega en la primera clasificación.'}`, link: { screen: 'auto' } });
+  if (s.manager.unemployed || !last) return; const t = player(s), mine = t.drivers.map(d => times.findIndex(x => x.id === d)).filter(x => x >= 0), laps = all.slice(ini, i + 1).flatMap(d => d.times ?? []).filter(x => t.drivers.includes(x.id)).reduce((a, x) => a + x.laps, 0);
+  addInbox(s, { kind: 'report', from: 'Jefe de ingeniería en pista', fromRole: 'Tests', urgent: true, subject: primero ? 'Balance del primer test' : ini > 0 ? 'Balance del segundo test' : 'Balance del test', body: `En los ${largo === 4 ? 'cuatro' : 'tres'} días dimos ${laps} vueltas. ${mine.length ? `Hoy el mejor nuestro quedó ${Math.min(...mine) + 1}.º, a ${round(times[Math.min(...mine)]!.time - top.time, 3).toFixed(3).replace('.', ',')} s.` : 'Hoy no marcamos tiempo.'} ${broken ? `Perdimos horas por ${broken}.` : 'No tuvimos problemas serios.'} ${primero ? 'Es temprano para sacar conclusiones: casi todos esconden ritmo.' : 'La respuesta de verdad llega en la primera clasificación.'}`, link: { screen: 'auto' } });
   requestStop(s, 'testing', String(i));
 }
 const byLaps = (s: GameState, l: { id: DriverId; laps: number }[]): string => { const m = l.reduce((a, b) => (b.laps > a.laps ? b : a)); return `El que más giró fue ${driverName(s, m.id)}, con ${m.laps} vueltas.`; };

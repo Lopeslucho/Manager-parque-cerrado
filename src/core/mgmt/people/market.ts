@@ -135,9 +135,9 @@ function openBid(s: GameState, d: Driver, b: Bid): void {
   const race = hasSeat(s, d.id);
   addInbox(s, {
     kind: 'driver', from: `Representante de ${d.last}`, fromRole: 'Representación', urgent: true, subject: `${t.name} quiere a ${d.last}`, link: { screen: 'drivers', id: d.id }, expires: addDays(s.date, 12), defaultChoice: 'let',
-    body: `Prefiero que lo sepas por mí: ${t.name} le puso una oferta concreta a ${fullName(d)} para ${s.year + 1}. Son ${b.years === 1 ? 'un año' : `${b.years} años`}${chance(s, 0.6) ? ` y la cifra ronda los ${dinero(b.salaryM)} por temporada` : ' y la cifra es buena'}.${b.buyoutM ? ` Además pagarían ${dinero(b.buyoutM)} por el contrato vigente.` : ''}\n\nNos dieron dos semanas para contestar. ${race ? 'Él escucha a todos, pero hoy corre para vos.' : 'Es una butaca de titular, y eso pesa.'}`,
-    choices: b.buyoutM ? [{ id: 'sell', label: `Aceptar los ${dinero(b.buyoutM)} y dejarlo ir`, hint: 'Entra plata y queda una butaca libre', action: `people:sell:${d.id}` }, { id: 'let', label: 'Rechazar la compra', hint: 'Tiene contrato: se queda, aunque quizá no le guste', action: `people:refuse:${d.id}` }]
-      : [{ id: 'renew', label: 'Abrir la negociación para renovarlo', hint: 'Vas a competir contra esa oferta', action: `people:renew:${d.id}` }, { id: 'let', label: 'No igualar', hint: 'Si nada cambia, firma con ellos', action: `people:letGo:${d.id}` }],
+    body: `Prefiero que lo sepas por mí: ${t.name} le puso una oferta concreta a ${fullName(d)} para ${s.year + 1}. Son ${b.years === 1 ? 'un año' : `${b.years} años`}${chance(s, 0.6) ? ` y la cifra ronda los ${dinero(b.salaryM)} por temporada` : ' y la cifra es buena'}.${b.buyoutM ? ` Además pagarían ${dinero(b.buyoutM)} por el contrato vigente.` : ''}\n\nNos dieron dos semanas para contestar. ${race ? 'Escucha a todos, pero hoy corre para vos.' : 'Es una butaca de titular, y eso pesa.'}`,
+    choices: b.buyoutM ? [{ id: 'sell', label: `Aceptar los ${dinero(b.buyoutM)} y aceptar la salida`, hint: 'Entra plata y queda una butaca libre', action: `people:sell:${d.id}` }, { id: 'let', label: 'Rechazar la compra', hint: 'Tiene contrato: se queda, aunque quizá no le guste', action: `people:refuse:${d.id}` }]
+      : [{ id: 'renew', label: 'Abrir la negociación para renovar', hint: 'Vas a competir contra esa oferta', action: `people:renew:${d.id}` }, { id: 'let', label: 'No igualar', hint: 'Si nada cambia, firma con ellos', action: `people:letGo:${d.id}` }],
   });
 }
 /** Vence el plazo de la oferta rival: el piloto elige con lo que hay sobre la mesa. */
@@ -152,7 +152,7 @@ export function resolveBid(s: GameState, id: DriverId): void {
   setBid(s, id, null); const held = contractIn(d, year); if (held && !b.buyoutM && !freeToLeave(s, d) && isRaceRole(held.role)) return; if (b.buyoutM && held?.team === s.playerTeam) return;
   if (neg) { neg.status = 'broken'; neg.log.push({ date: s.date, who: 'them', textKey: 'neg.signedElsewhere', vars: { equipo: t.name } }); requestStop(s, 'negotiation', neg.id); }
   const was = d.contract?.team === s.playerTeam; closeDeal(s, d, b, year);
-  if (was) addInbox(s, { kind: 'driver', from: fullName(d), fromRole: 'Piloto', urgent: true, subject: `Firmé con ${t.name}`, link: { screen: 'market' }, body: `Jefe, quería avisarte antes de que salga en todos lados: el año que viene corro para ${t.name}. Hasta la última carrera voy a dar todo por este equipo.\n\nGracias por la oportunidad.` });
+  if (was) addInbox(s, { kind: 'driver', from: fullName(d), fromRole: 'Piloto', urgent: true, subject: `Firmé con ${t.name}`, link: { screen: 'market' }, body: `Quería avisarte antes de que salga en todos lados: el año que viene corro para ${t.name}. Hasta la última carrera voy a dar todo por este equipo.\n\nGracias por la oportunidad.` });
 }
 export function sellNow(s: GameState, id: DriverId): boolean { const b = bidOn(s, id), d = s.drivers[id]; if (!b || !d) return false; setBid(s, id, null); closeDeal(s, d, b, s.year + 1); return true; }
 export function refuseSale(s: GameState, id: DriverId): void {
@@ -165,7 +165,7 @@ function lendRequest(s: GameState, t: Team, d: Driver, year: number): void {
   addInbox(s, {
     kind: 'offer', from: s.staff[t.staff.find(x => s.staff[x]?.role === 'teamPrincipal') ?? '']?.name ?? t.name, fromRole: `Jefe de equipo de ${t.name}`, subject: `Queremos a ${d.last} para ${year}`, link: { screen: 'academy', id: d.id }, expires: addDays(s.date, 14), defaultChoice: 'no',
     body: `Tenemos una butaca libre para ${year} y nos gusta ${fullName(d)}. Te proponemos un préstamo por un año: corre con nosotros, nosotros pagamos el sueldo y vuelve con una temporada de Fórmula 1 encima.\n\nSi te lo quedás de reserva, no corre. Pensalo.`,
-    choices: [{ id: 'yes', label: 'Cederlo por un año', hint: 'Suma kilometraje de verdad; le das un piloto a un rival', action: `people:lend:${d.id}:${t.id}` }, { id: 'no', label: 'Se queda con nosotros', hint: 'Puede caerle mal si no tiene dónde correr', action: `people:noLend:${d.id}:${t.id}` }],
+    choices: [{ id: 'yes', label: 'Prestar por un año', hint: 'Suma kilometraje de verdad; le das un piloto a un rival', action: `people:lend:${d.id}:${t.id}` }, { id: 'no', label: 'Se queda con nosotros', hint: 'Puede caerle mal si no tiene dónde correr', action: `people:noLend:${d.id}:${t.id}` }],
   });
 }
 export function lend(s: GameState, id: DriverId, to: TeamId): boolean {

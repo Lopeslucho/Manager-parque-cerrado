@@ -53,7 +53,7 @@ export function failProb(s: GameState, t: Team, p: Pick<ProjectInput, 'type' | '
 export const headroomFactor = (left: number): number => (left <= 0 ? 0.03 : clamp((1.6 * left) / (left + 9), 0.03, 1.2));
 /**
  * Copiar lo que ya se vio andar en otro auto cuesta menos que inventarlo: la misma pieza rinde más cuanto más lejos está el equipo de la
- * referencia de la parrilla (media de los dos mejores por área). Igual para todos. La referencia se saca los lunes de las fotos del paddock.
+ * referencia de la grilla (media de los dos mejores por área). Igual para todos. La referencia se saca los lunes de las fotos del paddock.
  */
 const CATCH_UP = 1 / 26, CATCH_UP_MAX = 0.6;
 export function markReference(s: GameState): void {

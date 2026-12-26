@@ -25,7 +25,7 @@ const MAIL: Record<string, [string, string]> = {
   welcome: ['Desde hoy, {equipo} es tu equipo', 'Esto es lo que esperamos de vos:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Te vamos a juzgar por el puesto logrado contra el que corresponde al auto, no por promesas.'],
   goals: ['Metas para {anio}', 'El directorio cerró las metas:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Si querés discutir algo, es ahora.'],
   goalsNew: ['Metas del primer año', 'Un equipo nuevo se mide distinto. Para {anio} te pedimos dos cosas:\n\n• Llegar a la meta en al menos {fin} de cada 10 largadas.\n• Terminar adelante de {rival} en la tabla.\n\nSi preferís otro rival de referencia, elegilo ahora: después no se cambia.'],
-  goalsReview: ['Ajuste de la meta tras los ensayos', 'Los ensayos mostraron dónde está el auto: {puesto}.º de la parrilla, según nuestra estimación. La meta pasa a ser {objetivo}.'],
+  goalsReview: ['Ajuste de la meta tras los ensayos', 'Los ensayos mostraron dónde está el auto: {puesto}.º de la grilla, según nuestra estimación. La meta pasa a ser {objetivo}.'],
   goalsLowerOk: ['De acuerdo con la meta', 'Escuchamos tus argumentos. La meta queda en {objetivo}. No hay más margen este año.'],
   goalsLowerNo: ['La meta no se mueve', 'Entendemos la dificultad, pero para eso te contratamos. La meta queda como estaba.'],
   goalsHigherOk: ['Más plata y más exigencia', 'Aprobamos {monto} extra. A cambio, la meta pasa a ser {objetivo}. La vara la pusiste vos.'],
@@ -133,7 +133,7 @@ const NEWS: Record<string, { key: string; h: string; b: string; big?: boolean }>
   stake: { key: 'fin.stake', h: '{equipo} suma un socio', b: '{socio} compra el {parte} % del equipo por {monto}. {dueno} conserva el control.', big: true },
   sale: { key: 'fin.sale', h: '{equipo} tiene nuevos dueños', b: '{comprador} se queda con el equipo. El precio informado es de {monto}.', big: true },
   capMinor: { key: 'pol.cap.minor', h: '{equipo} acepta una sanción por exceder el tope de gastos', b: 'Multa de {monto} y menos horas de túnel.', big: true },
-  capMaterial: { key: 'pol.cap.material', h: '{equipo} pierde puntos por exceder el tope de gastos', b: 'La FIA consideró material la infracción. La multa es de {monto}.', big: true },
+  capMaterial: { key: 'pol.cap.material', h: '{equipo} pierde puntos por exceder el tope de gastos', b: 'La FIA consideró grave la infracción. La multa es de {monto}.', big: true },
   capRumor: { key: 'pol.cap.minor', h: 'La FIA revisa las cuentas de {equipo}', b: 'Todavía no hay una conclusión oficial.' },
   capClean: { key: 'pol.cap.clean', h: 'Todos los equipos cumplieron el tope de gastos de {anio}', b: 'La FIA entregó los certificados sin observaciones.' },
 };

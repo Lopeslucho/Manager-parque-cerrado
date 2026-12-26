@@ -44,7 +44,7 @@ const spread = (s: GameState): number => Math.max(...s.nextRegs.atrTable) - Math
 
 /** Sedes que pueden pedir pista. Buenos Aires primero: negocia de verdad para 2028-2029. */
 export const VENUES: readonly { id: string; base: number; from: number; why: string }[] = [
-  { id: 'buenos-aires', base: 2.2, from: 2028, why: 'El Oscar y Juan Gálvez terminó la obra, ya recibió al MotoGP y ofrece un contrato de cinco años. Sería la primera carrera en la Argentina desde 1998.' },
+  { id: 'buenos-aires', base: 2.2, from: 2028, why: 'El Oscar y Juan Gálvez se renovó para recibir al MotoGP desde 2027 y ofrece un contrato de cinco años. Sería la primera carrera en la Argentina desde 1998.' },
   { id: 'istanbul', base: 1, from: 2027, why: 'Turquía ofrece plata del Estado y un circuito que los pilotos quieren.' },
   { id: 'portimao', base: 1, from: 2027, why: 'Portugal pide una plaza europea en rotación. La pista ya está homologada.' },
   { id: 'kyalami', base: 0.9, from: 2028, why: 'Sudáfrica sería la única fecha en África. Falta plata para la última etapa de la obra.' },
@@ -84,13 +84,13 @@ export const PROPOSALS: readonly ProposalDef[] = [
     body: 'Media grilla no llega al mínimo y corre excedida. Los que hicieron bien los deberes no quieren regalar la ventaja.',
     interest: (_s, t) => -42 + 14 * over(t), fia: 0, fom: 0, impact: () => ({ 'd.minMassKg': 5 }) },
   { key: 'atr.steep', topic: 'atr', title: 'Más escala en las horas de túnel', lead: 1, weight: s => (spread(s) < 70 ? 0.9 : 0),
-    body: 'Que el último tenga todavía más túnel y el campeón todavía menos. La idea es apretar la parrilla en dos años.',
+    body: 'Que el último tenga todavía más túnel y el campeón todavía menos. La idea es apretar la grilla en dos años.',
     interest: (s, t) => -70 * front(s, t), fia: 28, fom: 34, impact: s => ({ atrTable: atrTilt(s, 1.25) }) },
   { key: 'atr.flat', topic: 'atr', title: 'Menos escala en las horas de túnel', lead: 1, weight: s => (spread(s) > 25 ? 0.7 : 0),
     body: 'Los de adelante dicen que se castiga al que trabaja bien. Los de atrás dicen que es justo la gracia.',
     interest: (s, t) => 70 * front(s, t), fia: -12, fom: -14, impact: s => ({ atrTable: atrTilt(s, 0.75) }) },
   { key: 'rookie.up', topic: 'rookie', title: 'Una práctica más para novatos', lead: 1, weight: s => (s.nextRegs.mandatoryRookieFP1 < 6 ? 0.8 : 0),
-    body: 'Cada auto cedería una FP1 más a un debutante. Bueno para la academia, malo para el titular que necesita vueltas.',
+    body: 'Cada auto cedería una primera práctica más a un debutante. Bueno para la academia, malo para el titular que necesita vueltas.',
     interest: (s, t) => 46 * youth(s, t) - 20 * front(s, t) + 6, fia: 32, fom: 14, impact: () => ({ 'd.mandatoryRookieFP1': 1 }) },
   { key: 'rookie.down', topic: 'rookie', title: 'Una práctica menos para novatos', lead: 1, weight: s => (s.nextRegs.mandatoryRookieFP1 > 1 ? 0.4 : 0),
     body: 'Con tantos sprints quedan pocas prácticas y nadie quiere regalarlas.',
@@ -130,7 +130,7 @@ export const PROPOSALS: readonly ProposalDef[] = [
     body: 'Que del 10.º para atrás también haya algo en juego. Los de adelante dicen que un punto tiene que doler.',
     interest: (s, t) => -56 * front(s, t) + 4, fia: 4, fom: 20, impact: () => ({ points: '25,18,15,12,10,8,6,5,4,3,2,1' }) },
   { key: 'cal.less', topic: 'rounds', title: 'Dos fechas menos', lead: 1, weight: s => (s.season.rounds.length >= 24 ? 0.7 : 0),
-    body: 'El plantel de viaje no da más: tres tripletes seguidos vacían el equipo. La FOM pregunta quién paga la diferencia.',
+    body: 'El plantel de viaje no da más: correr tres fines de semana seguidos, varias veces al año, vacía el equipo. La FOM pregunta quién paga la diferencia.',
     interest: (s, t) => 20 + 18 * front(s, t) - 26 * fans(s, t), fia: 18, fom: -28, impact: s => ({ 'extra.maxRounds': s.season.rounds.length - 2 }) },
   { key: 'curfew', topic: 'curfew', title: 'Toque de queda más estricto en el circuito', lead: 1, weight: s => (s.nextRegs.extra.strictCurfew ? 0 : 0.5),
     body: 'Menos noches sin dormir para los mecánicos y menos margen para reconstruir un auto roto el viernes.',

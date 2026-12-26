@@ -123,7 +123,7 @@ export function aduoReview(s: GameState, round: number): void {
     const left = s.season.rounds.filter(r => r.status === 'future').length;
     for (let i = 0; i < extra; i++) if (left > 2) schedule(s, rndInt(s, 45, 80) + i * 45, 'tech:puUpgrade', { pu: m.id, gain: aduoGain(s, gap) });
     const me = s.teams[s.playerTeam]!;
-    if (me.pu.pu === m.id) mail.pu(s, `${m.name}: ${extra === 1 ? 'una mejora extra' : 'dos mejoras extra'} por ADUO`, `La FIA midió el motor térmico un ${gap.toFixed(1).replace('.', ',')} % por debajo del mejor. Eso habilita ${extra === 1 ? 'una homologación adicional este año y otra el que viene' : 'dos homologaciones adicionales este año y dos el que viene'}, con más presupuesto y más horas de banco. Lo que no se estrene antes de fin de año se pierde.`);
+    if (me.pu.pu === m.id) mail.pu(s, `${m.name}: ${extra === 1 ? 'una mejora extra' : 'dos mejoras extra'} por la ayuda a motoristas atrasados (ADUO)`, `La FIA midió el motor térmico un ${gap.toFixed(1).replace('.', ',')} % por debajo del mejor. Eso habilita ${extra === 1 ? 'una homologación adicional este año y otra el que viene' : 'dos homologaciones adicionales este año y dos el que viene'}, con más presupuesto y más horas de banco. Lo que no se estrene antes de fin de año se pierde.`);
   }
 }
 export function puUpgrade(s: GameState, pu: PuId, gain: number): void {
@@ -149,7 +149,7 @@ export function puDay(s: GameState): void {
   if (md === '04-20' && open) mail.pu(s, `Hay que definir el motor de ${s.year + 1}`, `El contrato con ${s.puMakers[me.pu.pu]?.name ?? 'el motorista'} termina este año. La FIA pide los acuerdos firmados antes del 1 de junio; si no hay contrato, te asigna al motorista con menos equipos, al precio máximo.`, true);
   if (md === '05-18' && open) mail.pu(s, 'Quedan dos semanas para firmar motor', `Si el 1 de junio no hay contrato para ${s.year + 1}, decide la FIA por nosotros.`, true);
   if (md === '05-10') aiContracts(s);
-  if (md === '04-02') { const own = Object.values(s.puMakers).find(m => m.worksTeam === me.id && m.entryYear === s.year + 1 && m.id !== me.pu.pu); if (own && !me.nextPu) mail.pu(s, `${own.name} debuta el año que viene`, `El motor de la casa entra en ${s.year + 1}. Como equipo de fábrica podés firmarlo sin cargo de salida${me.pu.until > s.year ? '... salvo lo que falta del contrato actual' : ''}. Al principio va a costar: un motorista nuevo arranca atrás.`); }
+  if (md === '04-02') { const own = Object.values(s.puMakers).find(m => m.worksTeam === me.id && m.entryYear === s.year + 1 && m.id !== me.pu.pu); if (own && !me.nextPu) mail.pu(s, `${own.name} debuta el año que viene`, `El motor de la casa entra en ${s.year + 1}. Como equipo de fábrica podés firmarlo${me.pu.until > s.year ? ', pero pagás lo que falta del contrato actual' : ' sin cargo'}. Al principio va a costar: un motorista nuevo arranca atrás.`); }
   if (md === '06-01') forceSupply(s);
 }
 /** 1 de enero: entran las mejoras homologadas y se acomoda cada motorista. nucleo ya activó a los nuevos y a nextPu. */

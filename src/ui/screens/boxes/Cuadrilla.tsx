@@ -1,9 +1,9 @@
-/** Las dos cuadrillas alrededor del auto: veintiún puestos, quién está en cada uno y dónde se escapan las décimas. */
+/** La cuadrilla alrededor del auto: veintiún puestos, quién está en cada uno y dónde se escapan las décimas. */
 import { useState } from 'react';
 import type { GameState } from '@core/types';
 import { num } from '@core/util/format';
 import { query } from '@app/api';
-import { cx, Flag, Meter, Panel, Segmented, sfx, Tip, useMobile } from '@ui/kit';
+import { cx, Flag, Meter, Panel, sfx, Tip, useMobile } from '@ui/kit';
 import { flagNum } from '../pilotos/gente';
 import { lastName } from '../auto/comun';
 import { LUGAR, PUESTO } from './datos';
@@ -21,10 +21,10 @@ const DesdeArriba = ({ a, b }: { a: string; b: string }) => (
   </svg>
 );
 export function Cuadrilla({ s }: { s: GameState }) {
-  const t = s.teams[s.playerTeam]!, all = query('pitCrews', (a) => a.pitCrews(s, t.id), []), [car, setCar] = useState<0 | 1>(0), mobile = useMobile(), l = all[car]?.people ?? [], peor = [...l].sort((a, b) => b.errors - a.errors)[0], [who, setWho] = useState<string | null>(null), p = l.find((x) => x.role === who) ?? peor, nuevos = flagNum(s, `people:pitNew:${t.id}`);
+  const t = s.teams[s.playerTeam]!, all = query('pitCrews', (a) => a.pitCrews(s, t.id), []), mobile = useMobile(), l = all[0]?.people ?? [], peor = [...l].sort((a, b) => b.errors - a.errors)[0], [who, setWho] = useState<string | null>(null), p = l.find((x) => x.role === who) ?? peor, nuevos = flagNum(s, `people:pitNew:${t.id}`);
   if (!p || !peor) return null; const orden = [...l].sort((a, b) => b.errors - a.errors), pick = (r: string): void => { sfx('tap'); setWho(r); };
   return (
-    <Panel title="Las dos cuadrillas" note={nuevos ? `${nuevos} puestos cambiaron de manos en la pretemporada.` : 'Veintiún personas por auto. Son los mismos mecánicos que lo arman.'} actions={<Segmented label="Cuadrilla" value={String(car)} onChange={(v) => { setCar(Number(v) as 0 | 1); setWho(null); }} options={([0, 1] as const).map((c) => ({ value: String(c), label: lastName(s, t.drivers[c]) }))} />}>
+    <Panel title="La cuadrilla" note={nuevos ? `${nuevos} puestos cambiaron de manos en la pretemporada.` : 'Veintiún personas que atienden a los dos autos.'}>
       <div className="box-cuad">
         {mobile ? <ul className="box-lista">{orden.slice(0, 8).map((x) => <li key={x.role}><button type="button" aria-pressed={x === p} className={cx(x === p && 'es-elegida')} onClick={() => pick(x.role)}><span><b>{x.name}</b><small>{PUESTO[x.role]}</small></span><em className="u-dato">{num(x.errors, 1)}</em></button></li>)}</ul>
           : <div className="box-planta"><DesdeArriba a={t.colors.primary} b={t.colors.secondary} />{l.map((x) => <Tip key={x.role} text={`${PUESTO[x.role]}: ${x.name}`}><button type="button" aria-label={`${PUESTO[x.role]}: ${x.name}`} aria-pressed={x === p} className={cx(x === p && 'es-elegida', x === peor && 'es-peor', x.errors >= 1 && 'es-carga')} style={{ left: `${LUGAR[x.role]![0]}%`, top: `${LUGAR[x.role]![1]}%` }} onClick={() => pick(x.role)}>{x.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</button></Tip>)}</div>}

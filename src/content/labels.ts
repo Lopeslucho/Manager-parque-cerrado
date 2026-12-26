@@ -6,8 +6,8 @@ import { placeOf } from '../core/mgmt/world/vars';
 
 export const L = {
   partType: { frontWing: 'Alerón delantero', rearWing: 'Alerón trasero', floor: 'Piso', sidepods: 'Pontones', suspension: 'Suspensión', brakes: 'Frenos', gearbox: 'Caja', chassis: 'Chasis' },
-  facility: { windTunnel: 'Túnel de viento', cfd: 'Centro de cálculo', simulator: 'Simulador', factory: 'Taller', designOffice: 'Oficina técnica', pitTraining: 'Práctica de boxes', academy: 'Academia', hq: 'Sede' },
-  staffRole: { teamPrincipal: 'Jefatura de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento en pista', headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva', raceEngineer: 'Ingeniería de carrera', pitCrewChief: 'Equipo de paradas', commercialDirector: 'Área comercial', academyDirector: 'Academia', scout: 'Ojeo', headPU: 'Motores' },
+  facility: { windTunnel: 'Túnel de viento', cfd: 'Centro de cálculo', simulator: 'Simulador', factory: 'Taller', designOffice: 'Oficina técnica', pitTraining: 'Centro de paradas', academy: 'Academia', hq: 'Sede' },
+  staffRole: { teamPrincipal: 'Jefatura de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento del auto', headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva', raceEngineer: 'Ingeniería de carrera', pitCrewChief: 'Jefatura de boxes', commercialDirector: 'Área comercial', academyDirector: 'Academia', scout: 'Ojeo', headPU: 'Motores' },
   staffAttr: { aero: 'Aerodinámica', mech: 'Mecánica', innovation: 'Ideas nuevas', leadership: 'Conducción', strategy: 'Lectura de carrera', communication: 'Comunicación', negotiation: 'Negociación', scouting: 'Ojo para el talento', reliability: 'Prolijidad' },
   driverAttr: { pace: 'Una vuelta', racePace: 'Ritmo de carrera', tyreMgmt: 'Cuidado de gomas', wet: 'Lluvia', overtaking: 'Sobrepaso', defending: 'Defensa', consistency: 'Regularidad', starts: 'Largadas', energyMgmt: 'Manejo de energía', feedback: 'Devolución al ingeniero', adaptability: 'Adaptación', composure: 'Sangre fría', fitness: 'Físico' },
   carArea: { aeroLow: 'Curva lenta', aeroMid: 'Curva media', aeroHigh: 'Curva rápida', dragEff: 'Velocidad en recta', mech: 'Agarre mecánico', brakes: 'Frenos', tyreDeg: 'Cuidado de gomas', tyreWarm: 'Calentamiento de gomas', cooling: 'Refrigeración', following: 'Aire sucio', reliability: 'Fiabilidad', weightOver: 'Peso de más' },
@@ -33,7 +33,7 @@ export const L = {
   sponsorTier: { title: 'Patrocinador principal', major: 'Patrocinador mayor', minor: 'Patrocinador menor', supplier: 'Proveedor' },
   sponsorObjective: { finishAbove: 'Terminar por encima de un puesto', pointsInRace: 'Puntos en una carrera', podiums: 'Podios', wins: 'Victorias', qTop10: 'Entrar en la Q3', constructorsPos: 'Puesto en constructores', beatTeam: 'Terminar delante de un rival', media: 'Presencia en medios', noDnf: 'Carreras sin abandonos' },
   capVerdict: { ok: 'En regla', procedural: 'Falta de procedimiento', minor: 'Exceso menor', material: 'Exceso grave' },
-  seasonPhase: { preseason: 'Pretemporada', testing: 'Ensayos', season: 'Temporada', summerBreak: 'Receso de verano', postseason: 'Fin de temporada' },
+  seasonPhase: { preseason: 'Pretemporada', testing: 'Ensayos', season: 'Temporada', summerBreak: 'Receso de agosto', postseason: 'Fin de temporada' },
   roundStatus: { future: 'Por correr', live: 'En curso', done: 'Corrida', cancelled: 'Cancelada' },
   weekendStage: { briefing: 'Previa', garage: 'En el box', live: 'En pista', debrief: 'Informe', done: 'Terminado' },
   resultStatus: { finished: 'Terminó', dnf: 'Abandonó', dns: 'No largó', dsq: 'Descalificado' },

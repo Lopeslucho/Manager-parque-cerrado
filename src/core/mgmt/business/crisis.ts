@@ -23,7 +23,7 @@ import { cutEngineers } from './neighbors';
 
 export type PlanKey = 'advance' | 'loan' | 'owner' | 'trim' | 'facility' | 'staff' | 'fp1' | 'buyer';
 const FAC_ORDER: FacilityKey[] = ['hq', 'academy', 'pitTraining', 'simulator', 'factory', 'cfd', 'designOffice', 'windTunnel'];
-const FAC_NAME: Record<FacilityKey, string> = { windTunnel: 'el túnel de viento', cfd: 'el centro de cálculo', simulator: 'el simulador', factory: 'parte de la fábrica', designOffice: 'la oficina de diseño', pitTraining: 'el centro de entrenamiento de boxes', academy: 'la academia', hq: 'un ala de la sede' };
+const FAC_NAME: Record<FacilityKey, string> = { windTunnel: 'el túnel de viento', cfd: 'el centro de cálculo', simulator: 'el simulador', factory: 'parte de la fábrica', designOffice: 'la oficina técnica', pitTraining: 'el centro de paradas', academy: 'la academia', hq: 'un ala de la sede' };
 /** Instalación que menos duele vender y lo que pagan: cerca de un tercio de lo que costó. */
 function sellable(s: GameState, team: TeamId): { key: FacilityKey; m: number } | null { const f = T(s, team).facilities, key = FAC_ORDER.find(k => (f[k]?.level ?? 0) >= 4 && !f[k]?.upgrading); return key ? { key, m: round((2 + f[key].level * 1.5) * infl(s.year), 1) } : null; }
 const layoff = (s: GameState, team: TeamId): number => Math.round(T(s, team).engineers * 0.08);
@@ -40,7 +40,7 @@ export function planOptions(s: GameState, team: TeamId): PlanOption[] {
   const tech = round((planM(s, team, 'development') + planM(s, team, 'manufacture') - techSpentM(s, team)) * 0.4, 1); if (tech >= 2 && !mem('trim')) out.push({ key: 'trim', gainM: tech, label: 'Frenar el desarrollo', hint: `Ahorra ${dinero(tech)} hasta fin de año. El auto deja de mejorar al mismo ritmo` });
   if ((b.owners[team]?.askedYear !== s.year || (b.owners[team]?.askedM ?? 0) === 0) && !mem('owner')) out.push({ key: 'owner', gainM: round(Math.min(hole, (b.owners[team]?.commitM ?? 20) * 0.3), 1), label: 'Pedirles plata a los dueños', hint: 'Pueden decir que no. Si aceptan, baja la confianza' });
   const fac = sellable(s, team); if (fac && !mem('facility')) out.push({ key: 'facility', gainM: fac.m, label: `Vender ${FAC_NAME[fac.key]}`, hint: `Entran ${dinero(fac.m)}. La instalación baja a nivel ${T(s, team).facilities[fac.key].level - 1}` });
-  const n = layoff(s, team); if (t.engineers - n > 90 && !mem('staff')) out.push({ key: 'staff', gainM: round(n * 0.12 * infl(s.year), 1), label: `Reducir el plantel en ${n} personas`, hint: `Ahorra ${dinero(n * 0.12 * infl(s.year))} por año después de pagar indemnizaciones. Golpea la moral de la fábrica` });
+  const n = layoff(s, team); if (t.engineers - n > 90 && !mem('staff')) out.push({ key: 'staff', gainM: round(n * 0.12 * infl(s.year), 1), label: `Reducir el plantel en ${n} personas`, hint: `Ahorra ${dinero(n * 0.12 * infl(s.year))} por año después de pagar indemnizaciones. Golpea el ánimo de la fábrica` });
   if (s.season.rounds.filter(r => r.status === 'future').length >= 4 && !mem('fp1')) out.push({ key: 'fp1', gainM: round(3.5 * infl(s.year), 1), label: 'Vender primeras prácticas a un piloto con respaldo', hint: `Entran ${dinero(3.5 * infl(s.year))}. A tus titulares no les gusta ceder el auto` });
   if (!saleOf(s, team)) out.push({ key: 'buyer', gainM: 0, label: 'Buscar un comprador', hint: 'Puede salvar al equipo. Los nuevos dueños fijan sus propias metas' });
   return out;

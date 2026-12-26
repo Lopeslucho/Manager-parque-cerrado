@@ -42,7 +42,7 @@ export function Sparkline({ values, w = 96, h = 24, tone = 'team', fill, invert 
   return <svg className={cx('chispa', `chispa-${tone}`)} width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden>{fill && <path d={`${d}L${e[0]} ${h}L${P[0]![0]} ${h}Z`} className="chispa-area" />}<path d={d} fill="none" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" /><circle cx={e[0]} cy={e[1]} r="2.6" /></svg>;
 }
 export interface FieldPoint { id: string; v: number; color: string; name: string; mine?: boolean }
-/** Toda la parrilla en un renglón: cada marca es un equipo, el tuyo con su nombre. Dice dónde estás sin tabla. */
+/** Toda la grilla en un renglón: cada marca es un equipo, el tuyo con su nombre. Dice dónde estás sin tabla. */
 export function FieldStrip({ points, label, format, right, lowIsGood }: { points: FieldPoint[]; label?: ReactNode; format?: (v: number) => string; right?: ReactNode; lowIsGood?: boolean }) {
   const [ref, { w }] = useSize<HTMLDivElement>(), vs = points.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs), f = format ?? ((v: number) => num(v));
   const x = (v: number): number => { const k = hi === lo ? 0.5 : (v - lo) / (hi - lo); return 6 + (lowIsGood ? 1 - k : k) * (w - 12); };

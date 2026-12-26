@@ -156,9 +156,9 @@ export const NEGOCIO: Record<string, { subject: string[]; body: string[] }> = {
       'El auto está {puesto}.º, según los ensayos',
     ],
     body: [
-      'Cambiamos la meta: ahora es {objetivo}. Por lo que se vio en los ensayos, estimamos que el auto está {puesto}.º en la parrilla.',
+      'Cambiamos la meta: ahora es {objetivo}. Por lo que se vio en los ensayos, estimamos que el auto está {puesto}.º en la grilla.',
       'Con los ensayos terminados ya sabemos mejor qué auto tenemos. Nuestra cuenta lo pone {puesto}.º entre todos.\n\nEl objetivo se ajusta a eso. Desde hoy es {objetivo}.',
-      'La meta anterior se fijó antes de ver el auto en pista. Los ensayos nos dieron otra referencia: calculamos que está {puesto}.º en la parrilla.\n\nPor eso te pedimos algo distinto para esta temporada: {objetivo}.',
+      'La meta anterior se fijó antes de ver el auto en pista. Los ensayos nos dieron otra referencia: calculamos que está {puesto}.º en la grilla.\n\nPor eso te pedimos algo distinto para esta temporada: {objetivo}.',
     ],
   },
   'goalsLowerOk': {

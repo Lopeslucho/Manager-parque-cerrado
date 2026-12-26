@@ -28,7 +28,7 @@ export const lista = (l: string[]): string => (l.length < 2 ? (l[0] ?? '') : `${
 export const ROL_PILOTO: Record<string, string> = { first: 'Primer piloto', equal: 'Titular, en igualdad', second: 'Segundo piloto', reserve: 'Reserva', academy: 'Academia', loan: 'A préstamo por un año' };
 export const ROL: Record<StaffRole, string> = {
   teamPrincipal: 'Jefe de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento del auto', headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva',
-  raceEngineer: 'Ingeniería de pista', pitCrewChief: 'Jefatura de boxes', commercialDirector: 'Dirección comercial', academyDirector: 'Dirección de la academia', scout: 'Ojeo', headPU: 'Unidad de potencia',
+  raceEngineer: 'Ingeniería de carrera', pitCrewChief: 'Jefatura de boxes', commercialDirector: 'Dirección comercial', academyDirector: 'Dirección de la academia', scout: 'Ojeo', headPU: 'Unidad de potencia',
 };
 /** qué cambia en el juego quien ocupa cada puesto: dicho en lo que el jefe puede ver */
 export const APORTE: Record<StaffRole, string> = {
@@ -66,7 +66,7 @@ const ES: Record<string, string> = {
   // informes de ojeadores
   'sco.fast': 'En una vuelta es de los mejores de su camada', 'sco.slow': 'A una vuelta le falta', 'sco.racePace': 'El ritmo de carrera es su fuerte', 'sco.racePaceLow': 'El ritmo de carrera se le cae', 'sco.tyres': 'Cuida las gomas como un veterano', 'sco.tyresLow': 'Se come las gomas', 'sco.wet': 'Con lluvia se destaca', 'sco.wetLow': 'Con lluvia sufre',
   'sco.overtaking': 'Pasa limpio y decidido', 'sco.overtakingLow': 'Le cuesta pasar', 'sco.consistent': 'Casi no se equivoca', 'sco.erratic': 'Alterna carreras enormes con errores tontos', 'sco.starts': 'Larga muy bien', 'sco.startsLow': 'Pierde lugares en la largada', 'sco.feedback': 'Explica el auto como un ingeniero', 'sco.feedbackLow': 'Le cuesta explicar qué hace el auto',
-  'sco.cool': 'No se inmuta bajo presión', 'sco.nervous': 'La presión le pesa', 'sco.adapts': 'Se adapta a cualquier auto', 'sco.adaptsLow': 'Tarda en acomodarse a un auto nuevo', 'sco.special': 'Puede ser algo especial', 'sco.ceiling': 'Está cerca de su techo', 'sco.temper': 'Se calienta con facilidad', 'sco.backing': 'Trae patrocinadores propios',
+  'sco.cool': 'No se inmuta bajo presión', 'sco.nervous': 'La presión le pesa', 'sco.adapts': 'Se adapta a cualquier auto', 'sco.adaptsLow': 'Tarda en acomodarse a un auto nuevo', 'sco.special': 'Puede ser algo especial', 'sco.ceiling': 'Está cerca de su techo', 'sco.temper': 'Se enoja con facilidad', 'sco.backing': 'Trae patrocinadores propios',
   // ánimo
   'mor.win': 'Ganó', 'mor.podium': 'Subió al podio', 'mor.points': 'Sumó puntos', 'mor.noPoints': 'Se fue sin puntos', 'mor.badRace': 'Carrera para el olvido', 'mor.crash': 'Chocó', 'mor.carBroke': 'El auto no llegó al final', 'mor.pitError': 'Una parada de {tiempo} s', 'mor.lostToMate': 'Terminó detrás de {companero}', 'mor.beatMate': 'Terminó delante de {companero}',
   'mor.teamOrderAgainst': 'Una orden de equipo en contra', 'mor.teamOrderFavour': 'Una orden de equipo a favor', 'mor.mateCrash': 'Se tocó con el compañero', 'mor.injury': 'Tiene una lesión', 'mor.contractRejected': 'Le cayó mal el rechazo en la negociación', 'mor.contractStalled': 'Su contrato no avanza', 'mor.contractSigned': 'Firmó contrato', 'mor.salaryGap': 'Gana mucho menos que el compañero',
@@ -126,7 +126,7 @@ export const rumorCredit = (s: GameState, r: Rumor): number => { const n = (hash
 
 // ───────────── Compromisos ─────────────
 const COM: Record<string, (c: Commitment) => string> = {
-  seat: (c) => `Butaca de titular en F1 antes de ${yearOf(c.due) + 1}`, fp1: (c) => `${c.target === 1 ? 'Una FP1' : `${c.target} FP1`} en ${yearOf(c.due)}`, equalParts: (c) => `Las mismas piezas que su compañero durante ${yearOf(c.due)}`,
+  seat: (c) => `Butaca de titular en F1 antes de ${yearOf(c.due) + 1}`, fp1: (c) => `${c.target === 1 ? 'Una primera práctica' : `${c.target} primeras prácticas`} en ${yearOf(c.due)}`, equalParts: (c) => `Las mismas piezas que su compañero durante ${yearOf(c.due)}`,
   topCar: (c) => `Terminar entre los ${c.target} primeros de constructores en ${yearOf(c.due)}`, firstDriver: (c) => `Estatus de primer piloto hasta fines de ${yearOf(c.due)}`, raise: (c) => `Un aumento antes del ${fechaCorta(c.due)}`, promotion: (c) => `Un ascenso antes del ${fechaCorta(c.due)}`,
 };
 export const promesa = (c: Commitment): string => ask<string>('promiseText', '', c) || COM[c.metric.split(':')[1] ?? '']?.(c) || texto(c.textKey, c.vars);

@@ -151,8 +151,10 @@ export function duelHeat(s: GameState, team: TeamId): number {
 }
 
 // ───────────── Fatiga, lesiones ─────────────
-const INJURIES: [string, number, number, number][] = [['una fisura en la mano', 14, 35, 1.2], ['una contusión en la espalda', 7, 18, 0.8], ['una conmoción leve', 10, 21, 1], ['una fractura de muñeca', 35, 70, 1.8], ['un golpe en las costillas', 10, 24, 0.9]];
-const OFFTRACK: [string, number, number, number][] = [['una fractura de clavícula entrenando en bicicleta', 25, 50, 1.6], ['una lesión muscular en el gimnasio', 7, 20, 0.7], ['una gripe fuerte', 5, 9, 0.6], ['una apendicitis', 14, 25, 1.2]];
+/** Sin diagnóstico: son personas reales y el juego no les inventa problemas de salud. */
+const GOLPE = 'un golpe de la carrera', FUERA = 'una molestia física';
+const INJURIES: [string, number, number, number][] = [[GOLPE, 14, 35, 1.2], [GOLPE, 7, 18, 0.8], [GOLPE, 10, 21, 1], [GOLPE, 35, 70, 1.8], [GOLPE, 10, 24, 0.9]];
+const OFFTRACK: [string, number, number, number][] = [[FUERA, 25, 50, 1.6], [FUERA, 7, 20, 0.7], [FUERA, 5, 9, 0.6], [FUERA, 14, 25, 1.2]];
 function maybeInjury(s: GameState, d: Driver, p: number, off = false): void {
   if (d.injury || !chance(s, p * (has(d, 'injuryProne') ? 2.5 : 1) * (d.fatigue > 70 ? 1.4 : 1))) return;
   const [desc, lo, hi, sev] = pick(s, off ? OFFTRACK : INJURIES), days = rndInt(s, lo, hi); d.injury = { until: addDays(s.date, days), desc, severity: sev };
@@ -240,7 +242,7 @@ export function announceRetirement(s: GameState, d: Driver): void {
   flag(s, RET(d.id), s.year); delete d.nextContract; if (d.contract && d.contract.until > s.year) d.contract.until = s.year; s.market.rumors.unshift({ id: `r${(s.nextId++).toString(36)}`, date: s.date, key: 'rum.retire', vars: { piloto: fullName(d) }, truth: 1, about: [d.id] });
   if (d.contract?.team === s.playerTeam) addInbox(s, {
     kind: 'driver', from: fullName(d), fromRole: 'Piloto', urgent: true, subject: 'Quiero que lo sepas por mí', link: { screen: 'drivers', id: d.id }, expires: addDays(s.date, 10), defaultChoice: 'ok',
-    body: `Jefe, lo pensé mucho con mi familia: este va a ser mi último año en la Fórmula 1. Quiero cerrar bien y ayudar en lo que haga falta con el que venga.\n\nTe lo digo antes que a la prensa para que puedas moverte en el mercado.`,
+    body: `Lo pensé mucho con mi familia: este va a ser mi último año en la Fórmula 1. Quiero cerrar bien y ayudar en lo que haga falta con el que venga.\n\nTe lo digo antes que a la prensa para que puedas moverte en el mercado.`,
     choices: [{ id: 'ok', label: 'Respetar la decisión y organizar la despedida', hint: 'Queda en buenos términos y te ayuda con el recambio', action: `people:farewell:${d.id}` }, { id: 'ask', label: 'Pedirle un año más', hint: 'Depende de la relación, el auto y cómo se siente', action: `people:oneMore:${d.id}` }],
   });
 }

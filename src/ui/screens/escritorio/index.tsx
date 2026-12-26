@@ -98,7 +98,7 @@ function CarState({ s }: { s: GameState }) {
     <section className="esc-auto">
       <div className="esc-auto-img"><CarImage team={t} custom={t.custom} livery={t.livery} /></div>
       <div className="esc-auto-txt">
-        <h2>{i === 0 ? 'Tenés el auto más rápido' : `El ${i + 1}.º auto de la parrilla`}</h2>
+        <h2>{i === 0 ? 'Tenés el auto más rápido' : `El ${i + 1}.º auto de la grilla`}</h2>
         <p>{ahead ? <>Estás a {num(me.paceGapS - ahead.paceGapS, 2)} s por vuelta de <EntityLink kind="team" id={ahead.team} />. </> : null}{best && worst && best !== worst && <>Donde mejor anda: {lower(best.name)}. Donde más pierde: {lower(worst.name)}.</>}</p>
         <div className="esc-franjas">{rows.map((r) => <FieldStrip key={r.k} label={r.name} points={r.pts} right={`${r.pos}.º`} />)}</div>
         <Button size="s" iconEnd="adelante" onClick={() => navigate('auto')}>Ver el auto</Button>

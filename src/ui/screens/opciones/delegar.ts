@@ -33,5 +33,5 @@ export function incharge(s: GameState, a: AreaDef): { name: string; level: strin
   const l = of(s.playerTeam), p = l[0];
   if (!p) return null;
   const mine = q(l), pos = 1 + s.teamOrder.filter((id) => id !== s.playerTeam && q(of(id)) > mine).length;
-  return { name: l.length > 1 ? l.slice(0, 2).map((x) => x.name).join(' y ') : p.name, level: pos <= 2 ? 'de lo mejor de la parrilla' : pos <= 5 ? 'por encima de la media' : pos <= 8 ? 'en la media de la parrilla' : 'por debajo de la media' };
+  return { name: l.length > 1 ? l.slice(0, 2).map((x) => x.name).join(' y ') : p.name, level: pos <= 2 ? 'de lo mejor de la grilla' : pos <= 5 ? 'por encima de la media' : pos <= 8 ? 'en la media de la grilla' : 'por debajo de la media' };
 }

@@ -24,5 +24,6 @@
   - Montos con `dinero()`: crashTestFailed, puAssigned y puOwnReady hoy salen sin moneda.
   - Nombrar al motorista y no al modelo del motor: puAssigned, puAduo, puUpgrade y puDecide. Los firma "Motorista" y hablan como el equipo: pasar a Dirección técnica.
   - "la ojeo" → "el ojeo" en vacancy y promoteInternal.
-  - Quedan cinco correos técnicos sin variantes: `nextcar.ts` (108, 113) y `facilities.ts` (111, 132, 134).
+  - Los otros cinco técnicos (`nextcar.ts` 108 y 113; `facilities.ts` 111, 132 y 134) están en `tecnica2.ts`. En facilityDone, `{efecto}` sale de llamar a `EFFECT[key](...)`: no copiar el texto. conceptOpen usa los nombres de los tres conceptos de la pantalla.
+  - `EFFECT.pitTraining` se contradice por debajo de nivel 6: "entrena con lo justo: menos errores y paradas más parejas".
 - **Estrategia real, para comparar:** https://claude.ai/artifact/RGTu2rA5vrsy5RwAosan2t. El costo de parada del juego coincide con 2025 (diferencia de hasta 1 s), salvo Spa: 18,3 s contra 20,5 s medidos. En 2026 las paradas reales cuestan algo más. No copiar la tabla al repo: no está claro qué derechos tienen los tiempos.

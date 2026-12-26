@@ -100,7 +100,7 @@ goma ~ {equipo} ya no es un cero a la izquierda ~ {pilotoApellido} fue {pos}.º 
 tercera ~ El puesto {pos} que cambia el año de {equipo} ~ Son pocos puntos y mueven mucho: la pelea del fondo de la tabla se define con cosas así.
 horquilla ~ ¡Puntos para {equipo}! ~ Había un señor en la tribuna de {lugar} con un cartel de «hoy sí» desde la primera fecha. Hoy sí, señor.`),
   'race.points.both': N(0.4, 'puntos', `
-previa ~ Los dos autos de {equipo} sumaron en {lugar} ~ {piloto} y {companero} terminaron en los puntos y le dieron {puntos|unidad|unidades} al equipo. Sumar con los dos autos vale doble en la tabla de constructores, donde se reparten los premios.
+previa ~ Los dos autos de {equipo} sumaron en {lugar} ~ {piloto} y {companero} terminaron en los puntos y le dieron {puntos|unidad|unidades} al equipo. En la tabla de constructores cuentan los puntos de los dos autos, y con ella se reparten los premios.
 tercera ~ {equipo} suma sin hacer ruido ~ {puntos|punto|puntos} en {lugar}, con {pilotoApellido} y {companero} adentro. En la pelea del medio, terminar con los dos es media victoria.
 vespertino ~ Domingo completo para {equipo} ~ No hubo podio ni titulares grandes. Hubo dos autos en los puntos, y en {equipo} se fueron de {lugar} silbando.
 balance ~ {puntos|punto|puntos} que pagan una pieza ~ La diferencia entre un puesto y otro en constructores se mide en millones. {pilotoApellido} y {companero} trajeron de {lugar} su parte.
@@ -193,7 +193,7 @@ row ~ En {equipo} hoy todos son genios ~ Si salía mal eran otra cosa. {pilotoAp
   'race.mechanical': N(-0.4, 'rotura', `
 previa ~ {piloto} abandonó en {lugar} por {causa} ~ El piloto de {equipo} no pudo completar la carrera. El auto será desarmado en la fábrica para determinar el origen de la falla.
 carga ~ Qué se rompió en el auto de {pilotoApellido} ~ La falla apuntaba a {causa}. En {equipo} van a desarmar todo antes de decidir si cambian el diseño o el proveedor.
-horquilla ~ Se bajó del auto, le dio una palmada y se fue caminando ~ A {pilotoApellido} lo dejó {causa} en {lugar}. Hay días en que el auto se despide de uno.
+horquilla ~ Se bajó del auto, le dio una palmada y se fue caminando ~ A {pilotoApellido} lo dejó a pie {causa} en {lugar}. Hay días en que el auto se despide de uno.
 vespertino ~ {causa} dejó a {piloto} sin carrera ~ {equipo} pierde puntos que ya contaba. El campeonato no espera a nadie.
 kurven ~ {equipo} tiene un problema de {lugar} que puede ser de todo el año ~ El abandono de {pilotoApellido} por {causa} obliga a revisar kilometrajes. Quedan muchas carreras y pocas piezas.`),
   'race.dsq': N(-0.6, 'fia', `
@@ -305,7 +305,7 @@ previa ~ {piloto} ganó el sprint de {lugar} ~ El piloto de {equipo} sumó los p
 horquilla ~ La corta fue de {pilotoApellido} ~ Un tercio de carrera, un tercio de vueltas y toda la bronca de los que largaron atrás. Mañana, la de verdad.
 tercera ~ Lo que el sprint de {lugar} dice de la carrera ~ El sprint se corre con poca nafta y sin parar. {pilotoApellido} ganó esa carrera; la del domingo tiene otra longitud y pide otra paciencia.
 vespertino ~ {equipo} pegó primero en {lugar} ~ {piloto} se quedó con el sprint y llega con ventaja anímica al domingo.
-row ~ {pilotoApellido} ganó la carrera que no da trofeo ~ Da puntos, que es más útil, y una medalla que nadie sabe dónde guardar.`),
+row ~ {pilotoApellido} ganó la carrera del trofeo chico ~ Da puntos, que es más útil, y un premio que nadie sabe dónde guardar.`),
   'practice.fast': N(0.2, 'neutro', `
 previa ~ {piloto} fue el más rápido del viernes en {lugar} ~ El piloto de {equipo} encabezó la segunda práctica. Los tiempos del viernes suelen hacerse con cargas de nafta distintas entre un equipo y otro.
 tercera ~ {pilotoApellido}, primero el viernes: ¿con cuánta nafta? ~ La vuelta fue buena. Con cuánta nafta se hizo es algo que {equipo} no va a contar en {lugar} ni en ningún otro lado.

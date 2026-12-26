@@ -92,7 +92,7 @@ export default function Nueva({ param }: { param?: string }) {
           </div>
         )}
       </div>
-      {step < 3 && <footer className="nue-pie"><p>{why || (step === 0 ? '' : step === 1 ? '' : 'Lo podés cambiar cuando quieras desde Opciones.')}</p><Button kind="primary" size="l" iconEnd="adelante" disabled={!!why} why={why || undefined} onClick={() => void next()}>{step === 0 ? (mine ? `Fundar ${own.name.trim() || 'el equipo'}` : `Elegir ${raw!.name}`) : step === 1 ? 'Seguir' : 'Ver el contrato'}</Button></footer>}
+      {step < 3 && <footer className="nue-pie"><p>{why || (step < 2 ? 'Juego de fans, no oficial. Lo que las personas reales dicen y hacen en tu partida es ficción.' : 'Lo podés cambiar cuando quieras desde Opciones.')}</p><Button kind="primary" size="l" iconEnd="adelante" disabled={!!why} why={why || undefined} onClick={() => void next()}>{step === 0 ? (mine ? `Fundar ${own.name.trim() || 'el equipo'}` : `Elegir ${raw!.name}`) : step === 1 ? 'Seguir' : 'Ver el contrato'}</Button></footer>}
     </main>
   );
 }

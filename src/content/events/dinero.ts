@@ -1,6 +1,6 @@
 /** Sucesos de plata: proveedores, marcas, monedas, tope de gastos y ventas que se arrepienten. */
 import { COMER, DEPOR, DT, de, voz } from '../cast';
-import { caja, daysOk, entre, faltan, nadie, patrocinador, pos, puntos, rival, si, temporada, topeLibre } from '../cond';
+import { antiguedad, caja, daysOk, entre, faltan, nadie, patrocinador, pos, puntos, rival, si, temporada, topeLibre } from '../cond';
 import { board, cash, dev, fab, fans, inst, leak, legal, mor, op, P, pit, pol, pres, relT, rep, spon, uni } from '../fx';
 import type { EventDef } from '../types';
 import { aquel, cierra, con, deja, ev, tras } from './_kit';
@@ -15,7 +15,7 @@ export const DINERO: EventDef[] = [
   ev('carbono-cumple', s => si(tras(s, 'carbono', 1, 120), 3) + si(tras(s, 'carbono', 2, 120), 4), de('finanzas'), 'info', 'El proveedor de carbono sigue ahí',
     'Llevamos cuatro meses recibiendo el material que pagamos por adelantado. Llega en fecha y está bien. La cuenta final: 1,1 millones menos que comprando mes a mes, y ese margen ahora se puede usar en {equipo}.\n\nLes pregunté por qué tenían tanto apuro aquella vez. Querían comprar el galpón de al lado antes que un supermercado.', { effects: [cash(1.1, 'other_in'), board(1), cierra('carbono')] }),
   ev('carbono-quiebra', s => si(tras(s, 'carbono', 1, 90), 3), de('finanzas'), 'decision', 'El teléfono del proveedor da ocupado',
-    'Hoy no llegó el camión de carbono. Mandé a alguien: la persiana está baja y hay otros nueve camiones esperando. Nos deben ocho meses de material.\n\nEn el concurso vamos a cobrar algo dentro de dos años. Adentro del galpón hay rollos que ya son nuestros, y un sereno que no opina. El horno de {sede} se queda sin tela el jueves.',
+    'Hoy no llegó el camión de carbono. Mandé a alguien: la persiana está baja y hay otros nueve camiones esperando. Nos deben ocho meses de material.\n\nEn el concurso vamos a cobrar algo dentro de dos años. Adentro del galpón hay rollos que ya son nuestros, y un sereno que no abre. El horno de {sede} se queda sin tela el jueves.',
     { urgent: true, expiresDays: 3, choices: [op('comprar', 'Comprar en otro lado a precio de urgencia', 'Pagás dos veces lo mismo.', [cash(-2.2, 'manufacture'), board(-2), cierra('carbono')]), op('juez', 'Pedirle al juez que libere los rollos', 'Tres semanas, si el juez entiende de carbono.', [dev(-5), cash(-0.12, 'other_out'), cierra('carbono')]), op('sereno', 'Hablar con el sereno', 'Hay una versión de esta historia en la que nadie pregunta.', [dev(-1), legal(-6), rep(-1), cierra('carbono')])] }),
 
   ev('marca-nueva', s => si(faltan(s) > 4 && caja(s) < 60, 1.2), COMER, 'decision', ['Una marca que paga de más', 'Cuarenta por ciento arriba del mercado'],
@@ -38,14 +38,14 @@ export const DINERO: EventDef[] = [
     { actors: patrocinador(), cd: 500, choices: [op('interes', 'Aplicar el interés y avisar por carta', 'Pagan. En la renovación se van a acordar de la carta.', [cash(0.25, 'sponsor'), spon(-6, P)]), op('cinta', 'Tapar el logo un viernes', 'Media hora de cámara. Todas las demás marcas toman nota, para bien y para mal.', [cash(0.15, 'sponsor'), spon(-12, P), rep(1), fans(0.5)]), op('charla', 'Llamar vos y arreglar un calendario', 'Van a pagar. En cuotas, y agradecidos.', [cash(-0.1, 'interest'), spon(5, P)])] }),
 
   ev('seguro-carga', s => si(faltan(s) > 6, 0.7), de('finanzas'), 'decision', 'La aseguradora quiere duplicar la prima',
-    'Cada vez que viajamos asegurar los dos autos, los repuestos y las herramientas cuesta más. La aseguradora duplicó el precio después de {ultimoLugar}: 900.000 por lo que queda del año.\n\nLa otra opción es viajar sin seguro completo y guardar esa plata. En diez años tuvimos un solo siniestro grande. Fue muy grande.',
+    'Cada vez que viajamos, asegurar los dos autos, los repuestos y las herramientas cuesta más. La aseguradora duplicó el precio después de {ultimoLugar}: 900.000 por lo que queda del año.\n\nLa otra opción es viajar sin seguro completo y guardar esa plata. Hasta hoy tuvimos un solo siniestro grande. Fue muy grande.',
     { cd: 700, choices: [op('pagar', 'Pagar la prima entera', 'La plata se va y casi seguro no vuelve en forma de nada.', [cash(-0.9, 'logistics')]), op('parcial', 'Asegurar sólo los autos', 'Si se pierde el contenedor de herramientas, son dos millones.', [cash(-0.45, 'logistics'), deja('seguro', 2)]), op('nada', 'Viajar sin seguro', '900.000 disponibles. Cada tormenta te va a despertar.', [pres(4), deja('seguro', 1)])] }),
   ev('seguro-contenedor', s => si(tras(s, 'seguro', 1, 40, 200), 1.4) + si(tras(s, 'seguro', 2, 40, 200), 1.4), de('logistica'), 'decision', 'Un contenedor cayó de la grúa',
     'Doce metros. Adentro iban las herramientas del segundo auto, los bancos de {proximoLugar} y la cocina. La grúa es del puerto, el puerto dice que el error fue del viento y el viento no contesta.\n\nNo estaba asegurado. Un equipo que no corre la semana próxima nos puede alquilar lo suyo. Con el puerto se puede hacer juicio: dura más que un reglamento.',
     { urgent: true, choices: [op('alquilar', 'Comprar lo indispensable y alquilar el resto', 'Se corre con cosas ajenas. Las llaves no están donde uno espera.', [cash(-1.7, 'logistics'), pit(-1), cierra('seguro')]), op('juicio', 'Comprar todo nuevo y demandar al puerto', 'Tres años de abogados. Capaz ganan.', [cash(-2.3, 'logistics'), board(-2), cierra('seguro')])] }),
 
-  ev('auto-coleccionista', s => si(faltan(s) > 3 && caja(s) < 80, 0.8), de('finanzas'), 'decision', ['Quieren comprar un auto que ganó', 'El último auto con caja manual'],
-    'Un coleccionista ofrece 3,8 millones por el auto que está en la entrada de {sede}. Es el último que corrió con palanca. Lo quiere andando.\n\nMantenerlo cuesta 40.000 por año y no hace nada, salvo estar ahí cuando entra la gente. {^mecanico} lo armó. No le dije que preguntaron.',
+  ev('auto-coleccionista', s => si(faltan(s) > 3 && caja(s) < 80 && antiguedad(s) >= 8, 0.8), de('finanzas'), 'decision', ['Quieren comprar el auto de la entrada', 'Una oferta por el auto más viejo de la casa'],
+    'Un coleccionista ofrece 3,8 millones por el auto que está en la entrada de {sede}. Es el más viejo que conservamos.\n\nMantenerlo cuesta 40.000 por año y no hace nada, salvo estar ahí cuando entra la gente. {^mecanico} lo armó. No le dije que preguntaron.',
     { cd: 2500, choices: [
       op('vender', 'Venderlo', 'Una mejora entera del auto de este año. Va a quedar una marca en el piso.', [cash(3.8, 'other_in'), fab(-6), fans(-2), deja('coleccion', 1)]),
       op('prestar', 'Prestarlo dos años a cambio de una donación', 'Vuelve. Eso dice el contrato.', [cash(0.9, 'other_in'), fab(-1), deja('coleccion', 2)]),
@@ -72,7 +72,7 @@ export const DINERO: EventDef[] = [
   ev('moneda-arriba', s => si(tras(s, 'moneda', 1, 60, 260), 1.6), de('finanzas'), 'info', 'El dólar subió',
     'Sin mover un dedo, {equipo} tiene 1,9 millones más que en el presupuesto. Lo sumé tres veces buscando el error.\n\nQue conste que no lo predije. Que conste también que mañana puede volver. Ya lo cambié.', { effects: [cash(1.9, 'other_in'), board(2), cierra('moneda')] }),
   ev('moneda-abajo', s => si(tras(s, 'moneda', 1, 60, 260), 1.6), de('finanzas'), 'info', 'El dólar bajó',
-    'Bajó siete por ciento en dos semanas. Son 2,1 millones menos para pagar los mismos sueldos en {sede}. El auto es el mismo, la gente es la misma, y ahora falta plata.\n\nEl directorio va a preguntar por qué no lo fijamos. La respuesta honesta es que salía 350.000.', { effects: [cash(-2.1, 'other_out'), board(-3), cierra('moneda')] }),
+    'Bajó siete por ciento en dos semanas. Son 2,1 millones menos para pagar los mismos sueldos en {sede}. El auto es el mismo, la gente es la misma, y ahora falta plata.\n\nYa me pidieron que explique por qué no lo fijamos. La respuesta honesta es que salía 350.000.', { effects: [cash(-2.1, 'other_out'), board(-3), cierra('moneda')] }),
   ev('moneda-media', s => si(tras(s, 'moneda', 2, 60, 260), 2.4), de('finanzas'), 'info', 'La mitad fija fue la mitad buena',
     'El cambio se movió bastante desde {ultimoLugar}. Con la mitad fijada, el golpe fue de 400.000 en vez de 800.000.\n\nNadie va a festejar una pérdida más chica. Yo sí, en mi oficina, con la puerta cerrada.', { effects: [cash(-0.4, 'other_out'), cierra('moneda')] }),
 

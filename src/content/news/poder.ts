@@ -60,7 +60,7 @@ row ~ El tope era un límite, no una sugerencia ~ {equipo} lo descubrió en un d
 previa ~ Todos los equipos cumplieron el tope de gastos de {anio} ~ La FIA entregó los certificados sin observaciones. El control abarca los gastos de rendimiento y deja afuera, entre otros, los sueldos de los pilotos.
 balance ~ Cuentas claras en {anio} ~ Ningún equipo se pasó. En los departamentos de administración hubo torta.
 vespertino ~ Sin infractores ~ La revisión del ejercicio {anio} terminó con todos adentro del límite. Hace unos años nadie lo hubiera apostado.
-row ~ Diez departamentos contables celebran {anio} ~ La fiesta fue sobria y cada gasto quedó debidamente registrado.
+row ~ Los departamentos contables celebran {anio} ~ La fiesta fue sobria y cada gasto quedó debidamente registrado.
 tercera ~ Nadie se pasó en {anio}, y eso también es un dato ~ Si todos gastan lo mismo, la diferencia entre el primero y el último es de ideas. Duele más.`),
   'pol.espionage': N(-0.6, 'fia', `
 vespertino ~ Documentos de {equipo} en manos equivocadas ~ La FIA abrió una investigación que involucra también a {rival}. Hay antecedentes en este deporte y ninguno terminó bien.

@@ -54,7 +54,7 @@ export const TEMPORADA: Pregunta[] = [
     H('Que no lo íbamos a comparar con nadie hasta el verano. Lo estoy cumpliendo hasta ahora.', '{pilotoApellido}, sin comparaciones hasta el verano', mor(3, D), rep(0.5)),
     B('Nada. Le dimos lo que se ganó.', '{jefe}: a {pilotoApellido} «le dimos lo que se ganó»', mor(1, D), fans(0.5), pres(2)),
   ], 'debutante=1'),
-  p('t-cambio-regla', 'season launch', '', 'balance carga', 3, 'Con la batería pesando tanto como el motor, ¿los autos se manejan o se administran?', [
+  p('t-cambio-regla', 'season launch', '', 'balance carga', 3, 'Con la mitad de la potencia en la batería, ¿los autos se manejan o se administran?', [
     C('Se manejan administrando. El que mejor lo haga va a parecer el más valiente.', '{jefe}: «El que mejor administre va a parecer el más valiente»', rep(0.5)),
     H('Hay curvas donde el piloto levanta y no le gusta. A mí tampoco me gusta verlo.', '{jefe} no disfruta ver a sus pilotos levantar', rep(0.5), fia(-1), mor(1)),
     B('Nos gusta así. Lo entendimos antes que otros.', '{equipo} dice que entendió las reglas «antes que otros»', fab(2), pres(2)),

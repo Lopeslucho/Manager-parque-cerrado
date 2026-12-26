@@ -1,6 +1,6 @@
 /** Sucesos del viaje: aduanas, rutas, aviones, hoteles, calor, frío y autos que llegan de noche. */
 import { DEPOR, RIVAL, RENDI, de, voz } from '../cast';
-import { daysOk, diasDesdeCarrera, diasGp, faltan, lluviaUltima, nadie, proximaEs, rival, si, temporada, ultimaEn } from '../cond';
+import { daysOk, diasDesdeCarrera, diasGp, faltan, lluviaUltima, nadie, proximaEs, rival, si, temporada, ultimaEn, vaPorRuta, vuelvePorRuta, antiguedad } from '../cond';
 import { board, cash, conf, dev, fab, fans, fat, legal, mor, op, pit, pres, relT, rep, spon, uni } from '../fx';
 import type { EventDef } from '../types';
 import { aquel, cierra, con, deja, enCurso, enTaller, ev, tras } from './_kit';
@@ -14,11 +14,11 @@ export const CAMINOS: EventDef[] = [
       op('cara', 'Que vaya con la factura y la cara de Ivo', 'Casi siempre alcanza. Cuando no alcanza, la pieza duerme en un depósito.', [dev(2), pres(2), legal(-1.5)]),
       op('nada', 'Que viaje con la carga de la próxima fecha', 'Sin sobresaltos. En la fábrica trabajaron tres noches para llegar a ésta.', [dev(-2.5), fab(-3)])] }),
 
-  ev('aeropuerto-cerrado', s => si(temporada(s) && diasDesdeCarrera(s) <= 3, 1.3), de('viajes'), 'decision', ['Cuarenta personas varadas después de {ultimoLugar}', 'Niebla en el aeropuerto'],
+  ev('aeropuerto-cerrado', s => si(temporada(s) && diasDesdeCarrera(s) <= 3 && vuelvePorRuta(s) && !ultimaEn(s, 'silverstone'), 2), de('viajes'), 'decision', ['Cuarenta personas varadas después de {ultimoLugar}', 'Niebla en el aeropuerto'],
     'El charter de vuelta de {ultimoLugar} no sale: niebla. Hay cuarenta personas acostadas contra las paredes y una sola máquina de sándwiches, que ya perdió.\n\nConsigo lugares sueltos en nueve vuelos distintos desde mañana. O dos micros ahora mismo: catorce horas, pero llegan todos juntos. En {diasGp} días hay que estar corriendo otra vez.',
     { cd: 700, choices: [op('micros', 'Los micros, ya', 'Catorce horas sentados. Llegan molidos, y llegan.', [cash(-0.03, 'logistics'), pit(-1), uni(2)]), op('hotel', 'Hotel para todos y vuelos de a poco', 'Descansan. El último llega el jueves, cuando el trabajo ya empezó.', [cash(-0.14, 'logistics'), fab(3), dev(-1.5)]), con(op('mitad', 'Boxes en avión, el resto en micro', 'Se cuida a quienes cambian ruedas. El resto va a mirar por la ventanilla pensando en eso.', [cash(-0.08, 'logistics'), pit(1), uni(-4)]), 'Los del micro llegaron a las seis de la tarde cantando. No les pregunté qué. El estribillo tenía tu nombre.')] }),
 
-  ev('horas-de-volante', s => si(temporada(s) && daysOk(s, 2, 6), 1.1), voz('truckDriver'), 'decision', ['Faltan sesenta kilómetros y se me acabaron las horas', 'El tacógrafo dice basta'],
+  ev('horas-de-volante', s => si(temporada(s) && daysOk(s, 2, 6) && vaPorRuta(s), 1.8), voz('truckDriver'), 'decision', ['Faltan sesenta kilómetros y se me acabaron las horas', 'El tacógrafo dice basta'],
     'Estoy a sesenta kilómetros de {proximoLugar} con los dos autos atrás. Hubo un choque en la autopista y me comí tres horas parado. El tacógrafo me marca que tengo que dormir nueve.\n\nAcá hay una estación de servicio con luz y café malo. El armado del box empieza a las siete. Puedo llegar en una hora y que Dios no mire. La multa es para mí; el auto, para ustedes.',
     { choices: [op('parar', 'Que pare y duerma', 'El box se arma tarde. Todo el jueves va corrido.', [conf(-1), fab(3), legal(1)]), op('relevo', 'Mandarle otro chofer en taxi', 'Llega a las tres de la mañana, con dos personas dormidas en vez de una.', [cash(-0.01, 'logistics'), fab(1), pres(1)]), op('seguir', 'No preguntar y que siga', 'Va a llegar. {^camionero} se va a acordar de que no le contestaste.', [fab(-4), uni(-3), legal(-2)])] }),
 
@@ -48,7 +48,7 @@ export const CAMINOS: EventDef[] = [
     'Cinco casos desde ayer: dos de paradas, dos de telemetría y uno de cocina. Es una gripe común. Contagia tres días más.\n\nPuedo aislarlos y pedir reemplazos a {sede}, que llegan mañana y no practicaron con el grupo. Puedo ponerles barbijo y que trabajen los que se tienen en pie. {^cocinero} dice que con caldo alcanza. No forma parte del protocolo, pero no lo descarto.',
     { cd: 600, choices: [op('aislar', 'Aislar a los cinco y traer gente', 'Caro y prolijo. La cuadrilla de paradas arranca de cero.', [cash(-0.05, 'logistics'), pit(-1), fab(1)]), op('barbijo', 'Que trabajen los que puedan', 'Se corre con todos. El lunes van a ser cinco o van a ser quince.', [fat(5, 'pit'), pres(2), fab(-2)]), con(op('caldo', 'Aislarlos y repartir los puestos entre los que quedan', 'Menos manos, todas conocidas. Van a terminar muertos.', [uni(4), fat(6, 'pit'), fat(3, 'manager')]), 'Nadie más se enfermó. La cocina no va a dejar pasar la oportunidad de recordarlo.')] }),
 
-  ev('casa-rodante', s => si(faltan(s) > 5 && !proximaEs(s, 'albert-park'), 0.6), de('logistica'), 'decision', 'El motorhome cumplió doce años',
+  ev('casa-rodante', s => si(faltan(s) > 5 && antiguedad(s) >= 5 && !proximaEs(s, 'albert-park'), 0.6), de('logistica'), 'decision', 'El motorhome pide la jubilación',
     'El nuestro tiene goteras, un ascensor que sube y no baja, y una mancha en el salón que Prensa tapa con una planta. En {ultimoLugar} un invitado movió la planta.\n\n{rival} vende el suyo, cuatro años, impecable. Uno nuevo se entrega en dieciocho meses. No hace ir más rápido a nadie, y es donde se firman los contratos.',
     { actors: rival(), cd: 2200, choices: [op('usado', 'Comprar el de {rival}', 'Buen precio. Todo el paddock va a reconocer las ventanas.', [cash(-3.2, 'hospitality'), spon(6), relT(3), board(-1)]), op('nuevo', 'Encargar uno nuevo', 'Dieciocho meses con la planta. Y después, el mejor del paddock.', [cash(-6.5, 'hospitality'), spon(3), rep(1.5, 'team'), board(-3)]), op('planta', 'Arreglar las goteras y comprar otra planta', 'Barato. Los patrocinadores también tienen ojos.', [cash(-0.15, 'hospitality'), spon(-3), fab(1)])] }),
 
@@ -60,7 +60,7 @@ export const CAMINOS: EventDef[] = [
     'Paran los controladores de medio continente desde el miércoles. Tenemos 74 pasajes para {proximoLugar} y ninguno sirve.\n\nSi mandamos a todos hoy en micros llegan dos días antes, y son dos noches más de hotel y dos días menos de trabajo en la fábrica. Si esperamos, quizá la levanten. Las huelgas se levantan los martes a las once de la noche o no se levantan.',
     { cd: 900, choices: [op('hoy', 'Todos hoy', 'Caro y seguro.', [cash(-0.16, 'logistics'), dev(-2)]), op('esperar', 'Esperar hasta el martes a la noche', 'Si sale bien, no pasó nada. Si sale mal, falta media telemetría el viernes.', [pres(4), conf(-1)]), op('partir', 'Hoy los que arman, el resto en autos alquilados', 'Diecinueve autos y diecinueve músicas distintas.', [cash(-0.09, 'logistics'), fat(3, 'pit'), fab(1)])] }),
 
-  ev('barro', s => si(ultimaEn(s, 'spa', 'silverstone', 'interlagos', 'suzuka', 'montreal', 'zandvoort') && lluviaUltima(s), 2.6), voz('truckDriver'), 'info', 'Traje once kilos de {ultimoLugar}',
+  ev('barro', s => si(ultimaEn(s, 'spa', 'silverstone', 'zandvoort') && lluviaUltima(s), 2.6), voz('truckDriver'), 'info', 'Traje once kilos de {ultimoLugar}',
     'Desarmamos con lluvia y barro hasta el tobillo. En {sede} pesé las alfombras del box antes de lavarlas y después: once kilos y cuatrocientos gramos de {ultimoLugar} en el camión. Los declaré como «muestra geológica» y nadie me dijo nada en la frontera.\n\nTambién volvió un zapato que no es de ninguno de los nuestros. Talle 47. Lo tengo en la cabina.', { cd: 900, effects: [fab(2)] }),
 
   ev('agua-altura', s => si(proximaEs(s, 'mexico') && diasGp(s) > 3, 3), voz('cook'), 'info', 'En {proximoLugar} el agua hierve antes',
@@ -74,6 +74,6 @@ export const CAMINOS: EventDef[] = [
     'Hicimos la cuenta: en las últimas tres semanas el equipo de pista durmió un promedio de cinco horas y veinte. En {ultimoLugar} hubo catorce errores chicos. Ninguno costó puntos. Son catorce.\n\nPara {proximoLugar} puedo pedirle a la fábrica un segundo grupo que releve a la mitad. Son buenos, pero hace un año que no pisan un circuito.',
     { cd: 330, choices: [op('relevo', 'Relevar a la mitad', 'Gente fresca que va a preguntar dónde están las cosas.', [cash(-0.11, 'logistics'), fat(-12, 'pit'), pit(-1), fab(2)]), op('seguir', 'Seguir con los mismos', 'Se conocen de memoria. Están agotados de memoria.', [fat(6, 'pit'), uni(1)]), op('menos', 'Los mismos, con el viernes recortado', 'Una práctica menos de trabajo real.', [conf(-3), fat(-6, 'pit'), fab(3)])] }),
 
-  ev('camion-publicidad', s => si(temporada(s) && diasDesdeCarrera(s) <= 9, 0.5), voz('truckDriver'), 'info', 'Un club de fans me siguió 200 kilómetros',
+  ev('camion-publicidad', s => si(temporada(s) && diasDesdeCarrera(s) <= 9 && vuelvePorRuta(s), 0.9), voz('truckDriver'), 'info', 'Un club de fans me siguió 200 kilómetros',
     'Volviendo de {ultimoLugar} se me pegó una combi con banderas de {equipo}. Me pasaron, frenaron, me dejaron pasar, me volvieron a pasar. En la primera estación bajaron todos a sacarse fotos con el camión.\n\nPreguntaron si el auto estaba adentro. Les dije que llevaba quesos. Uno le puso la oreja al costado y dijo que se oía el turbo.', { cd: 1500, effects: [fans(0.5), fab(1)] }),
 ];

@@ -1,13 +1,11 @@
 /** Sucesos con la FIA y con los otros equipos: consultas, pactos, favores, multas y silencios. */
-import { AERO, DEPOR, DT, ESTRAT, RIVAL, de, voz } from '../cast';
+import { AERO, DEPOR, DT, ESTRAT, REX, RIVAL, de, voz } from '../cast';
 import { alLimite, choqueUltima, daysOk, diasDesdeCarrera, entre, faltan, mercado, motor, motorCliente, nadie, pos, proyectos, rival, rivalMejor, si, temporada } from '../cond';
 import { cash, conf, dev, fab, fans, fat, fia, leak, legal, mor, op, pol, pres, relT, rep, uni } from '../fx';
 import type { EventDef, GameState } from '../types';
 import { aquel, cierra, con, deja, enCurso, ev, tras } from './_kit';
 
 const obra = { actors: nadie, vars: enCurso }, justo = (s: GameState): boolean => (alLimite(s)?.legality ?? 100) < 70;
-/** Intermediario ficticio: trae lo que nadie quiere proponer con su nombre. Las maniobras turbias van con él y no con jefes reales. */
-const REX = { from: 'Rex Halloran', fromRole: 'Consultor del paddock' };
 export const FIA_Y_RIVALES: EventDef[] = [
   ev('consulta-previa', s => si(proyectos(s) > 0 && faltan(s) > 4, 1.3), AERO, 'decision', ['¿Preguntamos o no preguntamos?', 'Una duda sobre {pieza}'],
     'Hay una ranura en {pieza} que el reglamento no prohíbe ni menciona. Si le preguntamos a la FIA, contesta en dos semanas. Si dice que no, perdimos la idea. Si dice que sí, la respuesta se publica y la copian diez equipos.\n\nSi no preguntamos y alguien protesta, la discusión va a ser con el auto en el parque cerrado.',
@@ -71,8 +69,8 @@ export const FIA_Y_RIVALES: EventDef[] = [
     { actors: rival(true), cd: 1100, choices: [op('protestar', 'Presentarla vos', 'Puede bajar a quien va primero. Va a tener tu firma, no la de {rival}.', [relT(5), fia(-2), pol(-4), rep(-1), fans(-1)]), op('rechazar', 'Que firme quien la escribió', 'Digno. El alerón se sigue levantando.', [relT(-4), rep(1)]), op('jueves', 'Mandarle las fotos a la FIA, sin protesta', 'Sin ruido. Tampoco se entera nadie de que ayudaste.', [fia(4), pol(1), relT(1)])] }),
 
   ev('inspeccion-sorpresa', s => si(proyectos(s) > 0 && !entre(s, 8, 8), 0.9), voz('cabinet'), 'decision', ['Hay dos inspectores en la recepción', 'Vinieron sin avisar'],
-    '8:05. Tres líneas. Uno: dos inspectores de la FIA están en la recepción de {sede} y quieren ver los registros del túnel. Dos: tienen derecho. Tres: {jefeAero} está adentro del túnel con {pieza} y pidió veinte minutos antes de abrir.\n\nLes ofrecí café. Uno dijo que sí. El otro miró el reloj.',
-    { ...obra, cd: 900, urgent: true, expiresDays: 2, choices: [op('abrir', 'Que entren ya', 'Van a ver el proyecto a medio hacer. Y van a ver que no escondés nada.', [fia(5), dev(-1), legal(3)]), op('veinte', 'Darle los veinte minutos', 'Quizá sólo quiere guardar una maqueta. Vos no sabés, y ellos tampoco.', [fia(-3), dev(1), pres(3)]), op('acompanar', 'Bajar vos y hacer el recorrido con ellos', 'Tres horas. Se fijan en todo, también en vos.', [fia(6), rep(0.5), fat(6, 'manager')])] }),
+    '8:05. Tres líneas. Uno: dos inspectores de la FIA están en la recepción de {sede} y quieren ver los registros del túnel. Dos: tienen derecho. Tres: hay una corrida en marcha con {pieza} y frenar el túnel lleva veinte minutos.\n\nLes ofrecí café. Uno dijo que sí. El otro miró el reloj.',
+    { ...obra, cd: 900, urgent: true, expiresDays: 2, choices: [op('abrir', 'Que entren ya', 'Van a ver el proyecto a medio hacer. Y van a ver que no escondés nada.', [fia(5), dev(-1), legal(3)]), op('veinte', 'Pedirles los veinte minutos', 'Es verdad, y suena a excusa. Vos lo sabés; ellos no.', [fia(-3), dev(1), pres(3)]), op('acompanar', 'Bajar vos y hacer el recorrido con ellos', 'Tres horas. Se fijan en todo, también en vos.', [fia(6), rep(0.5), fat(6, 'manager')])] }),
 
   ev('cena-jefes', s => si(temporada(s) && daysOk(s, 1, 5), 0.8), RIVAL, 'decision', 'La cena de los jefes de equipo es el jueves',
     'Una vez por año cenamos todos, sin prensa y sin abogados. Este jueves, en {proximoLugar}. Se habla poco de autos. Se dicen dos o tres cosas que después explican el año entero.\n\nEl año pasado no viniste y se habló de tu equipo. Te lo digo con cariño.',

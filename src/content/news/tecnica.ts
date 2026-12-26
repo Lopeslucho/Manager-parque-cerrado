@@ -94,6 +94,6 @@ kurven ~ Fibra más fina, noches más largas ~ {equipo} rehace piezas que ya fun
 previa ~ {equipo}, con pocos repuestos ~ El equipo no dispone de unidades suficientes para reemplazar {pieza} en caso de un nuevo golpe. La fábrica aceleró la producción para cubrir la próxima fecha.
 carga ~ Queda una y hay que cuidarla ~ En {equipo} cuentan las cajas del camión: si se rompe {pieza}, el auto vuelve a la especificación anterior.
 vespertino ~ {equipo} corre con lo justo ~ Los golpes y los plazos de fabricación dejaron al equipo sin respaldo para {pieza}.
-horquilla ~ Con cuidadito, por favor ~ Es lo que le pidieron a los pilotos de {equipo}. No hay más repuestos de {pieza} y la fábrica no llega.
+horquilla ~ Con cuidadito, por favor ~ Es lo que les pidieron a los pilotos de {equipo}. No hay más repuestos de {pieza} y la fábrica no llega.
 tercera ~ Lo que cambia cuando no hay repuesto ~ {equipo} va a arriesgar menos en las prácticas. No se hace una tanda al límite si {pieza} es lo último que queda en el estante.`),
 };

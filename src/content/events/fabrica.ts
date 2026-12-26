@@ -1,6 +1,6 @@
 /** Sucesos de la fábrica: hornos, moldes, pesos, turnos y vecinos. */
 import { AERO, DISENO, DT, RENDI, de, voz } from '../cast';
-import { apurados, daysOk, diasGp, entre, faltan, hay, mes, nadie, player, proyectos, si, temporada } from '../cond';
+import { antiguedad, apurados, daysOk, diasGp, entre, faltan, hay, mes, nadie, player, proyectos, si, temporada } from '../cond';
 import { board, cash, conf, dev, fab, fans, inst, leak, legal, mor, op, pol, pres, rep, uni } from '../fx';
 import type { EventDef } from '../types';
 import { con, enCurso, enTaller, ev } from './_kit';
@@ -38,21 +38,21 @@ export const FABRICA: EventDef[] = [
     'Comieron fideos y preguntaron de todo. Uno le preguntó a {dt} por qué el auto no tiene limpiaparabrisas. {^dt} se quedó pensando un rato más largo de lo que se piensa para contestarle a un chico.\n\nOtra nena quiso saber quién lava las medias de los mecánicos. Nadie supo. Averigüé: cada uno las suyas.', { cd: 700, effects: [fab(2), fans(0.5)] }),
 
   ev('estacionamiento', s => si(hay(s, 'headAero') && hay(s, 'chiefDesigner') && faltan(s) > 0 && daysOk(s, 3, 60), 0.5), de('edificio'), 'decision', 'La guerra del lugar número 7',
-    'El lugar 7 del estacionamiento de {sede} está al lado de la puerta y es a la sombra. Hace seis años que es de Diseño. Esta semana Aerodinámica puso un cono. Diseño corrió el cono. Aerodinámica trajo dos conos y calculó, con un software que cuesta una fortuna, que el 7 tiene «mejor flujo de entrada».\n\nHoy, con {diasGp} días por delante hasta {proximoLugar}, los dos jefes de área fueron a medir el cono. Apareció también una cadena. Yo tengo la tenaza. Usted me dice.',
+    'El lugar 7 del estacionamiento de {sede} está al lado de la puerta y es a la sombra. Siempre fue de Diseño. Esta semana Aerodinámica puso un cono. Diseño corrió el cono. Aerodinámica trajo dos conos y calculó, con un software que cuesta una fortuna, que el 7 tiene «mejor flujo de entrada».\n\nHoy, con {diasGp} días por delante hasta {proximoLugar}, los dos jefes de área fueron a medir el cono. Apareció también una cadena. Yo tengo la tenaza. Usted me dice.',
     { cd: 1500, choices: [op('nadie', 'Que el 7 sea para quien llegue primero', 'Van a empezar a llegar a las seis.', [fab(1), dev(0.5)]), op('mes', 'Que lo use cada mes quien haya hecho la mejor pieza', 'Un premio ridículo. Funcionan muy bien los premios ridículos.', [fab(3), dev(1), uni(-1)]), con(op('bici', 'Convertirlo en estacionamiento de bicicletas', 'Los dos bandos quedan unidos contra vos.', [uni(3), fab(-1)]), 'Hecho. Entran nueve bicicletas. Por ahora hay una, y es mía.')] }),
 
   ev('impresora', s => si(player(s).facilities.factory.level >= 2, 0.5), de('sistemas'), 'info', 'Alguien imprimió un dinosaurio',
     'La impresora de titanio de la nave 2 trabajó tres horas el domingo en un archivo llamado «soporte_final_FINAL_ok». Es un tiranosaurio de once centímetros. Está muy bien resuelto: tiene refuerzos internos y pesa 38 gramos.\n\nEl material vale unos 400 dólares. El dinosaurio apareció hoy arriba del escritorio de {dt}, sin nota. Nadie en {equipo} sabe nada, con una unanimidad que me emociona.', { cd: 1500, effects: [fab(2)] }),
 
   ev('caja-negra', s => si(proyectos(s) > 1 && player(s).facilities.cfd.level >= 2, 1), de('simulacion'), 'decision', 'Un programa que acierta y no explica',
-    'Probamos un modelo que propone formas a partir de todo lo que corrió {equipo} en diez años. Le pedimos ideas para {pieza} y devolvió treinta. Veintiséis son absurdas. Cuatro son mejores que las nuestras, y nadie en la sala puede decir por qué.\n\n{jefeAero} no quiere montar nada que no entienda. Yo tampoco, salvo cuando miro el número.',
+    'Probamos un modelo que propone formas a partir de todo lo que corrió {equipo} hasta hoy. Le pedimos ideas para {pieza} y devolvió treinta. Veintiséis son absurdas. Cuatro son mejores que las nuestras, y nadie en la sala puede decir por qué.\n\n{jefeAero} no quiere montar nada que no entienda. Yo tampoco, salvo cuando miro el número.',
     { ...obra, cd: 900, choices: [op('usar', 'Fabricar una de las cuatro y medirla', 'Rápido. Si falla, no vamos a saber qué aprender.', [dev(4), fab(-2)]), op('entender', 'Que Aerodinámica desarme una hasta entenderla', 'Lento y nuestro.', [dev(1), dev(2, 'nextCar'), fab(2)]), op('no', 'Dejar el programa para después', 'Se pierde una ventaja que otros quizás no pierdan.', [fab(1)])] }),
 
   ev('turno-noche', s => si(apurados(s) > 0, 1.8), voz('composites'), 'decision', 'Las chicas del turno noche',
     'Llevan diecinueve noches seguidas laminando {pieza}. Ayer una puso la fibra al revés y se dio cuenta sola, a las cinco, y lloró de bronca. No pasó nada, la capa se despega. Pero yo prefiero tirar una tela y no una persona.\n\nNo piden plata. Piden saber cuándo termina.',
     { ...obra, choices: [op('fecha', 'Ponerle fecha: esta semana es la última', 'La pieza va a tardar algo más.', [dev(-3), fab(6)]), op('plata', 'Pagar doble y terminar el lote', 'Sirve una vez. {^compuestos} dice que no es lo que pidieron.', [cash(-0.15, 'salEngineers'), dev(2), fab(-3)]), op('ir', 'Ir vos a las cinco de la mañana', 'No cura una pieza más rápido. Igual lo van a contar.', [fab(4), { type: 'fatigue', target: 'manager', value: 5 }])] }),
 
-  ev('impacto', s => si(entre(s, 11, 1), 2.4), DISENO, 'decision', ['La trompa {anioProx} no pasó el ensayo de choque', 'Treinta y cuatro milésimas'],
+  ev('impacto', s => si(entre(s, 11, 1), 2.4), DISENO, 'decision', ['La trompa {anioProx} no pasó el ensayo de choque', 'Seis por ciento de más'],
     'Era el ensayo frontal, el importante. La trompa frenó el carro en la distancia correcta y con un pico de fuerza un seis por ciento más alto de lo permitido. No pasó. Se deshizo muy lindo, si sirve de algo.\n\nPodemos agregar capas y volver el martes: suma 600 gramos, bien adelante, donde menos los quiero. O rediseñar el cono y volver en tres semanas, con el calendario mirándonos.',
     { cd: 330, choices: [op('capas', 'Agregar capas', 'Pasa casi seguro y pesa para siempre.', [dev(-1, 'nextCar'), cash(-0.15, 'development')]), op('cono', 'Rediseñar el cono', 'Mejor pieza, si llega.', [dev(2, 'nextCar'), cash(-0.35, 'development'), pres(3)])] }),
 
@@ -60,11 +60,11 @@ export const FABRICA: EventDef[] = [
     'El molde izquierdo de {pieza} salió impecable. El derecho también salió izquierdo. Alguien espejó el archivo dos veces, una para corregir a quien ya lo había corregido.\n\nTenemos dos izquierdos de exposición. El derecho está listo el jueves. Agregué una flecha pintada en cada bloque, tamaño vaca.', { ...obra, cd: 700, effects: [dev(-2), cash(-0.04, 'manufacture')] }),
 
   ev('buzon', s => si(faltan(s) > 0, 0.9), voz('tunnel'), 'decision', 'La mejor idea del buzón es de quien limpia el túnel',
-    'Yolanda Prieto limpia la sección de pruebas de {equipo} hace ocho años. Dejó un papel en el buzón: dice que el polvo se junta siempre en el mismo rincón, detrás de la rueda trasera izquierda de la maqueta, y nunca en el derecho. «Debe ser que ahí el aire se cansa.»\n\nLo medí. Tiene razón. Tenemos una asimetría que nadie había visto porque todos miramos pantallas.',
+    'Yolanda Prieto limpia todas las noches la sección de pruebas de {equipo}. Dejó un papel en el buzón: dice que el polvo se junta siempre en el mismo rincón, detrás de la rueda trasera izquierda de la maqueta, y nunca en el derecho. «Debe ser que ahí el aire se cansa.»\n\nLo medí. Tiene razón. Tenemos una asimetría que nadie había visto porque todos miramos pantallas.',
     { cd: 1500, choices: [op('premio', 'Darle el premio a la mejor idea del año', 'Es lo que dice el reglamento del buzón. Aerodinámica se lleva un golpecito.', [fab(6), dev(2), cash(-0.01, 'salStaff')]), op('callar', 'Corregir la asimetría y mencionarla en privado', 'Se arregla igual. Yolanda se entera de que fue útil.', [dev(2), fab(1)]), con(op('invitar', 'Invitarla a la reunión de aerodinámica de los martes', 'Raro para todos. Puede ser lo mejor del mes.', [fab(4), uni(2), dev(1.5)]), 'Vino con el cuaderno donde anota qué se ensucia. Nos quedamos una hora con ese cuaderno.')] }),
 
-  ev('goteo', s => si(faltan(s) > 0, 0.4), de('edificio'), 'info', 'El auto de la recepción pierde aceite',
-    'El auto histórico que está en la entrada de {sede} dejó una mancha del tamaño de una pizza. No arranca desde 1998 y no debería tener una gota.\n\nPuse una bandeja. La gente que visita se saca fotos con la bandeja. Un proveedor me dijo que le parecía «un detalle precioso».', { cd: 1500, effects: [fans(0.5)] }),
+  ev('goteo', s => si(faltan(s) > 0 && antiguedad(s) >= 8, 0.4), de('edificio'), 'info', 'El auto de la recepción pierde aceite',
+    'El auto histórico que está en la entrada de {sede} dejó una mancha del tamaño de una pizza. Hace años que no arranca y no debería tener una gota.\n\nPuse una bandeja. La gente que visita se saca fotos con la bandeja. Un proveedor me dijo que le parecía «un detalle precioso».', { cd: 1500, effects: [fans(0.5)] }),
 
   ev('simulacro', s => si(diasGp(s) > 4, 0.6), de('edificio'), 'info', 'El simulacro de incendio salió mal y bien',
     'Sonó la alarma a las 11. En cuatro minutos había 600 personas en la playa de estacionamiento, que es buen tiempo. Faltaban siete. Estaban en el túnel, en medio de una corrida, y contestaron por el interno que «si es de verdad, avisen».\n\nAnoté sus nombres para la charla de seguridad. {^tunelera} figura primera en la lista y lo discute.', { cd: 700, effects: [fab(1)] }),
@@ -88,8 +88,8 @@ export const FABRICA: EventDef[] = [
     'En la hora 31 del ensayo, la caja que va a {proximoLugar} hace un «tac» al pasar de sexta a séptima. No pierde aceite, no sube de temperatura y los números dan bien. {^mecanico} le puso la mano encima, cerró los ojos y dijo «no me gusta».\n\nAbrirla son dos días. Si no la abrimos, la usamos con el «tac» adentro.',
     { cd: 300, choices: [op('abrir', 'Abrirla', 'Dos días y quizás nada.', [cash(-0.05, 'manufacture'), fab(2), conf(1)]), op('usar', 'Confiar en los números', 'Los números no tienen manos.', [pres(2), fab(-1)]), op('repuesto', 'Mandar la de repuesto y abrir ésta con calma', 'Lo más prudente, hasta que haga falta otra de repuesto.', [cash(-0.08, 'logistics'), pres(1)])] }),
 
-  ev('foto-cuaderno', s => si(proyectos(s) > 0, 0.7), AERO, 'info', 'Una servilleta de {ultimoLugar}',
-    'En el vuelo de vuelta de {ultimoLugar} dibujé en una servilleta cómo creo que {rival} hace trabajar el borde del difusor. La azafata me la quiso tirar dos veces.\n\nLa pasé a CFD hoy. No es lo que hacen ellos. Es mejor para nosotros: aplicado a {pieza} da un poco más de carga y no molesta atrás. Guardé la servilleta en un folio.', { ...obra, effects: [dev(3)] }),
+  ev('foto-cuaderno', s => si(proyectos(s) > 0, 0.7), AERO, 'info', 'Un dibujo del vuelo desde {ultimoLugar}',
+    'En el vuelo de vuelta de {ultimoLugar} dibujé en la bolsa del avión cómo creo que {rival} hace trabajar el borde del difusor. La azafata la miró con preocupación.\n\nLa pasé a CFD hoy. No es lo que hacen ellos. Es mejor para nosotros: aplicado a {pieza} da un poco más de carga y no molesta atrás. Guardé la bolsa en un folio.', { ...obra, effects: [dev(3)] }),
 
   ev('orden-escritorio', s => si(faltan(s) > 0, 0.5), voz('cabinet'), 'decision', 'La luz de la oficina de {disenador}',
     '23:15. Tres líneas. Uno: la oficina de Diseño tiene la luz prendida desde el lunes. Dos: adentro hay una bolsa de dormir. Tres: el plano que está en la mesa es el del auto {anioProx} y está fechado hoy, tachado, y hoy, otra vez.\n\nNo es una emergencia. Lo anoto antes de que lo sea.',

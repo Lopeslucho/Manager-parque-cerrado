@@ -142,7 +142,7 @@ export const PREVIA: Pregunta[] = [
   // ───────────── El circuito ─────────────
   p('dificil-pasar', 'pre', '', 'tercera previa', 5, ['En {lugar} casi no se pasa. ¿La carrera se corre el sábado?', '{^lugar} es de las pistas donde menos se adelanta. ¿Arriesgan más en clasificación?'], [
     C('Se corre el sábado, y el domingo en los boxes. Vamos a cuidar un juego de blandas para la última salida.', '{equipo} prepara el sábado de {lugar}', pres(-1)),
-    B('Le pedí a los pilotos que el sábado se olviden de cuidar el auto.', '{jefe} les soltó la rienda a los pilotos para el sábado', mor(3), fans(1), pres(2)),
+    B('Les pedí a los pilotos que el sábado se olviden de cuidar el auto.', '{jefe} les soltó la rienda a los pilotos para el sábado', mor(3), fans(1), pres(2)),
     H('Sí, y no es nuestro fuerte. Nos convendría que lloviera.', '{jefe}: «Nos convendría que lloviera»', rep(0.5), mor(-1)),
   ], 'dificilPasar'),
   p('callejero', 'pre', '', 'horquilla vespertino', 4, '{^lugar} es una pista entre muros. ¿Cuántos repuestos trajeron?', [
@@ -177,7 +177,7 @@ export const PREVIA: Pregunta[] = [
   ], 'sprint'),
   p('primera-vez', 'pre', '', 'vespertino horquilla', 6, 'Es la primera vez que la Fórmula 1 corre en {lugar}. ¿Qué es lo que no se puede ensayar en el simulador?', [
     C('El asfalto. Lo escaneamos entero y así y todo nadie sabe cómo va a agarrar a las tres de la tarde.', 'El asfalto de {lugar}, la gran incógnita', pres(-1)),
-    H('La salida de boxes. En la computadora entra un auto y medio.', '{jefe} advierte por la salida de boxes de {lugar}', fia(1), rep(0.5)),
+    H('La salida de boxes. En la computadora entra un auto y medio de ancho, y van a salir dos.', '{jefe} advierte por la salida de boxes de {lugar}', fia(1), rep(0.5)),
     B('Nada. Llegamos con más vueltas virtuales que nadie.', '{equipo} llega con «más vueltas que nadie»', pres(2), fab(1)),
   ], 'primeraVez'),
   p('ganador-anterior', 'pre', '', 'vespertino', 3, 'El año pasado acá ganó {ganadorAnterior}. ¿Ese antecedente pesa en algo?', [

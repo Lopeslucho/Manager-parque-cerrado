@@ -228,7 +228,7 @@ tercera ~ {lugar}: nadie sabe nada, y es buenísimo ~ Sin datos de años anterio
 horquilla ~ Caminamos {lugar} y tenemos ampollas ~ Hay una bajada que va a dar que hablar y una salida de boxes que asusta.
 corde ~ Una página en blanco: {lugar} ~ Alguien va a ser la primera persona en equivocarse en la curva uno.`),
   'circ.final': N(0.4, 'neutro', `
-vespertino ~ {lugar} baja el telón ~ El {gp} cierra una temporada larga. Algunos se despiden de su equipo y todavía no lo dijeron.
+vespertino ~ {lugar} apaga la luz ~ El {gp} cierra una temporada larga. Algunos se despiden de su equipo y todavía no lo dijeron.
 previa ~ El {gp} cierra la temporada ~ {lugar} recibe la última fecha del campeonato. Con la bandera a cuadros quedarán definidos todos los puestos del reparto de premios.
 horquilla ~ La última y nos vamos ~ {lugar}, último domingo del año. Después hay que hablar con la familia.
 row ~ Todos dicen que extrañarán las carreras ~ Los mecánicos lo dicen con el pasaje de vuelta en la mano. Se corre en {lugar}.

@@ -1,6 +1,6 @@
 /** Sucesos de los pilotos: entrenamientos, butacas, cascos, radios y pedidos. Sólo situaciones deportivas o de trabajo. */
 import { COMER, DEPOR, PIL, RENDI, de, voz } from '../cast';
-import { choqueUltima, contraMeta, diasDesdeCarrera, diasGp, edad, entre, faltan, hechas, pareja, pilotos, player, podio, proximaEs, relacion, sequia, si, temporada, titular, ultima, ultimaEn } from '../cond';
+import { choqueUltima, contraMeta, diasDesdeCarrera, diasGp, edad, entre, faltan, hechas, pareja, pilotos, player, podio, proximaEs, relacion, sequia, si, temporada, titular, ultima, ultimaEn, vuelvePorRuta } from '../cond';
 import { D, D2, board, cash, conf, dev, fab, fans, fat, fia, inst, mates, mor, op, pit, pres, relD, rep, spon, uni } from '../fx';
 import type { Driver, GameState } from '../../core/types/game';
 import type { EventDef } from '../types';
@@ -83,7 +83,7 @@ export const PILOTOS: EventDef[] = [
     'El reglamento ahora permite cambiarlo y quiero hacerlo para {anioProx}. El que tengo me lo dieron porque era el que quedaba. El que quiero es el del karting con el que gané mi primera carrera, con una rueda pinchada, además.\n\n{comercial} me avisó que hay 40.000 gorras impresas.',
     { ...uno, cd: 2500, choices: [op('si', 'Que lo cambie', 'Las gorras se liquidan. El número queda.', [mor(6, D), relD(5), cash(-0.6, 'merch'), fans(1)]), op('despues', 'Pedirle que espere un año', 'Se venden las gorras. El karting puede esperar.', [relD(-3), mor(-2, D)])] }),
 
-  ev('acompanante', s => si(temporada(s) && diasGp(s) <= 10 && hechas(s) > 0, 0.8), voz('truckDriver'), 'driver', 'Viajó {pilotoApellido} en mi camión',
+  ev('acompanante', s => si(temporada(s) && diasGp(s) <= 10 && hechas(s) > 0 && vuelvePorRuta(s), 1.4), voz('truckDriver'), 'driver', 'Viajó {pilotoApellido} en mi camión',
     'Me pidió venir en el camión desde {ultimoLugar}. Nueve horas. Trajo su almohada. Habló las primeras dos, durmió cuatro y las últimas tres me hizo preguntas sobre el peso de los ejes.\n\nEn la aduana le pidieron el documento y le preguntaron la profesión. Dijo «acompañante».', { ...uno, cd: 1200, effects: [fab(3), mor(3, D), uni(2)] }),
 
   ev('microfono', s => si(temporada(s) && hechas(s) >= 5, 0.9), voz('pressChief'), 'decision', '{pilotoApellido} se levantó de una entrevista',

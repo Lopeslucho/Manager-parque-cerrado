@@ -97,3 +97,27 @@ export const CON_ARTICULO: Record<string, Record<string, string>> = {
   facility: { windTunnel: 'el túnel de viento', cfd: 'el centro de cálculo', simulator: 'el simulador', factory: 'el taller', designOffice: 'la oficina técnica', pitTraining: 'el centro de paradas', academy: 'la academia', hq: 'la sede' },
   puElement: { ICE: 'el motor de combustión', TC: 'el turbo', ES: 'la batería', CE: 'la centralita', MGUK: 'el motor eléctrico', EXH: 'el escape' },
 };
+
+/** Rótulos cortos del muro en celular (uso con el pulgar). */
+export const MURO_MOVIL = {
+  ordenes: 'Órdenes',
+  puesta: 'Puesta a punto',
+  ingeniero: 'Ingeniero',
+  frenarProg: 'Frenar tanda',
+  seguirProg: 'Seguir tanda',
+  abrirMandos: 'Abrir mandos',
+  achicarMandos: 'Achicar mandos',
+  verTabla: 'Tiempos',
+  corte: 'Corte',
+  enZona: 'en zona',
+  boxes: 'A boxes',
+  cancelar: 'Cancelar',
+  salir: 'Que salga',
+  volver: 'Que vuelva',
+  sinTiempo: 'Sin t.',
+  enGaraje: 'En box',
+  enPista: 'Pista',
+  adelante: 'Adel.',
+  atras: 'Atrás',
+  verOtro: 'Ver otro auto',
+} as const;

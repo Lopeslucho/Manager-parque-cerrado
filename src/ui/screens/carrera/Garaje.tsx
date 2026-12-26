@@ -12,7 +12,7 @@ const nombreDe = (p: RunProgram | undefined): string => PROGRAMAS.find((x) => x.
 /** juegos sin estrenar del compuesto que toca en este segmento */
 const nuevos = (v: Vivo, i: number, k: 'S' | 'M'): string => { const n = v.juegos(i).filter((x) => x.kind === k && !x.used).length, q = gomas(k); return n === 0 ? `Sin ${q} nuevos` : n === 1 ? `Queda un juego nuevo de ${q}` : `Quedan ${n} juegos nuevos de ${q}`; };
 const LARGO = new Set<RunProgram>(['longRun', 'tyreTest']);
-function estado(v: Vivo, c: CarFrame, f: SessionFrame): string {
+export function estadoGaraje(v: Vivo, c: CarFrame, f: SessionFrame): string {
   if (c.eliminated) return 'Quedó eliminado'; if (c.status === 'retired' || c.status === 'stopped') return 'No vuelve a salir'; if (f.phase === 'finished') return 'Terminó';
   if (c.status === 'garage') return 'En el garaje'; if (c.status === 'pitExit' || c.status === 'outLap') return 'Saliendo: vuelta de calentamiento'; if (c.status === 'inLap' || c.status === 'pitEntry' || c.status === 'pitBox') return 'Volviendo a boxes';
   return v.esClasi ? `Vuelta lanzada: ${cron(c.curLapTime, 1)}` : `${nombreDe(c.program)}${c.runLapsLeft ? `, ${c.runLapsLeft === 1 ? 'queda' : 'quedan'} ${vueltas(c.runLapsLeft)}` : ''}`;
@@ -34,7 +34,7 @@ export function PanelGaraje({ i }: { i: number }) {
   const lider = f.cars[f.order[0]!]!, delta = c.bestLap > 0 && lider.bestLap > 0 ? c.bestLap - lider.bestLap : null;
   return (
     <section className={cx('car-auto es-garaje', foco && 'es-foco', c.eliminated && 'es-fuera')} aria-label={`Auto de ${q}`} onPointerDown={() => { if (!foco) v.foco.setState({ car: i }); }}>
-      <header><PosBadge pos={f.order.indexOf(i) + 1} mine size="l" /><div className="car-auto-q"><b className="u-corta">{q}</b>{al ? <small className="car-alerta" data-tono={al.tono}><Icono n="alerta" size={14} /><span className="u-corta">{al.texto}</span></small> : <small className="u-corta">{estado(v, c, f)}</small>}</div>
+      <header><PosBadge pos={f.order.indexOf(i) + 1} mine size="l" /><div className="car-auto-q"><b className="u-corta">{q}</b>{al ? <small className="car-alerta" data-tono={al.tono}><Icono n="alerta" size={14} /><span className="u-corta">{al.texto}</span></small> : <small className="u-corta">{estadoGaraje(v, c, f)}</small>}</div>
         {garaje ? <Button size="s" kind="primary" disabled={!puede} onClick={() => setArmar(true)}>Que salga</Button> : <Button size="s" disabled={c.status === 'inLap' || c.status === 'pitEntry' || c.status === 'pitBox'} onClick={() => v.mandar({ type: 'boxNow', car: i }, `${q} vuelve a boxes`)}>Que vuelva</Button>}</header>
       <div className="car-g-tiempos"><div><small>Mejor</small><b className="u-dato">{c.bestLap > 0 ? cron(c.bestLap) : '–'}</b><span>{delta === null ? '' : delta === 0 ? 'el mejor' : `a ${n1(delta, 3)}`}</span></div>
         {corte ? <div data-tono={corte.margen === null ? '' : corte.pos <= corte.n ? 'bien' : 'mal'}><small>Corte, {corte.n}.º</small><b className="u-dato">{corte.margen === null ? 'sin tiempo' : `${corte.pos <= corte.n ? '+' : '−'}${n1(Math.abs(corte.margen), 3)}`}</b><span>{corte.margen === null ? '' : corte.pos <= corte.n ? 'adentro' : 'afuera'}</span></div> : <div><small>Última</small><b className="u-dato">{c.lastLap > 0 ? cron(c.lastLap) : '–'}</b><span>{v.esPractica && g.saber[i]?.carrera ? `ritmo de carrera ${cron(g.saber[i]!.carrera!, 1)}` : ''}</span></div>}
@@ -48,7 +48,7 @@ export function PanelGaraje({ i }: { i: number }) {
     </section>
   );
 }
-function ArmarSalida({ i, cerrar }: { i: number; cerrar: () => void }) {
+export function ArmarSalida({ i, cerrar }: { i: number; cerrar: () => void }) {
   const v = useVivo(), f = usePulso(300), q = v.apellido(i), [prog, setProg] = useState<RunProgram>(v.esClasi ? 'qualiSim' : 'setup'), P = PROGRAMAS.find((x) => x.v === prog)!, [laps, setLaps] = useState(P.laps), actual = v.auto(i).tyre.set;
   const sets = [...v.entries[i]!.tyreSets.filter((x) => x.id === actual && !x.returned).map((x) => ({ ...x, used: true, ageLaps: v.auto(i).tyre.age, wear: v.auto(i).tyre.wear })), ...v.juegos(i)].filter((x) => !x.reservedFor || x.reservedFor === v.cfg.kind), clase = (x: { kind: TyreSet; ageLaps: number }): string => `${x.kind}${Math.round(x.ageLaps)}`, unicos = [...new Map(sets.sort((a, b) => a.wear - b.wear).map((x) => [clase(x), x])).values()].sort((a, b) => 'SMHIW'.indexOf(a.kind) - 'SMHIW'.indexOf(b.kind) || a.wear - b.wear);
   const must = v.clave === 'SQ' ? v.cfg.rules.sprintQualiSegments[f.segment]?.compound : undefined, gastoNuevo = !!must && f.segment < 2 && v.tiempoSeg(i) > 0, [set, setSet] = useState(() => (unicos.find((x) => x.kind === (must ?? (v.esClasi ? 'S' : 'M')) && (!gastoNuevo || x.used)) ?? unicos[0])?.id ?? ''), s = unicos.find((x) => x.id === set), aire = hueco(v, f), seg = v.cfg.circuit.refPole * (laps + 2.4) + 30;

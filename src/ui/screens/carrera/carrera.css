@@ -162,18 +162,158 @@
 
   @media (min-width: 1700px) { .car { grid-template-columns: 300px minmax(0, 1fr) 420px; grid-template-rows: 64px minmax(0, 1fr) auto; } .car-auto { padding: 14px 20px 16px; gap: 11px; } .car-ord button { height: 32px; font-size: var(--t-2); } .car-ord { grid-template-columns: 60px 1fr; } }
 
-  /* ── celular: una cosa por vez, la decisión siempre arriba de todo ── */
-  .car.es-movil { grid-template: 'barra' auto 'cuerpo' minmax(0, 1fr) 'solapas' 56px / minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
-  .es-movil .car-barra { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px 10px 4px; } .es-movil :is(.car-b-acto, .car-b-clima) { display: none; } .es-movil .car-b-gp { margin-left: -4px; } .es-movil .car-b-gp small { display: none; } .es-movil .car-b-vuelta { padding-left: 12px; } .es-movil .car-b-vuelta b { font-size: var(--t-6); } .es-movil .car-b-bandera { min-width: 0; flex: 1; padding-inline: 6px; font-stretch: 88%; overflow: hidden; text-overflow: ellipsis; }
-  .es-movil .car-tiempo { flex-basis: 100%; padding-left: 8px; justify-items: stretch; } .es-movil .car-tiempo-fila { gap: 8px; } .es-movil .car-play { width: 48px; height: 44px; flex: none; } .es-movil .car-vel { flex: 1; } .es-movil .car-vel button { flex: 1; min-width: 0; height: 42px; } .es-movil .car-dir { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; flex: none; } .es-movil .car-salto .btn-ic { width: 44px; height: 44px; } .es-movil .car-salto .btn-ic + .btn-ic { display: none; }
-  .es-movil > :is(.car-torre, .car-pista, .car-autos) { grid-area: cuerpo; display: none; border: 0; } .es-movil[data-solapa='torre'] > .car-torre { display: flex; } .es-movil[data-solapa='pista'] > .car-pista { display: block; } .es-movil[data-solapa='autos'] > .car-autos { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; overflow-y: auto; }
-  .es-movil[data-solapa='torre'] .car-t-cab { height: 44px; } .es-movil .car-torre ol { overflow-y: auto; } .es-movil .car-torre li { height: max(44px, calc(100% / var(--n))); } .es-movil .car-torre li button { font-size: var(--t-4); padding-right: 14px; }
-  .es-movil .car-auto { padding: 14px 16px 18px; gap: 12px; } .es-movil .car-auto + .car-auto { border-left: 0; border-top: 8px solid var(--asf-0); } .es-movil .car-inst { grid-template-columns: repeat(3, minmax(0, 1fr)); } .es-movil .car-goma { grid-column: 1 / -1; } .es-movil .car-ord { grid-template-columns: minmax(0, 1fr); gap: 4px; } .es-movil .car-ord button { height: 44px; font-size: var(--t-2); font-stretch: 80%; } .es-movil .car-mas { height: 44px; } .es-movil .car-box { min-height: 44px; }
-  .es-movil > .car-lado { display: contents; } .es-movil .car-lado > :is(.solapas, .car-lado-cuerpo) { display: none; } .es-movil[data-solapa='muro'] > .car-lado { grid-area: cuerpo; display: flex; border: 0; } .es-movil[data-solapa='muro'] .car-lado > .solapas { display: flex; } .es-movil[data-solapa='muro'] .car-lado > .car-lado-cuerpo { display: flex; }
-  .es-movil .car-dec { position: fixed; z-index: 25; inset: auto 0 0; max-height: 78dvh; overflow-y: auto; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: var(--sombra-flotante); border: 0; animation-name: car-sube; } @keyframes car-sube { from { translate: 0 40px; opacity: 0; } } .es-movil .car-dec li button { min-height: 56px; } .es-movil .car-dec kbd { display: none; }
-  .car-solapas { grid-area: solapas; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--asf-0); border-top: 1px solid var(--linea); } .car-solapas button { font-size: var(--t-2); font-weight: 620; color: var(--txt-2); text-align: center; } .car-solapas button[aria-pressed='true'] { color: var(--txt); box-shadow: inset 0 3px var(--equipo-texto); }
-  .es-movil .car3-rot-d, .es-movil .car3-rot-m, .es-movil .car3-rot-q small { display: none; } .es-movil .car3-cams button { height: 44px; } .es-movil .car-pista.es-3d { --pie: 52px; } .es-movil .car-mapa.car3-mapa { width: 132px; right: 8px; } .es-movil .car3-sub { max-width: calc(100% - 24px); width: max-content; } .es-movil .car3-carga { inset: 60px 12px auto; } .es-movil .car3-carga > i { width: 100%; }
-  .es-movil .car-antes { flex-direction: column; align-items: stretch; gap: 12px; } .es-movil .car-saltando { left: 12px; right: 12px; translate: 0 0; white-space: normal; } .es-movil .car-saltando > i { flex: 1; width: auto; } .es-movil .car-rep { flex-wrap: wrap; } .es-movil .car-rep input { flex: 1; } .es-movil .car-rep button { min-height: 44px; min-width: 44px; } .es-movil .car-mapa-botones .btn-ic { width: 44px; height: 44px; }
+  /* ── celular: manejo con el pulgar, pista + posiciones + órdenes siempre a mano ── */
+  .car.es-movil { grid-template: 'barra' 46px 'tira' auto 'cuerpo' minmax(150px, 1fr) 'pulgar' auto 'tiempo' auto 'solapas' 52px / minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
+  .es-movil .car-barra { flex-wrap: nowrap; gap: 6px; padding: 0 8px 0 2px; min-height: 46px; }
+  .es-movil .car-barra > .btn-ic { width: 38px; height: 38px; flex: none; }
+  .es-movil .car-b-acto { display: none; }
+  .es-movil .car-b-gp { margin-left: -2px; flex: 0 1 auto; min-width: 0; }
+  .es-movil .car-b-gp small { display: none; }
+  .es-movil .car-b-gp b { font-size: var(--t-2); font-stretch: 92%; overflow: hidden; text-overflow: ellipsis; }
+  .es-movil .car-b-vuelta { padding-left: 8px; flex: none; }
+  .es-movil .car-b-vuelta small { font-size: 10px; }
+  .es-movil .car-b-vuelta b { font-size: var(--t-4); }
+  .es-movil .car-b-vuelta i { font-size: var(--t-2); }
+  .es-movil .car-b-bandera { min-width: 0; flex: 1 1 0; padding: 4px 6px; font-size: 11px; font-stretch: 86%; overflow: hidden; text-overflow: ellipsis; }
+  .es-movil .car-b-clima { display: flex; flex: none; gap: 3px; font-size: 11px; }
+  .es-movil .car-b-clima .u-dato { font-size: 11px; }
+
+  /* cinta horizontal de posiciones en Pista */
+  .car-tira-wrap { grid-area: tira; display: flex; align-items: stretch; height: 44px; background: var(--asf-0); border-bottom: 1px solid var(--linea); min-width: 0; }
+  .car-tira-pos { flex: 1; min-width: 0; display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .car-tira-pos::-webkit-scrollbar { display: none; }
+  .car-tira-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; height: 44px; border-right: 1px solid var(--linea-2); font-size: var(--t-2); white-space: nowrap; color: var(--txt); }
+  .car-tira-chip.es-mio { background: var(--equipo-suave); }
+  .car-tira-chip.es-foco { box-shadow: inset 0 -2px var(--equipo-texto); }
+  .car-tira-chip.es-rival { box-shadow: inset 0 -2px var(--txt-3); }
+  .car-tira-chip.es-fuera { opacity: .48; }
+  .car-tira-chip.es-corte { border-right: 2px solid var(--rojo); }
+  .car-tira-chip b { font-size: 11px; color: var(--txt-2); font-weight: 700; }
+  .car-tira-bar { width: 3px; height: 14px; flex: none; }
+  .car-tira-chip > span { font-weight: 720; font-stretch: 94%; }
+  .car-tira-chip em { font-style: normal; font-size: 11px; color: var(--txt-2); }
+  .car-tira-chip em.es-boxes { background: var(--txt); color: var(--asf-0); padding: 0 4px; font-weight: 700; }
+  .car-tira-chip em.es-tiro { color: var(--txt); font-weight: 760; }
+  .car-tira-chip em.es-tenue { color: var(--txt-3); }
+  .car-tira-mas { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-left: 1px solid var(--linea); background: var(--asf-0); color: var(--txt-2); }
+
+  /* cajón plegable de órdenes al pulgar */
+  .car-pulgar { grid-area: pulgar; background: var(--asf-1); border-top: 1px solid var(--linea); min-width: 0; }
+  .car-pulgar-cab { display: flex; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--linea-2); background: var(--asf-0); }
+  .car-pulgar.es-plegado .car-pulgar-cab { border-bottom: 0; }
+  .car-pulgar-autos { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .car-pulgar-tab { min-width: 0; height: 44px; display: flex; align-items: center; gap: 5px; padding: 0 8px; border-right: 1px solid var(--linea-2); font-size: var(--t-2); color: var(--txt-2); position: relative; }
+  .car-pulgar-tab.es-activo { background: var(--asf-1); color: var(--txt); box-shadow: inset 0 -2px var(--equipo-texto); }
+  .car-pulgar-tab.es-fuera { opacity: .55; }
+  .car-pulgar-tab b { font-weight: 760; color: inherit; flex: none; }
+  .car-pulgar-tab > span { font-weight: 720; }
+  .car-pulgar-tab em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--txt-2); white-space: nowrap; }
+  .car-pulgar-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .car-pulgar-dot.es-mal { background: var(--rojo); }
+  .car-pulgar-dot.es-ojo { background: var(--amarillo); }
+  .car-pulgar-dot.es-bien { background: var(--verde); }
+  .car-pulgar-cab > .btn-ic { width: 44px; height: 44px; flex: none; border-radius: 0; }
+
+  .car-pulgar-cuerpo { display: grid; gap: 6px; padding: 6px 8px 8px; min-width: 0; }
+  .car-pulgar-fuera { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: var(--t-2); color: var(--txt-2); }
+  .car-pulgar-fila { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; }
+  .car-pulgar-info { flex: 1; min-width: 0; display: flex; align-items: center; }
+  .car-pulgar-info.es-col { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .car-pulgar-info.es-col b { font-size: var(--t-2); font-weight: 660; }
+  .car-pulgar-info.es-col small { font-size: 11px; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .car-pulgar-info.es-col small.u-bien { color: var(--verde); }
+  .car-pulgar-info.es-col small.u-mal { color: var(--rojo); }
+  .car-pulgar-al { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-2); font-weight: 660; min-width: 0; }
+  .car-pulgar-al.es-mal { color: var(--rojo); }
+  .car-pulgar-al.es-ojo { color: var(--amarillo); }
+  .car-pulgar-al.es-bien { color: var(--verde); }
+  .car-pulgar-gaps { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+  .car-pulgar-gaps button { display: grid; text-align: left; padding: 4px 6px; min-height: 40px; align-content: center; border: 1px solid var(--linea); border-radius: var(--r-1); background: var(--asf-0); min-width: 0; }
+  .car-pulgar-gaps small { font-size: 10px; color: var(--txt-3); line-height: 1.1; }
+  .car-pulgar-gaps b { font-size: 11px; font-weight: 680; white-space: nowrap; }
+  .car-pulgar-acc { flex: none; display: flex; gap: 6px; }
+  .car-pulgar-acc .btn { min-height: 44px; height: 44px; padding-inline: 10px; font-size: var(--t-2); }
+  .car-pulgar-ords { display: grid; gap: 4px; }
+  .car-pulgar-ords.es-auto { opacity: .55; }
+  .car-pulgar-grp { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--asf-0); border: 1px solid var(--linea); border-radius: var(--r-1); overflow: hidden; }
+  .car-pulgar-grp button { height: 44px; padding: 0 1px; font-size: 11px; font-stretch: 78%; font-weight: 620; color: var(--txt-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--linea-2); }
+  .car-pulgar-grp button:last-child { border-right: 0; }
+  .car-pulgar-grp button[aria-checked='true'] { background: var(--equipo); color: var(--sobre-equipo); font-weight: 740; }
+  .car-pulgar-tools { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap; }
+  .car-pulgar-tools .btn { min-height: 44px; height: 44px; padding-inline: 10px; font-size: var(--t-2); flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .car-pulgar-gomas { display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-2); color: var(--txt-2); flex: 1; padding-left: 2px; }
+  .car-pulgar-ing { flex: none; height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--linea); border-radius: var(--r-1); background: var(--asf-0); color: var(--txt-2); font-size: var(--t-2); font-weight: 620; }
+  .car-pulgar-ing.es-si { background: var(--asf-3); color: var(--txt); border-color: var(--linea-fuerte); box-shadow: inset 0 -2px var(--equipo-texto); }
+
+  /* barra de tiempo abajo, al alcance del pulgar */
+  .es-movil .car-tiempo { grid-area: tiempo; flex-basis: auto; padding: 5px 8px 4px; background: var(--asf-0); border-top: 1px solid var(--linea); justify-items: stretch; gap: 2px; }
+  .es-movil .car-tiempo-fila { gap: 5px; }
+  .es-movil .car-play { width: 46px; height: 44px; flex: none; }
+  .es-movil .car-vel { flex: 1; min-width: 0; }
+  .es-movil .car-vel button { flex: 1; min-width: 0; height: 42px; font-size: var(--t-1); padding: 0; }
+  .es-movil .car-dir { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; flex: none; }
+  .es-movil .car-salto .btn-ic { width: 44px; height: 44px; }
+  .es-movil .car-salto .btn-ic + .btn-ic { display: none; }
+  .es-movil .car-porque { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  .es-movil .car-menu { top: auto; bottom: calc(100% + 6px); right: 0; max-width: calc(100vw - 16px); }
+
+  .es-movil > :is(.car-torre, .car-pista, .car-autos) { grid-area: cuerpo; display: none; border: 0; }
+  .es-movil[data-solapa='torre'] > .car-torre { display: flex; }
+  .es-movil[data-solapa='pista'] > .car-pista { display: block; }
+  .es-movil[data-solapa='autos'] > .car-autos { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; overflow-y: auto; }
+  .car-autos-sel { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; background: var(--asf-1); border-bottom: 1px solid var(--linea-2); }
+  .car-autos-sel .seg button { min-height: 44px; }
+  .car-autos-sel .btn { min-height: 44px; }
+  .es-movil[data-solapa='torre'] .car-t-cab { height: 44px; }
+  .es-movil .car-torre ol { overflow-y: auto; }
+  .es-movil .car-torre li { height: max(44px, calc(100% / var(--n))); }
+  .es-movil .car-torre li button { font-size: var(--t-4); padding-right: 14px; }
+  .es-movil .car-auto { padding: 12px 14px 18px; gap: 12px; }
+  .es-movil .car-auto + .car-auto { border-left: 0; border-top: 8px solid var(--asf-0); }
+  .es-movil .car-inst { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .es-movil .car-goma { grid-column: 1 / -1; }
+  .es-movil .car-ord { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .es-movil .car-ord button { height: 44px; font-size: var(--t-2); font-stretch: 80%; }
+  .es-movil .car-mas { height: 44px; }
+  .es-movil .car-box { min-height: 44px; }
+  .es-movil > .car-lado { display: contents; }
+  .es-movil .car-lado > :is(.solapas, .car-lado-cuerpo) { display: none; }
+  .es-movil[data-solapa='muro'] > .car-lado { grid-area: cuerpo; display: flex; border: 0; }
+  .es-movil[data-solapa='muro'] .car-lado > .solapas { display: flex; }
+  .es-movil[data-solapa='muro'] .car-lado > .car-lado-cuerpo { display: flex; }
+  .es-movil .car-dec { position: fixed; z-index: 35; inset: auto 0 0; max-height: 78dvh; overflow-y: auto; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: var(--sombra-flotante); border: 0; animation-name: car-sube; }
+  @keyframes car-sube { from { translate: 0 40px; opacity: 0; } }
+  .es-movil .car-dec li button { min-height: 56px; }
+  .es-movil .car-dec kbd { display: none; }
+  .car-solapas { grid-area: solapas; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--asf-0); border-top: 1px solid var(--linea); }
+  .car-solapas button { font-size: var(--t-2); font-weight: 620; color: var(--txt-2); text-align: center; min-height: 44px; }
+  .car-solapas button[aria-pressed='true'] { color: var(--txt); box-shadow: inset 0 3px var(--equipo-texto); }
+  .es-movil .car-vista { left: 6px; top: 6px; }
+  .es-movil .car-due { inset: 46px 6px auto 6px; }
+  .es-movil .car-pista:not(.es-3d) > .car3-sub { left: 6px; right: 6px; bottom: 52px; translate: none; width: auto; max-width: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; font-size: 11px; line-height: 1.3; padding: 5px 8px; z-index: 6; }
+  .es-movil .car-pista:not(.es-3d) > .car3-sub b { flex: none; font-size: 10.5px; }
+  .es-movil .car3-rot-d, .es-movil .car3-rot-m, .es-movil .car3-rot-q small { display: none; }
+  .es-movil .car3-cams button { height: 44px; }
+  .es-movil .car-pista.es-3d { --pie: 48px; }
+  .es-movil .car-mapa.car3-mapa { width: 120px; right: 6px; }
+  .es-movil .car3-sub { max-width: calc(100% - 16px); width: max-content; }
+  .es-movil .car3-carga { inset: 52px 10px auto; }
+  .es-movil .car3-carga > i { width: 100%; }
+  .es-movil .car-antes { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .es-movil .car-saltando { left: 12px; right: 12px; translate: 0 0; white-space: normal; }
+  .es-movil .car-saltando > i { flex: 1; width: auto; }
+  .es-movil .car-rep { flex-wrap: wrap; }
+  .es-movil .car-rep input { flex: 1; }
+  .es-movil .car-rep button { min-height: 44px; min-width: 44px; }
+  .es-movil .car-mapa-botones { right: 6px; bottom: 4px; }
+  .es-movil .car-mapa-botones .btn-ic { width: 44px; height: 44px; }
   .car-final .si-movil { display: none; } .es-movil .car-final .no-movil { display: none; } .es-movil .car-final td .si-movil { display: block; color: var(--txt-2); }
   .es-movil .car-final { inset: 0; padding: 0; place-items: stretch; } .es-movil .car-final-caja { min-width: 0; grid-template-columns: minmax(0, 1fr); padding: 24px 16px 32px; align-content: start; } .es-movil .car-cuenta > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  @media (max-height: 700px) {
+    .es-movil .car-due { padding: 5px 8px; gap: 4px 8px; grid-template-columns: auto auto auto; }
+    .es-movil .car-due > :is(.car-due-h, .car-due-t) { display: none; }
+    .es-movil .car-tira-wrap, .es-movil .car-tira-chip, .es-movil .car-tira-mas { height: 38px; }
+    .es-movil .car-pulgar-tab, .es-movil .car-pulgar-cab > .btn-ic, .es-movil .car-pulgar-grp button, .es-movil .car-pulgar-acc .btn { height: 38px; min-height: 38px; }
+    .es-movil .car-pulgar-cuerpo { padding: 4px 6px 5px; gap: 4px; }
+  }
 }

@@ -53,3 +53,30 @@ Nota honesta: en la segunda corrida de verificación (con `vitest` cargando la C
 ### Qué quedó flojo / dudas para Claude
 - En `tools/audio/demo.html`, el caso `peloton` sin limitador marca pico `1,393` (en la mezcla real pasa por el compresor/limitador de `Mezcla`). Conviene revisarlo al escuchar en PC.
 - Conviene confirmar si a `16×` las frases de piloto en vivo (`goma`, `sucio`, `lockup`) no se sienten demasiado frecuentes si se corre toda la carrera acelerada, o si así (3–4 por carrera) queda justo.
+
+---
+
+## Tarea 4 — Celular (390 px) y rediseño para el pulgar
+
+### Cambios
+- `src/content/labels.ts`: agregué `MURO_MOVIL` con los rótulos cortos del muro táctil.
+- `src/ui/screens/carrera/Barra.tsx`: barra superior compacta en una sola fila (46 px) en celular con bandera capitalizada (`Verde`, `SC virtual`, etc.) y clima compacto; exporté `Tiempo` para ubicarlo en la zona del pulgar arriba de las solapas.
+- `src/ui/screens/carrera/Auto.tsx` y `src/ui/screens/carrera/Garaje.tsx`: exporté `MasOrdenes`, `estadoGaraje` y `ArmarSalida` para reutilizar los mismos modales desde el mando de pulgar sin duplicar lógica ni perder funciones.
+- `src/ui/screens/carrera/Pulgar.tsx` (nuevo):
+  - `TiraPosiciones`: cinta horizontal deslizable con los 22 autos, puesto, color, código, goma, diferencia/estado, línea de corte en Q/SQ y salto a la torre completa.
+  - `MandoPulgar`: cajón plegable con selector de tus dos autos (alertas/batería/estado), brechas tocables, `A boxes`/`Cancelar`/`Órdenes`, botoneras táctiles de `Ritmo` y `Batería` en carrera, y en `FP`/`Q` botones `Que salga`/`Que vuelva`, modal `Puesta a punto` (con `hold`), `Frenar tanda`/`Seguir tanda` e interruptor `Ingeniero`.
+- `src/ui/screens/carrera/Muro.tsx`: integré `TiraPosiciones`, `MandoPulgar`, `Tiempo` abajo, `Subtitulo` también en mapa 2D móvil y `AutosMovil` (selector de 1 auto a la vez en `Tus autos` con botón directo a `Puesta a punto` en `FP`). Escritorio intacto (`>= 760px`).
+- `src/ui/screens/carrera/carrera.css`: grilla `.car.es-movil` con `barra` / `tira` / `cuerpo` / `pulgar` / `tiempo` / `solapas`, menú `Saltos` abriendo hacia arriba, subtítulo 2D en línea sobre la brújula, espaciado en `.car-autos-sel` y compactación en `@media (max-height: 700px)` para teléfonos bajos (`360×640`).
+- `src/ui/screens/finde/finde.css`: en `@media (max-width: 759px)`, `.fin-hora` dejó de forzar scroll horizontal de `660 px` y pasó a tarjetas envueltas al 100 % con el botón `+` alineado en la fila del piloto.
+- `src/ui/screens/prensa/prensa.css`: corregí el desborde horizontal de `#prensa` en celular (`417 px` en `KURVENBLATT` por especificidad de `.es-aleman > header strong`) usando `clamp(24px, 8vw, 36px)` y `overflow: hidden` en `.pre-tapa`.
+
+### Qué se midió y qué se vio en pantalla (Playwright + `view_file`)
+- Flujo completo en `390×844` (Alpine): `#titulo` → `#nueva` → firma → Australia `#finde` (previa de `FP1` con edición de tandas) → `FP1` en vivo (modal `Puesta a punto`, menú `Saltos` abriendo hacia arriba `bottom: 723 <= trTop: 723`, 16 cambios de solapa) → `Q` en vivo (`Corte`, toggle `Ingeniero`, 12 cambios de solapa) → `RACE` completa (58 vueltas, `Ritmo`, `Batería`, `Órdenes`, `A boxes`, cajón plegado, vuelta 36 y `.car-final`) → `#finde/informe` → semana siguiente entera (`2026-03-08` a `2026-03-13`) por 16 pantallas.
+- Resultado: `steps=36 ov_steps=[] bad_tabs=0 errors=0`; todos los objetivos táctiles del muro móvil `>= 40 px` (`sm=0`); el canvas del mapa volvió sano tras cada cambio rápido de solapa (`FP1_c0: 3954`, `Q_c0: 3293`, `RACE_c0: 5006` px no transparentes).
+- Hallazgos corregidos tras mirar capturas: bandera en minúscula (`verde` → `Verde`), botón `+` desalineado en `.fin-hora-auto`, `.car-autos-sel` pegado a la línea azul de foco, subtítulo 2D sobre la brújula, cabezal `KURVENBLATT` en `#prensa` (`417 px` → `390/390`) y compactación de `.car-due`/tira/pulgar en `360×640` (`360/360`).
+- Escritorio `1440×900` verificado visualmente sin regresiones.
+
+### Qué quedó flojo / dudas para Claude
+- En pantallas muy bajas (`360×640`), si aparece el cartel de duelo (`.car-due`) con el cajón de pulgar abierto el mapa queda más chico; plegando el cajón se ve entero.
+- En la vista `18_post_escritorio.png` pos-Australia seguía visible `Primeros` (`Paso 1 de 12: Fijate qué te piden`), que se corrige en la Tarea 5.
+

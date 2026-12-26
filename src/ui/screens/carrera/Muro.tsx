@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { hotkeyList, useHotkeys } from '@app/hotkeys';
 import type { Speed } from '@app/raceLoop';
-import { Button, cx, Icono, KeyHint, Modal, Tabs, useMobile } from '@ui/kit';
-import { Barra } from './Barra';
+import { Button, cx, Icono, KeyHint, Modal, Segmented, Tabs, useMobile } from '@ui/kit';
+import { Barra, Tiempo } from './Barra';
 import { Torre } from './Torre';
 import { PanelAuto } from './Auto';
 import { PanelGaraje, SolapaPuesta } from './Garaje';
@@ -17,6 +17,7 @@ import { Vueltas } from './Vueltas';
 import { Clima } from './Clima';
 import { Duelo } from './Duelo';
 import { MapaVivo, SelectorVista } from './Mapa';
+import { MandoPulgar, TiraPosiciones } from './Pulgar';
 import { CAMARAS, elegir, es3d, useCamara, type VistaPista } from './camara';
 import { camara, Camaras, Carga3D, Cuadros, Rotulo, Subtitulo, Vista3D } from './Vista3D';
 import { usePulso, useUi, useVivo } from './sesion';
@@ -45,21 +46,29 @@ export function Muro() {
   return (
     <div className={cx('car', movil && 'es-movil', dec && 'con-dec', ancha && 'es-ancha')} data-solapa={solapa}>
       <Barra teclas={() => setAyuda(true)} />
+      {movil && solapa === 'pista' && <TiraPosiciones irTorre={() => setSolapa('torre')} />}
       <Torre />
       <main className={cx('car-pista', en3d && 'es-3d')}>
         {!en3d && <MapaVivo modo={vista === 'reloj' ? 'reloj' : 'circuito'} />}
         {armada && <Vista3D visible={tres} />}
         {tres && !lista && <Carga3D />}
         {en3d && <><Rotulo />{vista === 'ambos' && <MapaVivo mini className="car3-mapa" />}<Subtitulo tapada={ancha || lado !== 'radio' || movil} /><Camaras /></>}
+        {movil && !en3d && <Subtitulo tapada />}
         <div className="car-vista"><SelectorVista value={vista} onChange={ponerVista} reloj={v.esCarrera} /></div>
         {v.esCarrera && !rep && <Duelo />}<Repeticion /><Salto /><Antes /><Cuadros />
       </main>
-      <div className="car-autos">{v.mios.map((i) => (v.esCarrera ? <PanelAuto key={i} i={i} parar={setParar} /> : <PanelGaraje key={i} i={i} />))}</div>
+      {movil && solapa === 'pista' && <MandoPulgar parar={setParar} />}
+      <div className="car-autos">
+        {movil ? (
+          <AutosMovil parar={setParar} irPuesta={() => { setLado('puesta'); setSolapa('muro'); }} />
+        ) : v.mios.map((i) => (v.esCarrera ? <PanelAuto key={i} i={i} parar={setParar} /> : <PanelGaraje key={i} i={i} />))}
+      </div>
       <aside className="car-lado">
         <Tarjeta />
         <Tabs label="El muro" value={lado} onChange={setLado} options={[{ value: 'radio', label: 'Radio' }, ...(v.esCarrera ? [{ value: 'estrategia' as const, label: 'Estrategia' }, { value: 'diferencias' as const, label: 'Ritmo' }] : v.esPractica ? [{ value: 'puesta' as const, label: 'Puesta a punto' }] : []), { value: 'vueltas', label: 'Vueltas' }, { value: 'clima', label: 'Clima' }]} />
         <div className="car-lado-cuerpo" key={lado}>{lado === 'radio' ? <Radio /> : lado === 'puesta' ? <SolapaPuesta /> : lado === 'estrategia' ? <Estrategia /> : lado === 'diferencias' ? <Diferencias /> : lado === 'vueltas' ? <Vueltas /> : <Clima />}</div>
       </aside>
+      {movil && <Tiempo teclas={() => setAyuda(true)} />}
       {movil && <nav className="car-solapas">{([['pista', 'Pista'], ['torre', 'Tiempos'], ['autos', 'Tus autos'], ['muro', 'Muro']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={solapa === k} onClick={() => setSolapa(k)}>{t}</button>)}</nav>}
       {parar !== null && <Parar i={parar} cerrar={() => setParar(null)} />}
       {ayuda && <Teclas cerrar={() => setAyuda(false)} />}
@@ -101,5 +110,17 @@ function Repeticion() {
       <button type="button" onClick={() => v.rep.setState({ vel: r.vel === 0.5 ? 1 : r.vel === 1 ? 0.25 : 0.5 })}>{r.vel === 1 ? '1×' : r.vel === 0.5 ? '½×' : '¼×'}</button>
       <Button size="s" kind="primary" onClick={() => v.cerrarRepeticion()}>Volver a la carrera</Button>
     </div>
+  );
+}
+function AutosMovil({ parar, irPuesta }: { parar: (i: number) => void; irPuesta: () => void }) {
+  const v = useVivo(); usePulso(500); const focoCar = v.foco((x) => x.car), autoSel = v.esMio.has(focoCar) ? focoCar : v.mios[0]!;
+  return (
+    <>
+      <div className="car-autos-sel">
+        <Segmented block size="s" label="Tus autos" value={autoSel} options={v.mios.map((i) => ({ value: i, label: `${v.puesto(i)}.º ${v.apellido(i)}` }))} onChange={(x) => v.foco.setState({ car: x })} />
+        {v.esPractica && <Button size="s" icon="llave" onClick={irPuesta}>Puesta a punto</Button>}
+      </div>
+      {v.esCarrera ? <PanelAuto key={autoSel} i={autoSel} parar={parar} /> : <PanelGaraje key={autoSel} i={autoSel} />}
+    </>
   );
 }

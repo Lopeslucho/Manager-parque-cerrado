@@ -79,7 +79,7 @@ export function PanelAuto({ i, parar }: { i: number; parar: (i: number) => void 
 function Barrita({ titulo, texto, valor, mal, nota }: { icono?: 'bateria'; titulo: string; texto: string; valor?: number; mal?: boolean; nota: string }) {
   return <div className={cx('car-dato', mal && 'es-mal')}><small>{titulo}</small><b className="u-dato">{texto}</b>{valor !== undefined ? <i className="car-dato-barra"><i style={{ scale: `${valor} 1` }} /></i> : <span>{nota}</span>}</div>;
 }
-function MasOrdenes({ i, cerrar }: { i: number; cerrar: () => void }) {
+export function MasOrdenes({ i, cerrar }: { i: number; cerrar: () => void }) {
   const v = useVivo(), f = usePulso(300), c = f.cars[i]!, q = v.apellido(i), mate = v.mios.find((x) => x !== i), o = mate === undefined ? undefined : f.cars[mate], juntos = o && !afuera(o) && !afuera(c), auto = v.enAutomatico(i);
   const [ot, setOt] = useState(true), rivales = f.order.filter((x) => !v.esMio.has(x) && !afuera(f.cars[x]!) && Math.abs(f.cars[x]!.pos - c.pos) <= 4);
   useEffect(() => { v.loop.hold(true); return () => v.loop.hold(false); }, [v]);

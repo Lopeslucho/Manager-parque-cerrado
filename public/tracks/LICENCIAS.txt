@@ -1,0 +1,14 @@
+Parque Cerrado - datos de circuitos (public/tracks)
+Son datos derivados y modificados. No son planos oficiales de ningún circuito.
+
+- (c) colaboradores de OpenStreetMap, ODbL 1.0: https://www.openstreetmap.org/copyright
+- Overture Maps Foundation, ODbL 1.0: https://overturemaps.org
+- OpenF1, CC BY-NC-SA 4.0 (modificado; uso no comercial): https://openf1.org
+- f1-circuits, MIT, Copyright (c) 2019-2025 Tomislav Bacinger: https://github.com/bacinger/f1-circuits
+- racetrack-database, LGPL-3.0, TUMFTM: https://github.com/TUMFTM/racetrack-database
+- Copernicus DEM GLO-30, (c) DLR e.V. 2010-2014 y (c) Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA
+- Contains modified Copernicus Sentinel data
+- ESA WorldCover 2021, CC BY 4.0
+- MultiViewer: número y lugar de las curvas. No declara licencia: pendiente de reemplazo o permiso.
+
+Juego de aficionados, no oficial, sin relación con la Fórmula 1, la FIA ni los equipos.

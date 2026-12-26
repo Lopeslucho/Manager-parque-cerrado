@@ -45,5 +45,7 @@ Ninguna receta le gana al equilibrado. Con el bot final: equilibrado 5,5 · siem
 - Haas en manos de la IA a 10 años: 4 semillas, dos siguen últimas; tabla de jefes: Racing Bulls prolijo con 3 semillas no muestra mejora.
 ## Falta, en orden
 (a) decidir si la buena gestión de un equipo chico tiene que rendir más (Haas prolijo no sube); (b) edad media de la F1: sube de 28 a 29,8 en diez años (mirar cuántos debutan); (c) saltos de 5 o más puestos en un año, 5-6 % contra 1-2 %: la parrilla se aprieta con reglas estables; medir con 12 semillas o más; (d) autopsia con `Session.fork`, `SessionResult.orders` en noticias.
+## Hijo del dueño
+`keepFamily` (market.ts): si el apellido del piloto está en el nombre del dueño (hoy sólo Stroll en Aston Martin), el equipo le renueva cada año y no lo echa. Se corta si el equipo se vende o si lo dirige el jugador. Sin esto quedaba libre en 7 de 8 partidas.
 ## Trampas
 6 años ≈ 14 s por partida. Todo cambio que gaste azar mueve las semillas: comparar promedios de 3 a 6. `calib2026.json` nunca se importa en el juego. Cada invierno se copia ~35 % de la distancia al mejor: 0,1 s más de desarrollo por año valen ~0,3 s a los 3-4 años; la calidad técnica pesa más que la plata sola.

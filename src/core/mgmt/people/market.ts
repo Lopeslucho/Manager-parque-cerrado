@@ -79,7 +79,7 @@ export function marketWeek(s: GameState): void {
   const m = monthOf(s.date); if (m < 3) return;
   const year = s.year + 1, teams = allTeams(s).filter(t => !t.isPlayer).sort((a, b) => teamOutlook(s, b.id) - teamOutlook(s, a.id)), quiet = isShutdown(s) ? 0.5 : 1;
   for (const t of teams) {
-    if (m >= 9 && chance(s, 0.2)) exerciseOptions(s, t, year);
+    keepFamily(s, t, year); if (m >= 9 && chance(s, 0.2)) exerciseOptions(s, t, year);
     for (let g = 0, open = 2 - signedCount(s, t.id, year); open > 0 && g < 2; g++, open--) if (chance(s, (HAZARD[m] ?? 0.1) * quiet * (1.25 - t.aiProfile.patience * 0.5))) approach(s, t, year);
     if (m >= 5 && m <= 11) reconsider(s, t, year);
   }
@@ -174,6 +174,11 @@ export function lend(s: GameState, id: DriverId, to: TeamId): boolean {
 }
 
 // ───────────── Opciones, despidos y rumores ─────────────
+/** Hijo del dueño (hoy, Lance Stroll en Aston Martin): sigue mientras la familia tenga el equipo. Si se vende, compite como cualquiera. */
+const isFamily = (s: GameState, t: Team, d: Driver): boolean => business.ownerName(s, t.id).split(/[\s()]+/).includes(d.last);
+function keepFamily(s: GameState, t: Team, year: number): void {
+  for (const id of t.drivers) { const d = id ? s.drivers[id] : undefined, c = d?.contract; if (d && c && c.team === t.id && c.until === s.year && !d.nextContract && !isRetiring(s, d.id) && isFamily(s, t, d)) { c.until = year; logOption(s, d); } }
+}
 function exerciseOptions(s: GameState, t: Team, year: number): void {
   for (const id of t.drivers) { const d = id ? s.drivers[id] : undefined, c = d?.contract; if (!d || !c?.optionYear || c.until !== s.year || d.nextContract || isRetiring(s, d.id)) continue; const best = pool(s, year).filter(x => x.id !== d.id && !hasSeat(s, x.id)).reduce((a, x) => Math.max(a, teamScore(s, t, x, year)), 0); delete c.optionYear; if (teamScore(s, t, d, year) > best - 1) { c.until = year; logOption(s, d); } }
 }
@@ -182,7 +187,7 @@ const logOption = (s: GameState, d: Driver): void => log(s, 'people', `opción e
 function reconsider(s: GameState, t: Team, year: number): void {
   const done = s.season.rounds.filter(r => r.status === 'done').length; if (done < 5) return;
   for (const c of [0, 1] as const) {
-    const id = t.drivers[c], d = id ? s.drivers[id] : undefined; if (!d || !d.contract || unavailableFor(d)) continue; const ev = evalOf(s, d.id), limit = -(8 + t.aiProfile.patience * 15); // referencia real: De Vries 2023, Sargeant y Ricciardo 2024, Lawson y Doohan 2025: cerca de un cambio por año
+    const id = t.drivers[c], d = id ? s.drivers[id] : undefined; if (!d || !d.contract || unavailableFor(d) || isFamily(s, t, d)) continue; const ev = evalOf(s, d.id), limit = -(8 + t.aiProfile.patience * 15); // referencia real: De Vries 2023, Sargeant y Ricciardo 2024, Lawson y Doohan 2025: cerca de un cambio por año
     if (ev > limit) continue;
     const cost = releaseCost(s, d); if (cost > driverBudget(s, t.id) * 0.5) continue;
     addRumorOnce(s, 'rum.seatAtRisk', d, t);

@@ -38,7 +38,7 @@ const manager = (o: NewGameOptions, raw: RawTeam): Manager => ({
 });
 
 /** Contratos de motor conocidos al empezar 2026. */
-const PU_UNTIL: Record<TeamId, number> = { mclaren: 2030, williams: 2030, alpine: 2028, haas: 2028, cadillac: 2028, racingbulls: 2030 };
+const PU_UNTIL: Record<TeamId, number> = { mclaren: 2030, williams: 2030, alpine: 2028, haas: 2028, cadillac: 2029, racingbulls: 2030 };
 
 export function makeTeam(raw: RawTeam, isPlayer: boolean, capM: number, custom = false): Team {
   const pu = PUS.find(p => p.id === raw.pu) ?? PUS[0]!, works = pu.worksTeam === raw.id, cap = 100;

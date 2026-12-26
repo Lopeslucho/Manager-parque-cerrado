@@ -110,6 +110,7 @@ export const businessApi: BusinessApi = {
 export { takeJob, leaveJob } from './career';
 export { handleBusinessAction, onAgenda } from './actions';
 export { sponsorSat, brandName } from './sponsors';
+export const ownerName = (s: GameState, team: TeamId): string => biz(s).owners[team]?.name ?? '';
 export { addReputation, addFanbase } from './fans';
 export { projectedCapM, headcount } from './flows';
 export { techBudget, canSpend, salaryBudget } from './plan';

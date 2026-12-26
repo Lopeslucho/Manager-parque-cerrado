@@ -60,7 +60,7 @@
   },
   "2027": {
    "year": 2027,
-   "costCapM": 221.5,
+   "costCapM": 223,
    "minMassKg": 768,
    "mgukKW": 300,
    "iceKW": 420,
@@ -126,7 +126,7 @@
   },
   "2028": {
    "year": 2028,
-   "costCapM": 228,
+   "costCapM": 229.5,
    "minMassKg": 768,
    "mgukKW": 300,
    "iceKW": 450,
@@ -192,7 +192,7 @@
   },
   "2029": {
    "year": 2029,
-   "costCapM": 235,
+   "costCapM": 236.5,
    "minMassKg": 768,
    "mgukKW": 300,
    "iceKW": 450,
@@ -253,8 +253,8 @@
   },
   "2030": {
    "year": 2030,
-   "costCapM": 242,
-   "minMassKg": 748,
+   "costCapM": 243.5,
+   "minMassKg": 688,
    "mgukKW": 100,
    "iceKW": 600,
    "harvestMJ": 4,
@@ -770,7 +770,7 @@
    ],
    "mandatoryCompounds": 2,
    "minStops": 0,
-   "minMassKg": 748,
+   "minMassKg": 688,
    "fuelMaxKg": 95,
    "mgukMaxKW": 100,
    "iceKW": 600,
@@ -1416,17 +1416,26 @@
    "perExtraRaceM": 1.8,
    "sprintsIncluded": 6,
    "perExtraSprintM": 0.3,
-   "indexation": "Se ajusta por inflación cada año; el juego usa 3 % anual (estimado).",
+   "indexation": "Se ajusta por inflación cada año; para 2027 el juego usa 223 M (inflación de noviembre de 2026, 3,6 a 3,7 %) y después 3 % anual (estimado).",
    "carryOverMaxM": {
     "2027": 2
    },
-   "puIntegrationAllowanceM": {
-    "years": [
-     2026,
-     2027
-    ],
-    "totalM": 3
-   }
+   "puIntegrationAllowanceM": [
+    {
+     "years": [
+      2026,
+      2027
+     ],
+     "totalM": 3
+    },
+    {
+     "years": [
+      2027,
+      2028
+     ],
+     "totalM": 3
+    }
+   ]
   },
   "exclusions": {
    "source": "https://www.fia.com/system/files/documents/fia_2027_f1_regulations_-_section_d_financial_-_f1_teams_-_iss_01_-_2026-12-10.pdf",

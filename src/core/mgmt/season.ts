@@ -181,7 +181,7 @@ export function startNewYear(s: GameState): void {
   for (const k of Object.keys(s.flags)) if (k.startsWith('core:keepVenue:')) flag(s, `core:venue:${k.slice(15)}`, true); // sedes fijas del desafío
   s.season = createSeason(s, y, cal); s.weekend = null;
   for (const m of Object.values(s.puMakers)) if (!m.active && m.entryYear <= y) {
-    m.active = true; const w = m.worksTeam ? s.teams[m.worksTeam] : undefined; // p. ej. GM en 2029: su equipo de fábrica estrena motor propio
+    m.active = true; const w = m.worksTeam ? s.teams[m.worksTeam] : undefined; // p. ej. GM en 2030: su equipo de fábrica estrena motor propio
     if (w && !w.nextPu && w.pu.pu !== m.id) { w.nextPu = { pu: m.id, until: y + 5, costM: 0, works: true }; if (w.isPlayer) addInbox(s, { kind: 'info', from: m.maker, fromRole: 'Unidad de potencia', subject: `Llega la unidad de potencia ${m.name}`, body: `Desde ${y} el equipo corre con motor propio. El primer año tenés un elemento extra de cada tipo antes de la primera sanción.` }); }
   }
   for (const t of allTeams(s)) {

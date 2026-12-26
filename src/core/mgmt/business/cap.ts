@@ -18,10 +18,11 @@ import { staffEffect } from './neighbors';
 import { isBoss } from './board';
 import { bizNews, mail } from './texts';
 
-/** Límite de cada equipo: base del año, fechas y sprints de más, arrastre y sanciones. */
+/** Límite de cada equipo: base del año, integración del motor, fechas y sprints de más, arrastre y sanciones. */
 export function capLimitM(s: GameState, team: TeamId): number {
   const rs = s.season.rounds, races = Math.max(0, rs.length - CAP.racesIncluded), sprints = Math.max(0, rs.filter(r => r.sprint).length - CAP.sprintsIncluded), b = biz(s);
-  return round(s.regs.costCapM + races * CAP.perExtraRaceM + sprints * CAP.perExtraSprintM + (b.carryM[team] ?? 0) - (b.capCutM[team] ?? 0), 2);
+  const motor = CAP.puIntegration.reduce((a, x) => a + (x.years.includes(s.year) ? x.totalM / x.years.length : 0), 0);
+  return round(s.regs.costCapM + motor + races * CAP.perExtraRaceM + sprints * CAP.perExtraSprintM + (b.carryM[team] ?? 0) - (b.capCutM[team] ?? 0), 2);
 }
 /** 1 de enero: límites nuevos y arrastre de lo que sobró (hasta 2 M, desde 2027). */
 export function openCapYear(s: GameState): void {

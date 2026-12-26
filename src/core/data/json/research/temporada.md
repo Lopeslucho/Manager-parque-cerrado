@@ -31,14 +31,17 @@ Leído de los PDF de la FIA: 2026 sección B ed. 9 (1-oct-2026) y C ed. 21 (19-o
 - **2027:** 290 km, 10 sprints, térmico ~420 kW, eléctrico 300 kW (350 con adelantamiento), batería 4,5 MJ, vuelve el C6.
 - **2028:** térmico ~450 kW, batería 5 MJ, artículo F4 nuevo para todo el desarrollo aerodinámico.
 - **2030:** marco V8 2.1 turbo aprobado en diciembre de 2026 (150 kg, ~100 kW más 100 kW de adelantamiento).
-- Mónaco 2026 no tiene mínimo especial de paradas.
+- Mónaco 2026 no tiene mínimo especial de paradas (RaceFans, 28-feb-2026). El juego pedía dos hasta el 26/12/2026: corregido.
+- **Tope desde 2027 (D4.1.2):** la base sigue en 215 M y sólo se ajusta por inflación: ~223 M. Integrar el motor descuenta 3 M entre 2026 y 2027 y otros 3 M entre 2027 y 2028 (D6.1.1.q).
+- **GM** debuta con motor propio en 2030, con el V8; Cadillac sigue con Ferrari hasta 2029 (Motorsport, nov-2026).
+- **Peso 2030:** la meta es unos 80 kg menos (The Race): 688 kg, estimado.
 
 **Estimado en `regs.json`:** tope de gastos 2027-2030 (3 % anual), potencia térmica, masa y energía de 2030, multiplicadores `reset`, combustible por carrera (~75 kg), masa de neumáticos, reparto de premios y su bolsa (el real es confidencial), cambio euro/dólar, déficits del ADUO por motorista. 2029 repite 2028 por falta de texto aprobado.
 
 ## Pilotos
 - 72 pilotos: 22 titulares, reservas y mercado. Carreras hasta fin de 2025 desde F1DB; coinciden con `history.json` en todos los récords comparables.
 - Atributos y potencial: criterio propio sobre resultados 2023-2026.
-- Contratos: The Race, Motor Sport Magazine y Formula1.com. Los equipos no publicaron la duración de Norris, Stroll, Hülkenberg y Bortoleto: el año es estimado. Salarios: estimaciones de prensa.
+- Contratos: The Race, Motor Sport Magazine y Formula1.com. Los equipos no publicaron la duración de Norris, Hülkenberg y Bortoleto: el año es estimado. Los contratos son los de enero de 2026: Albon y Wolff hasta fines de 2026, Stroll 2026 como mínimo, Leclerc 2027 como mínimo (Formula1.com; Crash dice 2029). Salarios: estimaciones de prensa.
 - Puntos en la licencia a la primera carrera: Formula1.com. Bottas arrastra 5 puestos de sanción.
 - Categorías 2026 verificadas: WEC (inscriptos y Le Mans), IMSA, IndyCar, Super Formula y Fórmula E.
 - Doohan figura libre: Haas lo anunció el 3 de febrero de 2026.

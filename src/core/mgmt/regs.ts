@@ -46,7 +46,7 @@ const segs = (n: number, k: 'Q' | 'SQ', base: { durationS: number }[]): { name: 
 /** Reglas deportivas y técnicas que usa el motor de sesión, ya con lo votado y con la cantidad real de autos. */
 export function sessionRules(s: GameState, kind: SessionKey, c: RawCircuit, nCars: number): SessionRules {
   const y = String(Math.min(s.year, LAST_RULES)), b = structuredClone(REGS.sessionRules[y] ?? REGS.sessionRules[String(LAST_RULES)]!), x = s.regs.extra, monaco = c.id === 'monaco';
-  const minStops = Number(x.minStops ?? b.minStops ?? 0), monacoStops = Number(x.monacoMinStops ?? 2);
+  const minStops = Number(x.minStops ?? b.minStops ?? 0), monacoStops = Number(x.monacoMinStops ?? 0);
   return {
     ...b, points: [...s.regs.points], sprintPoints: [...s.regs.sprintPoints], minMassKg: s.regs.minMassKg, mgukMaxKW: s.regs.mgukKW, iceKW: s.regs.iceKW,
     harvestPerLapMJ: s.regs.harvestMJ,

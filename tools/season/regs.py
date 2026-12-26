@@ -20,19 +20,19 @@ C6='https://www.autosport.com/f1/news/pirelli-to-boost-f1-strategy-with-softest-
 ATR=[70,75,80,85,90,95,100,105,110,115,115]
 PTS=[25,18,15,12,10,8,6,4,2,1]; SPR=[8,7,6,5,4,3,2,1]
 def season(y,cap,mguk,ice,harv,spr,reset,extra):
-    return dict(year=y,costCapM=cap,minMassKg=768 if y<2030 else 748,mgukKW=mguk,iceKW=ice,harvestMJ=harv,atrTable=ATR,points=PTS,sprintPoints=SPR,sprints=spr,mandatoryRookieFP1=4,curfew=True,reset=reset,extra=extra)
+    return dict(year=y,costCapM=cap,minMassKg=768 if y<2030 else 688,mgukKW=mguk,iceKW=ice,harvestMJ=harv,atrTable=ATR,points=PTS,sprintPoints=SPR,sprints=spr,mandatoryRookieFP1=4,curfew=True,reset=reset,extra=extra)
 seasons={
 '2026':season(2026,215,350,400,8.5,6,{},dict(raceKm=305,mgukOvertakeKW=350,mgukHarvestKW=350,esMJ=4,fuelFlowMJh=3000,puSupplyMaxEurM=22,windTunnel='normal',softest='C5',puExtraElement=True)),
-'2027':season(2027,221.5,300,420,8.5,10,dict(aeroMid=.985,aeroHigh=.98,tyreDeg=.96,tyreWarm=.97,reliability=.96),dict(raceKm=290,mgukOvertakeKW=350,mgukHarvestKW=375,esMJ=4.5,fuelFlowMJh=3150,puSupplyMaxEurM=20.75,windTunnel='normal',softest='C6',puExtraElement=False,costCapEstimated=True,sprintAllowanceM=1.2)),
-'2028':season(2028,228,300,450,8.5,10,dict(aeroLow=.97,aeroMid=.97,aeroHigh=.97,reliability=.96),dict(raceKm=290,mgukOvertakeKW=350,mgukHarvestKW=400,esMJ=5,fuelFlowMJh=3400,puSupplyMaxEurM=20.75,windTunnel='limited',softest='C6',puExtraElement=False,costCapEstimated=True,sprintAllowanceM=1.2,aeroTestingNewArticleF4=True)),
-'2029':season(2029,235,300,450,8.5,10,{},dict(raceKm=290,mgukOvertakeKW=350,mgukHarvestKW=400,esMJ=5,fuelFlowMJh=3400,puSupplyMaxEurM=20.75,windTunnel='limited',softest='C6',puExtraElement=False,costCapEstimated=True,sprintAllowanceM=1.2,projected=True)),
-'2030':season(2030,242,100,600,4,10,dict(aeroLow=.72,aeroMid=.72,aeroHigh=.7,dragEff=.72,mech=.8,brakes=.85,tyreDeg=.85,tyreWarm=.88,cooling=.8,following=.85,reliability=.78),dict(raceKm=290,mgukOvertakeKW=200,mgukHarvestKW=200,esMJ=2,engine='V8 2.1 turbo',puMinKg=150,costCapEstimated=True,projected=True,sprintAllowanceM=1.2,note='Marco aprobado en diciembre de 2026: V8 2.1 turbo, motor de 150 kg como mínimo, unos 100 kW eléctricos más 100 kW del modo adelantamiento. Potencia térmica, masa del auto y energía son proyección del juego.')),
+'2027':season(2027,223,300,420,8.5,10,dict(aeroMid=.985,aeroHigh=.98,tyreDeg=.96,tyreWarm=.97,reliability=.96),dict(raceKm=290,mgukOvertakeKW=350,mgukHarvestKW=375,esMJ=4.5,fuelFlowMJh=3150,puSupplyMaxEurM=20.75,windTunnel='normal',softest='C6',puExtraElement=False,costCapEstimated=True,sprintAllowanceM=1.2)),
+'2028':season(2028,229.5,300,450,8.5,10,dict(aeroLow=.97,aeroMid=.97,aeroHigh=.97,reliability=.96),dict(raceKm=290,mgukOvertakeKW=350,mgukHarvestKW=400,esMJ=5,fuelFlowMJh=3400,puSupplyMaxEurM=20.75,windTunnel='limited',softest='C6',puExtraElement=False,costCapEstimated=True,sprintAllowanceM=1.2,aeroTestingNewArticleF4=True)),
+'2029':season(2029,236.5,300,450,8.5,10,{},dict(raceKm=290,mgukOvertakeKW=350,mgukHarvestKW=400,esMJ=5,fuelFlowMJh=3400,puSupplyMaxEurM=20.75,windTunnel='limited',softest='C6',puExtraElement=False,costCapEstimated=True,sprintAllowanceM=1.2,projected=True)),
+'2030':season(2030,243.5,100,600,4,10,dict(aeroLow=.72,aeroMid=.72,aeroHigh=.7,dragEff=.72,mech=.8,brakes=.85,tyreDeg=.85,tyreWarm=.88,cooling=.8,following=.85,reliability=.78),dict(raceKm=290,mgukOvertakeKW=200,mgukHarvestKW=200,esMJ=2,engine='V8 2.1 turbo',puMinKg=150,costCapEstimated=True,projected=True,sprintAllowanceM=1.2,note='Marco aprobado en diciembre de 2026: V8 2.1 turbo, motor de 150 kg como mínimo, unos 100 kW eléctricos más 100 kW del modo adelantamiento. Potencia térmica, masa del auto y energía son proyección del juego.')),
 }
 def sess(y,km,mk,ice,es,fuel,ov,taper,extra):
     return dict(points=PTS,sprintPoints=SPR,
      qualiSegments=[dict(name='Q1',durationS=1080,advance=16),dict(name='Q2',durationS=900,advance=10),dict(name='Q3',durationS=780,advance=0)],
      sprintQualiSegments=[dict(name='SQ1',durationS=720,advance=16,compound='M'),dict(name='SQ2',durationS=600,advance=10,compound='M'),dict(name='SQ3',durationS=480,advance=0,compound='S')],
-     mandatoryCompounds=2,minStops=0,minMassKg=768 if y<2030 else 748,fuelMaxKg=fuel,mgukMaxKW=mk,iceKW=ice,esUsableMJ=es,harvestPerLapMJ=8.5 if y<2030 else 4,
+     mandatoryCompounds=2,minStops=0,minMassKg=768 if y<2030 else 688,fuelMaxKg=fuel,mgukMaxKW=mk,iceKW=ice,esUsableMJ=es,harvestPerLapMJ=8.5 if y<2030 else 4,
      deployTaperStartKmh=taper,overtakeExtraMJ=.5,overtakeGapS=1,pitSpeedKmh=80,formationLaps=1,maxRaceS=7200,extra=extra)
 base=dict(qualiMinMassKg=770,heatHazardMassKg=5,breakBetweenSegmentsS=420,pct107=True,raceKmMonaco=260,maxRaceTotalS=10800,sprintKm=100,sprintMaxS=3600,overtakeZeroKmh=355,normalZeroKmh=345,harvestQualiMJ=7,mgukTorqueNm=500,startMgukFromKmh=50)
 sessionRules={
@@ -76,7 +76,7 @@ technical=dict(source=C26,
 )
 sh=[12.7-i*(12.7-5.5)/10 for i in range(11)]; k=100/sum(sh); sh=[round(x*k,2) for x in sh]
 financial=dict(source=D27,
- costCap=dict(source=D27,baseM=215,racesIncluded=24,perExtraRaceM=1.8,sprintsIncluded=6,perExtraSprintM=.3,indexation='Se ajusta por inflación cada año; el juego usa 3 % anual (estimado).',carryOverMaxM={'2027':2},puIntegrationAllowanceM=dict(years=[2026,2027],totalM=3)),
+ costCap=dict(source=D27,baseM=215,racesIncluded=24,perExtraRaceM=1.8,sprintsIncluded=6,perExtraSprintM=.3,indexation='Se ajusta por inflación cada año; para 2027 el juego usa 223 M (inflación de noviembre de 2026, 3,6 a 3,7 %) y después 3 % anual (estimado).',carryOverMaxM={'2027':2},puIntegrationAllowanceM=[dict(years=[2026,2027],totalM=3),dict(years=[2027,2028],totalM=3)]),
  exclusions=dict(source=D27,items=['marketing','salarios y viajes de pilotos','otros pilotos y academia','los tres sueldos más altos','patrimonio histórico','costos financieros','impuesto a las ganancias','actividades ajenas a la F1','recursos humanos, finanzas y legales','alquileres e inmuebles','bonos (hasta 20 % del sueldo fijo)','tasas de la FIA y la FOM','multas','motor hasta el precio máximo','viajes y hoteles a las carreras','cargas sociales','diferencias de cambio','sustentabilidad'],bonusMaxM=12,bonusMaxChampionM=14.5),
  breaches=dict(source=D27,procedural='Multa y, si reincide, sanción deportiva menor.',minorPct=2,minor=['amonestación pública','quita de puntos','menos ensayos aerodinámicos','menos tope de gastos','suspensión de sesiones que no sean la carrera'],material=['quita obligatoria de puntos de constructores','multa','posible exclusión del campeonato']),
  puCostCap=dict(source=E27,capM={'2025':148.5,'2026':190},aduoReliefM=[dict(deficitPct=[2,4],m=3),dict(deficitPct=[4,6],m=4.65),dict(deficitPct=[6,8],m=6.35),dict(deficitPct=[8,10],m=8),dict(deficitPct=[10,100],m=11)]),

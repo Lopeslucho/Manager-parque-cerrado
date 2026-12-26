@@ -18,5 +18,11 @@
 - **Sin uso:** `crisisDone` (texts.ts) y `CABINET_HELP` (voices.ts).
 - **Cuadrilla de boxes:** ahora es una sola para los dos autos, como en la realidad.
 - **Desafíos nuevos (8), calibrados:** https://claude.ai/artifact/84bvkQWXYyn68WgLjgg6Kd. En Mercedes, Red Bull y McLaren no decidir nada rinde igual o mejor que gestionar prolijo: averiguar por qué antes de sumarlos.
-- **Correos técnicos y de personal:** en preparación (19 y 29). Hoy se arman con plantillas de código: al integrar hay que pasarles las variables. `puDecide`: nombrar al motorista y no al modelo del motor.
+- **Correos técnicos y de personal:** los 48 (3 variantes cada uno) están en `src/content/inbox/tecnica.ts` y `personal.ts`, controlados con `fill()`. **Todavía no los usa nadie.** Cada clave dice de qué línea sale, qué trae cada variable y qué partes cambian. Al conectarlos:
+  - Elegir una variante y usarla para asunto, texto y partes; reemplazar cada `{parte}` antes de `fill()`.
+  - Pasar a mano `{pos}` (atr, pitBlame) y `{edad}` (scoutFind, reviewSeats): ya existen con otro sentido. En `scoutFind`, sacar la rotación propia de 5 asuntos.
+  - Montos con `dinero()`: crashTestFailed, puAssigned y puOwnReady hoy salen sin moneda.
+  - Nombrar al motorista y no al modelo del motor: puAssigned, puAduo, puUpgrade y puDecide. Los firma "Motorista" y hablan como el equipo: pasar a Dirección técnica.
+  - "la ojeo" → "el ojeo" en vacancy y promoteInternal.
+  - Quedan cinco correos técnicos sin variantes: `nextcar.ts` (108, 113) y `facilities.ts` (111, 132, 134).
 - **Estrategia real, para comparar:** https://claude.ai/artifact/RGTu2rA5vrsy5RwAosan2t. El costo de parada del juego coincide con 2025 (diferencia de hasta 1 s), salvo Spa: 18,3 s contra 20,5 s medidos. En 2026 las paradas reales cuestan algo más. No copiar la tabla al repo: no está claro qué derechos tienen los tiempos.

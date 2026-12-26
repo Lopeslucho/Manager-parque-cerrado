@@ -114,7 +114,7 @@ goma ~ {pilotoApellido} coleccionó calcomanías ajenas ~ Vio de cerca la parte 
   'race.disaster': N(-0.6, 'mal', `
 vespertino ~ {equipo} se fue de {lugar} con las manos vacías ~ Un equipo pensado para pelear arriba no sumó ni un punto en el {gp}. En el box desarmaron rápido y hablaron poco.
 previa ~ {equipo} no sumó en el {gp} ~ Es un resultado muy alejado de los objetivos del equipo para la temporada. La jefatura analizará lo ocurrido antes de la próxima fecha.
-tercera ~ {lugar}: el día que a {equipo} no le funcionó nada ~ Cuando falla una sola cosa, se corrige. Irse con las manos vacías pide una reunión larga, y ésas se hacen los lunes.
+tercera ~ {lugar}: el día que a {equipo} no le funcionó nada ~ Cuando falla una sola cosa, se corrige. Irse con las manos vacías pide una reunión larga, y esas se hacen los lunes.
 chicana ~ Portazo en el camión de {equipo} ~ Se escuchó desde la calle. Venían de {lugar} sin un punto y con muchas caras mirando el piso.
 row ~ Se busca: carrera de {equipo} ~ Vista por última vez el sábado en {lugar}. Los que tengan datos, llamar a la fábrica.
 cordolo ~ {equipo}, un domingo para olvidar ~ Los hinchas aplaudieron igual, que es peor. Cero puntos en {lugar}.`),
@@ -256,7 +256,7 @@ previa ~ Pole de {piloto} en {lugar} ~ {piloto} ({equipo}) marcó {tiempo} y lar
 horquilla ~ {tiempo} y a otra cosa ~ {pilotoApellido} clavó la pole en {lugar} en la última salida. {segundo} venía mejorando y se quedó con las ganas.
 tercera ~ Dónde ganó {pilotoApellido} la pole de {lugar} ~ En hacer su mejor vuelta cuando valía. {^segundo} quedó cerca y larga al lado, que en la primera curva puede ser casi lo mismo.
 vespertino ~ {piloto} largará desde la primera posición ~ {equipo} se quedó con la clasificación en {lugar}. {^segundo} promete pelea para mañana.
-corde ~ La vuelta limpia de {pilotoApellido} ~ {tiempo}. Hay vueltas que se escuchan distinto, y la de {lugar} fue de ésas.
+corde ~ La vuelta limpia de {pilotoApellido} ~ {tiempo}. Hay vueltas que se escuchan distinto, y la de {lugar} fue de esas.
 cordolo ~ {pilotoApellido}, dueño del sábado ~ Se tomó un minuto en el box, salió y dejó a {lugar} mirando el cronómetro.`),
   'quali.pole.first': N(0.7, 'pole', `
 vespertino ~ Primera pole de {piloto} ~ {tiempo} en {lugar} para largar adelante de todos por primera vez. {equipo} lo recibió con aplausos en la calle de boxes.

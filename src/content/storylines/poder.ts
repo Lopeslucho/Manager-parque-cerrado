@@ -199,7 +199,7 @@ const pacto: StorylineDef = {
   stages: {
     acuerdo: {
       delayDays: [1, 5], kind: 'decision', ...REX, subject: ['En {rival} tienen tu mismo problema', 'Dos votos valen más que uno'],
-      body: ['En la próxima Comisión se vota el reparto de horas de túnel. La redacción nueva los perjudica a ustedes y a {rival}, y ahí adentro hay alguien que me pidió que te lo haga notar. Son dos votos, y sé de tres equipos más que están mirando qué hace el resto.\n\nLa idea es simple: votan juntos ésta y la siguiente. Nada escrito. Si alguien pregunta, coincidieron por casualidad.'],
+      body: ['En la próxima Comisión se vota el reparto de horas de túnel. La redacción nueva los perjudica a ustedes y a {rival}, y ahí adentro hay alguien que me pidió que te lo haga notar. Son dos votos, y sé de tres equipos más que están mirando qué hace el resto.\n\nLa idea es simple: votan juntos esta y la siguiente. Nada escrito. Si alguien pregunta, coincidieron por casualidad.'],
       choices: [
         op('aceptar', 'Aceptar el pacto de palabra', 'Más peso en la mesa. Tu voto ya no es del todo tuyo.', [relT(8), pol(5)], 'traicion'),
         op('escrito', 'Aceptar sólo si queda en un correo', 'Protege a los dos y puede hundir a los dos.', [relT(3), pol(3), leak(3)], 'traicion'),
@@ -260,7 +260,7 @@ const puerto: StorylineDef = {
     },
     mate: {
       delayDays: [1, 2], kind: 'staff', ...voz('truckDriver'), subject: ['Lo del puerto'],
-      body: ['Te vi hablando con el delegado. Yo a ése lo conozco de los ferris, se llama Anselmo. Me dijo que sos la primera persona de corbata que le pregunta cómo se llamaba el muchacho.\n\nLevantan la mitad de la medida para los contenedores que ya estaban arriba. No por nosotros. Pero entran los nuestros.\n\nVos no llevás corbata nunca. Se lo aclaré.'],
+      body: ['Te vi hablando con el delegado. Yo a ese lo conozco de los ferris, se llama Anselmo. Me dijo que sos la primera persona de corbata que le pregunta cómo se llamaba el muchacho.\n\nLevantan la mitad de la medida para los contenedores que ya estaban arriba. No por nosotros. Pero entran los nuestros.\n\nVos no llevás corbata nunca. Se lo aclaré.'],
       effects: [rep(1), fab(3)], next: 'pedido',
     },
     pedido: {
@@ -366,7 +366,7 @@ const camaras: StorylineDef = historia({
     },
     cortada: {
       delayDays: [20, 34], kind: 'decision', from: 'Milagros Ferreyra', fromRole: 'Directora de la serie', subject: ['El favor'],
-      body: ['Corté la escena del casco. Ahora me falta un final para el capítulo cinco.\n\nQuiero filmar una discusión de verdad entre usted y alguien de su equipo. No una actuada: de ésas tengo cuarenta. Avíseme cuando esté por pasar. Sé que usted sabe cuándo están por pasar.'],
+      body: ['Corté la escena del casco. Ahora me falta un final para el capítulo cinco.\n\nQuiero filmar una discusión de verdad entre usted y alguien de su equipo. No una actuada: de esas tengo cuarenta. Avíseme cuando esté por pasar. Sé que usted sabe cuándo están por pasar.'],
       choices: [
         op('avisar', 'Avisarle antes de la próxima discusión fuerte', 'Un trato es un trato. La otra persona no va a saber que hay cámara.', [fab(-6), uni(-6), fans(2)], 'emision'),
         op('vos', 'Ofrecerle una entrevista tuya, sin límite de preguntas', 'El que queda en foco sos vos.', [fans(1.5), rep(1), fat(4, 'manager')], 'emision'),

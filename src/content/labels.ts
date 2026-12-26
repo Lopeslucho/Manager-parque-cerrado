@@ -32,7 +32,7 @@ export const L = {
   },
   sponsorTier: { title: 'Patrocinador principal', major: 'Patrocinador mayor', minor: 'Patrocinador menor', supplier: 'Proveedor' },
   sponsorObjective: { finishAbove: 'Terminar por encima de un puesto', pointsInRace: 'Puntos en una carrera', podiums: 'Podios', wins: 'Victorias', qTop10: 'Entrar en la Q3', constructorsPos: 'Puesto en constructores', beatTeam: 'Terminar delante de un rival', media: 'Presencia en medios', noDnf: 'Carreras sin abandonos' },
-  capVerdict: { ok: 'En regla', procedural: 'Falta de procedimiento', minor: 'Exceso menor', material: 'Exceso material' },
+  capVerdict: { ok: 'En regla', procedural: 'Falta de procedimiento', minor: 'Exceso menor', material: 'Exceso grave' },
   seasonPhase: { preseason: 'Pretemporada', testing: 'Ensayos', season: 'Temporada', summerBreak: 'Receso de verano', postseason: 'Fin de temporada' },
   roundStatus: { future: 'Por correr', live: 'En curso', done: 'Corrida', cancelled: 'Cancelada' },
   weekendStage: { briefing: 'Previa', garage: 'En el box', live: 'En pista', debrief: 'Informe', done: 'Terminado' },

@@ -32,7 +32,7 @@ previa ~ {equipo}, sancionado por {pieza} ~ La resolución establece: {causa}. E
 vespertino ~ Los comisarios fallaron contra {equipo} ~ El caso era por {pieza}. La sanción: {causa}.
 carga ~ Lo que no pasó el control ~ El fallo sobre {pieza} de {equipo} deja una referencia para todos. Más de uno va a revisar su propio auto esta semana.
 balance ~ La factura del fallo para {equipo} ~ {^causa}. A eso hay que sumarle rediseñar lo que quedó afuera de la norma.
-chicana ~ Culpables ~ {equipo} había dicho que estaba tranquilo. Fue por {pieza}, y la sanción es ésta: {causa}.`),
+chicana ~ Culpables ~ {equipo} había dicho que estaba tranquilo. Fue por {pieza}, y la sanción es esta: {causa}.`),
   'pol.cleared': N(0.2, 'fia', `
 previa ~ {equipo}, sin sanción ~ Los comisarios no encontraron infracción en el expediente por {pieza}. El caso queda cerrado.
 vespertino ~ Los comisarios le dieron la razón a {equipo} ~ La consulta sobre {pieza} quedó cerrada. El que reclamó pierde el depósito y un poco de cara.

@@ -12,7 +12,7 @@ export const CAMINOS: EventDef[] = [
     { ...obra, choices: [
       op('formulario', 'Declararla entera y esperar', 'Puede llegar para la clasificación, y no antes.', [cash(-0.02, 'logistics'), dev(-1), legal(1)]),
       op('cara', 'Que vaya con la factura y la cara de Ivo', 'Casi siempre alcanza. Cuando no alcanza, la pieza duerme en un depósito.', [dev(2), pres(2), legal(-1.5)]),
-      op('nada', 'Que viaje con la carga de la próxima fecha', 'Sin sobresaltos. En la fábrica trabajaron tres noches para llegar a ésta.', [dev(-2.5), fab(-3)])] }),
+      op('nada', 'Que viaje con la carga de la próxima fecha', 'Sin sobresaltos. En la fábrica trabajaron tres noches para llegar a esta.', [dev(-2.5), fab(-3)])] }),
 
   ev('aeropuerto-cerrado', s => si(temporada(s) && diasDesdeCarrera(s) <= 3 && vuelvePorRuta(s) && !ultimaEn(s, 'silverstone'), 2), de('viajes'), 'decision', ['Cuarenta personas varadas después de {ultimoLugar}', 'Niebla en el aeropuerto'],
     'El charter de vuelta de {ultimoLugar} no sale: niebla. Hay cuarenta personas acostadas contra las paredes y una sola máquina de sándwiches, que ya perdió.\n\nConsigo lugares sueltos en nueve vuelos distintos desde mañana. O dos micros ahora mismo: catorce horas, pero llegan todos juntos. En {diasGp} días hay que estar corriendo otra vez.',

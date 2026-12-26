@@ -505,7 +505,7 @@ const grua: StorylineDef = {
     },
     finVieja: {
       delayDays: [18, 28], kind: 'staff', ...voz('composites'), end: true, outcome: 'cuando terminaron de copiar la foto, la pieza ya era otra', subject: ['La foto quedó vieja'],
-      body: ['El piso nuevo sale hoy. No se parece al de la grúa salvo en el color. Cuando los demás terminen de copiar aquél, van a tener el auto que nosotros teníamos hace un mes.\n\nMi gente duerme. No me la despiertes.'],
+      body: ['El piso nuevo sale hoy. No se parece al de la grúa salvo en el color. Cuando los demás terminen de copiar aquel, van a tener el auto que nosotros teníamos hace un mes.\n\nMi gente duerme. No me la despiertes.'],
       effects: [dev(3), fab(2)],
     },
     finSensor: {

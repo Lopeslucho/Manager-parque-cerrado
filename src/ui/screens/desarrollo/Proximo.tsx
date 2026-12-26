@@ -1,4 +1,4 @@
-/** El auto que viene: cuánto se le saca a éste para dárselo al otro, qué se aprendió y con qué filosofía se encara. */
+/** El auto que viene: cuánto se le saca a este para dárselo al otro, qué se aprendió y con qué filosofía se encara. */
 import { useEffect, useState } from 'react';
 import type { CarRatings, GameState } from '@core/types';
 import { diffDays, fechaCorta } from '@core/util/dates';

@@ -8,7 +8,7 @@ const first = (m: Record<string, Any>): Any => Object.values(m)[0] ?? {};
 const L = (first(labelsMod).L ?? {}) as Record<string, Record<string, string>>;
 const G = (first(helpMod).GLOSSARY ?? {}) as Record<string, unknown> | unknown[];
 
-/** nombres base: si src/content/labels.ts trae el grupo, gana ése */
+/** nombres base: si src/content/labels.ts trae el grupo, gana ese */
 const BASE: Record<string, Record<string, string>> = {
   partType: { frontWing: 'Alerón delantero', rearWing: 'Alerón trasero', floor: 'Piso', sidepods: 'Pontones', suspension: 'Suspensión', brakes: 'Frenos', gearbox: 'Caja', chassis: 'Chasis' },
   facility: { windTunnel: 'Túnel de viento', cfd: 'Centro de cómputo', simulator: 'Simulador', factory: 'Taller', designOffice: 'Oficina técnica', pitTraining: 'Práctica de boxes', academy: 'Academia', hq: 'Sede' },

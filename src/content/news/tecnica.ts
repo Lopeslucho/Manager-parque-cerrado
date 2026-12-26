@@ -28,7 +28,7 @@ carga ~ De cerca: {pieza} de {equipo} ~ Hay un cambio de volumen que a simple vi
 kurven ~ {equipo} tomó otro camino con {pieza} ~ Donde los demás buscan carga máxima, eligieron una carga que no se vaya cuando el auto se mueve. Los pilotos suelen agradecerlo antes que el cronómetro.
 tercera ~ ¿Vale la pena copiar a {equipo}? ~ Miramos {pieza} con calculadora: entre diseño, moldes y túnel, un rival tardaría unas seis semanas en tener algo parecido.
 vespertino ~ Lo que {equipo} hizo distinto ~ Los ingenieros de otros equipos se detuvieron más de la cuenta frente a su auto. Miraban {pieza}.
-corde ~ {^pieza} de {equipo}, o el gusto por el detalle ~ Hay piezas que se entienden recién cuando el auto dobla. Ésta es una de ésas.`),
+corde ~ {^pieza} de {equipo}, o el gusto por el detalle ~ Hay piezas que se entienden recién cuando el auto dobla. Esta es una de esas.`),
   'tech.copy': N(-0.1, 'tecnica', `
 carga ~ {equipo} y {rival}, separados al nacer ~ La versión nueva de {pieza} de {equipo} se parece demasiado a la que {rival} ya usaba. El reglamento permite mirar; lo que no permite es pedir los planos.
 chicana ~ Parecido razonable ~ {equipo} apareció con {pieza} y en el box de {rival} se rieron, pero poco.

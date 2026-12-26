@@ -86,7 +86,7 @@ export const FABRICA: EventDef[] = [
 
   ev('ruido-caja', s => si(temporada(s), 0.9), RENDI, 'decision', 'Un ruido en el banco de la caja',
     'En la hora 31 del ensayo, la caja que va a {proximoLugar} hace un «tac» al pasar de sexta a séptima. No pierde aceite, no sube de temperatura y los números dan bien. {^mecanico} le puso la mano encima, cerró los ojos y dijo «no me gusta».\n\nAbrirla son dos días. Si no la abrimos, la usamos con el «tac» adentro.',
-    { cd: 300, choices: [op('abrir', 'Abrirla', 'Dos días y quizás nada.', [cash(-0.05, 'manufacture'), fab(2), conf(1)]), op('usar', 'Confiar en los números', 'Los números no tienen manos.', [pres(2), fab(-1)]), op('repuesto', 'Mandar la de repuesto y abrir ésta con calma', 'Lo más prudente, hasta que haga falta otra de repuesto.', [cash(-0.08, 'logistics'), pres(1)])] }),
+    { cd: 300, choices: [op('abrir', 'Abrirla', 'Dos días y quizás nada.', [cash(-0.05, 'manufacture'), fab(2), conf(1)]), op('usar', 'Confiar en los números', 'Los números no tienen manos.', [pres(2), fab(-1)]), op('repuesto', 'Mandar la de repuesto y abrir esta con calma', 'Lo más prudente, hasta que haga falta otra de repuesto.', [cash(-0.08, 'logistics'), pres(1)])] }),
 
   ev('foto-cuaderno', s => si(proyectos(s) > 0, 0.7), AERO, 'info', 'Un dibujo del vuelo desde {ultimoLugar}',
     'En el vuelo de vuelta de {ultimoLugar} dibujé en la bolsa del avión cómo creo que {rival} hace trabajar el borde del difusor. La azafata la miró con preocupación.\n\nLa pasé a CFD hoy. No es lo que hacen ellos. Es mejor para nosotros: aplicado a {pieza} da un poco más de carga y no molesta atrás. Guardé la bolsa en un folio.', { ...obra, effects: [dev(3)] }),
@@ -99,7 +99,7 @@ export const FABRICA: EventDef[] = [
     'El auditor externo recorrió {sede} durante dos días y encontró una sola irregularidad: en el depósito de resinas hay un cartel que dice «prohibido entrar» y debajo, a mano, «salvo que sepas».\n\nSolicita retirar la segunda parte. Compuestos solicita retirar al auditor.', { cd: 700, effects: [board(1), fab(1)] }),
 
   ev('proveedor-chico', s => si(faltan(s) > 4, 0.8), de('finanzas'), 'decision', 'Un proveedor de once empleados',
-    'Los que nos hacen los tornillos especiales son once personas en un galpón. Los hacen mejor que nadie. Me llamó la dueña: el banco le cerró la línea de crédito y si no le adelantamos seis meses, cierra antes de fin de mes.\n\nEl proveedor grande hace el mismo tornillo, peor y más barato. {^mecanico} dice que con ésos se le barren los dedos. Son 380.000 dólares de adelanto.',
+    'Los que nos hacen los tornillos especiales son once personas en un galpón. Los hacen mejor que nadie. Me llamó la dueña: el banco le cerró la línea de crédito y si no le adelantamos seis meses, cierra antes de fin de mes.\n\nEl proveedor grande hace el mismo tornillo, peor y más barato. {^mecanico} dice que con esos se le barren los dedos. Son 380.000 dólares de adelanto.',
     { cd: 1500, choices: [op('adelantar', 'Adelantar los seis meses', 'Si cierran igual, perdimos la plata y los tornillos.', [cash(-0.38, 'manufacture'), fab(3), rep(0.5)]), op('cambiar', 'Pasarse al proveedor grande', 'Ahorro real y tornillos correctos.', [cash(0.1, 'other_in'), fab(-3)]), op('comprar', 'Comprar el galpón con todo adentro', 'Once empleados nuevos y un tornillo propio. Finanzas necesita sentarse.', [cash(-1.4, 'facilityBuild'), dev(2), inst('factory', 5)])] }),
 
   ev('copia-llave', s => si(s.climate.leaks > 25, 1.1), de('sistemas'), 'decision', 'Una tarjeta entró dos veces y salió una',

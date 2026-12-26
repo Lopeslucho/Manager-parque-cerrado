@@ -202,9 +202,9 @@ export const RELATO: BancoCarrera = {
     El plan se mantiene, tranquilo.
   `),
   planPara: I('parar pone', `
-    Pensamos parar en {falP}, por {gomaP}.
+    Pensamos parar en {falP} y poner {gomaP}.
     Pensamos parar en {falP}. Van {gomaP}.
-    Pensamos parar en {falP}, por {gomaP}, si no pasa nada raro.
+    Pensamos parar en {falP} y poner {gomaP}, si no pasa nada raro.
   `),
   planFin: I('hastaFinal', `
     Con esta goma, hasta el final.
@@ -373,7 +373,7 @@ export const RELATO: BancoCarrera = {
     Safety Car. Respetá el tiempo del volante y cerrá la distancia.
     Safety Car, Safety Car. Bajá el ritmo y mantené temperatura en las gomas.
     Safety Car. Estamos viendo si nos conviene parar. Atento.
-    Safety Car. Delta positivo, sin apurarse.
+    Safety Car. Andá por encima del tiempo mínimo, sin apurarte.
     ventaja>=8 ~ Safety Car. Se nos van {ventaja} s de ventaja. No hay nada que hacer.
     atraso>=8 ~ Safety Car. Nos regalan {atraso} s: cerrá la distancia con {ad}.
     recienParo ~ Safety Car, y nosotros recién paramos. Paciencia.
@@ -381,7 +381,7 @@ export const RELATO: BancoCarrera = {
   `),
   vsc: I('', `
     Safety Car virtual. Respetá el tiempo del volante.
-    Safety Car virtual. Delta positivo, no arriesgues una sanción.
+    Safety Car virtual. Andá por encima del tiempo mínimo, no arriesgues una sanción.
     Safety Car virtual. Cuidá la temperatura de las gomas.
     Safety Car virtual. Puede ser corto: atento a la radio.
     Safety Car virtual. Nadie gana nada acá: respetá los tiempos y ordenate.
@@ -411,7 +411,7 @@ export const RELATO: BancoCarrera = {
     ¡Vamos, equipo! ¡Esto es de todos!
     larga>=5 ~ ¡Desde el {larga}.º lugar! ¡Vamos, carajo!
     larga=1 ~ ¡De punta a punta! ¡Gracias, muchachos!
-    mojado ~ ¡Qué difícil estuvo ese piso! ¡Pero ganamos!
+    mojado ~ ¡Qué difícil estuvo la pista! ¡Pero ganamos!
     gana1 ~ ¡La primera del año! ¡Vamos!
     dosPodio ~ ¡Y los dos autos arriba! ¡Qué día para {eq}!
   `),

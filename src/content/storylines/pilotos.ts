@@ -103,7 +103,7 @@ const filtrada: StorylineDef = historia({
     },
     finExplicado: {
       delayDays: [10, 18], kind: 'staff', ...voz('cook'), end: true, outcome: 'los dos supieron cuánto ganaba el otro y siguieron almorzando', subject: ['Almorzaron juntos'],
-      body: ['{pilotoApellido} y {companeroApellido}, misma mesa, hoy. {^pilotoApellido} pagó el postre. El postre es gratis, pero hizo el gesto de sacar la billetera y el otro lado de la mesa se rió.\n\nNo escuché nada más. Escuché todo, pero no te lo voy a contar.'],
+      body: ['{pilotoApellido} y {companeroApellido}, misma mesa, hoy. {^pilotoApellido} pagó el postre. El postre es gratis, pero hizo el gesto de sacar la billetera y el otro lado de la mesa se rio.\n\nNo escuché nada más. Escuché todo, pero no te lo voy a contar.'],
       effects: [mates(8), uni(4)],
     },
     finContrato: {

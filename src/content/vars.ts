@@ -17,7 +17,7 @@ export const motorCorto = (s: GameState, pu: string): string => (s.puMakers[pu]?
 /** Nombre del área, sin género: firma cuando el puesto está vacante. */
 export const AREA: Record<StaffRole, string> = {
   teamPrincipal: 'Jefatura de equipo', technicalDirector: 'Dirección técnica', headAero: 'Aerodinámica', chiefDesigner: 'Diseño', headPerformance: 'Rendimiento en pista',
-  headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva', raceEngineer: 'Ingeniería de pista', pitCrewChief: 'Equipo de paradas', commercialDirector: 'Área comercial',
+  headStrategy: 'Estrategia', sportingDirector: 'Dirección deportiva', raceEngineer: 'Ingeniería de carrera', pitCrewChief: 'Equipo de paradas', commercialDirector: 'Área comercial',
   academyDirector: 'Academia', scout: 'Ojeo', headPU: 'Unidad de potencia',
 };
 const nombre = (s: GameState, r: StaffRole): string => staffOf(s, s.playerTeam, r)?.name ?? AREA[r];

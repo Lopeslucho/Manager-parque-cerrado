@@ -115,7 +115,7 @@ export const RADIO: BancoCarrera = {
   `),
   'radio.oppose.box': I('contrario', `
     {o} sigue. Entramos nosotros.
-    {o} sigue. Entramos nosotros, vamos por adentro.
+    {o} sigue. Entramos nosotros: le ganamos en boxes.
     {o} sigue. Entramos nosotros y buscamos goma fresca.
   `),
   'radio.dummy': I('amague', `

@@ -8,7 +8,8 @@ Todo lo escrito compila y pasa `npx vitest run tests/content/story.test.ts` (10 
 | Sucesos sueltos | 182: fabrica 27, pilotos 27, gente 25, caminos 17, dinero 26, fia 23, aficion 20, academia 17 | 130+ ✔ |
 | Frases de las ocho voces (M1) | 174 + 25 de ayuda | ✔ |
 | Agenda, logros, documental | hecho | ✔ |
-| Correos (`inbox/`), cuaderno, escenarios, dueños | 0 | ver «Falta» |
+| Correos de negocio (`inbox/negocio.ts`) | 62 claves × 3, más el original | `mailText` elige una sola variante para asunto y cuerpo y no repite la última |
+| Correos de técnica y personas, cuaderno, escenarios, dueños | 0 | ver «Falta» |
 
 ## Archivos
 `text.ts` (`fill`, `t`, `pickVariant`) · `types.ts` (formas) · `fx.ts` (efectos y `op`/`az`) · `cast.ts` (elenco y firmas) · `vars.ts` (variables) · `cond.ts` (condiciones y elección de actores) · `voices.ts` · `storylines/{garaje,pilotos,tecnica,poder,index}.ts` · `events/{_kit,fabrica,pilotos,gente,caminos,dinero,fia,aficion,academia,index}.ts`.
@@ -34,7 +35,7 @@ Las propuestas turbias las trae Rex Halloran, ficticio, y nunca un jefe real; co
 - Efectos (`fx.ts`): `mor conf relD mates cash(M USD, categoría) board rep fans relT fia pol fab spon dev legal pit fat flag pres uni leak inst atr`. Destinos `D D2 S T P` = piloto, compañero, persona, equipo, patrocinador. Escalas máximas en la prueba («los efectos respetan las escalas»).
 - Acciones (`action`, varias con coma): lista en `HOOKS` de `src/core/mgmt/world/hooks.ts`.
 
-## Formato de un correo de plantilla (`inbox/*.ts`, sin empezar)
+## Formato de un correo de plantilla (`inbox/*.ts`)
 Banco `Record<clave, { subject: string[]; body: string[] }>`, 4+ variantes por clave, y un `composeMail(s, clave, vars, rnd)` que devuelva `{from, fromRole, kind, subject, body}` con `mailVars(s)` + las variables de quien llama. Ejemplo:
 ```ts
 'tech.upgradeDone': { subject: ['{^pieza} salió del horno'], body: ['Está lista {pieza} para {proximoLugar}. Pesa {n} gramos menos que la anterior.'] }
@@ -66,7 +67,7 @@ Banco `Record<clave, { subject: string[]; body: string[] }>`, 4+ variantes por c
 - **Cuaderno (I1)**: `summaryKey` = dec.academy boardGoal concept facility focus houseRules jobAccepted loan ownPu ownerMoney part promise pu saleAsk signing sponsorSigned staffSigning story. **Compromisos (I9)**: com.beatTeam constructorsPos finishRate ownerCut ownerSeat ownerStaff sponsorEvent ultimatum vote press.result press.seat press.title, y las promesas a personas de `people/commitments.ts`.
 
 ## Falta, en orden
-1. `inbox/`: variantes para `MAIL` de negocio; después técnica, personas y núcleo.
+1. `inbox/`: negocio está hecho; faltan técnica, personas y núcleo.
 2. `notebook.ts` (I1: previsto, real, causa), `commitments.ts` (I9), `houseRules.ts` (M3), `wall.ts` (I3).
 3. `boards.ts`, `scenarios.ts`.
 4. Pasada de mejora: muchos mensajes cierran con un remate de una línea; variar.

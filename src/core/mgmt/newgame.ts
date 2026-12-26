@@ -38,7 +38,7 @@ const manager = (o: NewGameOptions, raw: RawTeam): Manager => ({
 });
 
 /** Contratos de motor conocidos al empezar 2026. */
-const PU_UNTIL: Record<TeamId, number> = { mclaren: 2030, williams: 2030, alpine: 2028, haas: 2028, cadillac: 2028, racingbulls: 2030 };
+const PU_UNTIL: Record<TeamId, number> = { mclaren: 2030, williams: 2030, alpine: 2028, haas: 2028, cadillac: 2029, racingbulls: 2030 };
 
 export function makeTeam(raw: RawTeam, isPlayer: boolean, capM: number, custom = false): Team {
   const pu = PUS.find(p => p.id === raw.pu) ?? PUS[0]!, works = pu.worksTeam === raw.id, cap = 100;
@@ -158,5 +158,5 @@ function enterNewTeam(s: GameState, t: Team, b: Budget): void {
   for (const o of allTeams(s)) if (o.id !== t.id) { o.finance.cashM += each; o.finance.ledger.push({ date: s.date, cat: 'other_in', amountM: each, inCap: false, noteKey: 'led.antiDilution' }); }
   t.finance.ledger.push({ date: s.date, cat: 'owner', amountM: n.fundM, inCap: false, noteKey: 'led.ownerFund' }, { date: s.date, cat: 'entryFee', amountM: -ANTI_DILUTION_M, inCap: false, noteKey: 'led.antiDilution' }, { date: s.date, cat: 'facilityBuild', amountM: -(n.fundM - ANTI_DILUTION_M - n.cashM), inCap: false, noteKey: 'led.newFactory' });
   addInbox(s, { kind: 'fia', from: 'Secretaría del Campeonato', fromRole: 'FIA', subject: `${t.name} queda inscripto en el Mundial 2026`, body: `La inscripción de ${t.fullName} fue aceptada. Los dueños pusieron US$ ${n.fundM} millones: ${ANTI_DILUTION_M} se repartieron entre los once equipos como pago antidilución, ${n.fundM - ANTI_DILUTION_M - n.cashM} fueron a la fábrica y quedan ${n.cashM} en la caja. La grilla pasa a 24 autos: en la Q1 y en la Q2 quedan eliminados siete en cada una.`, link: { screen: 'finanzas' } });
-  addNews(s, { outlet: 'Paddock Express', headline: `${t.name} será el 12.º equipo de la F1`, body: `La parrilla de 2026 tendrá 24 autos. ${t.fullName} pagó US$ ${ANTI_DILUTION_M} millones para entrar y correrá con motor ${s.puMakers[t.pu.pu]?.name ?? ''}.`, tone: 1, about: [t.id], big: true });
+  addNews(s, { outlet: 'Paddock Express', headline: `${t.name} será el 12.º equipo de la F1`, body: `La grilla de 2026 tendrá 24 autos. ${t.fullName} pagó US$ ${ANTI_DILUTION_M} millones para entrar y correrá con motor ${s.puMakers[t.pu.pu]?.name ?? ''}.`, tone: 1, about: [t.id], big: true });
 }

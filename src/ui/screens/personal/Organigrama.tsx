@@ -12,7 +12,7 @@ function Puesto({ s, r, p, sel, onPick, jefe }: { s: GameState; r: StaffRole; p?
     <button type="button" aria-pressed={sel === id} onClick={() => { sfx('tap'); onPick(id); }} className={cx('per-puesto', jefe && 'es-jefe', !p && 'es-vacio', sel === id && 'es-elegida', aviso && `es-${aviso[0]}`)}>
       {p ? <PersonAvatar name={p.name} colors={t.colors} size={jefe ? 44 : 36} /> : <span className="per-hueco"><Icono n={nx ? 'reloj' : 'sumar'} size={18} /></span>}
       <span className="per-quien"><small>{ROL[r]}</small><b>{p ? p.name : nx ? nx.name : 'Vacante'}</b>{aviso ? <em>{aviso[1]}</em> : !p ? <em>{nx ? `Llega el ${fechaCorta(nx.next!.from)}` : 'Lo cubre un interino'}</em> : d ? <small>con {d.last}</small> : null}</span>
-      <Tip text={`${ROL[r]}: ${a.rank}.º de ${a.all.length} en la parrilla`}><span className={cx('per-pos u-dato', a.rank <= 3 && 'es-alto', a.rank >= 8 && 'es-bajo')}>{a.rank}.º</span></Tip>
+      <Tip text={`${ROL[r]}: ${a.rank}.º de ${a.all.length} en la grilla`}><span className={cx('per-pos u-dato', a.rank <= 3 && 'es-alto', a.rank >= 8 && 'es-bajo')}>{a.rank}.º</span></Tip>
     </button>
   );
 }

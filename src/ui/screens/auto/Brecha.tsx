@@ -35,7 +35,7 @@ export function Gap({ s, rows, rival, open, onOpen }: { s: GameState; rows: Pace
         return (
           <li key={r.key} className={on ? 'es-abierta' : undefined}>
             <button type="button" aria-expanded={on} onClick={() => { sfx('tap'); onOpen(on ? null : r.key); }}>
-              <span className="aut-b-et"><b>{PACE[r.key].name}</b><small>{pos === 1 ? 'el mejor de la parrilla' : `${pos}.º de ${r.teams.length}`}</small></span>
+              <span className="aut-b-et"><b>{PACE[r.key].name}</b><small>{pos === 1 ? 'el mejor de la grilla' : `${pos}.º de ${r.teams.length}`}</small></span>
               <span className="aut-b-via" aria-hidden>
                 {ticks.map((t) => <u key={t} style={{ left: `${X(t)}%` }} className={t === 0 ? 'es-cero' : undefined} />)}
                 <i className={cx('aut-b-barra', x.s > 0 ? 'es-mal' : 'es-bien')} style={{ left: `${X(Math.min(0, x.s))}%`, width: `${X(Math.max(0, x.s)) - X(Math.min(0, x.s))}%` }} />

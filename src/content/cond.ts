@@ -1,6 +1,7 @@
 /** Condiciones y elección de personajes para sucesos e historias. Los pesos dan 0 si la situación no los justifica. */
 import { allTeams, daysToNextRace, isShutdown, lastDoneRound, player, staffOf, teamDrivers, teamStanding, upcomingRound } from '../core/mgmt/common';
 import { closestRival, doneRounds, flying, formRatio, inCrisis, roundsLeft, scorelessRun, sillySeason, teamPos, versusTarget } from '../core/mgmt/world/ctx';
+import { TEAM_BY_ID } from '../core/data';
 import type { StaffRole } from '../core/types/data';
 import type { Driver, GameState, PartDesign } from '../core/types/game';
 import type { SessionCarResult } from '../core/types/session';
@@ -30,6 +31,12 @@ export const relacion = (s: GameState): number => { const l = pilotos(s); return
 export const motorCliente = (s: GameState): boolean => !player(s).pu.works;
 export const proximaEs = (s: GameState, ...ids: string[]): boolean => { const r = upcomingRound(s); return !!r && ids.includes(r.circuit) && daysToNextRace(s) <= 20; };
 export const ultimaEn = (s: GameState, ...ids: string[]): boolean => { const r = lastDoneRound(s); return !!r && ids.includes(r.circuit) && diffDays(r.dates[1], s.date) <= 12; };
+/** Circuitos a los que se llega por ruta desde las fábricas. Al resto se va en avión, y la carga pesada en barco. */
+const POR_RUTA = new Set(['barcelona', 'madring', 'monaco', 'spa', 'zandvoort', 'red-bull-ring', 'hungaroring', 'monza', 'imola', 'silverstone', 'portimao', 'hockenheim']);
+export const vaPorRuta = (s: GameState): boolean => { const r = upcomingRound(s); return !!r && POR_RUTA.has(r.circuit); };
+export const vuelvePorRuta = (s: GameState): boolean => { const r = lastDoneRound(s); return !!r && POR_RUTA.has(r.circuit); };
+/** Años de historia del equipo: Cadillac y el equipo propio no tienen autos viejos en la entrada. */
+export const antiguedad = (s: GameState): number => { const f = TEAM_BY_ID[s.playerTeam]?.founded; return f ? s.year - f : s.archive.length; };
 export const diasDesdeCarrera = (s: GameState): number => { const r = lastDoneRound(s); return r ? diffDays(r.dates[1], s.date) : 999; };
 /** nuestros autos en la última carrera */
 export const ultima = (s: GameState): SessionCarResult[] => lastDoneRound(s)?.results.RACE?.classification.filter(c => c.teamId === s.playerTeam) ?? [];

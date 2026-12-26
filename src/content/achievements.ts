@@ -55,7 +55,7 @@ export const ACHIEVEMENTS: Record<string, { title: string; desc: string }> = {
   perks8: { title: 'Maestría', desc: 'Reuní ocho rasgos.' },
   skill90: { title: 'Referente', desc: 'Llevá una habilidad a 90.' },
   allRound: { title: 'Sin puntos flojos', desc: 'Llevá las seis habilidades a 65.' },
-  burnout: { title: 'Fundido', desc: 'Quedate sin energía. Éste no es para festejar.' },
+  burnout: { title: 'Fundido', desc: 'Quedate sin energía. Este no es para festejar.' },
   voteWon: { title: 'Mano alzada', desc: 'Que se apruebe una propuesta que votaste a favor.' },
   ownRule: { title: 'Tu letra en el reglamento', desc: 'Que se apruebe una propuesta tuya.' },
   baReturn: { title: 'Vuelve Buenos Aires', desc: 'Votá a favor del regreso de Buenos Aires y que se apruebe.' },

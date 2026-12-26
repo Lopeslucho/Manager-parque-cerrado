@@ -4,7 +4,7 @@ import { num } from '@core/util/format';
 import { Car3D, cx, Facts, FieldStrip, Flag, HelmetAvatar, Icono, TeamMark } from '@ui/kit';
 import { CRITERIA, GRID, JOB, pilots, pressure, puOf, rankOf } from './data';
 
-/** La parrilla de once cajones, ordenada por lo que se espera de cada equipo, más uno vacío para fundar el tuyo. */
+/** La grilla de once cajones, ordenada por lo que se espera de cada equipo, más uno vacío para fundar el tuyo. */
 export function TeamStep({ team, onPick, children }: { team: string; onPick: (id: string) => void; children?: ReactNode }) {
   const t = TEAM_BY_ID[team];
   return (

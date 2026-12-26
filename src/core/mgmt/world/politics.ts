@@ -96,7 +96,7 @@ function openAgenda(s: GameState, votesOn: ISODate): void {
   const all = [...queued, ...fresh]; if (!all.length) return;
   addInbox(s, {
     kind: 'fia', from: 'Secretaría de la Comisión de F1', fromRole: 'FIA', subject: `Orden del día: reunión del ${fechaCorta(votesOn)}`, link: { screen: 'politics' },
-    body: `Se vota el ${fechaLarga(votesOn)}.\n\n${all.map(p => `• ${p.title}. Propone ${label(s, p.proposer)}, para ${p.effectiveYear}. ${p.body} Hacen falta ${p.threshold} equipos, más la FIA y la FOM.`).join('\n\n')}`,
+    body: `Se vota el ${fechaLarga(votesOn)}.\n\n${all.map(p => `• ${p.title}. Propone ${label(s, p.proposer)}, para ${p.effectiveYear}. ${p.body} Hacen falta ${p.threshold} equipos, más la FIA y la Fórmula 1 (FOM).`).join('\n\n')}`,
   });
   for (const p of fresh) emitNews(s, 'pol.proposal', { propuesta: lower(p.title), equipo: label(s, p.proposer) }, [p.proposer]);
   offerFavor(s, all);
@@ -232,7 +232,7 @@ export function dailyPolitics(s: GameState): void {
 
 // ───────────── Pacto de la Concordia ─────────────
 const CONCORDE_STEPS: Record<string, { subject: string; body: string }> = {
-  '03-10': { subject: 'Pacto de la Concordia: empieza la negociación', body: 'El pacto vence a fin de año y la FOM abrió la carpeta. Antes de hablar de números hay que decidir con quién te sentás.' },
+  '03-10': { subject: 'Pacto de la Concordia: empieza la negociación', body: 'El pacto vence a fin de año y la empresa de la Fórmula 1 (FOM) abrió la carpeta. Antes de hablar de números hay que decidir con quién te sentás.' },
   '06-16': { subject: 'Pacto de la Concordia: primer borrador', body: 'Llegó el primer reparto de premios. Los de arriba lo quieren más empinado, los del medio más parejo, y la FOM escucha al que grita mejor.' },
   '09-22': { subject: 'Pacto de la Concordia: última ronda', body: 'Queda una vuelta de negociación. Después de esto se firma o se empieza el año sin contrato, y nadie quiere eso.' },
 };

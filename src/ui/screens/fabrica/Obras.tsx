@@ -20,7 +20,7 @@ export function Obras({ s, sel, onPick }: { s: GameState; sel: FacilityKey; onPi
   return (
     <div className="fab-obras">
       {!sin3d && <div className="fab-sede"><p>Abriendo los portones de la sede</p><Suspense fallback={null}><Sede onFalla={() => setSin3d(true)} levels={Object.fromEntries(OBRAS.map((k) => [k, t.facilities[k].level])) as Record<FacilityKey, number>} works={Object.fromEntries(OBRAS.map((k) => [k, !!t.facilities[k].upgrading]))} colors={t.colors} selected={sel} nombres={Object.fromEntries(OBRAS.map((k) => [k, OBRA[k].n])) as Record<FacilityKey, string>} quality={calidadDe(cal)} onPick={(k) => { sfx('tap'); onPick(k); }} /></Suspense></div>}
-      <Panel strong title="Las ocho instalaciones" note="Del 1 al 10. La marca es tu lugar entre los once equipos.">
+      <Panel strong title="Las ocho instalaciones" note="Del 1 al 10. La marca es tu lugar entre todos los equipos.">
         <ul className="fab-inst">{OBRAS.map((k) => { const x = t.facilities[k], p = puesto(s, k); return (
           <li key={k} className={cx(k === sel && 'es-elegida')}><button type="button" aria-pressed={k === sel} onClick={() => { sfx('tap'); onPick(k); }}>
             <span><b>{OBRA[k].n}</b><small>{OBRA[k].para}</small></span><span className="fab-i-niv"><Nivel n={x.level} to={x.upgrading?.to} /><small>{x.upgrading ? `En obra hasta el ${fechaCorta(x.upgrading.doneOn)}` : x.condition < 60 ? `Descuidada: rinde menos` : `Nivel ${x.level}`}</small></span>
@@ -29,7 +29,7 @@ export function Obras({ s, sel, onPick }: { s: GameState; sel: FacilityKey; onPi
           <p>{cover >= 1 ? 'Alcanza para recuperar lo que se gasta.' : cover >= 0.75 ? `Hacen falta ${dinero(need)}. Con esto se sostiene, sin margen.` : `Hacen falta ${dinero(need)}. Así se van deteriorando: primero rinden menos y después bajan de nivel.`}</p></div>
       </Panel>
       <Panel title={O.n} note={ayudaDe('facility', sel)} actions={<Button size="s" kind="ghost" onClick={() => navigate(O.to)}>{O.ver}</Button>} className="fab-obra">
-        <FieldStrip label="En la parrilla" right={`${f.level} de 10`} points={s.teamOrder.map((x) => ({ id: x, v: s.teams[x]!.facilities[sel].level, color: s.teams[x]!.colors.primary, name: s.teams[x]!.name, mine: x === t.id }))} />
+        <FieldStrip label="En la grilla" right={`${f.level} de 10`} points={s.teamOrder.map((x) => ({ id: x, v: s.teams[x]!.facilities[sel].level, color: s.teams[x]!.colors.primary, name: s.teams[x]!.name, mine: x === t.id }))} />
         {up ? <div className="fab-encurso"><h3>Obra en marcha: pasa a nivel {up.to}</h3><p>Termina el {fechaCorta(up.doneOn)}{up.doneOn.slice(0, 4) !== String(s.year) ? ` de ${up.doneOn.slice(0, 4)}` : ''}: faltan {num(dur)} días. Costó {dinero(up.costM)} y ya está paga. Mientras dura, rinde un poco menos.</p></div> : null}
         <div className="fab-antes"><div><h3>Hoy</h3><p>{hoy?.effect ?? 'Sin datos.'}</p></div>{des && <div className="es-des"><h3>Con nivel {f.level + 1}</h3><p>{des.effect}</p></div>}</div>
         {nx && fin && <>

@@ -79,7 +79,7 @@ export function marketWeek(s: GameState): void {
   const m = monthOf(s.date); if (m < 3) return;
   const year = s.year + 1, teams = allTeams(s).filter(t => !t.isPlayer).sort((a, b) => teamOutlook(s, b.id) - teamOutlook(s, a.id)), quiet = isShutdown(s) ? 0.5 : 1;
   for (const t of teams) {
-    if (m >= 9 && chance(s, 0.2)) exerciseOptions(s, t, year);
+    keepFamily(s, t, year); if (m >= 9 && chance(s, 0.2)) exerciseOptions(s, t, year);
     for (let g = 0, open = 2 - signedCount(s, t.id, year); open > 0 && g < 2; g++, open--) if (chance(s, (HAZARD[m] ?? 0.1) * quiet * (1.25 - t.aiProfile.patience * 0.5))) approach(s, t, year);
     if (m >= 5 && m <= 11) reconsider(s, t, year);
   }
@@ -135,9 +135,9 @@ function openBid(s: GameState, d: Driver, b: Bid): void {
   const race = hasSeat(s, d.id);
   addInbox(s, {
     kind: 'driver', from: `Representante de ${d.last}`, fromRole: 'Representación', urgent: true, subject: `${t.name} quiere a ${d.last}`, link: { screen: 'drivers', id: d.id }, expires: addDays(s.date, 12), defaultChoice: 'let',
-    body: `Prefiero que lo sepas por mí: ${t.name} le puso una oferta concreta a ${fullName(d)} para ${s.year + 1}. Son ${b.years === 1 ? 'un año' : `${b.years} años`}${chance(s, 0.6) ? ` y la cifra ronda los ${dinero(b.salaryM)} por temporada` : ' y la cifra es buena'}.${b.buyoutM ? ` Además pagarían ${dinero(b.buyoutM)} por el contrato vigente.` : ''}\n\nNos dieron dos semanas para contestar. ${race ? 'Él escucha a todos, pero hoy corre para vos.' : 'Es una butaca de titular, y eso pesa.'}`,
-    choices: b.buyoutM ? [{ id: 'sell', label: `Aceptar los ${dinero(b.buyoutM)} y dejarlo ir`, hint: 'Entra plata y queda una butaca libre', action: `people:sell:${d.id}` }, { id: 'let', label: 'Rechazar la compra', hint: 'Tiene contrato: se queda, aunque quizá no le guste', action: `people:refuse:${d.id}` }]
-      : [{ id: 'renew', label: 'Abrir la negociación para renovarlo', hint: 'Vas a competir contra esa oferta', action: `people:renew:${d.id}` }, { id: 'let', label: 'No igualar', hint: 'Si nada cambia, firma con ellos', action: `people:letGo:${d.id}` }],
+    body: `Prefiero que lo sepas por mí: ${t.name} le puso una oferta concreta a ${fullName(d)} para ${s.year + 1}. Son ${b.years === 1 ? 'un año' : `${b.years} años`}${chance(s, 0.6) ? ` y la cifra ronda los ${dinero(b.salaryM)} por temporada` : ' y la cifra es buena'}.${b.buyoutM ? ` Además pagarían ${dinero(b.buyoutM)} por el contrato vigente.` : ''}\n\nNos dieron dos semanas para contestar. ${race ? 'Escucha a todos, pero hoy corre para vos.' : 'Es una butaca de titular, y eso pesa.'}`,
+    choices: b.buyoutM ? [{ id: 'sell', label: `Aceptar los ${dinero(b.buyoutM)} y aceptar la salida`, hint: 'Entra plata y queda una butaca libre', action: `people:sell:${d.id}` }, { id: 'let', label: 'Rechazar la compra', hint: 'Tiene contrato: se queda, aunque quizá no le guste', action: `people:refuse:${d.id}` }]
+      : [{ id: 'renew', label: 'Abrir la negociación para renovar', hint: 'Vas a competir contra esa oferta', action: `people:renew:${d.id}` }, { id: 'let', label: 'No igualar', hint: 'Si nada cambia, firma con ellos', action: `people:letGo:${d.id}` }],
   });
 }
 /** Vence el plazo de la oferta rival: el piloto elige con lo que hay sobre la mesa. */
@@ -152,7 +152,7 @@ export function resolveBid(s: GameState, id: DriverId): void {
   setBid(s, id, null); const held = contractIn(d, year); if (held && !b.buyoutM && !freeToLeave(s, d) && isRaceRole(held.role)) return; if (b.buyoutM && held?.team === s.playerTeam) return;
   if (neg) { neg.status = 'broken'; neg.log.push({ date: s.date, who: 'them', textKey: 'neg.signedElsewhere', vars: { equipo: t.name } }); requestStop(s, 'negotiation', neg.id); }
   const was = d.contract?.team === s.playerTeam; closeDeal(s, d, b, year);
-  if (was) addInbox(s, { kind: 'driver', from: fullName(d), fromRole: 'Piloto', urgent: true, subject: `Firmé con ${t.name}`, link: { screen: 'market' }, body: `Jefe, quería avisarte antes de que salga en todos lados: el año que viene corro para ${t.name}. Hasta la última carrera voy a dar todo por este equipo.\n\nGracias por la oportunidad.` });
+  if (was) addInbox(s, { kind: 'driver', from: fullName(d), fromRole: 'Piloto', urgent: true, subject: `Firmé con ${t.name}`, link: { screen: 'market' }, body: `Quería avisarte antes de que salga en todos lados: el año que viene corro para ${t.name}. Hasta la última carrera voy a dar todo por este equipo.\n\nGracias por la oportunidad.` });
 }
 export function sellNow(s: GameState, id: DriverId): boolean { const b = bidOn(s, id), d = s.drivers[id]; if (!b || !d) return false; setBid(s, id, null); closeDeal(s, d, b, s.year + 1); return true; }
 export function refuseSale(s: GameState, id: DriverId): void {
@@ -165,7 +165,7 @@ function lendRequest(s: GameState, t: Team, d: Driver, year: number): void {
   addInbox(s, {
     kind: 'offer', from: s.staff[t.staff.find(x => s.staff[x]?.role === 'teamPrincipal') ?? '']?.name ?? t.name, fromRole: `Jefe de equipo de ${t.name}`, subject: `Queremos a ${d.last} para ${year}`, link: { screen: 'academy', id: d.id }, expires: addDays(s.date, 14), defaultChoice: 'no',
     body: `Tenemos una butaca libre para ${year} y nos gusta ${fullName(d)}. Te proponemos un préstamo por un año: corre con nosotros, nosotros pagamos el sueldo y vuelve con una temporada de Fórmula 1 encima.\n\nSi te lo quedás de reserva, no corre. Pensalo.`,
-    choices: [{ id: 'yes', label: 'Cederlo por un año', hint: 'Suma kilometraje de verdad; le das un piloto a un rival', action: `people:lend:${d.id}:${t.id}` }, { id: 'no', label: 'Se queda con nosotros', hint: 'Puede caerle mal si no tiene dónde correr', action: `people:noLend:${d.id}:${t.id}` }],
+    choices: [{ id: 'yes', label: 'Prestar por un año', hint: 'Suma kilometraje de verdad; le das un piloto a un rival', action: `people:lend:${d.id}:${t.id}` }, { id: 'no', label: 'Se queda con nosotros', hint: 'Puede caerle mal si no tiene dónde correr', action: `people:noLend:${d.id}:${t.id}` }],
   });
 }
 export function lend(s: GameState, id: DriverId, to: TeamId): boolean {
@@ -174,6 +174,11 @@ export function lend(s: GameState, id: DriverId, to: TeamId): boolean {
 }
 
 // ───────────── Opciones, despidos y rumores ─────────────
+/** Hijo del dueño (hoy, Lance Stroll en Aston Martin): sigue mientras la familia tenga el equipo. Si se vende, compite como cualquiera. */
+const isFamily = (s: GameState, t: Team, d: Driver): boolean => business.ownerName(s, t.id).split(/[\s()]+/).includes(d.last);
+function keepFamily(s: GameState, t: Team, year: number): void {
+  for (const id of t.drivers) { const d = id ? s.drivers[id] : undefined, c = d?.contract; if (d && c && c.team === t.id && c.until === s.year && !d.nextContract && !isRetiring(s, d.id) && isFamily(s, t, d)) { c.until = year; logOption(s, d); } }
+}
 function exerciseOptions(s: GameState, t: Team, year: number): void {
   for (const id of t.drivers) { const d = id ? s.drivers[id] : undefined, c = d?.contract; if (!d || !c?.optionYear || c.until !== s.year || d.nextContract || isRetiring(s, d.id)) continue; const best = pool(s, year).filter(x => x.id !== d.id && !hasSeat(s, x.id)).reduce((a, x) => Math.max(a, teamScore(s, t, x, year)), 0); delete c.optionYear; if (teamScore(s, t, d, year) > best - 1) { c.until = year; logOption(s, d); } }
 }
@@ -182,7 +187,7 @@ const logOption = (s: GameState, d: Driver): void => log(s, 'people', `opción e
 function reconsider(s: GameState, t: Team, year: number): void {
   const done = s.season.rounds.filter(r => r.status === 'done').length; if (done < 5) return;
   for (const c of [0, 1] as const) {
-    const id = t.drivers[c], d = id ? s.drivers[id] : undefined; if (!d || !d.contract || unavailableFor(d)) continue; const ev = evalOf(s, d.id), limit = -(8 + t.aiProfile.patience * 15); // referencia real: De Vries 2023, Sargeant y Ricciardo 2024, Lawson y Doohan 2025: cerca de un cambio por año
+    const id = t.drivers[c], d = id ? s.drivers[id] : undefined; if (!d || !d.contract || unavailableFor(d) || isFamily(s, t, d)) continue; const ev = evalOf(s, d.id), limit = -(8 + t.aiProfile.patience * 15); // referencia real: De Vries 2023, Sargeant y Ricciardo 2024, Lawson y Doohan 2025: cerca de un cambio por año
     if (ev > limit) continue;
     const cost = releaseCost(s, d); if (cost > driverBudget(s, t.id) * 0.5) continue;
     addRumorOnce(s, 'rum.seatAtRisk', d, t);

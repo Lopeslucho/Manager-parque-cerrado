@@ -56,7 +56,7 @@ export interface JuniorSeriesInfo {
   name: string; cars: number; carsPerTeam: number; teams: { id: string; name: string; nat: string; colors: [string, string]; level: number }[];
   entries: { driver: DriverId; team: string; number: number }[];
   calendar2026: { round: number; circuit: CircuitId; dates: [string, string]; sprintDate: string; featureDate: string }[];
-  /** el anunciado (con Baréin y Yeda) es calendar2026; éste es el que se corrió de verdad */ calendar2026Real?: JuniorSeriesInfo['calendar2026'];
+  /** el anunciado (con Baréin y Yeda) es calendar2026; este es el que se corrió de verdad */ calendar2026Real?: JuniorSeriesInfo['calendar2026'];
   calendar2026Planned?: JuniorSeriesInfo['calendar2026'];
   points: { sprint: number[]; feature: number[]; pole: number; fastestLap: number; fastestLapMaxPos: number }; reverseGrid: { race: 'sprint'; positions: number; from: 'qualifying' };
 }

@@ -109,7 +109,7 @@ export const ACTIVITIES: Record<AgendaActivity, Def> = {
   },
   lobby: {
     cost: 1, energy: 6, period: 2, skill: 'politics', no: s => (!openProposals(s).length ? 'No hay votaciones abiertas en la Comisión.' : lobbyTargets(s).length ? null : 'Primero definí tu voto en alguna propuesta.'), targets: lobbyTargets, need: s => { const p = openProposals(s)[0]; return p ? clamp(1 - diffDays(s.date, p.votesOn) / 45, 0.2, 1) : 0; },
-    hint: s => { const p = openProposals(s)[0]; return p ? `«${p.title}» se vota en ${diffDays(s.date, p.votesOn)} días. Gasta capital político: tenés ${Math.floor(player(s).politicalCapital)}.` : 'No hay votaciones abiertas.'; },
+    hint: s => { const p = openProposals(s)[0]; return p ? `«${p.title}» se vota ${diffDays(s.date, p.votesOn) < 1 ? 'hoy' : diffDays(s.date, p.votesOn) === 1 ? 'mañana' : `en ${diffDays(s.date, p.votesOn)} días`}. Gasta capital político: tenés ${Math.floor(player(s).politicalCapital)}.` : 'No hay votaciones abiertas.'; },
     run: (s, _k, tier, t) => { const [pid = '', team = ''] = (t ?? '').split('@'), r = lobby(s, pid, team, { bad: 1, ok: 1, good: 2, great: 3 }[tier]); return { ...(team ? { actors: { team } } : {}), extra: r.ok ? r.messageKey ?? '' : r.reason }; }, texts: { good: ['Te sentaste con {jefeRival} y llevaste los números de su equipo, no los tuyos.'], ok: ['Pasillo, café y {jefeRival} mirando el reloj.'], bad: ['Agarraste a {jefeRival} en un mal día.'] },
   },
   recruit: {

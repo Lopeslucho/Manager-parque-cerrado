@@ -18,7 +18,7 @@
    "reliability": 63
   },
   "salaryM": 11.38,
-  "until": 2030,
+  "until": 2026,
   "traits": [
    "politician",
    "workaholic"
@@ -1106,23 +1106,23 @@
   "until": 2028
  },
  {
-  "id": "matt-caller",
-  "name": "Matt Caller",
+  "id": "jon-caller",
+  "name": "Jon Caller",
   "nat": "GB",
   "role": "pitCrewChief",
   "team": "redbull",
   "attrs": {
-   "aero": 55,
-   "mech": 64,
-   "innovation": 58,
-   "leadership": 90,
-   "strategy": 49,
-   "communication": 92,
-   "negotiation": 48,
-   "scouting": 50,
-   "reliability": 87
+   "aero": 59,
+   "mech": 49,
+   "innovation": 64,
+   "leadership": 89,
+   "strategy": 69,
+   "communication": 87,
+   "negotiation": 45,
+   "scouting": 49,
+   "reliability": 85
   },
-  "salaryM": 0.26,
+  "salaryM": 0.23,
   "until": 2028
  },
  {
@@ -1250,44 +1250,43 @@
   "until": 2027
  },
  {
-  "id": "x-silvano-marchetto",
-  "name": "Silvano Marchetto",
-  "nat": "IT",
-  "birth": "1978-09-14",
+  "id": "guru-johl",
+  "name": "Guru Johl",
+  "nat": "GB",
   "role": "headAero",
   "team": "racingbulls",
   "attrs": {
    "aero": 78,
    "mech": 70,
-   "innovation": 79,
+   "innovation": 78,
    "leadership": 76,
-   "strategy": 60,
-   "communication": 58,
-   "negotiation": 46,
-   "scouting": 50,
-   "reliability": 55
+   "strategy": 55,
+   "communication": 52,
+   "negotiation": 48,
+   "scouting": 44,
+   "reliability": 63
   },
-  "salaryM": 1.05,
+  "salaryM": 1.03,
   "until": 2027
  },
  {
-  "id": "andrea-landi",
-  "name": "Andrea Landi",
+  "id": "paolo-marabini",
+  "name": "Paolo Marabini",
   "nat": "IT",
   "role": "chiefDesigner",
   "team": "racingbulls",
   "attrs": {
-   "aero": 81,
+   "aero": 79,
    "mech": 79,
-   "innovation": 80,
-   "leadership": 54,
-   "strategy": 49,
-   "communication": 51,
-   "negotiation": 61,
+   "innovation": 81,
+   "leadership": 53,
+   "strategy": 63,
+   "communication": 65,
+   "negotiation": 51,
    "scouting": 61,
-   "reliability": 82
+   "reliability": 81
   },
-  "salaryM": 1.02,
+  "salaryM": 1.01,
   "until": 2027
  },
  {
@@ -2207,23 +2206,23 @@
   "until": 2027
  },
  {
-  "id": "lee-stevenson",
-  "name": "Lee Stevenson",
+  "id": "matt-caller",
+  "name": "Matt Caller",
   "nat": "GB",
   "role": "pitCrewChief",
   "team": "audi",
   "attrs": {
-   "aero": 48,
-   "mech": 55,
-   "innovation": 60,
-   "leadership": 81,
-   "strategy": 61,
-   "communication": 90,
-   "negotiation": 60,
-   "scouting": 53,
-   "reliability": 87
+   "aero": 55,
+   "mech": 64,
+   "innovation": 58,
+   "leadership": 89,
+   "strategy": 49,
+   "communication": 91,
+   "negotiation": 47,
+   "scouting": 50,
+   "reliability": 86
   },
-  "salaryM": 0.2,
+  "salaryM": 0.24,
   "until": 2028
  },
  {
@@ -2668,23 +2667,23 @@
   "until": 2029
  },
  {
-  "id": "giles-wood",
-  "name": "Giles Wood",
+  "id": "duncan-elliott",
+  "name": "Duncan Elliott",
   "nat": "GB",
   "role": "chiefDesigner",
   "team": "astonmartin",
   "attrs": {
-   "aero": 88,
-   "mech": 78,
-   "innovation": 83,
+   "aero": 81,
+   "mech": 79,
+   "innovation": 81,
    "leadership": 54,
-   "strategy": 50,
-   "communication": 60,
-   "negotiation": 49,
-   "scouting": 52,
-   "reliability": 79
+   "strategy": 53,
+   "communication": 54,
+   "negotiation": 52,
+   "scouting": 41,
+   "reliability": 80
   },
-  "salaryM": 1.05,
+  "salaryM": 1.01,
   "until": 2028
  },
  {

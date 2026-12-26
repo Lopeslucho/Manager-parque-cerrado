@@ -76,8 +76,8 @@ describe('boxes', () => {
     const s = game(), g = new Rng(3), of = (id: string): number[] => Array.from({ length: 4000 }, () => sampleStop(g, people.crewFor(s, id))).sort((a, b) => a - b), best = allTeams(s).slice().sort((a, b) => b.pit.skill - a.pit.skill), top = of(best[0]!.id), last = of(best.at(-1)!.id);
     expect(top[2000]).toBeGreaterThan(2); expect(top[2000]).toBeLessThan(2.5); expect(top[0]).toBeGreaterThanOrEqual(1.8); expect(last[2000]).toBeGreaterThan(top[2000]!); const bad = top.filter(x => x > 3.5); expect(bad.length / 4000).toBeGreaterThan(0.02); expect(bad.length / 4000).toBeLessThan(0.12); expect(Math.max(...top)).toBeLessThan(22);
   });
-  it('las cuadrillas tienen nombre, no cambian al mirarlas y se renuevan de a poco', () => {
-    const s = game(), a = api.pitCrews(s, 'williams'); expect(a).toHaveLength(2); expect(api.pitCrews(s, 'williams')).toEqual(a); s.year = 2027; const b = api.pitCrews(s, 'williams'); for (const c of [0, 1] as const) expect(b[c]!.people.filter((p, i) => p.name !== a[c]!.people[i]!.name).length).toBeLessThanOrEqual(1);
+  it('la cuadrilla es una sola, tiene nombres, no cambia al mirarla y se renueva de a poco', () => {
+    const s = game(), a = api.pitCrews(s, 'williams'); expect(a).toHaveLength(1); expect(api.pitCrews(s, 'williams')).toEqual(a); s.year = 2027; const b = api.pitCrews(s, 'williams'); for (const c of [0] as const) expect(b[c]!.people.filter((p, i) => p.name !== a[c]!.people[i]!.name).length).toBeLessThanOrEqual(1);
   });
 });
 

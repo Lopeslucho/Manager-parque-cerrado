@@ -85,14 +85,14 @@ export default function Nueva({ param }: { param?: string }) {
           <div className="nue-firma">
             {error ? <Notice tone="bad" action={<Button size="s" onClick={() => setStep(mine ? 0 : 2)}>Volver a revisar</Button>}>{error}</Notice>
               : !draft ? <div className="cargando" role="status"><i /><span className="u-oculto">Redactando el contrato</span></div>
-              : <DocPaper kind="contrato" from={draft.teams[draft.playerTeam]!.fullName} to={name.trim()} date={draft.date} title="Contrato de director de equipo" foot={<Seal id={draft.id} year={2026} label="Mantené para firmar" note="El precinto se cierra y arranca tu temporada." doneLabel="Firmado" onSeal={sign} />}>
+              : <DocPaper kind="contrato" from={draft.teams[draft.playerTeam]!.fullName} to={name.trim()} date={draft.date} title="Contrato de jefatura de equipo" foot={<Seal id={draft.id} year={2026} label="Mantené para firmar" note="El precinto se cierra y arranca tu temporada." doneLabel="Firmado" onSeal={sign} />}>
                   <Prose text={`${draft.teams[draft.playerTeam]!.name} te pone al frente del equipo desde hoy. Respondés por la gente, el auto, la plata y los resultados.\n\nEl primer día el directorio te pasa las metas. Las podés aceptar o discutir.`} />
                   <Facts items={[['Sueldo', <Money key="s" m={draft.manager.salaryM} />, 'por año'], ['Hasta', `fin de ${draft.manager.contractUntil}`], ['Caja al asumir', dinero(draft.teams[draft.playerTeam]!.finance.cashM)], ['Tope de gastos', dinero(draft.teams[draft.playerTeam]!.finance.capLimitM), 'para lo que hace rápido al auto'], ['Primera carrera', draft.season.rounds[0]!.gpName, fechaLarga(draft.season.rounds[0]!.dates[1]).replace(/ de \d+$/, '')]]} />
                 </DocPaper>}
           </div>
         )}
       </div>
-      {step < 3 && <footer className="nue-pie"><p>{why || (step === 0 ? '' : step === 1 ? '' : 'Lo podés cambiar cuando quieras desde Opciones.')}</p><Button kind="primary" size="l" iconEnd="adelante" disabled={!!why} why={why || undefined} onClick={() => void next()}>{step === 0 ? (mine ? `Fundar ${own.name.trim() || 'el equipo'}` : `Elegir ${raw!.name}`) : step === 1 ? 'Seguir' : 'Ver el contrato'}</Button></footer>}
+      {step < 3 && <footer className="nue-pie"><p>{why || (step < 2 ? 'Juego de fans, no oficial. Lo que las personas reales dicen y hacen en tu partida es ficción.' : 'Lo podés cambiar cuando quieras desde Opciones.')}</p><Button kind="primary" size="l" iconEnd="adelante" disabled={!!why} why={why || undefined} onClick={() => void next()}>{step === 0 ? (mine ? `Fundar ${own.name.trim() || 'el equipo'}` : `Elegir ${raw!.name}`) : step === 1 ? 'Seguir' : 'Ver el contrato'}</Button></footer>}
     </main>
   );
 }

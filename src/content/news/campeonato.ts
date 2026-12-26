@@ -8,7 +8,7 @@ previa ~ {piloto} es campeón mundial de Fórmula 1 ~ El piloto de {equipo} aseg
 horquilla ~ ¡{pilotoApellido} campeón! ¡Campeón del mundo! ~ Nos quedamos sin voz en {lugar}. Hizo trompos hasta que se terminaron las gomas y después siguió a pie.
 tercera ~ Por qué {pilotoApellido} fue campeón ~ Los títulos se ganan los domingos buenos y se pierden los malos. En {anio}, los domingos malos de {pilotoApellido} dieron puntos.
 corde ~ {pilotoApellido}, otra vez arriba de todos ~ En {lugar} terminó un año largo. La copa lleva su nombre y el de {equipo}, en ese orden y por una letra.
-row ~ Confirmado: {pilotoApellido} era el mejor de {anio} ~ Lo sospechábamos desde el verano. En {lugar} lo hizo oficial, para tranquilidad de las matemáticas.`, true),
+row ~ Confirmado: {pilotoApellido} era el mejor de {anio} ~ Lo sospechábamos desde agosto. En {lugar} lo hizo oficial, para tranquilidad de las matemáticas.`, true),
   'title.drivers.first': N(0.9, 'titulo', `
 vespertino ~ {piloto} es campeón del mundo por primera vez ~ En {lugar} terminó de escribir la frase que todos los pilotos ensayan en el espejo, y {equipo} se quedó escuchándola.
 horquilla ~ ¡Tenemos campeón nuevo! ~ {pilotoApellido}, amigos, {pilotoApellido}. En {lugar}, con {equipo}, y con un país entero despierto a cualquier hora.
@@ -228,7 +228,7 @@ tercera ~ {lugar}: nadie sabe nada, y es buenísimo ~ Sin datos de años anterio
 horquilla ~ Caminamos {lugar} y tenemos ampollas ~ Hay una bajada que va a dar que hablar y una salida de boxes que asusta.
 corde ~ Una página en blanco: {lugar} ~ Alguien va a ser la primera persona en equivocarse en la curva uno.`),
   'circ.final': N(0.4, 'neutro', `
-vespertino ~ {lugar} baja el telón ~ El {gp} cierra una temporada larga. Algunos se despiden de su equipo y todavía no lo dijeron.
+vespertino ~ {lugar} apaga la luz ~ El {gp} cierra una temporada larga. Algunos se despiden de su equipo y todavía no lo dijeron.
 previa ~ El {gp} cierra la temporada ~ {lugar} recibe la última fecha del campeonato. Con la bandera a cuadros quedarán definidos todos los puestos del reparto de premios.
 horquilla ~ La última y nos vamos ~ {lugar}, último domingo del año. Después hay que hablar con la familia.
 row ~ Todos dicen que extrañarán las carreras ~ Los mecánicos lo dicen con el pasaje de vuelta en la mano. Se corre en {lugar}.

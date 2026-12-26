@@ -26,11 +26,11 @@ const tentado: StorylineDef = historia({
     },
     oferta: {
       delayDays: [5, 10], kind: 'decision', ...de('legales'), expiresDays: 6, subject: ['{staff} tiene un contrato sobre la mesa'],
-      body: ['{rival} hizo la oferta formal. {staff} nos la mostró, que es más de lo que hace la mayoría.\n\nSi se va, hay receso obligatorio: hasta doce meses en su casa, cobrando de nosotros, sin poder tocar un plano. Nos protege del traspaso de ideas y no nos diseña ni un tornillo.\n\nLa contraoferta la tenés que definir vos.'],
+      body: ['{rival} hizo la oferta formal. {staff} nos la mostró, que es más de lo que hace la mayoría.\n\nSi se va, hay preaviso obligatorio: hasta doce meses en su casa, cobrando de nosotros, sin poder tocar un plano. Nos protege del traspaso de ideas y no nos diseña ni un tornillo.\n\nLa contraoferta la tenés que definir vos.'],
       choices: [
         op('poder', 'Darle la última palabra técnica, por escrito', 'Gana {staff}. Pierden peso Aerodinámica y Diseño, y también vos.', [fab(14, S), fab(-3), uni(-3)], 'seQueda', { action: 'retainStaff' }),
         op('plata', 'Igualar la plata y dejar todo lo demás como está', 'Compra tiempo. La queja no era por plata.', [cash(-1.2, 'salStaff'), fab(3, S)], az('seQuedaTibio', 6, 'seVa', 4), { action: 'retainStaff' }),
-        op('puerta', 'Desearle suerte y activar el receso', 'Nadie queda de rehén. Diseño pierde la cabeza por unos meses.', [rep(1), dev(-5), fab(-4)], 'seVa'),
+        op('puerta', 'Desearle suerte y activar el preaviso', 'Nadie queda de rehén. Diseño pierde la cabeza por unos meses.', [rep(1), dev(-5), fab(-4)], 'seVa'),
       ],
     },
     seCayo: {
@@ -50,7 +50,7 @@ const tentado: StorylineDef = historia({
     },
     seVa: {
       delayDays: [3, 7], kind: 'decision', ...voz('cabinet'), urgent: true, subject: ['{staff} deja su credencial'],
-      body: ['17:30. Firmado: {staff} se va a {rival} después del receso. Sistemas cortó los accesos a las 17:31.\n\nQueda el sillón. Hay dos personas de la casa que lo quieren y ninguna es amiga de la otra. Afuera hay gente mejor, más cara y con su propio receso.'],
+      body: ['17:30. Firmado: {staff} se va a {rival} después del preaviso. Sistemas cortó los accesos a las 17:31.\n\nQueda el sillón. Hay dos personas de la casa que lo quieren y ninguna es amiga de la otra. Afuera hay gente mejor, más cara y con su propio preaviso.'],
       choices: [
         op('casa', 'Subir a alguien de la casa', 'Conoce el auto y arranca mañana. Le falta espalda.', [fab(4), uni(2), dev(-2)], 'finCasa', { action: 'staffLeaves, promoteInternal:technicalDirector' }),
         op('mercado', 'Dejar el puesto vacante y salir al mercado', 'Mejor nombre, más tarde. Mientras tanto nadie ordena.', [dev(-6), uni(-3)], 'finMercado', { action: 'staffLeaves' }),
@@ -302,7 +302,7 @@ const inundacion: StorylineDef = {
     },
     carta: {
       delayDays: [3, 6], kind: 'decision', ...RIVAL, subject: ['Si necesitan un horno'],
-      body: ['Nos enteramos de lo de la planta. En {sedeRival} tenemos un autoclave libre de noche hasta fin de mes. Está a su disposición, sin costo.\n\nMi gente de compuestos conoce a la suya. No me agradezcan: hace seis años se nos incendió el taller de pintura y nos ayudó un equipo que ya no existe.'],
+      body: ['Nos enteramos de lo de la planta. En {sedeRival} tenemos un autoclave libre de noche hasta fin de mes. Está a su disposición, sin costo.\n\nMi gente de compuestos conoce a la suya. No me agradezcan: hace un tiempo se nos incendió el taller de pintura y nos ayudó un equipo que ya no existe.'],
       choices: [
         op('aceptar', 'Aceptar el horno', 'Se recuperan los plazos. Tus moldes van a dormir en casa de un rival.', [dev(6), relT(12), leak(3)], 'finHorno'),
         op('agradecer', 'Agradecer y arreglarse con un proveedor', 'Nadie ve tus moldes. Cuesta plata y tarda más.', [cash(-0.8, 'manufacture'), dev(2), relT(4)], 'finProveedor'),
@@ -315,7 +315,7 @@ const inundacion: StorylineDef = {
     },
     finProveedor: {
       delayDays: [24, 36], kind: 'staff', ...de('edificio'), end: true, outcome: 'la planta se secó y el desagüe ahora tiene nombre', subject: ['Planta seca'],
-      body: ['Quedó todo como antes, menos la cámara nueva, que quedó mejor. Alguien le pintó una marca en la pared con la fecha y la altura del agua, y abajo escribieron los nombres de los que vinieron esa noche.\n\n¿La tapo o la dejo?'],
+      body: ['Quedó todo como antes, menos la cámara nueva, que quedó mejor. Alguien le pintó una marca en la pared con la fecha y la altura del agua, y abajo escribieron los nombres de los que vinieron esa noche.\n\nYo no la taparía.'],
       effects: [inst('factory', 14), fab(3)],
     },
   },
@@ -403,7 +403,7 @@ const cliente: StorylineDef = {
     },
     modo: {
       delayDays: [14, 26], kind: 'decision', ...RENDI, subject: ['El modo que no tenemos'],
-      body: ['Comparé los audios de {ultimoLugar}. En la última tanda de clasificación, {rival} usa un mapa de motor que a nosotros no nos mandaron. Es medio punto de potencia durante media vuelta. No es ilegal ocultarlo: el reglamento pide que el motor sea igual y que las instrucciones también lo sean, y ahí empieza la discusión.\n\nTengo el gráfico. Es un lindo gráfico.'],
+      body: ['Comparé los audios de {ultimoLugar}. {rival} usó toda la carrera un mapa de motor que a nosotros no nos mandaron. Es medio punto de potencia en cada recta. El mapa es legal. Que no lo tengamos, no tanto: el reglamento pide el mismo motor y las mismas instrucciones para todos los clientes, y ahí empieza la discusión.\n\nTengo el gráfico. Es un lindo gráfico.'],
       choices: [
         op('privado', 'Mostrárselo a {motorista} en privado', 'Les das la salida elegante.', [pol(-2)], az('finModo', 6, 'finTibio', 4)),
         op('fia', 'Mandárselo a la FIA', 'La regla está de tu lado. El proveedor va a dejar de estarlo.', [fia(3), relT(-12), dev(2)], 'finPropio'),
@@ -422,7 +422,7 @@ const cliente: StorylineDef = {
     },
     finModo: {
       delayDays: [14, 24], kind: 'offer', ...MOTOR, end: true, outcome: 'el mapa de motor apareció en el correo sin una palabra', subject: ['Actualización de calibración'],
-      body: ['Adjuntamos la calibración 4.2 para su uso a partir del próximo Gran Premio. Incluye un modo adicional para clasificación.\n\nEntendemos que hubo una demora administrativa en su distribución.'],
+      body: ['Adjuntamos la calibración 4.2 para su uso a partir del próximo Gran Premio. Incluye el mapa por el que consultaron.\n\nEl archivo había quedado en una casilla que ya nadie revisa.'],
       effects: [mor(4, 'both'), dev(3), relT(-3)],
     },
     finTibio: {
@@ -439,7 +439,7 @@ const motorista: StorylineDef = {
   stages: {
     demora: {
       delayDays: [1, 5], kind: 'report', ...RENDI, subject: ['La mejora del motor llega «cuando se pueda»', 'Ellos en junio, nosotros en agosto'],
-      body: ['{motorista} estrena especificación nueva y la primera tanda no alcanza para todos. Nos avisaron que la nuestra se demora. «Un tema de producción.» Los demás la montan en {proximoLugar}.\n\nEl contrato dice trato igualitario. También dice «en la medida de lo razonable», que es la frase que pone uno cuando ya sabe que no va a cumplir.'],
+      body: ['{motorista} estrena especificación nueva en {proximoLugar} y nos avisaron que la nuestra se demora. «Un tema de producción.» El reglamento les pide tener al menos una para cada cliente desde el primer día.\n\nEl contrato dice trato igualitario. También dice «en la medida de lo razonable», que es la frase que pone uno cuando ya sabe que no va a cumplir.'],
       choices: [
         op('viajar', 'Ir a verlos en persona', 'Una tarde tuya. Los que arman motores atienden distinto a quien se sube a un avión.', [fat(4, 'manager')], 'banco', { action: 'spendHours:1' }),
         op('abogada', 'Mandar una carta de Ifeoma Adeyemi', 'Queda constancia. Y queda el clima.', [pol(-1)], 'carta'),
@@ -488,7 +488,7 @@ const grua: StorylineDef = {
   stages: {
     foto: {
       delayDays: [0, 2], kind: 'decision', ...AERO, urgent: true, expiresDays: 3, subject: ['Todo el mundo vio nuestro piso', 'La grúa de {ultimoLugar}'],
-      body: ['La grúa de {ultimoLugar} levantó nuestro auto y lo dejó colgado un minuto y medio, girando despacio, en alta definición. Se ve todo: las aletas, los túneles, la curva de atrás que nos llevó cinco meses.\n\nEsta mañana los once equipos tienen la foto ampliada en una pared. Nosotros también tenemos una pared. Y hoy se levantaron tres autos, no uno.'],
+      body: ['La grúa de {ultimoLugar} levantó nuestro auto y lo dejó colgado un minuto y medio, girando despacio, en alta definición. Se ve todo: las aletas, el borde, el difusor que nos llevó cinco meses.\n\nEsta mañana los otros equipos tienen la foto ampliada en una pared. Nosotros también tenemos una pared. Y hoy se levantaron tres autos, no uno.'],
       choices: [
         op('mirar', 'Poner a dos personas a estudiar los pisos ajenos', 'Si van a leer el tuyo, leé los de ellos. Son horas que salen de otro lado.', [dev(4), fat(2, 'manager')], 'curva'),
         op('acelerar', 'Adelantar la evolución del piso para que la foto quede vieja', 'Llega antes y más cara. Compuestos se queda sin dormir.', [dev(6), cash(-0.7, 'manufacture'), fab(-4)], 'finVieja'),
@@ -505,12 +505,12 @@ const grua: StorylineDef = {
     },
     finVieja: {
       delayDays: [18, 28], kind: 'staff', ...voz('composites'), end: true, outcome: 'cuando terminaron de copiar la foto, la pieza ya era otra', subject: ['La foto quedó vieja'],
-      body: ['El piso nuevo sale hoy. No se parece al de la grúa salvo en el color. Cuando los demás terminen de copiar aquél, van a tener el auto que nosotros teníamos hace un mes.\n\nMi gente duerme. No me la despiertes.'],
+      body: ['El piso nuevo sale hoy. No se parece al de la grúa salvo en el color. Cuando los demás terminen de copiar aquel, van a tener el auto que nosotros teníamos hace un mes.\n\nMi gente duerme. No me la despiertes.'],
       effects: [dev(3), fab(2)],
     },
     finSensor: {
       delayDays: [8, 16], kind: 'driver', ...RIVAL, end: true, outcome: 'el rival devolvió el sensor montado en una placa', subject: ['Recibimos su paquete'],
-      body: ['Muy amable. Lo montamos en una placa de madera y está en la entrada de nuestra sala de aerodinámica, con la leyenda «No copiar sin entender».\n\nMis ingenieros querían devolverlo con un alerón de ustedes de 2019. Les expliqué que ustedes ya habían sufrido bastante con ese alerón.'],
+      body: ['Muy amable. Lo montamos en una placa de madera y está en la entrada de nuestra sala de aerodinámica, con la leyenda «No copiar sin entender».\n\nMis ingenieros querían devolverlo con un alerón de ustedes que no funcionó. Les expliqué que ustedes ya habían sufrido bastante con ese alerón.'],
       effects: [relT(8), rep(1)],
     },
     finAuditoria: {

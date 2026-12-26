@@ -10,7 +10,7 @@ import { ask, donde, edad, nombre, plantel, plural } from '../pilotos/gente';
 import { franja, Informe, mitad, nivelStaff, visto } from './Ficha';
 
 const REG: Record<string, string> = { southAmerica: 'Sudamérica', iberia: 'España y Portugal', britain: 'Gran Bretaña e Irlanda', centralEurope: 'Europa central', latinEurope: 'Francia e Italia', nordic: 'Países nórdicos', northAmerica: 'América del Norte', asia: 'Asia', oceania: 'Oceanía' };
-const SER: Record<string, string> = { F2: 'Fórmula 2', F3: 'Fórmula 3', F1: 'La parrilla de F1', OTHER: 'Otras categorías', FREE: 'Pilotos sin equipo' };
+const SER: Record<string, string> = { F2: 'Fórmula 2', F3: 'Fórmula 3', F1: 'La grilla de F1', OTHER: 'Otras categorías', FREE: 'Pilotos sin equipo' };
 const ojo = (p: Staff): string => { const v = mitad(nivelStaff(p, 'scout')); return v >= 80 ? 'Ojo de primera' : v >= 68 ? 'Buen ojo' : v >= 55 ? 'Ojo aceptable' : 'Se le escapan cosas'; };
 const que = (s: GameState, a: ScoutAssignment['target']): string => (a.type === 'driver' ? (s.drivers[a.id] ? nombre(s.drivers[a.id]!) : a.id) : a.type === 'region' ? (REG[a.id] ?? a.id) : (SER[a.id] ?? a.id));
 

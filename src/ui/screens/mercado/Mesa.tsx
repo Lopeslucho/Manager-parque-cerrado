@@ -14,7 +14,7 @@ type Terms = Record<string, number | string | boolean>;
 const N = (t: Terms | undefined, k: string): number => (typeof t?.[k] === 'number' ? (t[k] as number) : 0);
 const paso = (v: number): number => (v >= 20 ? 0.5 : v >= 4 ? 0.1 : v >= 0.8 ? 0.05 : 0.01);
 /** nombre de cada cláusula dentro de una frase: «lo que más pesa es …» */
-const NOM: Record<string, string> = { salaryM: 'el sueldo', years: 'la duración', role: 'el lugar en el equipo', signOnM: 'la prima', bonusWinM: 'el premio por victoria', bonusPodiumM: 'el premio por podio', bonusPointM: 'el premio por punto', bonusTitleM: 'el premio por título', exitBelowPos: 'la cláusula de salida', releaseClauseM: 'la cláusula de compra', promiseSeatYear: 'la butaca prometida', promiseFp1: 'la FP1', buyoutM: 'la compra a su equipo' };
+const NOM: Record<string, string> = { salaryM: 'el sueldo', years: 'la duración', role: 'el lugar en el equipo', signOnM: 'la prima', bonusWinM: 'el premio por victoria', bonusPodiumM: 'el premio por podio', bonusPointM: 'el premio por punto', bonusTitleM: 'el premio por título', exitBelowPos: 'la cláusula de salida', releaseClauseM: 'la cláusula de compra', promiseSeatYear: 'la butaca prometida', promiseFp1: 'la primera práctica', buyoutM: 'la compra a su equipo' };
 const quien = (s: GameState, n: Negotiation): { d?: Driver; p?: Staff; name: string; corto: string } => { const d = n.kind === 'driver' ? s.drivers[n.target] : undefined, p = n.kind === 'staff' ? s.staff[n.target] : undefined; return { d, p, name: d ? nombre(d) : (p?.name ?? ''), corto: d?.last ?? p?.name ?? '' }; };
 export const estado = (s: GameState, n: Negotiation): string => { if (n.status === 'agreed') { const f = flagStr(s, `people:agr:${n.id}`); return `Hay trato. Falta tu firma${f ? `, ${enDias(s.date, f)} se cae` : ''}`; } if (n.status === 'open') return n.replyOn ? `Contestan ${enDias(s.date, n.replyOn)}` : n.round ? 'Te contestaron: te toca a vos' : 'Esperan tu primera oferta'; return texto(n.log[n.log.length - 1]?.textKey ?? 'neg.expired', n.log[n.log.length - 1]?.vars); };
 
@@ -40,8 +40,8 @@ function Lado({ s, n, terms }: { s: GameState; n: Negotiation; terms: Terms }) {
       <section><h3>Del otro lado</h3>
         {pesos.length > 0 && <p>A {corto} le importa sobre todo {pesos[0]![0]}; después, {pesos[1]![0]}.{noPide ? ' Quiere ser primer piloto.' : ''}</p>}
         <Meter label="Clima" value={n.mood} right={cl} tone={ct} size="s" /><Meter label="Paciencia" value={n.patience} right={pa} tone={pt} size="s" />
-        {bid ? <Notice tone="warn"><EntityLink kind="team" id={bid.team} /> tiene una oferta firme de {anios(bid.years)}{bid.salaryM ? ` por unos ${dinero(Math.round(bid.salaryM))}` : ''}. Elige {enDias(s.date, bid.ends)}.</Notice> : n.rivals.length > 0 && <p>{d ? 'Su representante' : 'Él mismo'} dice que también {n.rivals.length === 1 ? 'llamó' : 'llamaron'} {lista(n.rivals.map((t) => s.teams[t]?.name ?? t))}. Puede ser verdad.</p>}
-        {ag && n.status === 'open' && <Tip text={ag.available || planned ? ag.hint : (ag.reason ?? '')}><Button size="s" icon="agenda" disabled={planned || !ag.available} why={planned ? 'Ya está en tu agenda' : ag.reason} onClick={() => run((a, g) => a.planAgenda(g, 'recruit', n.target), { ok: 'Queda en tu agenda de esta semana' })}>{planned ? 'Ya vas a verlo esta semana' : `Ir a hablar en persona (${plural(ag.cost, 'hueco', 'huecos')} de agenda)`}</Button></Tip>}
+        {bid ? <Notice tone="warn"><EntityLink kind="team" id={bid.team} /> tiene una oferta firme de {anios(bid.years)}{bid.salaryM ? ` por unos ${dinero(Math.round(bid.salaryM))}` : ''}. Elige {enDias(s.date, bid.ends)}.</Notice> : n.rivals.length > 0 && <p>{d ? 'Su representante dice' : 'Dice'} que también {n.rivals.length === 1 ? 'llamó' : 'llamaron'} {lista(n.rivals.map((t) => s.teams[t]?.name ?? t))}. Puede ser verdad.</p>}
+        {ag && n.status === 'open' && <Tip text={ag.available || planned ? ag.hint : (ag.reason ?? '')}><Button size="s" icon="agenda" disabled={planned || !ag.available} why={planned ? 'Ya está en tu agenda' : ag.reason} onClick={() => run((a, g) => a.planAgenda(g, 'recruit', n.target), { ok: 'Queda en tu agenda de esta semana' })}>{planned ? 'La visita ya está en tu agenda' : `Ir a hablar en persona (${plural(ag.cost, 'hueco', 'huecos')} de agenda)`}</Button></Tip>}
       </section>
       <section><h3>Lo que se dijo</h3><ol className="mer-charla">{[...n.log].reverse().map((l, i) => <li key={i} className={l.who === 'us' ? 'es-nuestro' : undefined}><time dateTime={l.date}>{fechaCorta(l.date)}</time><p><b>{l.who === 'us' ? 'Vos' : d ? `Rep. de ${d.last}` : (p?.name.split(' ')[0] ?? '')}</b> {texto(l.textKey, l.vars)}</p></li>)}</ol></section>
     </div>
@@ -77,11 +77,11 @@ function Hoja({ s, n, t, set }: { s: GameState; n: Negotiation; t: Terms; set: (
       </div>
       {d && (!fijo || ['promiseSeatYear', 'promiseFp1', 'promiseEqualParts', 'promiseFirst', 'promiseTopCarYear', 'optionYear'].some((k) => t[k])) && <div className="mer-promesas"><h3>Promesas</h3><p>Quedan anotadas en tu cuaderno con fecha. Si no las cumplís, te lo va a cobrar y se entera el resto.</p>
         {(!race || !!a.promiseSeatYear) && si('promiseSeatYear', `Butaca de titular en F1 antes de ${N(t, 'promiseSeatYear') || N(a, 'promiseSeatYear') || y0 + 2}`, a.promiseSeatYear ? 'La pide' : 'No la pidió: suma', N(a, 'promiseSeatYear') || y0 + 2)}
-        {(!race || !d.career.starts) && si('promiseFp1', `Una FP1 en ${y0}`, a.promiseFp1 ? 'La pide' : 'No la pidió: suma', true)}
+        {(!race || !d.career.starts) && si('promiseFp1', `Una primera práctica en ${y0}`, a.promiseFp1 ? 'La pide' : 'No la pidió: suma', true)}
         {race && si('promiseEqualParts', 'Las mismas piezas que su compañero', 'Te obliga a fabricar de a dos', true)}
         {race && !!d.wants.roleFirst && si('promiseFirst', 'Que va a ser el primer piloto', 'Quiere escucharlo', true)}
         {race && si('promiseTopCarYear', `Un auto entre los tres primeros en ${y0}`, 'Lo convence si le importa ganar. Es la más difícil de cumplir', y0)}
-        {race && si('optionYear', 'Opción del equipo por un año más', 'Te sirve a vos: a él no le gusta', true)}
+        {race && si('optionYear', 'Opción del equipo por un año más', 'Te sirve a vos: no suele gustar', true)}
       </div>}
     </DocPaper>
   );
@@ -92,7 +92,7 @@ function Una({ s, n }: { s: GameState; n: Negotiation }) {
   if (seen !== key) { setSeen(key); setT(base()); }
   const { d, p, corto } = quien(s, n), eq = s.teams[s.playerTeam]!, up = N(t, 'signOnM') + N(t, 'buyoutM'), agr = flagStr(s, `people:agr:${n.id}`), y0 = d ? N(n.ask, 'forYear') || s.year + 1 : s.year;
   const igual = Object.keys(n.ask).every((k) => k === 'forYear' || k === 'sponsorM' || t[k] === n.ask[k]);
-  const salir = async (): Promise<void> => { const r = await pregunta({ title: `¿Levantarte de la mesa con ${corto}?`, body: n.status === 'agreed' ? 'Ya habían dado la palabra. Echarse atrás se sabe en todo el paddock: los próximos te van a creer menos y él no se olvida.' : `No vuelve a atender por un mes.${d?.contract?.team === s.playerTeam ? ' Y corre para vos: le va a doler.' : ''}`, options: [{ id: 'si', label: 'Levantarme', kind: 'danger' }, { id: 'no', label: 'Seguir hablando' }] }); if (r === 'si') { run((a, g) => a.closeNegotiation(g, n.id, false)); navigate('mercado', 'mesa'); } };
+  const salir = async (): Promise<void> => { const r = await pregunta({ title: `¿Levantarte de la mesa con ${corto}?`, body: n.status === 'agreed' ? 'Ya habían dado la palabra. Echarse atrás se sabe en todo el paddock: los próximos te van a creer menos y eso no se olvida.' : `No vuelve a atender por un mes.${d?.contract?.team === s.playerTeam ? ' Y corre para vos: le va a doler.' : ''}`, options: [{ id: 'si', label: 'Levantarme', kind: 'danger' }, { id: 'no', label: 'Seguir hablando' }] }); if (r === 'si') { run((a, g) => a.closeNegotiation(g, n.id, false)); navigate('mercado', 'mesa'); } };
   const firmar = (msg: string): boolean => { const r = run((a, g) => a.closeNegotiation(g, n.id, true), { ok: msg }); if (r.ok) setTimeout(() => navigate(d ? (d.contract?.team === s.playerTeam || d.nextContract?.team === s.playerTeam ? 'pilotos' : 'mercado') : 'personal', d ? (d.contract?.team === s.playerTeam ? d.id : undefined) : undefined), 900); return r.ok; };
   const otro = d ? eq.drivers.filter((x) => x && x !== d.id).map((x) => s.drivers[x!]!).find((x) => !isRace(contractFor(x, y0))) : null;
   return (

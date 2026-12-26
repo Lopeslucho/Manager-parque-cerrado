@@ -29,7 +29,7 @@ export function peopleAction(s: GameState, action: string, item?: InboxItem): Ac
     case 'refuse': refuseSale(s, a); return ok();
     case 'renew': { if (!d) return ok(); const r = openNegotiation(s, 'driver', a, s.year + 1, d.contract && isRaceRole(d.contract.role) ? d.contract.role === 'loan' ? 'equal' : d.contract.role : 'equal'); return r.ok ? ok() : r; }
     case 'letGo': if (d) moraleEvent(s, a, -4, 'mor.contractStalled'); return ok();
-    case 'lend': return lend(s, a, b) ? ok() : fail('Ya no tienen lugar para él');
+    case 'lend': return lend(s, a, b) ? ok() : fail('Ya no tienen lugar');
     case 'noLend': if (d && !hasSeat(s, a)) moraleEvent(s, a, has(d, 'loyal') ? -3 : -8, 'mor.contractRejected'); return ok();
     case 'farewell': if (d) { d.relTeam = clamp(d.relTeam + 15, -100, 100); moraleEvent(s, a, 8, 'mor.bossBacked'); addMoment(s, 7, 'mom.retirement', { piloto: d.last }); for (const m of player(s).drivers) if (m && m !== a && has(d, 'mentor')) { const x = s.drivers[m]!; x.confidence = clamp(x.confidence + 3, 0, 100); } } return ok();
     case 'oneMore': return oneMore(s, d);

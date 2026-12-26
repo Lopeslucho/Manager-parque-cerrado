@@ -105,7 +105,7 @@ export function announceCalendar(s: GameState): void {
   const y = s.year + 1, cal = buildCalendar(s, y, s.season.rounds); flag(s, 'core:nextCal', JSON.stringify(cal));
   const now = new Set(s.season.rounds.map(r => r.circuit)), next = new Set(cal.map(r => r.circuit)), inn = cal.filter(r => !now.has(r.circuit)), out = s.season.rounds.filter(r => !next.has(r.circuit));
   const names = (l: { gpName: string }[]): string => l.map(r => r.gpName).join(', ');
-  const body = `La FIA y la F1 confirmaron el calendario ${y}: ${cal.length} fechas y ${cal.filter(r => r.sprint).length} sprints. Arranca con ${cal[0]!.gpName} y cierra con ${cal[cal.length - 1]!.gpName}.${inn.length ? ` Se suma: ${names(inn)}.` : ''}${out.length ? ` Sale: ${names(out)}.` : ''}`;
+  const body = `La FIA y la F1 confirmaron el calendario ${y}: ${cal.length} fechas y ${cal.filter(r => r.sprint).length} sprints. Arranca con el ${cal[0]!.gpName} y cierra con el ${cal[cal.length - 1]!.gpName}.${inn.length ? ` Se suma: ${names(inn)}.` : ''}${out.length ? ` Sale: ${names(out)}.` : ''}`;
   addInbox(s, { kind: 'info', from: 'Secretaría del Campeonato', fromRole: 'FIA', subject: `Calendario ${y}`, body, link: { screen: 'calendario' } });
   if (inn.length || out.length) addNews(s, { outlet: 'Paddock Express', headline: inn.length ? `${inn[0]!.gpName} entra al calendario ${y}` : `${out[0]!.gpName} se queda afuera en ${y}`, body, tone: inn.length ? 1 : -1, about: [...inn, ...out].map(r => r.circuit), big: true });
   log(s, 'cal', body);
@@ -113,14 +113,15 @@ export function announceCalendar(s: GameState): void {
 
 // ───────────── Temporada ─────────────
 const roundState = (s: GameState, year: number, r: RawRound): RoundState => ({ ...r, status: 'future', results: {}, weatherSeed: hashSeed(s.seed, 'w', year, r.circuit) });
-/** Tests públicos: dos tandas de tres días entre el 7 de febrero y una semana antes de la primera fecha (B11.2.7). */
-function testDays(first: string): Season['testing'] {
+/** Tests públicos. En 2026, dos tandas de tres días entre el 7 de febrero y una semana antes de la primera fecha (B11.2.7); desde 2027, una sola de cuatro días a partir del 1 de febrero (B11.2 del reglamento 2027). */
+function testDays(first: string, year: number): Season['testing'] {
+  if (year >= 2027) { let a = addDays(first, -17); while (weekday(a) !== 3) a = addDays(a, 1); return { days: [0, 1, 2, 3].map(k => ({ date: addDays(a, k), done: false })) }; }
   let a = addDays(first, -23); while (weekday(a) !== 3) a = addDays(a, 1);           // miércoles a viernes
   const lim = `${first.slice(0, 4)}-02-07`; while (a < lim) a = addDays(a, 7);
   return { days: [0, 1, 2, 7, 8, 9].map(k => ({ date: addDays(a, k), done: false })) };
 }
 export function createSeason(s: GameState, year: number, cal: RawRound[]): Season {
-  return { year, rounds: cal.map(r => roundState(s, year, r)), drivers: [], teams: [], current: 0, phase: 'preseason', testing: testDays(cal[0]!.dates[0]), puAllocation: puAllocation(s.regs) };
+  return { year, rounds: cal.map(r => roundState(s, year, r)), drivers: [], teams: [], current: 0, phase: 'preseason', testing: testDays(cal[0]!.dates[0], year), puAllocation: puAllocation(s.regs) };
 }
 /** Agenda fija del año: presentaciones, receso, calendario siguiente, cierre de fábrica. */
 export function scheduleSeason(s: GameState): void {
@@ -181,7 +182,7 @@ export function startNewYear(s: GameState): void {
   for (const k of Object.keys(s.flags)) if (k.startsWith('core:keepVenue:')) flag(s, `core:venue:${k.slice(15)}`, true); // sedes fijas del desafío
   s.season = createSeason(s, y, cal); s.weekend = null;
   for (const m of Object.values(s.puMakers)) if (!m.active && m.entryYear <= y) {
-    m.active = true; const w = m.worksTeam ? s.teams[m.worksTeam] : undefined; // p. ej. GM en 2029: su equipo de fábrica estrena motor propio
+    m.active = true; const w = m.worksTeam ? s.teams[m.worksTeam] : undefined; // p. ej. GM en 2030: su equipo de fábrica estrena motor propio
     if (w && !w.nextPu && w.pu.pu !== m.id) { w.nextPu = { pu: m.id, until: y + 5, costM: 0, works: true }; if (w.isPlayer) addInbox(s, { kind: 'info', from: m.maker, fromRole: 'Unidad de potencia', subject: `Llega la unidad de potencia ${m.name}`, body: `Desde ${y} el equipo corre con motor propio. El primer año tenés un elemento extra de cada tipo antes de la primera sanción.` }); }
   }
   for (const t of allTeams(s)) {

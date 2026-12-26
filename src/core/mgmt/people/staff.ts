@@ -89,7 +89,7 @@ export function hireStaff(s: GameState, p: Staff, team: TeamId, x: StaffTerms): 
   flag(s, `people:stc:${p.id}`, JSON.stringify({ salaryM: x.salaryM, years: x.years, role: x.role })); p.next = { team, from };
   if (old) { leaveTeam(s, p, from); relTeamsDelta(s, team, old, TOP.has(p.role) ? -14 : -6); flag(s, `people:reprisal:${old}:${team}`, s.year); logMove(s, p.id, 'staffLeave', { from: old, to: team, salaryM: x.salaryM }); }
   logMove(s, p.id, 'staffSign', { ...(old ? { from: old } : {}), to: team, salaryM: x.salaryM });
-  if (t.isPlayer) { p.scouted = Math.max(p.scouted, 0.7); reportTo(s, `${p.name} se suma el ${fechaLarga(from)}`, old ? `Firmó. ${s.teams[old]!.name} lo mandó a su casa hoy mismo: cumple el receso y entra a la fábrica el ${fechaLarga(from)}. Hasta entonces no puede hablar de trabajo con nadie de acá.` : `Firmó y arranca el ${fechaLarga(from)}.`); }
+  if (t.isPlayer) { p.scouted = Math.max(p.scouted, 0.7); reportTo(s, `${p.name} se suma el ${fechaLarga(from)}`, old ? `Firmó. ${s.teams[old]!.name} le pidió que se fuera hoy mismo: cumple el preaviso y entra a la fábrica el ${fechaLarga(from)}. Hasta entonces no puede hablar de trabajo con nadie de acá.` : `Firmó y arranca el ${fechaLarga(from)}.`); }
 }
 const reportTo = (s: GameState, subject: string, body: string): void => { addInbox(s, { kind: 'staff', from: 'Recursos humanos', fromRole: 'Personal', subject, body, link: { screen: 'staff' } }); };
 /** Deja su equipo: vacante, y el vestuario lo siente. */
@@ -105,7 +105,7 @@ function vacancyMail(s: GameState, p: Staff): void {
   addInbox(s, {
     kind: 'staff', from: 'Recursos humanos', fromRole: 'Personal', urgent: TOP.has(p.role), subject: `Queda vacante la ${ROLE_ES[p.role]}`, link: { screen: 'staff' }, expires: addDays(s.date, 45), defaultChoice: 'intern',
     body: `${p.name} ya no trabaja acá. Mientras no haya reemplazo, el puesto lo cubre un interino y el área rinde bastante menos.\n\nPodés salir al mercado, que lleva meses si la persona tiene contrato, o subir a alguien de la casa hoy mismo.`,
-    choices: [{ id: 'market', label: 'Buscar afuera', hint: 'Mejor nivel posible, pero con recesos de seis meses a un año' }, { id: 'intern', label: 'Ascender a alguien de adentro', hint: 'Arranca ya; menos experiencia, mucho compromiso', action: `people:promoteInternal:${p.role}` }],
+    choices: [{ id: 'market', label: 'Buscar afuera', hint: 'Mejor nivel posible, pero con preavisos de seis meses a un año' }, { id: 'intern', label: 'Ascender a alguien de adentro', hint: 'Arranca ya; menos experiencia, mucho compromiso', action: `people:promoteInternal:${p.role}` }],
   });
 }
 function joinTeam(s: GameState, p: Staff): void {
@@ -155,8 +155,8 @@ export function poachStaff(s: GameState, id: StaffId, by: TeamId): boolean {
   if (delegated(s, 'staff', { costM: match, touches: ['armonia'] })) { if (staffInterest(s, p, from) > 35 && match <= staffSalary(p.role, roleRating(p, p.role), priceIndex(s.year)) * 1.45 && match - (p.contract?.salaryM ?? 0) <= Math.max(0.15, staffRoom(s, from))) { hireStaff(s, p, from, { salaryM: match, years: 3, role: p.role }); reportDelegated(s, 'staff', `${t.name} quiso llevarse a ${p.name}. Se igualó la oferta: ${dinero(match)} por año.`); } else hireStaff(s, p, by, { salaryM: ask, years: 3, role: p.role, buyoutM: staffBuyout(s, p) }); return true; }
   addInbox(s, {
     kind: 'staff', from: p.name, fromRole: ROLE_ES[p.role], urgent: TOP.has(p.role), subject: `Me llamaron de ${t.name}`, link: { screen: 'staff', id }, expires: addDays(s.date, 9), defaultChoice: 'let',
-    body: `Prefiero decírtelo yo: ${t.name} me ofreció la ${ROLE_ES[p.role]} por ${dinero(ask)} al año${ask > (p.contract?.salaryM ?? 0) * 1.3 ? ', bastante más de lo que gano acá' : ''}. ${p.morale > 60 ? 'Estoy cómodo en este equipo, pero es una propuesta seria.' : 'La verdad es que hace rato que no la paso bien, y lo estoy pensando.'}\n\nLes contesto en una semana.`,
-    choices: [{ id: 'match', label: `Igualar: ${dinero(match)} al año`, hint: 'Se queda si todavía cree en el proyecto; otros van a pedir lo mismo', action: `people:matchStaff:${id}:${by}:${match}` }, { id: 'let', label: 'Dejarlo ir', hint: `Cobrás ${dinero(staffBuyout(s, p))} y cumple receso antes de empezar allá`, action: `people:letStaff:${id}:${by}:${ask}` }],
+    body: `Prefiero decírtelo yo: ${t.name} me ofreció la ${ROLE_ES[p.role]} por ${dinero(ask)} al año${ask > (p.contract?.salaryM ?? 0) * 1.3 ? ', bastante más de lo que gano acá' : ''}. ${p.morale > 60 ? 'Estoy bien en este equipo, pero es una propuesta seria.' : 'La verdad es que hace rato que no la paso bien, y lo estoy pensando.'}\n\nLes contesto en una semana.`,
+    choices: [{ id: 'match', label: `Igualar: ${dinero(match)} al año`, hint: 'Se queda si todavía cree en el proyecto; otros van a pedir lo mismo', action: `people:matchStaff:${id}:${by}:${match}` }, { id: 'let', label: 'Aceptar la salida', hint: `Cobrás ${dinero(staffBuyout(s, p))} y cumple el preaviso antes de empezar allá`, action: `people:letStaff:${id}:${by}:${ask}` }],
   }); return true;
 }
 export function matchOffer(s: GameState, id: StaffId, by: TeamId, salaryM: number): boolean {
@@ -193,7 +193,7 @@ export function staffMonth(s: GameState): void {
     const p = s.staff[id]; if (!p) continue; const age = ageAt(p.birth, s.date), hq = t.facilities.hq.level, g = age < 40 ? 0.08 : age < 50 ? 0.04 : age < 58 ? 0.005 : -0.05; for (const k in p.attrs) { const a = p.attrs as unknown as Record<string, number>; a[k] = clamp(a[k]! + g * (0.6 + hq * 0.08) + normal(s, 0, 0.03), 10, 98); }
   }
   if (monthOf(s.date) === 9) {
-    const l = player(s).staff.map(id => s.staff[id]!).filter(p => p?.contract && p.contract.until <= s.year); if (l.length && !delegated(s, 'staff')) addInbox(s, { kind: 'staff', from: 'Recursos humanos', fromRole: 'Personal', subject: `${l.length === 1 ? 'Vence un contrato' : `Vencen ${l.length} contratos`} a fin de año`, link: { screen: 'staff' }, body: `Si no renovás antes del 31 de diciembre, quedan libres y no hay receso que los frene:\n\n${l.map(p => `· ${p.name}, ${ROLE_ES[p.role]}: gana ${dinero(p.contract!.salaryM)}`).join('\n')}` });
+    const l = player(s).staff.map(id => s.staff[id]!).filter(p => p?.contract && p.contract.until <= s.year); if (l.length && !delegated(s, 'staff')) addInbox(s, { kind: 'staff', from: 'Recursos humanos', fromRole: 'Personal', subject: `${l.length === 1 ? 'Vence un contrato' : `Vencen ${l.length} contratos`} a fin de año`, link: { screen: 'staff' }, body: `Si no renovás antes del 31 de diciembre, quedan libres y no hay preaviso que frene a nadie:\n\n${l.map(p => `· ${p.name}, ${ROLE_ES[p.role]}: gana ${dinero(p.contract!.salaryM)}`).join('\n')}` });
   }
 }
 /** Fin de año: vencen contratos (la IA renueva a quien quiere y puede), jubilaciones y recambio del mercado libre. */

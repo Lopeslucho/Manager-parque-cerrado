@@ -109,7 +109,7 @@ export class Wall {
       if (o === c || o.retired || o.finished) continue;
       const p = pits ? pits(o) : 0; let t = this.T(o); if (o.pitS >= 0) t -= this.m.loss.green * 0.5; if (after) t += (mine - P[o.idx]!) * after; t -= (p * loss) / k;
       if (t > me) pos++;
-      // tráfico físico: importan también los que están a una vuelta, pero ésos tienen bandera azul
+      // tráfico físico: importan también los que están a una vuelta, pero esos tienen bandera azul
       const x = (t - me) * k; if (Math.abs(t - me) > L * 0.75) continue; if (x > 0 && x < ahead) { ahead = x; ai = o.idx; } if (x < 0 && -x < behind) behind = -x;
     }
     let cost = 0; if (ai >= 0 && ahead < 5) { const d = P[ai]! - fresh, stuck = 1.5 + 7 * (1 - this.ctx.cfg.circuit.overtaking / 100); if (d > 0) cost = d * clamp(stuck - ahead / Math.max(0.2, d), 0, 9) + (ahead < 2 ? 0.35 : 0); }

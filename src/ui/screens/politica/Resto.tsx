@@ -26,7 +26,7 @@ export function Comisarios({ s, focus }: { s: GameState; focus?: string }) {
   return (
     <div className="pol-dos">
       <div>
-        <Panel strong title="Protestar un auto" note={win ? 'La ventana está abierta: se cierra el lunes.' : next ? `Sólo se puede al terminar una carrera. La próxima es el ${fechaCorta(next.dates[1])}.` : 'Sólo se puede al terminar una carrera.'}>
+        <Panel strong title="Protestar un auto" note={win ? 'La ventana está abierta hasta el lunes.' : next ? `Sólo se puede al terminar una carrera. La próxima es el ${fechaCorta(next.dates[1])}.` : 'Sólo se puede al terminar una carrera.'}>
           <div className="pol-form"><Select label="Equipo" value={team} onChange={setTeam} options={rivals.map((t) => ({ value: t, label: s.teams[t]!.name }))} /><Select label="Pieza" value={part} onChange={setPart} options={PARTS.map((p) => ({ value: p, label: PART[p].name }))} /></div>
           <p>{ev >= 40 ? 'Tenés pruebas buenas: fotos y mediciones que se sostienen solas.' : ev > 0 ? 'Tenés indicios, no pruebas. Puede salir para cualquier lado.' : 'No tenés nada concreto. Sin pruebas, casi siempre se pierde.'} {ev < 40 && <button type="button" className="enlace" onClick={() => navigate('rivales', team)}>Mandar a mirar ese auto</button>}</p>
           <Button kind="primary" disabled={!win || !!open} why={open ? 'Ya tenés una protesta en curso' : 'La ventana abre cuando termina la carrera'} onClick={() => void go()}>Presentar la protesta</Button>

@@ -23,23 +23,23 @@ const vuelta: StorylineDef = historia({
     },
     dudas: {
       delayDays: [4, 9], kind: 'decision', ...DEPOR, urgent: true, subject: ['Lo que no dijo en el examen'],
-      body: ['Pasó el examen. El viernes, en el camión, {pilotoApellido} me pidió que no se lo cuente a nadie y te lo estoy contando: a la tercera tanda ve borroso de un ojo durante unos segundos.\n\nSi hablás con la médica, pierdo su confianza y vos también. Si no hablás, el que está sentado en ese auto a 320 es alguien que ve borroso.'],
+      body: ['Pasó el examen. El viernes, en el camión, {pilotoApellido} me pidió que no se lo cuente a nadie y te lo estoy contando: todavía levanta en la curva del golpe. No lo decide. El pie se levanta solo.\n\nSi hablás con la médica, pierdo su confianza y vos también. Si no hablás, a esa curva se llega a 290 y con un pie que opina.'],
       choices: [
-        op('medica', 'Contárselo a la médica y que pare', 'Gana su vista. Pierde la palabra que te dieron.', [relD(-14), mor(-8, D), fat(-20, D)], 'despues', { action: 'standIn' }),
+        op('medica', 'Contárselo a la médica y que pare', 'Gana tiempo. Pierde la palabra que te dieron.', [relD(-14), mor(-8, D), fat(-20, D)], 'despues', { action: 'standIn' }),
         op('hablar', 'Hablar con {pilotoApellido} y que lo diga por su cuenta', 'Le devolvés la decisión. Puede elegir callarse otra vez.', [relD(4), fat(2, 'manager')], az('despues', 7, 'susto', 3)),
       ],
     },
     susto: {
-      delayDays: [3, 8], kind: 'decision', ...voz('telemetry'), urgent: true, end: true, outcome: 'corrió con visión borrosa y tuvo suerte', subject: ['Dato: frenó tarde dos veces en el mismo lugar'],
-      body: ['Dato: {pilotoApellido} frenó once metros más tarde que siempre en dos vueltas, y en ninguna de las dos quiso pasar a nadie. Fue como si no viera el cartel de los cien.\n\nTerminó bien. Me quedé mirando el gráfico un rato largo. ¿Se lo mostrás vos o lo borro?'],
+      delayDays: [3, 8], kind: 'decision', ...voz('telemetry'), urgent: true, end: true, outcome: 'corrió sin estar listo y tuvo suerte', subject: ['Dato: frenó tarde dos veces en el mismo lugar'],
+      body: ['Dato: {pilotoApellido} frenó antes que siempre casi toda la carrera y, en dos vueltas, once metros más tarde. En ninguna de las dos quiso pasar a nadie. Fue como si le estuviera discutiendo al cartel de los cien.\n\nTerminó bien. Me quedé mirando el gráfico un rato largo. ¿Se lo mostrás vos o lo borro?'],
       choices: [
         op('mostrar', 'Mostrárselo, a solas', 'El gráfico dice lo que nadie quiso decir.', [relD(-4), conf(-6, D), fat(-20, D), uni(2)]),
         op('guardar', 'Guardarlo y mirar de cerca la próxima', 'Ahora lo saben tres personas.', [pres(5), leak(4)]),
       ],
     },
     despues: {
-      delayDays: [8, 14], kind: 'driver', ...PIL, end: true, outcome: 'paró a tiempo y volvió cuando pudo ver', subject: ['El ojo'],
-      body: ['Era una inflamación. Con reposo se va; sin reposo, quién sabe.\n\nEstuve con bronca dos días. Al tercero salí a correr y vi las hojas de los árboles una por una y se me fue la bronca. No sé si te estoy dando las gracias. Creo que sí.'],
+      delayDays: [8, 14], kind: 'driver', ...PIL, end: true, outcome: 'paró a tiempo y volvió cuando estuvo listo', subject: ['El pie derecho'],
+      body: ['Ya no se levanta solo. Con tiempo se va; sin tiempo, quién sabe.\n\nEstuve con bronca dos días. Al tercero alquilé un karting, hice cuarenta veces una curva parecida y se me fue la bronca. No sé si te estoy dando las gracias. Creo que sí.'],
       effects: [relD(10), conf(5, D), mor(4, D)],
     },
     primera: {
@@ -103,7 +103,7 @@ const filtrada: StorylineDef = historia({
     },
     finExplicado: {
       delayDays: [10, 18], kind: 'staff', ...voz('cook'), end: true, outcome: 'los dos supieron cuánto ganaba el otro y siguieron almorzando', subject: ['Almorzaron juntos'],
-      body: ['{pilotoApellido} y {companeroApellido}, misma mesa, hoy. {^pilotoApellido} pagó el postre. El postre es gratis, pero hizo el gesto de sacar la billetera y el otro lado de la mesa se rió.\n\nNo escuché nada más. Escuché todo, pero no te lo voy a contar.'],
+      body: ['{pilotoApellido} y {companeroApellido}, misma mesa, hoy. {^pilotoApellido} pagó el postre. El postre es gratis, pero hizo el gesto de sacar la billetera y el otro lado de la mesa se rio.\n\nNo escuché nada más. Escuché todo, pero no te lo voy a contar.'],
       effects: [mates(8), uni(4)],
     },
     finContrato: {
@@ -142,7 +142,7 @@ const veterano: StorylineDef = historia({
     },
     decidio: {
       delayDays: [18, 32], kind: 'decision', ...PIL, subject: ['Ya sé'],
-      body: ['Lo hablé en casa y lo hablé conmigo. Termino el año y paro.\n\nHay dos maneras de hacerlo. Lo anunciamos ahora, y cada carrera que queda es una despedida, con placas y con lágrimas. O no lo sabe nadie hasta el domingo de la última, y corro tranquilo. A vos te toca buscar a quien venga después, así que el secreto te cuesta más que a mí.'],
+      body: ['Lo pensé bien. Termino el año y paro.\n\nHay dos maneras de hacerlo. Lo anunciamos ahora, y cada carrera que queda es una despedida, con placas y con lágrimas. O no lo sabe nadie hasta el domingo de la última, y corro tranquilo. A vos te toca buscar a quien venga después, así que el secreto te cuesta más que a mí.'],
       choices: [
         op('anunciar', 'Anunciarlo ya', 'Ganan los hinchas y tu búsqueda de reemplazo. Pierde el silencio que pidió.', [fans(3), relD(2), rep(1), spon(3)], 'gira', { action: 'retire' }),
         op('secreto', 'Guardar el secreto hasta el final', 'Gana {pilotoApellido}. Vos negociás el asiento sin poder decir por qué está libre.', [relD(12), mor(6, D), leak(5)], az('callado', 6, 'seSupo', 4)),
@@ -259,8 +259,8 @@ const enCasa: StorylineDef = historia({
       effects: [mor(4, D)], next: 'cierre',
     },
     cierre: {
-      delayDays: [9, 16], kind: 'driver', ...PIL, end: true, outcome: 'corrió en casa y se llevó una llave que no abre nada', subject: ['Cuando se vació'],
-      body: ['El lunes a la mañana volví al circuito caminando. Quedaban vasos, una bandera y un señor que barría y me pidió que levantara los pies.\n\nMe dieron la llave de la ciudad. No abre nada, ya probé. Resultado: {pilotoUltima}. El año que viene, menos entradas.'],
+      delayDays: [9, 16], kind: 'driver', ...PIL, end: true, outcome: 'corrió en casa y se llevó la llave de la ciudad', subject: ['Cuando se vació'],
+      body: ['El lunes a la mañana volví al circuito caminando. Quedaban vasos, una bandera y un señor que barría y me pidió que levantara los pies.\n\nMe dieron la llave de la ciudad: la valija pesa más que a la ida. Resultado: {pilotoUltima}. El año que viene, menos entradas.'],
       effects: [relD(4), fat(-5, D)],
     },
   },
@@ -359,7 +359,7 @@ const juvenilTentado: StorylineDef = historia({
   stages: {
     padre: {
       delayDays: [1, 5], kind: 'academy', ...ACAD, subject: ['El representante de {pilotoApellido} pidió una reunión', '{rival} anda cerca de {pilotoApellido}'],
-      body: ['Vino el representante de {pilotoApellido} con una carpeta. En la carpeta hay una propuesta de {rival}: presupuesto completo, simulador, y la promesa de un asiento «en un horizonte razonable». Preguntó cuál es nuestro horizonte.\n\nLe dije que se lo ibas a contestar vos. Lleva diez años buscando presupuesto temporada por temporada, así que cuando pregunta por el horizonte, pregunta en serio.'],
+      body: ['Vino el representante de {pilotoApellido} con una carpeta. En la carpeta hay una propuesta de {rival}: presupuesto completo, simulador, y la promesa de un asiento «en un horizonte razonable». Preguntó cuál es nuestro horizonte.\n\nLe dije que se lo ibas a contestar vos. Hace rato que pide una respuesta clara, así que cuando pregunta por el horizonte, pregunta en serio.'],
       choices: [
         op('fp1', 'Ofrecerle una práctica libre este año', 'Concreto y con fecha. Alguno de tus titulares pierde una hora.', [cash(-0.15, 'academy'), relD(8)], 'debut', { action: 'rookieFP1' }),
         op('honesto', 'Decirle la verdad: hoy no hay lugar y no sabés cuándo', 'Ganás la confianza de los dos. Con la confianza no se pagan ruedas.', [relD(4), rep(0.5)], az('seQueda', 5, 'seVa', 5)),
@@ -381,7 +381,7 @@ const juvenilTentado: StorylineDef = historia({
     },
     seVa: {
       delayDays: [5, 10], kind: 'driver', ...PIL, end: true, outcome: 'el juvenil se fue con otra campera', subject: ['Me voy con {rival}'],
-      body: ['Quería decírselo yo antes de que salga la foto. Con {rival} tengo dos años pagos y acá tengo a la gente que me enseñó a frenar.\n\nUn año más buscando plata no lo aguantaba nadie de los míos. Espero que lo entienda. La campera se la dejé lavada a la recepcionista.'],
+      body: ['Quería decírselo yo antes de que salga la foto. Con {rival} tengo dos años pagos y acá tengo a la gente que me enseñó a frenar.\n\nNo quería pasar otro año sin saber dónde corro. Espero que lo entienda. La campera se la dejé lavada a la recepcionista.'],
       action: 'juniorLeaves', effects: [fab(-2), relT(-3)],
     },
     finDebut: {

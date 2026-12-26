@@ -29,7 +29,7 @@ export const PART: Record<PartType, Word> = {
   suspension: { name: 'Suspensión', the: 'la suspensión', other: 'otra suspensión', un: 'una suspensión', many: 'suspensiones', icon: 'suspension', fem: true },
   brakes: { name: 'Frenos', the: 'los frenos', other: 'otros frenos', un: 'un juego de frenos', many: 'juegos de frenos', icon: 'freno', plural: true },
   gearbox: { name: 'Caja', the: 'la caja', other: 'otra caja', un: 'una caja', many: 'cajas', icon: 'caja', fem: true },
-  chassis: { name: 'Monocasco', the: 'el monocasco', other: 'otro monocasco', un: 'un monocasco', many: 'monocascos', icon: 'chasis' },
+  chassis: { name: 'Chasis', the: 'el chasis', other: 'otro chasis', un: 'un chasis', many: 'chasis', icon: 'chasis' },
 };
 export const isPart = (x: string | undefined): x is PartType => !!x && x in PART;
 /** concuerda: g('floor', 'nuevo') → «nuevo»; g('gearbox', 'nuevo') → «nueva»; g('brakes', 'nuevo') → «nuevos» */

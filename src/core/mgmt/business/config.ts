@@ -7,7 +7,7 @@ import { clamp } from '../../util/math';
 
 type Num = number;
 interface FinancialRegs {
-  costCap?: { baseM?: Num; racesIncluded?: Num; perExtraRaceM?: Num; sprintsIncluded?: Num; perExtraSprintM?: Num };
+  costCap?: { baseM?: Num; racesIncluded?: Num; perExtraRaceM?: Num; sprintsIncluded?: Num; perExtraSprintM?: Num; puIntegrationAllowanceM?: { years: number[]; totalM: number }[] };
   entryFee?: { byYear?: Record<string, { baseUsd: Num; perPointUsd: Num; championPerPointUsd: Num }> };
   antiDilution?: { feeM?: Num };
   prizes?: { poolM?: Record<string, Num>; history?: Record<string, string[]> };
@@ -59,6 +59,8 @@ export function entryFeeM(year: number, points: number, champion: boolean): numb
 export const CAP = {
   racesIncluded: FIN.costCap?.racesIncluded ?? 24, perExtraRaceM: FIN.costCap?.perExtraRaceM ?? 1.8,
   sprintsIncluded: FIN.costCap?.sprintsIncluded ?? 6, perExtraSprintM: FIN.costCap?.perExtraSprintM ?? 0.3,
+  /** D6.1.1.q: gasto de integrar el motor que no cuenta en el tope; se reparte por mitades entre los dos años de cada tramo */
+  puIntegration: (FIN.costCap?.puIntegrationAllowanceM ?? []) as { years: number[]; totalM: number }[],
   /** D6.1.1.n: hasta 2 M sin usar pasan al año siguiente, desde 2027 */
   carryOverM: 2,
   /** D10.3: menos de 2 % es exceso menor; 2 % o más, material */

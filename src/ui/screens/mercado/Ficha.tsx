@@ -98,8 +98,8 @@ export function FichaPiloto({ s, d, onClose }: { s: GameState; d: Driver; onClos
       {reps.length > 0 && <section><h3>Lo que escribió el ojeador</h3>{reps.slice(0, 2).map((r) => <Informe key={r.id} notes={r.notesKeys} date={r.date} precision={r.precision} projected={r.projected} />)}</section>}
       <footer className="mer-acciones">
         {neg ? <Button kind="primary" block icon="acuerdo" onClick={() => navigate('mercado', d.id)}>Volver a la mesa</Button> : <AbrirMesa key={d.id} s={s} d={d} />}
-        {cost !== null && <Tip text="Entra al programa de tu academia: vos pagás la butaca y decidís su carrera."><Button block icon="academia" onClick={() => run((a, g) => a.signAcademy(g, d.id), { ok: `${d.last} entra a tu academia` })}>Sumarlo a la academia por {dinero(cost)} al año</Button></Tip>}
-        {d.contract?.team !== s.playerTeam && (sobre ? <p className="u-3">{s.staff[sobre.scoutId]?.name} lo está siguiendo hasta el {fechaCorta(sobre.until)}.</p> : libre ? <Button block icon="ojeador" onClick={() => run((a, g) => a.assignScout(g, libre.id, { type: 'driver', id: d.id }), { ok: `${libre.name} sale a verlo` })}>Mandar a {libre.name} a verlo cinco semanas</Button> : <p className="u-3">No tenés ojeadores para mandar a verlo.</p>)}
+        {cost !== null && <Tip text="Entra al programa de tu academia: vos pagás la butaca y decidís su carrera."><Button block icon="academia" onClick={() => run((a, g) => a.signAcademy(g, d.id), { ok: `${d.last} entra a tu academia` })}>Sumar a la academia por {dinero(cost)} al año</Button></Tip>}
+        {d.contract?.team !== s.playerTeam && (sobre ? <p className="u-3">{s.staff[sobre.scoutId]?.name} sigue sus carreras hasta el {fechaCorta(sobre.until)}.</p> : libre ? <Button block icon="ojeador" onClick={() => run((a, g) => a.assignScout(g, libre.id, { type: 'driver', id: d.id }), { ok: `${libre.name} va a seguir sus carreras` })}>Mandar a {libre.name} a seguir sus carreras cinco semanas</Button> : <p className="u-3">No tenés ojeadores para seguir sus carreras.</p>)}
       </footer>
     </article>
   );
@@ -108,7 +108,7 @@ export function Informe({ notes, date, precision, projected, who }: { notes: str
   return <div className="mer-informe"><p>{who}{lista(notes.map((k, i) => (i ? lower(texto(k)) : texto(k))))}. Le ve un techo de <b className="u-num">{franja(projected)}</b>.</p><small>{fechaLarga(date)}. {precision >= 0.75 ? 'Lo vio mucho: es confiable' : precision >= 0.5 ? 'Lo vio lo suficiente para opinar' : 'Lo vio poco: tomalo con pinzas'}.</small></div>;
 }
 
-const RECESO = 'Con receso obligatorio de 6 a 12 meses antes de sumarse';
+const RECESO = 'Con preaviso obligatorio de 6 a 12 meses antes de sumarse';
 export const nivelStaff = (p: Staff, role: StaffRole = p.role): [number, number] => { const w = [0.5, 0.3, 0.2], r = PESA[role].map((k) => staffRange(p, k)); return [r.reduce((a, x, i) => a + x[0] * w[i]!, 0), r.reduce((a, x, i) => a + x[1] * w[i]!, 0)]; };
 export function FichaStaff({ s, p, onClose }: { s: GameState; p: Staff; onClose?: () => void }) {
   const mine = p.team === s.playerTeam, hoy = s.teams[s.playerTeam]!.staff.map((x) => s.staff[x]).filter((x): x is Staff => !!x && x.role === p.role && x.id !== p.id).sort((a, b) => mitad(nivelStaff(a)) - mitad(nivelStaff(b)))[0];
@@ -121,7 +121,7 @@ export function FichaStaff({ s, p, onClose }: { s: GameState; p: Staff; onClose?
         <div className="mer-trazos mer-trazos-1"><div>{PESA[p.role].map((k) => <RangeBar key={k} label={<Que de="attr" k={k}>{ATR_STAFF[k]}</Que>} range={staffRange(p, k)} compare={hoy ? mitad(staffRange(hoy, k)) : undefined} />)}</div></div>
       </section>
       <section><h3>¿Vendría?</h3>{m && <Ganas v={m.interest} why={p.team ? RECESO : 'Está libre: arranca apenas firma'} />}
-        <dl className="mer-cond">{m && <div><dt>Pediría</dt><dd>{dinero(m.askSalaryM)} al año</dd></div>}<div><dt>Contrato</dt><dd>{p.contract && p.team ? `Hasta ${p.contract.until}` : 'Libre'}</dd></div>{!!buy && <div><dt>Compra a su equipo</dt><dd>{dinero(buy)}</dd></div>}{p.gardeningUntil && p.gardeningUntil > s.date && <div><dt>Receso obligatorio</dt><dd>Hasta el {fechaCorta(p.gardeningUntil)}</dd></div>}</dl>
+        <dl className="mer-cond">{m && <div><dt>Pediría</dt><dd>{dinero(m.askSalaryM)} al año</dd></div>}<div><dt>Contrato</dt><dd>{p.contract && p.team ? `Hasta ${p.contract.until}` : 'Libre'}</dd></div>{!!buy && <div><dt>Compra a su equipo</dt><dd>{dinero(buy)}</dd></div>}{p.gardeningUntil && p.gardeningUntil > s.date && <div><dt>Preaviso obligatorio</dt><dd>Hasta el {fechaCorta(p.gardeningUntil)}</dd></div>}</dl>
       </section>
       <footer className="mer-acciones">
         {p.next ? <Notice>Ya firmó con {s.teams[p.next.team]?.name}. Empieza el {fechaLarga(p.next.from)}.</Notice> : hold ? <Notice tone="warn">No atiende hasta el {fechaCorta(hold)}.</Notice> : neg ? <Button kind="primary" block icon="acuerdo" onClick={() => navigate('mercado', p.id)}>Volver a la mesa</Button>

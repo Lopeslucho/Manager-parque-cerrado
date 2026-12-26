@@ -27,11 +27,13 @@ export interface ContentBank {
   voices: Partial<Record<FactoryVoice['role'], { good: string[]; bad: string[] }>>;
   /** M1: frase escrita para un hecho concreto (win, pitError, absent…); null si esa voz no lo comenta o falta una variable */
   voiceLine: ((role: FactoryVoice['role'], trigger: string, vars: Vars, rnd: () => number, mem?: GameState['flags']) => string | null) | null;
+  /** Variantes de los correos que se repiten: el asunto i va con el texto i. El texto propio del motor cuenta como una más */
+  mails: Record<string, { subject: string[]; body: string[] }>;
   /** M12: texto de cada escena del documental, por clave de momento */
   moments: Record<string, string[]>;
 }
 const bank: ContentBank = {
-  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {}, voices: {}, voiceLine: null, moments: {},
+  events: [], storylines: [], pickPress: null, pressHeadline: null, pressArticle: null, writeNews: null, actorVars: null, agenda: {}, achievements: {}, voices: {}, voiceLine: null, mails: {}, moments: {},
 };
 export const content = (): ContentBank => bank;
 export function setContent(p: Partial<ContentBank>): void { Object.assign(bank, p); }

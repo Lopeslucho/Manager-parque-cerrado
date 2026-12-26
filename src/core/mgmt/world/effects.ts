@@ -45,7 +45,7 @@ export function applyEffects(s: GameState, effects: readonly EffectSpec[] | unde
     const v = e.type === 'flag' ? e.value : e.value * k; if (!Number.isFinite(v)) continue;
     const reason = e.reasonKey ?? ctx.reasonKey ?? `world.${e.type}`, vars = ctx.text ? { texto: ctx.text } : undefined;
     switch (e.type) {
-      case 'morale': for (const id of own(e.target)) { moraleEvent(s, id, v, reason, vars); add(e, Math.round(v), `Moral de ${s.drivers[id]!.last}`); } break;
+      case 'morale': for (const id of own(e.target)) { moraleEvent(s, id, v, reason, vars); add(e, Math.round(v), `Ánimo de ${s.drivers[id]!.last}`); } break;
       case 'confidence': for (const id of own(e.target)) { const d = s.drivers[id]!; d.confidence = clamp(d.confidence + v, 0, 100); add(e, Math.round(v), `Confianza de ${d.last}`); } break;
       case 'relDriver':
         if (e.target === 'mates') { for (const id of own('both')) { const d = s.drivers[id]!; d.relMate = clamp(d.relMate + v, -100, 100); } add(e, Math.round(v), 'Relación entre tus pilotos'); }

@@ -24,7 +24,7 @@ export const PREVIA2: Pregunta[] = [
     C('Hubo tráfico y una parada que no salió. Nada que se arregle gritando.', '{equipo} le quita dramatismo a la caída de {pilotoApellido}', pres(-1), mor(1, D)),
     B('Pasó que se defendió poco. Se lo dije.', '{jefe} le reprochó a {pilotoApellido} que se defendió poco', mor(-6, D), pres(1)),
   ], 'cayo'),
-  p('rotura', 'pre', 'd', 'carga previa', 7, 'A {pilotoApellido} lo dejó {rotura} en la vuelta {vuelta} de {ultimoLugar}. ¿Está encontrada la causa?', [
+  p('rotura', 'pre', 'd', 'carga previa', 7, 'A {pilotoApellido} lo dejó a pie {rotura} en la vuelta {vuelta} de {ultimoLugar}. ¿Está encontrada la causa?', [
     C('Sí. Abrimos todo el miércoles y era una pieza de cuarenta gramos.', 'Una pieza de cuarenta gramos dejó a pie a {pilotoApellido}', fab(1), mor(2, D), pres(-1)),
     H('Tenemos dos sospechas y corremos con la peor de las dos en la cabeza.', '{jefe} no encontró todavía la causa de la rotura', rep(1), mor(-2, D)),
     E('Está en estudio.', '{equipo} mantiene la rotura «en estudio»', pres(1), mor(-1, D)),
@@ -295,11 +295,11 @@ export const PREVIA2: Pregunta[] = [
   ], 'hechas>=3'),
   p('repostaje', 'pre', '', 'horquilla goma', 1.5, 'Cada tanto alguien propone que vuelva la carga de nafta. ¿La extraña?', [
     C('Extraño el ruido. Las mangueras, no.', '{jefe}: «Extraño el ruido, las mangueras no»', fans(0.5)),
-    H('Me gustaban las estrategias que permitía. No me gustaba ver a la gente con trajes ignífugos.', '{jefe} y lo que se perdió con la carga de nafta', rep(0.5)),
+    H('Me gustaban las estrategias que permitía. No me gustaba ver una manguera de nafta al lado de un auto caliente.', '{jefe} y lo que se perdió con la carga de nafta', rep(0.5)),
     B('Que vuelva. Un poco de lío no le hace mal a nadie.', '{jefe} quiere más lío en los boxes', fans(1), fia(-1), fab(-1)),
   ]),
   // ───────────── Lo que dijiste y lo que pasó después ─────────────
-  p('dijo-fiabilidad', 'pre crisis', 'd', 'carga chicana', 10, 'Dijiste de las roturas: «{dijo_reliability}». En {ultimoLugar}, a {pilotoApellido} lo dejó {rotura}. ¿Qué pasó en el medio?', [
+  p('dijo-fiabilidad', 'pre crisis', 'd', 'carga chicana', 10, 'Dijiste de las roturas: «{dijo_reliability}». En {ultimoLugar}, a {pilotoApellido} lo dejó a pie {rotura}. ¿Qué pasó en el medio?', [
     C('Es otra pieza. Entiendo que desde afuera es la misma historia.', '{equipo} aclara que ahora rompió «otra pieza»', pres(-1), fab(1)),
     H('Que hablé de más. Los autos no escuchan.', '{jefe}: «Hablé de más, los autos no escuchan»', rep(1), fans(1.5), mor(1, D)),
     B('Lo repito: está resuelto. Lo de {ultimoLugar} fue un caso raro.', '{jefe} insiste en que las roturas están resueltas', pres(3), rep(-0.5)),
@@ -309,17 +309,17 @@ export const PREVIA2: Pregunta[] = [
     H('Lo dije para la fábrica más que para ustedes. Necesitaban oírlo.', '{jefe}: esa frase «era para la fábrica»', fab(4), rep(0.5)),
     B('Lo sostengo, y le agrego fecha: antes de fin de año.', '{jefe} le puso fecha a la próxima victoria', flag('said.win', 1), pres(5), fans(1)),
   ], '!ganamos'),
-  p('dijo-rival', 'pre', 't', 'chicana cordolo', 7, 'Prometiste pasar a un rival y dijiste: «{dijo_rival}». Hoy {rival} está {rivalArriba|punto|puntos} arriba. ¿Se arrepiente?', [
+  p('dijo-rival', 'pre', 't', 'chicana cordolo', 7, 'Prometiste pasar a un rival y dijiste: «{dijo_rival}». Hoy {rival} está {rivalArriba|punto|puntos} arriba. ¿Te arrepentís?', [
     C('No. El que promete algo así se lo tiene que aguantar, y acá estoy.', '{jefe} se aguanta la promesa sobre {rival}', rep(1), pres(1)),
     H('Un poco. Me ganó el entusiasmo.', '{jefe}, sobre su promesa: «Me ganó el entusiasmo»', rep(0.5), fans(0.5), relT(2)),
     B('Quedan {faltan|carrera|carreras}. Hablamos en la última.', '{jefe} estira el plazo para pasar a {rival}', pres(3), fans(1)),
   ], 'rivalArriba faltan'),
-  p('dijo-legal', 'pre crisis', '', 'carga corde', 11, 'Dijiste «{dijo_legal}» y ahora la FIA revisa {investigan}. ¿Hay algo que quiera corregir?', [
+  p('dijo-legal', 'pre crisis', '', 'carga corde', 11, 'Dijiste «{dijo_legal}» y ahora la FIA revisa {investigan}. ¿Hay algo que quieras corregir?', [
     C('Nada. Que lo revisen es la manera de que se termine la discusión.', '{jefe} no corrige una palabra', fia(2), pres(-1), flag('said.legal', 0.5)),
     E('Prefiero esperar el informe.', '{jefe} prefiere esperar el informe de la FIA', pres(3), rep(-0.5)),
     H('Lo dije con la información que tenía. Si había otra, me voy a enterar junto con ustedes.', '{jefe}: lo dije «con la información que tenía»', rep(0.5), fab(-2), pres(1)),
   ], 'dijoV_legal>0'),
-  p('dijo-tope', 'pre', '', 'balance', 7, 'Aseguraste, sobre el tope de gastos: «{dijo_costCap}». Ya van {topePct} de cada 100 dólares permitidos y quedan {faltan|carrera|carreras}. ¿Duerme bien?', [
+  p('dijo-tope', 'pre', '', 'balance', 7, 'Aseguraste, sobre el tope de gastos: «{dijo_costCap}». Ya van {topePct} de cada 100 dólares permitidos y quedan {faltan|carrera|carreras}. ¿Dormís bien?', [
     C('Duermo bien. La que no duerme es la gente de finanzas, y por eso duermo yo.', '{jefe}: «No duerme la gente de finanzas, por eso duermo yo»', fans(1), pres(-1)),
     H('Vamos a llegar con lo justo. Tuvimos que elegir entre dos piezas.', '{equipo} resignó una pieza para no pasarse del tope', rep(0.5), fab(-1), flag('said.costCap', 0.5)),
     B('Vamos a cerrar por debajo.', '{jefe} promete cerrar por debajo del tope', flag('said.costCap', 1), board(1), pres(2)),

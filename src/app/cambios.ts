@@ -32,7 +32,7 @@ export function changes(s: GameState): Change[] {
     out.push({ key: 'cash', label: 'Caja', from: dinero(a.cash), to: dinero(b.cash), good: cash > 0, why: cat && CAT[cat as LedgerEntry['cat']] ? `Lo más grande: ${CAT[cat as LedgerEntry['cat']]}, ${dinero(Math.abs(m!))}` : undefined, weight: 40 + Math.min(40, Math.abs(cash) * 2), link: { screen: 'finanzas' } });
   }
   if (a.pos && b.pos && a.pos !== b.pos) out.push({ key: 'pos', label: 'Constructores', from: ord(a.pos), to: ord(b.pos), good: b.pos < a.pos, weight: 95, link: { screen: 'clasificacion' } });
-  if (a.car && b.car && a.car !== b.car) out.push({ key: 'car', label: 'Tu auto en la parrilla', from: ord(a.car), to: ord(b.car), good: b.car < a.car, why: b.car < a.car ? 'Por ritmo puro' : 'Alguien mejoró más que vos', weight: 90, link: { screen: 'auto' } });
+  if (a.car && b.car && a.car !== b.car) out.push({ key: 'car', label: 'Tu auto en la grilla', from: ord(a.car), to: ord(b.car), good: b.car < a.car, why: b.car < a.car ? 'Por ritmo puro' : 'Alguien mejoró más que vos', weight: 90, link: { screen: 'auto' } });
   const tr = b.trust - a.trust;
   if (Math.abs(tr) >= 1.5) out.push({ key: 'trust', label: 'Confianza del directorio', from: num(a.trust), to: num(b.trust), good: tr > 0, weight: 60 + Math.min(30, Math.abs(tr) * 2), link: { screen: 'directorio' } });
   for (const [id, v] of Object.entries(b.morale)) { const was = a.morale[id]; if (was !== undefined && Math.abs(v - was) >= 4) out.push({ key: `m${id}`, label: `Ánimo de ${s.drivers[id]!.last}`, from: num(was), to: num(v), good: v > was, why: mood(v) === mood(was) ? undefined : `Pasó de ${mood(was)} a ${mood(v)}`, weight: 45 + Math.min(35, Math.abs(v - was) * 2), link: { screen: 'pilotos', id } }); }

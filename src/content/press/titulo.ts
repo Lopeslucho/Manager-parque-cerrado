@@ -41,7 +41,7 @@ export const TITULO: Pregunta[] = [
   ]),
   p('ti-motor-nuevo', 'title', '', 'carga tercera', 6, 'Con {faltan} fechas, ¿se arriesgan a una sanción por montar un motor fresco?', [
     C('Tenemos un plan desde hace un mes y no lo cambia una tabla.', '{equipo} no cambia su plan de motores', pres(-1)),
-    H('Si hay que hacerlo, en una pista donde se pueda pasar. No es ésta.', '{jefe} no descarta una sanción por motor', rep(0.5), pres(1)),
+    H('Si hay que hacerlo, en una pista donde se pueda pasar. No es esta.', '{jefe} no descarta una sanción por motor', rep(0.5), pres(1)),
     E('Se van a enterar el viernes, con los documentos.', 'El misterio del motor de {equipo}, hasta el viernes', pres(1)),
   ], 'faltan>=2'),
   p('ti-ultima', 'title', 'd', 'vespertino horquilla', 14, 'Última carrera del año y {pilotoApellido} puede ser campeón. ¿Qué se le dice a alguien en la grilla?', [
@@ -50,7 +50,7 @@ export const TITULO: Pregunta[] = [
     H('Que pase lo que pase el lunes hay asado y está invitado.', 'Pase lo que pase, {pilotoApellido} tiene asado el lunes', mor(6, D), fans(2), pres(-3)),
   ], 'faltan=1 pPos<=3'),
   p('ti-legado', 'title', 'd', 'vespertino corde', 5, '{pilotoApellido} ya sabe lo que es ser campeón. ¿Este título sería distinto?', [
-    C('Todos son distintos. En éste, el auto no fue el mejor durante medio año.', '{jefe}: este título de {pilotoApellido} «sería distinto»', mor(3, D), fab(-1)),
+    C('Todos son distintos. En este, el auto no fue el mejor durante medio año.', '{jefe}: este título de {pilotoApellido} «sería distinto»', mor(3, D), fab(-1)),
     B('Sería el mejor de todos.', '«Sería el mejor de todos»', mor(4, D), fans(1.5), pres(2)),
     H('Para {g:piloto|él|ella}, no sé. Para mí, sí.', '{jefe}: «Para mí sería distinto»', rep(1), fans(0.5)),
   ], 'titulos pPos<=3'),

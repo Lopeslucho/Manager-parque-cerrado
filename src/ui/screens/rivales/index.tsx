@@ -1,4 +1,4 @@
-/** Rivales: ¿a quién le puedo ganar y quién se me viene encima? La parrilla por ritmo, con lo que estrena cada uno. */
+/** Rivales: ¿a quién le puedo ganar y quién se me viene encima? La grilla por ritmo, con lo que estrena cada uno. */
 import type { CSSProperties } from 'react';
 import type { GameState } from '@core/types';
 import { navigate } from '@app/router';
@@ -34,7 +34,7 @@ export default function Rivales({ param = '' }: { param?: string }) {
   const rows = parrilla(s), k = rows.findIndex((r) => r.id === s.playerTeam), ahead = rows[k - 1], behind = rows[k + 1], n = (id: string): string => s.teams[id]!.name, rival = s.teams[param] && param !== s.playerTeam ? param : null, ops = s.politics.intel.filter((o) => o.status === 'running'), dif = rival ? rows[k]!.gap - (rows.find((r) => r.id === rival)?.gap ?? 0) : 0;
   return (
     <Screen className="riv" title={rival ? (Math.abs(dif) < 0.005 ? `${n(rival)} anda igual que vos` : dif > 0 ? `${n(rival)} te saca ${seg(dif)} por vuelta` : `A ${n(rival)} le sacás ${seg(-dif)} por vuelta`) : ahead ? `Por ritmo, tu auto es el ${k + 1}.º` : 'Tenés el auto más rápido'} lead={rival ? `Es lo que se calcula desde afuera, con un margen de ${seg(margenS(s, rival))}. Mandar a mirar su auto lo achica.` : <>{ahead ? `Adelante está ${n(ahead.id)}, a ${seg(rows[k]!.gap - ahead.gap)}` : ''}{behind ? `${ahead ? '; atrás viene' : 'Atrás viene'} ${n(behind.id)}, a ${seg(behind.gap - rows[k]!.gap)}` : ''}.{ops.length > 0 && ` Tenés ${plural(ops.length, 'operación', 'operaciones')} en marcha.`}</>}>
-      {rival && <nav className="riv-boxes" aria-label="Elegir equipo"><button type="button" onClick={() => navigate('rivales')}>Toda la parrilla</button>{rows.filter((r) => r.id !== s.playerTeam).map((r) => <button key={r.id} type="button" aria-current={r.id === rival ? 'true' : undefined} aria-label={n(r.id)} title={n(r.id)} onClick={() => navigate('rivales', r.id, { replace: true })}><TeamMark team={s.teams[r.id]!} size={34} /></button>)}</nav>}
+      {rival && <nav className="riv-boxes" aria-label="Elegir equipo"><button type="button" onClick={() => navigate('rivales')}>Toda la grilla</button>{rows.filter((r) => r.id !== s.playerTeam).map((r) => <button key={r.id} type="button" aria-current={r.id === rival ? 'true' : undefined} aria-label={n(r.id)} title={n(r.id)} onClick={() => navigate('rivales', r.id, { replace: true })}><TeamMark team={s.teams[r.id]!} size={34} /></button>)}</nav>}
       {rival ? <Rival key={rival} s={s} rival={rival} /> : <Carriles s={s} />}
     </Screen>
   );

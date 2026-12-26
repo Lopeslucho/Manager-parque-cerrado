@@ -14,11 +14,11 @@ export function MedalMark({ m, size = 26 }: { m?: Medal; size?: number }) {
 }
 const ord = (n: number): string => `${num(n)}.º`, base = (k: string): string => k.split(':')[0]!;
 /** un valor de la métrica, como se diría en voz alta */
-const amount = (k: string, v: number): string => { switch (base(k)) { case 'cash': return dinero(v); case 'capOver': return v > 0 ? `${dinero(v)} pasado` : 'dentro del tope'; case 'teamPos': return ord(v); case 'minMorale': return `moral ${num(v)}`; case 'points': return `${num(v)} ${v === 1 ? 'punto' : 'puntos'}`; case 'podiums': return `${num(v)} ${v === 1 ? 'podio' : 'podios'}`; case 'wins': case 'winAt': return `${num(v)} ${v === 1 ? 'victoria' : 'victorias'}`; default: return v > 0 ? 'hecho' : 'todavía no'; } };
+const amount = (k: string, v: number): string => { switch (base(k)) { case 'cash': return dinero(v); case 'capOver': return v > 0 ? `${dinero(v)} pasado` : 'dentro del tope'; case 'teamPos': return ord(v); case 'minMorale': return `ánimo ${num(v)}`; case 'points': return `${num(v)} ${v === 1 ? 'punto' : 'puntos'}`; case 'podiums': return `${num(v)} ${v === 1 ? 'podio' : 'podios'}`; case 'wins': case 'winAt': return `${num(v)} ${v === 1 ? 'victoria' : 'victorias'}`; default: return v > 0 ? 'hecho' : 'todavía no'; } };
 /** «31 de diciembre de 2026» */
 export const plazo = (d: string): string => fechaLarga(d).replace(/^\S+ /, '');
 const byDate = (d: string): string => (d.endsWith('12-31') ? `antes de que termine ${d.slice(0, 4)}` : `antes del ${plazo(d)}`);
-const reach = (k: string, v: number): string => { switch (base(k)) { case 'teamPos': return v === 1 ? 'ganar el campeonato' : `terminar ${ord(v)} o mejor`; case 'minMorale': return `los dos pilotos con moral ${num(v)} o más`; default: return `${amount(k, v)} o más`; } };
+const reach = (k: string, v: number): string => { switch (base(k)) { case 'teamPos': return v === 1 ? 'ganar el campeonato' : `terminar ${ord(v)} o mejor`; case 'minMorale': return `los dos pilotos con ánimo ${num(v)} o más`; default: return `${amount(k, v)} o más`; } };
 /** qué hay que hacer para cada medalla */
 export function medalsOf(d: ScenarioDef): { m: Medal; text: string }[] {
   const x = d.medal, out: { m: Medal; text: string }[] = x.by === 'date' ? [{ m: 'gold', text: byDate(x.gold) }, { m: 'silver', text: byDate(x.silver) }] : [{ m: 'gold', text: reach(x.key, x.gold) }, { m: 'silver', text: reach(x.key, x.silver) }];

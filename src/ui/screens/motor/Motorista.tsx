@@ -17,7 +17,7 @@ export function Motorista({ s, sel, onPick }: { s: GameState; sel?: string; onPi
   return (
     <div className="mot-tablero">
       <div className="mot-col">
-        <Panel strong title="Los motores de la parrilla" note={`Cuánto ganarías o perderías por vuelta con cada uno. ${faltan > 0 ? `Para cambiar en ${s.year + 1} hay que firmar antes del 1 de junio: faltan ${faltan} días.` : `El plazo para cambiar en ${s.year + 1} venció el 1 de junio.`}`}>
+        <Panel strong title="Los motores de la grilla" note={`Cuánto ganarías o perderías por vuelta con cada uno. ${faltan > 0 ? `Para cambiar en ${s.year + 1} hay que firmar antes del 1 de junio: ${faltan === 1 ? 'falta 1 día' : `faltan ${faltan} días`}.` : `El plazo para cambiar en ${s.year + 1} venció el 1 de junio.`}`}>
           <ul className="mot-lista">{vs.map((x: Vista) => { const k = s.puMakers[x.pu]!, q = op.find((y) => y.pu === x.pu); return (
             <li key={x.pu}><button type="button" aria-pressed={x.pu === id} className={cx(x.pu === id && 'es-elegida')} onClick={() => { sfx('tap'); onPick(x.pu); }}>
               <span><b><Flag c={k.nat} w={18} /> {k.name}</b><small>{equipos(x.pu) || 'Sin equipos'}</small></span>

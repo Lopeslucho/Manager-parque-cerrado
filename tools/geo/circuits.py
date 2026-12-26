@@ -33,7 +33,7 @@ C = {
     ro=dict(base=A, out=A, d=5, dmax=26, c={1: (A, 40), 11: (A, 45), 17: (A, 45)})),
  'montreal': dict(tum='Montreal', w=11.5, wseg=[(-250, 200, 13)], so=0, side='R', street=True,
     ro=dict(base='grass', out=W, d=5, dmax=20, c={1: (A, 22), 2: ('grass', 22), 8: (A, 18), 10: (G, 40), 13: (A, 45), 14: (W, 2.2)})),
- 'monaco': dict(w=10, wseg=[(3200, 3500, 11.5), (1230, 1250, 13)], so=0, side='R', street=True, mu=6e-7, rmin=4.5, garage='L', cfix={11: (2105, 'R')}, tunnels=[(1600, 1940)],
+ 'monaco': dict(zones=[], w=10, wseg=[(3200, 3500, 11.5), (1230, 1250, 13)], so=0, side='R', street=True, mu=6e-7, rmin=4.5, garage='L', cfix={11: (2105, 'R')}, tunnels=[(1600, 1940)],
     ro=dict(base=W, out=W, d=1.0, c={1: (A, 28), 5: (A, 9), 10: (A, 38), 18: (A, 6)})),
  'barcelona': dict(tum='Catalunya', w=12, wseg=[(-300, 600, 14)], so=126, side='R',
     ro=dict(base='grass', out=G, d=14, dmax=65, c={1: (A, 55), 2: (A, 35), 10: (A, 55), 4: (G, 45)})),

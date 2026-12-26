@@ -1,4 +1,4 @@
-/** Lecturas del plantel: qué lugar ocupa cada área en la parrilla, quién la sostiene, a quién le sirve y qué se vence. */
+/** Lecturas del plantel: qué lugar ocupa cada área en la grilla, quién la sostiene, a quién le sirve y qué se vence. */
 import type { GameState, InboxItem, Staff, StaffRole, TeamId } from '@core/types';
 import { diffDays, fechaCorta } from '@core/util/dates';
 import { dinero } from '@core/util/format';

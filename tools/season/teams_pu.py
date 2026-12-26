@@ -19,7 +19,7 @@ PU=[
   customers=[],worksTeam='audi',costM=22,entryYear=2026),
  dict(id='gm',name='GM Performance Power Units',maker='General Motors / TWG Motorsports',nat='US',
   ratings=dict(icePower=63,ersDeploy=60,ersHarvest=60,reliability=55,driveability=60,fuelEff=62,weight=62),
-  customers=[],worksTeam='cadillac',costM=21,entryYear=2029),
+  customers=[],worksTeam='cadillac',costM=21,entryYear=2030),
 ]
 PUR={p['id']:p['ratings'] for p in PU}
 # ---------- autos: perfil relativo; el nivel sale de la calibración ----------

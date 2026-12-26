@@ -47,7 +47,7 @@ function Contrato({ s, d }: { s: GameState; d: Driver }) {
   const c = d.contract, nx = d.nextContract; if (!c) return null;
   const ult = c.until <= s.year, cost = query('releaseCost', (a) => a.releaseCost(s, d), null as number | null);
   return (
-    <DocPaper kind="contrato" title="Contrato" sealed={`${d.id}-${c.signedOn}`} sealText="Firmado" className="pil-contrato" foot={<div className="pil-pie">{c.role !== 'reserve' && !nx && <Button size="s" icon="acuerdo" onClick={() => renovar(s, d)}>{ult ? 'Renovar' : 'Mejorar o extender'}</Button>}{!!cost && <span>Rescindirlo hoy cuesta {dinero(cost)}.</span>}</div>}>
+    <DocPaper kind="contrato" title="Contrato" sealed={`${d.id}-${c.signedOn}`} sealText="Firmado" className="pil-contrato" foot={<div className="pil-pie">{c.role !== 'reserve' && !nx && <Button size="s" icon="acuerdo" onClick={() => renovar(s, d)}>{ult ? 'Renovar' : 'Mejorar o extender'}</Button>}{!!cost && <span>Rescindir hoy cuesta {dinero(cost)}.</span>}</div>}>
       <dl className="pil-clau"><div><dt>Puesto</dt><dd>{ROL_PILOTO[c.role]}</dd></div><div><dt>Hasta</dt><dd>{ult ? `diciembre de ${c.until}` : `fines de ${c.until}`}</dd></div><div><dt>Sueldo</dt><dd>{dinero(c.salaryM)} al año</dd></div>{clausulas(c).map((x) => <div key={x.k}><dt>{x.n}</dt><dd>{x.v}</dd></div>)}</dl>
       {nx && <p className="pil-sig"><b>{nx.team === s.playerTeam ? 'Ya renovó.' : `Se va a ${s.teams[nx.team]?.name}.`}</b> Desde {nx.from} hasta {nx.until}{nx.team === s.playerTeam ? `, por ${dinero(nx.salaryM)} al año` : ''}.</p>}
     </DocPaper>
@@ -73,9 +73,9 @@ export function Ficha({ s, d }: { s: GameState; d: Driver }) {
         </Panel>
         <Contrato s={s} d={d} />
         <Panel title="Lo que le prometiste">{pro.length ? <ul className="pil-prom">{pro.map((c) => { const mal = promesaRiesgo(s, c) === 'riesgo'; return <li key={c.id}><div><b>{promesa(c)}</b><small>Vence {enDias(s.date, c.due)}</small></div><Tag tone={mal ? 'warn' : 'ok'}>{mal ? 'En riesgo' : 'En camino'}</Tag></li>; })}</ul> : <p className="u-2">Nada pendiente. Las promesas se hacen en la mesa, cuando se negocia el contrato.</p>}</Panel>
-        {d.contract && <Panel title="Decisiones sobre él">
+        {d.contract && <Panel title={`Decisiones sobre ${d.last}`}>
           {titular && mate && <LinkRow icon="balanza" title="Cambiar el estatus" sub={d.contract.role === 'first' ? 'Hoy es el primer piloto' : d.contract.role === 'second' ? 'Hoy es el segundo piloto' : 'Hoy corren en igualdad'} onClick={() => setDlg('estatus')} />}
-          {titular && <LinkRow icon="cambiar" title="Bajarlo del auto" sub={nx && nx.team === t.id ? 'Tiene contrato para el año que viene' : 'Poner a otro sin rescindir'} onClick={() => setDlg('banco')} />}
+          {titular && <LinkRow icon="cambiar" title="Bajar del auto" sub={nx && nx.team === t.id ? 'Tiene contrato para el año que viene' : 'Poner a otro sin rescindir'} onClick={() => setDlg('banco')} />}
           <LinkRow icon="salir" title="Rescindir el contrato" sub="Se paga y se va" onClick={() => setDlg('fuera')} />
         </Panel>}
       </aside>

@@ -12,6 +12,8 @@ export const VOICE_VAR: Record<VoiceRole, string> = {
 export const VOICE_AREA: Record<VoiceRole, string> = {
   cabinet: 'Jefa de gabinete', pressChief: 'Jefa de prensa', chiefMechanic: 'Jefe de mecánicos', truckDriver: 'Chofer del camión', composites: 'Encargada de compuestos', telemetry: 'Telemetría', cook: 'Cocina', tunnel: 'Ingeniera del túnel',
 };
+/** Intermediario ficticio: trae lo que nadie quiere proponer con su nombre. Las maniobras turbias van con él y no con jefes reales. */
+export const REX = { from: 'Rex Halloran', fromRole: 'Consultor del paddock' };
 /** Nombres posibles por voz: al cambiar de equipo se eligen otros. El primero es el de respaldo. */
 export const VOICE_NAMES: Record<VoiceRole, readonly string[]> = {
   cabinet: ['Signe Halvorsen', 'Philippa Oakes', 'Renata Ferrarese'], pressChief: ['Bruna Salvatierra', 'Colette Marchand', 'Saoirse Devlin'],

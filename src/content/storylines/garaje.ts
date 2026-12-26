@@ -58,7 +58,7 @@ const dosLados = historia({
     },
     cierreToque: {
       delayDays: [14, 24], kind: 'decision', ...DEPOR, urgent: true, expiresDays: 4, end: true, outcome: 'se tocaron igual, y hubo que repartir la culpa', subject: ['Se tocaron'],
-      body: ['Pasó. Un alerón delantero y medio piso por una posición que no valía nada. Cada uno presentó su dibujo de la curva en una servilleta y los dos dibujos son distintos.\n\nEl resto del equipo está esperando ver qué hacés con esto. No los pilotos: el resto.'],
+      body: ['Pasó. Un alerón delantero y medio piso por una posición que no valía nada. Cada uno presentó su dibujo de la curva en una hoja del hotel y los dos dibujos son distintos.\n\nEl resto del equipo está esperando ver qué hacés con esto. No los pilotos: el resto.'],
       choices: [
         op('multa', 'Que cada uno pague la mitad de los repuestos', 'Queda claro que el carbono cuesta. A ninguno le gusta pagar.', [cash(0.35, 'other_in'), mor(-6, 'both'), fab(4), uni(3)]),
         op('culpable', 'Señalar a {pilotoApellido} como responsable', 'Gana {companeroApellido}, que se siente escuchado. Pierde {pilotoApellido}, delante de todos.', [mor(-10), relD(-8), mor(4, D2), fab(2)]),
@@ -79,7 +79,7 @@ const mudos: StorylineDef = historia({
   stages: {
     radio: {
       delayDays: [1, 4], kind: 'staff', ...voz('telemetry'), subject: ['Dato: 41 segundos sin contestar', 'Dato: la radio de {pilotoApellido}'],
-      body: ['Dato: en {ultimoLugar}, {staff} le habló cinco veces seguidas a {pilotoApellido} y la respuesta tardó 41 segundos. Pensé que era el equipo de radio. Lo probé. Anda perfecto.\n\nNo se están hablando. Me pareció que tenía que decírselo a alguien y no sabía a quién.',
+      body: ['Dato: en {ultimoLugar}, {staff} le habló cinco veces seguidas a {pilotoApellido} y la respuesta tardó 41 segundos. Pensé que era el equipo de radio. Lo probé. Anda perfecto.\n\nNo se están entendiendo por radio. Me pareció que tenía que decírselo a alguien y no sabía a quién.',
         'Escuché todas las comunicaciones de {ultimoLugar} buscando otra cosa. {staff} y {pilotoApellido} usaron 212 palabras en dos horas. El año pasado eran unas novecientas.\n\nEn la reunión del domingo se sentaron en puntas distintas. Perdón si no me corresponde.'],
       choices: [
         op('staff', 'Preguntarle primero a {staff}', 'Vas a tener una versión. Falta la otra.', [fat(2, 'manager')], 'ingeniero'),
@@ -94,7 +94,7 @@ const mudos: StorylineDef = historia({
     },
     habla: {
       delayDays: [2, 5], kind: 'driver', ...PIL, subject: ['Lo de la radio'],
-      body: ['Habla en las frenadas. Se lo pedí tres veces: en la recta, no en la frenada. Me contesta que en la recta ya es tarde.\n\nNo es una mala persona ni trabaja mal. Es que me pone más nervios{g:piloto|o|a} escuchar la radio que escuchar un ruido en el motor.'],
+      body: ['Habla en las frenadas. Se lo pedí tres veces: en la recta, no en la frenada. Me contesta que en la recta ya es tarde.\n\nTrabaja bien. A los dos nos rinde más hablar en la recta y todavía no encontramos cuándo.'],
       next: 'decision',
     },
     decision: {

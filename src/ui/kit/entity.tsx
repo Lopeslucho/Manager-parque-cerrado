@@ -39,7 +39,7 @@ function DriverCard({ s, id }: { s: GameState; id: string }) {
     <>
       <Head art={<HelmetAvatar colors={d.helmet} seed={d.id} size={52} />} title={driverName(d)} sub={<><Flag c={d.nat} w={18} /> {ageAt(d.birth, s.date)} años{team ? ` · ${team.name}` : d.seriesTeam ? ` · ${d.series}, ${d.seriesTeam}` : d.series === 'FREE' ? ' · sin equipo' : ''}{d.number ? ` · nº ${d.number}` : ''}</>} />
       {v && <div className="ficha-atr"><RangeBar compact label="Nivel general" range={v.overall} />{A.map(([t, k]) => v.attrs[k] && <RangeBar key={k} compact label={t} range={v.attrs[k]!} />)}</div>}
-      <Facts items={[...(row && row.perRound.length ? [['Campeonato', `${row.pos}.º, ${num(row.points)} puntos`] as [ReactNode, ReactNode]] : []), ...(c ? [['Contrato', `hasta ${c.until}`, dinero(c.salaryM) + ' por año'] as [ReactNode, ReactNode, ReactNode]] : []), ['En Fórmula 1', `${d.career.wins} ${d.career.wins === 1 ? 'victoria' : 'victorias'}`, `${d.career.podiums} podios en ${d.career.starts} carreras`], ...(team?.isPlayer ? [['Moral', `${Math.round(d.morale)} de 100`] as [ReactNode, ReactNode]] : [])]} />
+      <Facts items={[...(row && row.perRound.length ? [['Campeonato', `${row.pos}.º, ${num(row.points)} puntos`] as [ReactNode, ReactNode]] : []), ...(c ? [['Contrato', `hasta ${c.until}`, dinero(c.salaryM) + ' por año'] as [ReactNode, ReactNode, ReactNode]] : []), ['En Fórmula 1', `${d.career.wins} ${d.career.wins === 1 ? 'victoria' : 'victorias'}`, `${d.career.podiums} podios en ${d.career.starts} carreras`], ...(team?.isPlayer ? [['Ánimo', `${Math.round(d.morale)} de 100`] as [ReactNode, ReactNode]] : [])]} />
     </>
   );
 }
@@ -58,7 +58,7 @@ function StaffCard({ s, id }: { s: GameState; id: string }) {
   const p = s.staff[id];
   if (!p) return null;
   const t = p.team ? s.teams[p.team] : undefined;
-  return <><Head art={<PersonAvatar name={p.name} colors={t?.colors} size={52} />} title={p.name} sub={<><Flag c={p.nat} w={18} /> {label('staffRole', p.role)}{t ? ` · ${t.name}` : ' · libre'}</>} /><Facts items={[...(p.contract ? [['Contrato', `hasta ${p.contract.until}`, dinero(p.contract.salaryM) + ' por año'] as [ReactNode, ReactNode, ReactNode]] : []), ...(p.gardeningUntil ? [['Receso obligatorio', `hasta ${p.gardeningUntil}`] as [ReactNode, ReactNode]] : []), ...(t?.isPlayer ? [['Moral', `${Math.round(p.morale)} de 100`] as [ReactNode, ReactNode]] : [])]} /></>;
+  return <><Head art={<PersonAvatar name={p.name} colors={t?.colors} size={52} />} title={p.name} sub={<><Flag c={p.nat} w={18} /> {label('staffRole', p.role)}{t ? ` · ${t.name}` : ' · libre'}</>} /><Facts items={[...(p.contract ? [['Contrato', `hasta ${p.contract.until}`, dinero(p.contract.salaryM) + ' por año'] as [ReactNode, ReactNode, ReactNode]] : []), ...(p.gardeningUntil ? [['Preaviso obligatorio', `hasta ${p.gardeningUntil}`] as [ReactNode, ReactNode]] : []), ...(t?.isPlayer ? [['Ánimo', `${Math.round(p.morale)} de 100`] as [ReactNode, ReactNode]] : [])]} /></>;
 }
 function CircuitCard({ s, id }: { s: GameState; id: string }) {
   const c = CIRCUIT_BY_ID[id], r = s.season.rounds.find((x) => x.circuit === id);

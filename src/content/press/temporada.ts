@@ -31,7 +31,7 @@ export const TEMPORADA: Pregunta[] = [
   ]),
   p('t-presenta-colores', 'launch', '', 'horquilla cordolo', 5, 'La gente ya está discutiendo los colores. ¿A usted le gustan?', [
     C('Me gustan cuando el auto termina adelante. Preguntame en junio.', '{jefe} opinará de los colores «en junio»', fans(0.5)),
-    B('Es el auto más lindo de la parrilla. Y no lo digo por compromiso.', '{jefe}: el {chasis} es «el más lindo de la parrilla»', fans(1.5), spon(1), pres(1)),
+    B('Es el auto más lindo de la grilla. Y no lo digo por compromiso.', '{jefe}: el {chasis} es «el más lindo de la grilla»', fans(1.5), spon(1), pres(1)),
     H('Yo hubiera puesto menos pintura: pesa. Me ganaron la discusión.', '{jefe} perdió la discusión de la pintura', rep(0.5), fab(1)),
   ]),
   p('t-presenta-chasis', 'launch', '', 'row vespertino', 5, '{piloto1} y {piloto2} se sentaron por primera vez en el auto terminado. ¿Qué le dijeron?', [
@@ -51,10 +51,10 @@ export const TEMPORADA: Pregunta[] = [
   ]),
   p('t-nuevo-piloto', 'season launch', 'd', 'escalon horquilla', 8, '{pilotoApellido} hace su debut en la Fórmula 1. ¿Qué le prometieron?', [
     C('Un auto, un ingeniero paciente y todo el año.', '{jefe} le prometió a {pilotoApellido} «todo el año»', flag('said.driverSafe', 1), mor(5, D), conf(2, D)),
-    H('Que no lo íbamos a comparar con nadie hasta el verano. Lo estoy cumpliendo hasta ahora.', '{pilotoApellido}, sin comparaciones hasta el verano', mor(3, D), rep(0.5)),
+    H('Que no lo íbamos a comparar con nadie hasta agosto. Lo estoy cumpliendo hasta ahora.', '{pilotoApellido}, sin comparaciones hasta agosto', mor(3, D), rep(0.5)),
     B('Nada. Le dimos lo que se ganó.', '{jefe}: a {pilotoApellido} «le dimos lo que se ganó»', mor(1, D), fans(0.5), pres(2)),
   ], 'debutante=1'),
-  p('t-cambio-regla', 'season launch', '', 'balance carga', 3, 'Con la batería pesando tanto como el motor, ¿los autos se manejan o se administran?', [
+  p('t-cambio-regla', 'season launch', '', 'balance carga', 3, 'Con la mitad de la potencia en la batería, ¿los autos se manejan o se administran?', [
     C('Se manejan administrando. El que mejor lo haga va a parecer el más valiente.', '{jefe}: «El que mejor administre va a parecer el más valiente»', rep(0.5)),
     H('Hay curvas donde el piloto levanta y no le gusta. A mí tampoco me gusta verlo.', '{jefe} no disfruta ver a sus pilotos levantar', rep(0.5), fia(-1), mor(1)),
     B('Nos gusta así. Lo entendimos antes que otros.', '{equipo} dice que entendió las reglas «antes que otros»', fab(2), pres(2)),

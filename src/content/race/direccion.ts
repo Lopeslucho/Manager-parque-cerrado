@@ -51,7 +51,7 @@ export const MURO: BancoCarrera = {
   'crossover.I': W('inter', `
     Ya conviene goma intermedia.
     Con esta agua ya conviene goma intermedia.
-    La lisa pierde más de lo que cuesta parar: ya conviene goma intermedia.
+    !venia_W ~ La lisa pierde más de lo que cuesta parar: ya conviene goma intermedia.
     Los tiempos se cruzaron: ya conviene goma intermedia.
     venia_W ~ Hay menos agua: ya conviene goma intermedia.
   `),

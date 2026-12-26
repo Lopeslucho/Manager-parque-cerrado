@@ -12,7 +12,7 @@ export const PISTA: BancoCarrera = {
     noche ~ ¡Se apagan las luces en la noche de {lugar}!
     mia ~ ¡Se apagan las luces! {mia}, desde el {miaPos}.º lugar.
     mia ~ ¡Se apagan las luces! {mia} sale {miaPos}.º; {mia2}, {mia2Pos}.º.
-    sprint ~ ¡Se apagan las luces! Sprint corta: {vueltasT} vueltas y casi nadie para.
+    sprint ~ ¡Se apagan las luces! Sprint corto: {vueltasT} vueltas y casi nadie para.
   `),
   overtake: P('pasa puntaNueva', `
     {q} pasa a {o} y queda {pos}.º.
@@ -242,7 +242,7 @@ export const PISTA: BancoCarrera = {
     ganaN ~ ¡Gana {q}! Ya son {ganaN} victorias en el año.
     liderQ ~ ¡Gana {q}, el líder del campeonato!
     mojado ~ ¡Gana {q} en una carrera pasada por agua!
-    sprint ~ ¡Gana {q} la sprint!
+    sprint ~ ¡Gana {q} el sprint!
   `),
   // órdenes de equipo ajenas, y el cambio de puestos ya hecho
   'orden.cumplida': P('', `

@@ -32,7 +32,7 @@ previa ~ {equipo}, sancionado por {pieza} ~ La resolución establece: {causa}. E
 vespertino ~ Los comisarios fallaron contra {equipo} ~ El caso era por {pieza}. La sanción: {causa}.
 carga ~ Lo que no pasó el control ~ El fallo sobre {pieza} de {equipo} deja una referencia para todos. Más de uno va a revisar su propio auto esta semana.
 balance ~ La factura del fallo para {equipo} ~ {^causa}. A eso hay que sumarle rediseñar lo que quedó afuera de la norma.
-chicana ~ Culpables ~ {equipo} había dicho que estaba tranquilo. Fue por {pieza}, y la sanción es ésta: {causa}.`),
+chicana ~ Culpables ~ {equipo} había dicho que estaba tranquilo. Fue por {pieza}, y la sanción es esta: {causa}.`),
   'pol.cleared': N(0.2, 'fia', `
 previa ~ {equipo}, sin sanción ~ Los comisarios no encontraron infracción en el expediente por {pieza}. El caso queda cerrado.
 vespertino ~ Los comisarios le dieron la razón a {equipo} ~ La consulta sobre {pieza} quedó cerrada. El que reclamó pierde el depósito y un poco de cara.
@@ -60,7 +60,7 @@ row ~ El tope era un límite, no una sugerencia ~ {equipo} lo descubrió en un d
 previa ~ Todos los equipos cumplieron el tope de gastos de {anio} ~ La FIA entregó los certificados sin observaciones. El control abarca los gastos de rendimiento y deja afuera, entre otros, los sueldos de los pilotos.
 balance ~ Cuentas claras en {anio} ~ Ningún equipo se pasó. En los departamentos de administración hubo torta.
 vespertino ~ Sin infractores ~ La revisión del ejercicio {anio} terminó con todos adentro del límite. Hace unos años nadie lo hubiera apostado.
-row ~ Diez departamentos contables celebran {anio} ~ La fiesta fue sobria y cada gasto quedó debidamente registrado.
+row ~ Los departamentos contables celebran {anio} ~ La fiesta fue sobria y cada gasto quedó debidamente registrado.
 tercera ~ Nadie se pasó en {anio}, y eso también es un dato ~ Si todos gastan lo mismo, la diferencia entre el primero y el último es de ideas. Duele más.`),
   'pol.espionage': N(-0.6, 'fia', `
 vespertino ~ Documentos de {equipo} en manos equivocadas ~ La FIA abrió una investigación que involucra también a {rival}. Hay antecedentes en este deporte y ninguno terminó bien.

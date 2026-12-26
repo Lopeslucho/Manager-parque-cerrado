@@ -228,7 +228,7 @@ def build(cid, verbose=True):
         dt = (t[b % n] - t[a]) % t[-1]
         if dt >= 3.0 and (b - a) * ds > 250:
             zones.append(dict(s0=round(a * ds, 1), s1=round((b * ds - 10) % Loff, 1)))
-    if cfg.get('zones'):
+    if cfg.get('zones') is not None:  # [] = sin zonas (Mónaco 2026, decisión de la FIA)
         zones = [dict(s0=a, s1=b) for a, b in cfg['zones']]
     # boxes
     side = cfg['side']

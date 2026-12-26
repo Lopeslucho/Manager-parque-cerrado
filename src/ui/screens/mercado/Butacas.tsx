@@ -39,7 +39,7 @@ export default function Butacas({ s }: { s: GameState }) {
   return (
     <div className="mer-tablero">
       <section>
-        <header className="mer-barra"><h2>La parrilla de {y}</h2><Segmented size="s" label="Qué butacas ver" value={solo} onChange={setSolo} options={[{ value: 'todas', label: 'Todas' }, { value: 'abiertas', label: 'Sólo las abiertas' }]} /></header>
+        <header className="mer-barra"><h2>La grilla de {y}</h2><Segmented size="s" label="Qué butacas ver" value={solo} onChange={setSolo} options={[{ value: 'todas', label: 'Todas' }, { value: 'abiertas', label: 'Sólo las abiertas' }]} /></header>
         <ol className="mer-parrilla">{equipos.map(({ t, r }) => (
           <li key={t.id} className={cx(t.isPlayer && 'es-mio')}>
             <span className="mer-equipo"><TeamMark team={t} size={30} /><b>{t.name}</b></span>

@@ -1,6 +1,6 @@
 /** Historias de oficina: dueños, plata, política, prensa y tu propio puesto. */
-import { COMER, DIRECT, RIVAL, de, voz } from '../cast';
-import { contraMeta, crisis, daysOk, directorio, entre, faltan, hechas, historia, mercado, nadie, patrocinador, player, rival, rivalMejor, si, siguenLosDos, temporada, titular, topeLibre } from '../cond';
+import { COMER, DIRECT, REX, de, voz } from '../cast';
+import { antiguedad, contraMeta, crisis, daysOk, directorio, entre, faltan, hechas, historia, mercado, nadie, patrocinador, player, rival, rivalMejor, si, siguenLosDos, temporada, titular, topeLibre, vaPorRuta } from '../cond';
 import { D, P, az, board, cash, conf, dev, fab, fans, fat, fia, leak, mates, mor, op, pol, pres, relD, relT, rep, spon, uni } from '../fx';
 import type { StorylineDef } from '../types';
 
@@ -92,7 +92,7 @@ const enVenta: StorylineDef = {
 
 const tope: StorylineDef = {
   id: 'un-millon-cuatro', title: 'Un millón cuatrocientos', cooldownDays: 380, first: 'planilla',
-  weight: s => si(entre(s, 5, 10) && hechas(s) >= 5, topeLibre(s) < player(s).finance.capLimitM * 0.12 ? 2.5 : topeLibre(s) < player(s).finance.capLimitM * 0.3 ? 0.9 : 0.2), actors: nadie,
+  weight: s => si(entre(s, 5, 10) && hechas(s) >= 5 && antiguedad(s) >= 8, topeLibre(s) < player(s).finance.capLimitM * 0.12 ? 2.5 : topeLibre(s) < player(s).finance.capLimitM * 0.3 ? 0.9 : 0.2), actors: nadie,
   stages: {
     planilla: {
       delayDays: [1, 4], kind: 'decision', ...de('finanzas'), subject: ['Una factura que puede ir en dos columnas', 'El simulador del museo'],
@@ -118,10 +118,10 @@ const tope: StorylineDef = {
     },
     auditor: {
       delayDays: [24, 40], kind: 'decision', ...de('fiaCap'), urgent: true, expiresDays: 6, subject: ['Requerimiento de documentación: patrimonio'],
-      body: ['En la revisión anual se seleccionó el rubro «actividades de patrimonio» de {equipo}. Solicitamos órdenes de compra, registros de uso y el vehículo histórico beneficiado por las horas declaradas.\n\nNuestro auditor observa que 1,4 millones equivalen a unas 9.000 horas de cálculo para un auto de 1994.'],
+      body: ['En la revisión anual se seleccionó el rubro «actividades de patrimonio» de {equipo}. Solicitamos órdenes de compra, registros de uso y el vehículo histórico beneficiado por las horas declaradas.\n\nNuestro auditor observa que 1,4 millones equivalen a unas 9.000 horas de cálculo para un auto de museo.'],
       choices: [
         op('admitir', 'Admitir el error y presentar la planilla corregida', 'Se puede cerrar como falta de procedimiento. La multa es segura.', [cash(-0.6, 'fines'), fia(-3), rep(-1), board(-2)], 'finMulta'),
-        op('defender', 'Defender la columna con lo que hay', 'El auto de 1994 no va a ayudar en la declaración.', [fia(-6), pres(6), cash(-0.3, 'other_out')], 'finPelea'),
+        op('defender', 'Defender la columna con lo que hay', 'El auto de museo no va a ayudar en la declaración.', [fia(-6), pres(6), cash(-0.3, 'other_out')], 'finPelea'),
       ],
     },
     nadaPasa: {
@@ -135,14 +135,14 @@ const tope: StorylineDef = {
       effects: [fab(-1), fia(2)],
     },
     finMulta: {
-      delayDays: [16, 28], kind: 'fia', ...de('fiaCap'), end: true, outcome: 'pagaron una multa por un auto de 1994', subject: ['Acuerdo de infracción aceptada'],
+      delayDays: [16, 28], kind: 'fia', ...de('fiaCap'), end: true, outcome: 'pagaron una multa por un auto de museo', subject: ['Acuerdo de infracción aceptada'],
       body: ['Se deja constancia de una infracción de procedimiento, sin exceso del límite. La rectificación voluntaria fue considerada atenuante.\n\nEl resumen público se difunde el viernes.'],
       effects: [fia(2), rep(-0.5)],
       news: { headline: ['{equipo} acepta una infracción de procedimiento en el tope de gastos'], body: ['La FIA y {equipo} cerraron un acuerdo por la clasificación incorrecta de horas de cálculo. El equipo no superó el límite y no pierde puntos ni horas de túnel.'], tone: -1 },
     },
     finPelea: {
       delayDays: [20, 34], kind: 'fia', ...de('fiaCap'), end: true, outcome: 'defendieron una columna indefendible', subject: ['Conclusión del panel'],
-      body: ['El panel considera acreditado que la mayor parte de las horas benefició al auto de competición. Se reclasifica el importe completo y se aplican costas.\n\nEl vehículo de 1994 fue inspeccionado. Está en muy buen estado.'],
+      body: ['El panel considera acreditado que la mayor parte de las horas benefició al auto de competición. Se reclasifica el importe completo y se aplican costas.\n\nEl vehículo histórico fue inspeccionado. Está en muy buen estado.'],
       effects: [cash(-1.8, 'fines'), rep(-2), board(-4), fia(-4)],
     },
   },
@@ -198,8 +198,8 @@ const pacto: StorylineDef = {
   weight: s => si(temporada(s) && hechas(s) >= 3 && faltan(s) >= 5, 0.9), actors: rival(true),
   stages: {
     acuerdo: {
-      delayDays: [1, 5], kind: 'decision', ...RIVAL, subject: ['Tenemos el mismo problema', 'Dos votos valen más que uno'],
-      body: ['En la próxima Comisión se vota el reparto de horas de túnel. A los dos nos perjudica la redacción nueva. Ustedes tienen un voto, nosotros otro, y sé de tres más que están mirando qué hace el resto.\n\nPropongo algo simple: votamos juntos ésta y la siguiente. Nada escrito. Si alguien pregunta, coincidimos por casualidad.'],
+      delayDays: [1, 5], kind: 'decision', ...REX, subject: ['En {rival} tienen tu mismo problema', 'Dos votos valen más que uno'],
+      body: ['En la próxima Comisión se vota el reparto de horas de túnel. La redacción nueva los perjudica a ustedes y a {rival}, y ahí adentro hay alguien que me pidió que te lo haga notar. Son dos votos, y sé de tres equipos más que están mirando qué hace el resto.\n\nLa idea es simple: votan juntos esta y la siguiente. Nada escrito. Si alguien pregunta, coincidieron por casualidad.'],
       choices: [
         op('aceptar', 'Aceptar el pacto de palabra', 'Más peso en la mesa. Tu voto ya no es del todo tuyo.', [relT(8), pol(5)], 'traicion'),
         op('escrito', 'Aceptar sólo si queda en un correo', 'Protege a los dos y puede hundir a los dos.', [relT(3), pol(3), leak(3)], 'traicion'),
@@ -207,17 +207,17 @@ const pacto: StorylineDef = {
       ],
     },
     traicion: {
-      delayDays: [16, 28], kind: 'decision', ...de('legales'), urgent: true, subject: ['{jefeRival} votó en contra'],
-      body: ['Seis a cinco. Perdimos por uno y ese uno levantó la mano enfrente nuestro sin mirarnos. {^rival} consiguió a cambio una fecha de entrega distinta para algo de su caja de cambios. Tengo la minuta.\n\nLo nuestro sale perjudicado en unas cuantas horas de túnel por período. Y {jefeRival} nos espera el jueves para «explicar el contexto».'],
+      delayDays: [16, 28], kind: 'decision', ...de('legales'), urgent: true, subject: ['{rival} votó en contra'],
+      body: ['La FIA y la Fórmula 1 ya estaban a favor y les faltaba un equipo. Ese equipo levantó la mano enfrente nuestro sin mirarnos. {^rival} consiguió a cambio una fecha de entrega distinta para algo de su caja de cambios. Tengo la minuta.\n\nLo nuestro sale perjudicado en unas cuantas horas de túnel por período. Y Rex Halloran te espera el jueves para «explicar el contexto».'],
       choices: [
         op('escuchar', 'Ir a escuchar el contexto', 'Puede haber una razón. Las razones casi siempre existen.', [fat(2, 'manager')], 'contexto'),
-        op('contar', 'Contar en la próxima reunión de equipos lo que había acordado', 'Pierde {jefeRival} delante de los otros nueve. Y queda claro que vos también pactabas.', [relT(-15), pol(-3), rep(0.5)], 'finGuerra'),
+        op('contar', 'Contar en la próxima reunión de equipos lo que había acordado', 'Pierde {rival} delante de todos los demás. Y queda claro que vos también pactabas.', [relT(-15), pol(-3), rep(0.5)], 'finGuerra'),
         op('anotar', 'No decir nada y guardarlo para cuando sirva', 'Una deuda sin cobrar es una forma de capital.', [relT(-4), pol(4)], 'cobro'),
       ],
     },
     contexto: {
-      delayDays: [3, 6], kind: 'decision', ...RIVAL, end: true, outcome: 'el pacto se rompió y el café se enfrió', subject: ['Gracias por venir el jueves'],
-      body: ['Como le dije: la caja de cambios nos dejaba sin auto en {proximoLugar}. Elegí a mi gente. En su lugar yo estaría igual de furioso y en mi lugar usted habría hecho lo mismo, y los dos lo sabemos.\n\nLe debo una. No me gusta deber.'],
+      delayDays: [3, 6], kind: 'decision', ...REX, end: true, outcome: 'el pacto se rompió y el café se enfrió', subject: ['Gracias por venir el jueves'],
+      body: ['Te lo cuento como me lo contaron: la caja de cambios los dejaba sin auto en {proximoLugar} y eligieron a su gente. En tu lugar yo estaría igual de furioso. En el de ellos habrías hecho lo mismo, y los dos lo sabemos.\n\nMe dijeron que te deben una. Yo esas cosas las anoto.'],
       choices: [
         op('aceptar', 'Aceptar la deuda', 'Queda abierta una puerta que hoy no da a ningún lado.', [relT(9), pol(4)]),
         op('cerrar', 'Decirle que no hay deuda y que tampoco hay próxima vez', 'Limpio, seco y caro.', [relT(-6), rep(1), fab(1)]),
@@ -234,12 +234,12 @@ const pacto: StorylineDef = {
     },
     finSolo: {
       delayDays: [16, 28], kind: 'fia', from: 'Comisión de F1', fromRole: 'Secretaría', end: true, outcome: 'votaron solos y perdieron solos', subject: ['Resultado de la votación sobre túnel'],
-      body: ['La redacción nueva se aprobó por seis votos contra cinco. {rival} votó a favor. {equipo} votó en contra.\n\nEl texto rige desde el próximo período. Se agradece a los presentes su asistencia puntual.'],
+      body: ['La redacción nueva se aprobó con el voto de la FIA, la Fórmula 1 y seis equipos. {rival} votó a favor. {equipo} votó en contra.\n\nEl texto rige desde el próximo período. Se agradece a los presentes su asistencia puntual.'],
       effects: [pol(-1)],
     },
     finGuerra: {
       delayDays: [8, 16], kind: 'press', ...voz('pressChief'), end: true, outcome: 'el pacto se contó en voz alta y nadie más quiso pactar', subject: ['El paddock almuerza con vos en silencio'],
-      body: ['Contaste lo del pacto y a la mitad de la sala le pareció valiente. A la misma mitad le pareció que ya no te puede contar nada.\n\n{jefeRival} dio una nota: «hay jefes que confunden una charla con un contrato». Me reí. Después me acordé de qué lado estoy.'],
+      body: ['Contaste lo del pacto y a la mitad de la sala le pareció valiente. A la misma mitad le pareció que ya no te puede contar nada.\n\nEn {rival} hicieron saber que una charla no es un contrato. Me reí. Después me acordé de qué lado estoy.'],
       effects: [relT(-4), pol(-3), pres(3)],
     },
   },
@@ -247,7 +247,7 @@ const pacto: StorylineDef = {
 
 const puerto: StorylineDef = {
   id: 'puerto', title: 'Seis contenedores en un puerto', cooldownDays: 600, first: 'paro',
-  weight: s => si(temporada(s) && hechas(s) >= 2 && faltan(s) >= 4 && daysOk(s, 7, 30), 0.8), actors: rival(),
+  weight: s => si(temporada(s) && hechas(s) >= 2 && faltan(s) >= 4 && daysOk(s, 7, 30) && !vaPorRuta(s), 1.2), actors: rival(),
   stages: {
     paro: {
       delayDays: [0, 2], kind: 'decision', ...de('logistica'), urgent: true, expiresDays: 3, subject: ['El puerto está parado', 'El box está en un barco y el barco no entra'],
@@ -260,7 +260,7 @@ const puerto: StorylineDef = {
     },
     mate: {
       delayDays: [1, 2], kind: 'staff', ...voz('truckDriver'), subject: ['Lo del puerto'],
-      body: ['Te vi hablando con el delegado. Yo a ése lo conozco de los ferris, se llama Anselmo. Me dijo que sos la primera persona de corbata que le pregunta cómo se llamaba el muchacho.\n\nLevantan la mitad de la medida para los contenedores que ya estaban arriba. No por nosotros. Pero entran los nuestros.\n\nVos no llevás corbata nunca. Se lo aclaré.'],
+      body: ['Te vi hablando con el delegado. Yo a ese lo conozco de los ferris, se llama Anselmo. Me dijo que sos la primera persona de corbata que le pregunta cómo se llamaba el muchacho.\n\nLevantan la mitad de la medida para los contenedores que ya estaban arriba. No por nosotros. Pero entran los nuestros.\n\nVos no llevás corbata nunca. Se lo aclaré.'],
       effects: [rep(1), fab(3)], next: 'pedido',
     },
     pedido: {
@@ -366,7 +366,7 @@ const camaras: StorylineDef = historia({
     },
     cortada: {
       delayDays: [20, 34], kind: 'decision', from: 'Milagros Ferreyra', fromRole: 'Directora de la serie', subject: ['El favor'],
-      body: ['Corté la escena del casco. Ahora me falta un final para el capítulo cinco.\n\nQuiero filmar una discusión de verdad entre usted y alguien de su equipo. No una actuada: de ésas tengo cuarenta. Avíseme cuando esté por pasar. Sé que usted sabe cuándo están por pasar.'],
+      body: ['Corté la escena del casco. Ahora me falta un final para el capítulo cinco.\n\nQuiero filmar una discusión de verdad entre usted y alguien de su equipo. No una actuada: de esas tengo cuarenta. Avíseme cuando esté por pasar. Sé que usted sabe cuándo están por pasar.'],
       choices: [
         op('avisar', 'Avisarle antes de la próxima discusión fuerte', 'Un trato es un trato. La otra persona no va a saber que hay cámara.', [fab(-6), uni(-6), fans(2)], 'emision'),
         op('vos', 'Ofrecerle una entrevista tuya, sin límite de preguntas', 'El que queda en foco sos vos.', [fans(1.5), rep(1), fat(4, 'manager')], 'emision'),

@@ -20,7 +20,7 @@ const MAIL: Record<string, [string, string]> = {
   sponsorBroke: ['{patrocinador} dejó de pagar', 'La empresa entró en concurso de acreedores. Los {monto} anuales que faltaban no van a llegar y sacamos el logo del auto.'],
   sponsorSettle: ['Balance con los patrocinadores', 'Cumplimos {n} {n:n|objetivo|objetivos} y fallamos {malos}. Cobramos {prima} en primas y pagamos {multa} en penalidades.'],
   commitWarn: ['Vence un compromiso en {dias} {n:dias|día|días}', '{texto}'],
-  sponsorEvent: ['{patrocinador} pide un acto extra', 'Quieren a uno de tus pilotos {cuando} para una presentación con clientes. No estaba en el plan y cae cerca del {gp}.\n\nEl contrato no obliga, pero lo van a recordar.'],
+  sponsorEvent: ['{patrocinador} pide un acto extra', 'Queremos a uno de tus pilotos {cuando} para una presentación con clientes. No estaba en el plan y cae cerca del {gp}.\n\nEl contrato no los obliga, pero lo vamos a recordar.'],
   // ── Directorio
   welcome: ['Desde hoy, {equipo} es tu equipo', 'Esto es lo que esperamos de vos:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Te vamos a juzgar por el puesto logrado contra el que corresponde al auto, no por promesas.'],
   goals: ['Metas para {anio}', 'El directorio cerró las metas:\n\n• Este año: {objetivo}.\n• Más adelante: {largo}.\n\n{aporte}. Si querés discutir algo, es ahora.'],
@@ -31,7 +31,7 @@ const MAIL: Record<string, [string, string]> = {
   goalsHigherOk: ['Más plata y más exigencia', 'Aprobamos {monto} extra. A cambio, la meta pasa a ser {objetivo}. La vara la pusiste vos.'],
   seasonReview: ['Balance de la temporada', 'Terminamos {pos}.º. La meta era {objetivo}: {veredicto}.\n\nLa confianza del directorio quedó en {confianza} sobre 100 (antes del balance, {antes}).'],
   warning: ['Tenemos que hablar', 'El directorio está preocupado. El motivo principal: {motivo}.\n\nHoy no hay ninguna decisión tomada, pero si esto sigue igual el próximo paso es ponerte un plazo.'],
-  ultimatum: ['Un plazo concreto', 'Te lo avisamos el {aviso}. El motivo sigue siendo {motivo}.\n\nNecesitamos {n} {n:n|punto|puntos} en las próximas {carreras} {n:carreras|carrera|carreras}, hasta {gp}. Si llegan, damos vuelta la página. Si no, vamos a buscar otro jefe de equipo.'],
+  ultimatum: ['Un plazo concreto', 'Te lo avisamos el {aviso}. El motivo es el mismo: {motivo}.\n\nNecesitamos {n} {n:n|punto|puntos} en las próximas {carreras} {n:carreras|carrera|carreras}, hasta el {gp}. Si llegan, damos vuelta la página. Si no, vamos a buscar otro jefe de equipo.'],
   ultimatumOk: ['Cumpliste', 'Los puntos llegaron dentro del plazo. El tema queda cerrado.'],
   ultimatumMiss: ['No alcanzó, pero seguís', 'No se llegó a la meta del plazo. Aun así vimos una mejora y decidimos no hacer cambios. No habrá una tercera conversación.'],
   fired: ['Fin de tu etapa en {equipo}', 'El directorio decidió terminar tu contrato: {motivo}.\n\nVas a cobrar la indemnización que corresponde. En las próximas semanas otros equipos van a llamar.'],
@@ -55,7 +55,7 @@ const MAIL: Record<string, [string, string]> = {
   loanOk: ['Préstamo acreditado', 'Entraron {monto} al {tasa} % anual. La cuota es de {cuota} por mes hasta {hasta}.'],
   // ── Venta
   saleRumor: ['Movimientos en la propiedad', 'Nos confirman que hay conversaciones para vender {equipo}. Todavía no hay oferta firme. Mientras tanto, las decisiones grandes de plata van a tardar más.'],
-  saleTalks: ['{comprador} negocia la compra', '{comprador} está revisando las cuentas y quiere hablar con vos antes de firmar. Es una oportunidad para decir qué necesita este equipo.'],
+  saleTalks: ['{comprador} negocia la compra', 'Estamos revisando las cuentas y queremos hablar con vos antes de firmar. Es una oportunidad para decir qué necesita este equipo.'],
   saleClosed: ['{comprador} es el nuevo dueño', 'La operación se cerró en {precio}. {rumbo}\n\nMetas nuevas: {objetivo}.'],
   stake: ['{socio} entra como socio', '{socio} compró el {parte} % de {equipo} por {monto}. {dueno} sigue al mando.\n\nUna parte entra ahora a la caja y el resto llega como un aporte anual más grande. A cambio, van a esperar resultados antes.'],
   saleOff: ['La venta se cayó', '{comprador} se retiró de la negociación. Seguimos con los mismos dueños.'],
@@ -86,12 +86,20 @@ const FROM: Partial<Record<InboxKind, [string, string]>> = {
   offer: ['Directorio', 'Propuesta laboral'], decision: ['Administración y finanzas', 'Finanzas'], info: ['Administración y finanzas', 'Finanzas'],
 };
 export const mailKeys = (): string[] => Object.keys(MAIL);
-/** Otros asuntos para los correos que se repiten en el año; se elige por la carta (marca, lugar y plazo), así no gasta azar de la partida. */
+/** Otros asuntos para el correo que más se repite, cuando toca el texto propio. */
 const SUBJECTS: Record<string, string[]> = {
   sponsorOffer: ['{patrocinador} quiere estar en el auto', 'Oferta de {patrocinador}: {monto} por año', '{patrocinador} pregunta por el lugar «{lugar}»', 'Llegó una propuesta de {patrocinador}', '{patrocinador} se quiere sumar hasta {hasta}'],
 };
-const subjectOf = (key: string, vars: Vars, base: string): string => { const l = SUBJECTS[key]; return l ? l[(hashSeed(key, ...Object.values(vars)) >>> 0) % l.length]! : base; };
-export const mailText = (key: string, vars: Vars, missing?: Set<string>): { subject: string; body: string } => { const m = MAIL[key] ?? [key, key]; return { subject: fill(subjectOf(key, vars, m[0]), vars, missing), body: m[1].split('\n').map(x => (x ? fill(x, vars, missing) : x)).join('\n') }; };
+/** Texto n de un correo: 0 es el propio y los demás salen del banco. El asunto y el cuerpo van siempre juntos. */
+export const mailText = (key: string, vars: Vars, n = 0, missing?: Set<string>): { subject: string; body: string } => {
+  const m = MAIL[key] ?? [key, key], v = n > 0 ? content().mails[key] : undefined, l = SUBJECTS[key], own = l ? l[(hashSeed(key, ...Object.values(vars)) >>> 0) % l.length]! : m[0], subject = v?.subject[n - 1] ?? own, body = v?.body[n - 1] ?? m[1];
+  return { subject: fill(subject, vars, missing), body: body.split('\n').map(x => (x ? fill(x, vars, missing) : x)).join('\n') };
+};
+/** Elige la variante por la carta y la fecha, así no gasta azar de la partida, y nunca repite la última. */
+function variant(s: GameState, key: string, vars: Vars): number {
+  const len = 1 + (content().mails[key]?.body.length ?? 0); if (len === 1) return 0;
+  const mem = `mv.${key}`, last = s.flags[mem]; let n = (hashSeed(key, s.date, ...Object.values(vars)) >>> 0) % len; if (n === last) n = (n + 1) % len; s.flags[mem] = n; return n;
+}
 
 const WEEK_DECISIONS = 5;
 /** Correo para el jugador. Las decisiones sin urgencia esperan si la semana ya viene cargada. */
@@ -100,7 +108,7 @@ export function mail(s: GameState, key: string, vars: Vars, o: MailOpts): InboxI
     const w = mondayOf(s.date), n = s.inbox.filter(m => m.date >= w && m.choices?.length && !m.urgent).length;
     if (n >= WEEK_DECISIONS && !(o.expires && o.expires <= s.date)) { schedule(s, 3, 'business:mail', { key, vars, o: o as unknown as Record<string, unknown> }); return null; }
   }
-  const t = mailText(key, vars), f = FROM[o.kind] ?? ['Administración y finanzas', 'Finanzas'];
+  const t = mailText(key, vars, variant(s, key, vars)), f = FROM[o.kind] ?? ['Administración y finanzas', 'Finanzas'];
   return addInbox(s, {
     kind: o.kind, from: o.from ?? f[0], fromRole: o.fromRole ?? f[1], subject: t.subject, body: t.body, vars: { ...vars, ...(o.vars ?? {}) },
     ...(o.urgent ? { urgent: true } : {}), ...(o.expires ? { expires: o.expires } : {}), ...(o.defaultChoice ? { defaultChoice: o.defaultChoice } : {}), ...(o.choices ? { choices: o.choices } : {}), ...(o.link ? { link: o.link } : {}),
